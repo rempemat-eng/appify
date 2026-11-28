@@ -530,11 +530,18 @@ def bake_cast(levels: np.ndarray, entry: dict, at, W: int, H: int) -> bool:
 # only the three rows right under a north bank carry (SUN2, the woodland review of #545).
 WATER_FAMS = ('water', 'water_warm', 'water_cool')
 WATER_SHADE = 1
-# A crown's shade (lay_levels soft=True) on water, packed earth and path steps one tone, whatever its
-# level, and stops at tone 1: the water's bands, checker and lit streaks, and the clods' own contrast,
-# survive one tone darker, instead of a flat slab on the river or the path's lip tones as a speckled
-# stain (the detail audit of #548, F1 and F2). Grass keeps the full two-step core.
-SOFT_FAMS = WATER_FAMS + ('earth', 'earth_warm', 'earth_cool', 'path', 'path_warm', 'path_cool')
+# A crown's shade (lay_levels soft=True) keeps each material's own marks (the detail and logic audits
+# of #548):
+#   - water (WATER_FAMS): a lit band or streak (tone 3 and up) steps one tone; the deep thread (1)
+#     stays; the body (2) becomes a 50 % ordered checker of 1 and 2 on the parity the river's own
+#     depth fade uses (softground.water), so the thread stays the darkest band and the shaded body
+#     reads half a step down, never one flat slab;
+#   - packed earth and path (SOFT_LAND): the crown's full steps, as on grass (one sun, one shade
+#     ratio: the core about 45 % darker everywhere), but never below tone 1, so the lip's and the
+#     contact lines' tone 0 stays theirs.
+# Grass and everything else take the full steps.
+SOFT_LAND = ('earth', 'earth_warm', 'earth_cool', 'path', 'path_warm', 'path_cool')
+SOFT_FAMS = WATER_FAMS + SOFT_LAND
 SOFT_FLOOR = 1
 
 
@@ -544,9 +551,9 @@ def lay_levels(G, before: np.ndarray, levels: np.ndarray, soft: bool = False) ->
     before any shadow (`before`, G.tone then), as the zone painter (town.py, one step per band) and
     the runtime (kit compose.shadows, terrain_ground.gd) lay them, never collapsed to a rim and a
     core. On water the step stops at the water's shade tone (WATER_SHADE; a texel already darker
-    keeps its own). With `soft` (the trees' crowns) a texel of SOFT_FAMS steps one tone at most and
-    stops at SOFT_FLOOR. Where another shadow already lies the darker of the two stays (the
-    runtime's deepest step wins)."""
+    keeps its own). With `soft` (the trees' crowns) water and SOFT_LAND follow the rules above.
+    Where another shadow already lies the darker of the two stays (the runtime's deepest step
+    wins)."""
     sel = (levels > 0) & (before < 6)
     if sel.any():
         lv = levels.astype(np.int16)
@@ -555,7 +562,10 @@ def lay_levels(G, before: np.ndarray, levels: np.ndarray, soft: bool = False) ->
         wat = np.isin(G.fam, wfam)
         floor[wat] = np.minimum(before[wat], WATER_SHADE)
         if soft:
-            sf = np.isin(G.fam, [i for i, f in enumerate(G.fams) if f in SOFT_FAMS])
-            lv = np.where(sf, np.minimum(lv, 1), lv)
-            floor[sf] = np.minimum(before[sf], SOFT_FLOOR)
+            land = np.isin(G.fam, [i for i, f in enumerate(G.fams) if f in SOFT_LAND])
+            floor[land] = np.minimum(before[land], SOFT_FLOOR)
+            yy, xx = np.indices(before.shape)
+            even = (yy + xx) % 2 == 0
+            # water: one tone from 3 up, the thread kept, the body a checker of 1 and 2
+            lv = np.where(wat, np.where(before >= 3, np.minimum(lv, 1), np.where((before == 2) & even, 1, 0)), lv)
         G.tone[sel] = np.minimum(G.tone[sel], np.clip(before[sel] - lv[sel], floor[sel], 5))

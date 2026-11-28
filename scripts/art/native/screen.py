@@ -985,7 +985,8 @@ def _wnoise(h, w, scale, seed):
     return z[:h, :w]
 
 
-def ground_detail_hd(cv: np.ndarray, plan: dict, trees: list, h: int, w: int, shade: np.ndarray, soft: bool = False) -> None:
+def ground_detail_hd(cv: np.ndarray, plan: dict, trees: list, h: int, w: int, shade: np.ndarray, soft: bool = False,
+                     path_shade: np.ndarray | None = None) -> None:
     """The lawn's ground detail at density 3 and up, drawn into the codes before the shadows so
     shade falls over it (26 Oct, fix queue: the scene gate found large flat stretches of lawn, the
     glade one tone and every crown's shadow a rug). Clustered where it would gather, calm between,
@@ -1112,9 +1113,12 @@ def ground_detail_hd(cv: np.ndarray, plan: dict, trees: list, h: int, w: int, sh
         else:                                                            # a sprout of grass left in it
             cv[y0 - 2:y0 + 1, x0] = C('grass', 3)
             cv[y0 - 1:y0 + 1, x0 + 1] = C('grass', 2)
-    # 2b. in shade the trodden path shows its clods closer (the shade keeps them, two tones down)
+    # 2b. in shade the trodden path shows its clods closer (the shade keeps them, two tones down);
+    # `path_shade`, when given, is the shade this applies under (the kit bake leaves the crowns out:
+    # under a crown the path keeps its lit clods, a crown's steps darker; the detail audit of #548)
     pathlike = is_fam(cv, 'path') & (cv % 8 < 6)
-    SE.soil_marks(cv, pathlike & ndi.binary_erosion(shade, iterations=2), rng, spacing=0.55, p=1.0)
+    SE.soil_marks(cv, pathlike & ndi.binary_erosion(shade if path_shade is None else path_shade, iterations=2), rng,
+                  spacing=0.55, p=1.0)
     # 3. leaf litter, twigs and clover in drifts under the broadleaf crowns
     leaf_tones = [C('clay', 4), C('brass', 4), C('earth_warm', 3), C('leaf_warm', 2), C('clay', 5)]
     for (fx, fy, cw, kind_) in trees:

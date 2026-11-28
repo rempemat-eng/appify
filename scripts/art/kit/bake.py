@@ -742,10 +742,13 @@ def bake(plan: dict, lib: dict | None = None):
             limg = CO.fallen_leaf(D, lrng)
             low.append((at[1] / D - 30, limg, (limg.width / 2, limg.height), at, False))
     low += SN.lawn_dressing_hd(cv, pl, h, w)
-    shade = (vol > 0) | (crowns > 0)
+    cast_shade = vol > 0
     for m in casts:
-        shade |= m
-    SN.ground_detail_hd(cv, pl, trees, h, w, shade, soft=True)
+        cast_shade |= m
+    shade = cast_shade | (crowns > 0)
+    # under a crown the path keeps its own lit clods (screen step 2b's close clods only under the
+    # other casts): the crown's steps darken them whole (the detail audit of #548, F2)
+    SN.ground_detail_hd(cv, pl, trees, h, w, shade, soft=True, path_shade=cast_shade)
     # in the trees' shade the turf grows long and dark (screen.ground_detail_hd's rule): tufts
     # stand closer there, so a crown's shadow is never a flat rug over the calm lawn
     srng = np.random.default_rng(613)
@@ -758,7 +761,7 @@ def bake(plan: dict, lib: dict | None = None):
     CO.cast_shadows(G, casts, [], things + [(l[0], l[1], l[2], l[3]) for l in low if l[4]], D)
     # a house's and a tree's shadow keep their authored bands (town.py, kit compose.shadows, terrain_ground.gd)
     VOL.lay_levels(G, before, vol)
-    # a crown's shade on water, earth and path steps one tone (volume.SOFT_FAMS; the detail audit of #548)
+    # a crown's shade keeps water's bands and earth's and path's lip tones (volume.lay_levels soft; #548)
     VOL.lay_levels(G, before, crowns, soft=True)
     ground = G.rgba()
     for (_y, im, an, at_, _c) in sorted(low, key=lambda t: t[0]):

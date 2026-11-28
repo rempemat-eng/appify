@@ -1700,31 +1700,51 @@ class CrownMaskConsumers(unittest.TestCase):
         # the piece's own mask is a different shadow: the variant was read
         self.assertFalse((cast(pid, None) == lv).all(), (pid, vid))
 
+    @staticmethod
+    def _soft_want(fam, before, lvl, y, x):
+        """The tone a crown's shade (lay_levels soft=True) leaves (the audits of #548): water from 3 up
+        one tone, the thread (1) and tone 0 kept, the body (2) a checker of 1 and 2 on the river's own
+        parity; earth and path the full steps, never below 1; anything else the full steps."""
+        if before >= 6:
+            return before
+        if fam.startswith('water'):
+            if before >= 3:
+                return before - 1
+            return 1 if before == 2 and (y + x) % 2 == 0 else before
+        if fam.startswith(('earth', 'path')):
+            return max(before - lvl, min(before, 1))
+        return max(before - lvl, 0)
+
     def test_a_shadow_on_water_darkens_within_the_water_s_ramp(self):
         # SUN2: a shadow over a river never reaches the near-black navy (tone 0); a texel already at
         # 0 keeps it. A house's volume (lay_levels) stops water at tone 1; a crown's shade
-        # (soft=True, the detail audit of #548) steps water, earth and path one tone at most, down to
-        # tone 1, while grass keeps the full steps
+        # (soft=True) keeps each material's marks (_soft_want), on every sibling family
         from scripts.art.native import compose as CO, volume as VO
         from scripts.art.native.palette import FI
-        fams = ('water', 'water_warm', 'water_cool', 'earth', 'path', 'grass')
-        codes = np.array([[FI[f] * 8 + t for t in (1, 2, 3, 4, 5, 0)] for f in fams])
-        for soft, lvl, want in ((False, 3, {'water': [1, 1, 1, 1, 2, 0], 'grass': [0, 0, 0, 1, 2, 0]}),
-                                (False, 1, {'water': [1, 1, 2, 3, 4, 0]}),
-                                (True, 2, {'water': [1, 1, 2, 3, 4, 0], 'earth': [1, 1, 2, 3, 4, 0],
-                                           'path': [1, 1, 2, 3, 4, 0], 'grass': [0, 0, 1, 2, 3, 0]}),
-                                (True, 1, {'water': [1, 1, 2, 3, 4, 0], 'grass': [0, 1, 2, 3, 4, 0]})):
+        fams = ('water', 'water_warm', 'water_cool', 'earth', 'earth_warm', 'earth_cool', 'path', 'path_warm',
+                'path_cool', 'grass', 'grass_warm')
+        # each family on two rows, so the water body's checker meets both parities
+        rows = [f for f in fams for _ in (0, 1)]
+        codes = np.array([[FI[f] * 8 + t for t in (1, 2, 3, 4, 5, 0)] for f in rows])
+        self.assertEqual(set(VO.SOFT_FAMS), set(fams[:9]))
+        for soft, lvl in ((False, 3), (False, 1), (True, 2), (True, 1)):
             G = CO.ground_from_codes(codes, 3)
             before = G.tone.copy()
             VO.lay_levels(G, before, np.full(codes.shape, lvl, np.uint8), soft=soft)
-            for f, row in want.items():
-                fl = ('water', 'water_warm', 'water_cool') if f == 'water' else (f,)
-                for g in fl:
-                    self.assertEqual(G.tone[fams.index(g)].tolist(), row, (soft, lvl, g))
+            for y, f in enumerate(rows):
+                for x in range(codes.shape[1]):
+                    b = int(before[y, x])
+                    if soft:
+                        want = self._soft_want(f, b, lvl, y, x)
+                    elif f.startswith('water'):
+                        want = max(b - lvl, min(b, 1))
+                    else:
+                        want = max(b - lvl, 0)
+                    self.assertEqual(int(G.tone[y, x]), want, (soft, lvl, f, b, y, x))
 
     def test_a_crown_s_shade_keeps_the_river_s_bands_and_streaks(self):
-        # the detail audit of #548, F1: under a crown's core the painted river keeps at least three
-        # tones and its lit streaks stay a tone above the water round them (no flat slab)
+        # the detail audit of #548, F1, on a painted river: under a crown's core the deep thread stays
+        # the darkest band, the body is a checker half a step down and the lit streaks a tone down
         from scripts.art.native import compose as CO, softground as GD, volume as VO
         from scripts.art.native.palette import FI
         H, W = 160, 120
@@ -1739,10 +1759,87 @@ class CrownMaskConsumers(unittest.TestCase):
         VO.lay_levels(G, before, lv, soft=True)
         wat = np.isin(G.fam, [FI[f] for f in VO.WATER_FAMS]) & (lv == 2) & (before < 6)
         self.assertGreater(int(wat.sum()), 1000)
-        self.assertGreaterEqual(len(np.unique(G.tone[wat])), 3, np.unique(G.tone[wat]))
-        lit = wat & (before >= 4)
+        share = np.bincount(G.tone[wat], minlength=8) / wat.sum()
+        self.assertLessEqual(share.max(), 0.7, share)
+        lit = wat & (before >= 3)
         self.assertGreater(int(lit.sum()), 0)
         self.assertTrue((G.tone[lit] == before[lit] - 1).all())
+        self.assertTrue((G.tone[wat & (before == 1)] == 1).all())
+        # the body's checker on the parity of the river's own depth fade (softground.water)
+        body = wat & (before == 2)
+        even = (np.indices((H, W)).sum(0) % 2) == 0
+        self.assertTrue((G.tone[body & even] == 1).all())
+        self.assertTrue((G.tone[body & ~even] == 2).all())
+        self.assertGreater(int((body & even).sum()), 200)
+        self.assertTrue((G.tone[wat & (before > 0)] > 0).all())
+
+    def test_the_woodland_s_shaded_river_is_never_one_slab(self):
+        # the detail audit of #548, F1, on the real woodland bake: in every crown-shaded stretch of
+        # water over 500 texels no one tone holds more than 70 %, and the thread stays apart
+        from scipy import ndimage as ndi
+        from scripts.art.kit import bake as BK
+        from scripts.art.native.palette import LUT, FI
+        from PIL import Image
+        plan = json.load(open(os.path.join(BK.ZONES, 'woodland_kit.json')))
+        rgb = np.asarray(Image.open(BK.out_path('woodland_kit')).convert('RGB')).astype(np.int64)
+        H, W = rgb.shape[:2]
+        lv = np.zeros((H, W), np.uint8)
+        for p in plan['pieces']:
+            e = self.idx.get(p['piece']) or {}
+            if BK.is_crown_mask(e):
+                BK.crown_cast(lv, e, p.get('variant'), p['at'], W, H)
+        key = rgb[..., 0] * 65536 + rgb[..., 1] * 256 + rgb[..., 2]
+        tone = np.full((H, W), -1, np.int64)
+        for f in ('water', 'water_warm', 'water_cool'):
+            for t in range(6):
+                r, g, b = (int(v) for v in LUT[FI[f] * 8 + t][:3])
+                tone[key == r * 65536 + g * 256 + b] = t
+        lab, n = ndi.label((tone >= 0) & (lv > 0))
+        big = 0
+        for k in range(1, n + 1):
+            blob = lab == k
+            if blob.sum() < 500:
+                continue
+            big += 1
+            share = np.bincount(tone[blob], minlength=6) / blob.sum()
+            self.assertLessEqual(share.max(), 0.7, (k, int(blob.sum()), share.round(2).tolist()))
+            self.assertGreater(share[2], 0.2, share.round(2).tolist())
+        self.assertGreaterEqual(big, 3)
+
+    def test_the_bake_lays_a_crown_soft_on_path_and_water(self):
+        # the logic audit of #548 (M6): a tree over a river and a path, baked: under its shade no
+        # water texel steps more than one tone and no path texel reaches tone 0, as lay_levels(soft)
+        # gives; a bake that lays the crowns with the full steps fails
+        from scripts.art.kit import bake as BK
+        from scripts.art.native import compose as CO, volume as VO
+        from scripts.art.native.palette import FI
+        plan = {'legend': {'.': 'lawn', '~': 'water', '#': 'path'},
+                'rows': ['......~~~.###...'] * 10,
+                'pieces': [{'id': 'oak', 'piece': self.TREE, 'at': [96, 120]}]}
+        seen, g0 = {}, CO.ground_from_codes
+
+        def ground(*a, **k):
+            G = g0(*a, **k)
+            seen['G'], seen['before'] = G, G.tone.copy()
+            return G
+        try:
+            CO.ground_from_codes = ground
+            BK.bake(plan)
+        finally:
+            CO.ground_from_codes = g0
+        G, before = seen['G'], seen['before']
+        H, W = G.tone.shape
+        lv = np.zeros((H, W), np.uint8)
+        BK.crown_cast(lv, self.idx[self.TREE], None, [96, 120], W, H)
+        names = np.array(G.fams, dtype=object)[G.fam]
+        far = np.ones((H, W), bool)
+        far[100:132, 40:160] = False                      # leave the trunk's foot and its contact out
+        wat = np.isin(names, VO.WATER_FAMS) & (lv == 2) & far & (before < 6)
+        path = np.isin(names, ('path', 'path_warm', 'path_cool')) & (lv == 2) & far & (before < 6)
+        self.assertGreater(int(wat.sum()), 200)
+        self.assertGreater(int((path & (before == 1)).sum()) + int((wat & (before >= 3)).sum()), 0)
+        self.assertTrue((before[wat] - G.tone[wat] <= 1).all())
+        self.assertTrue((G.tone[path & (before > 0)] > 0).all())
         self.assertTrue((G.tone[wat & (before > 0)] > 0).all())
 
 
