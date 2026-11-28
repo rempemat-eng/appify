@@ -346,7 +346,7 @@ Matt, 27 Oct 17:00, on the woodland before and after: "i prefer the water, paths
     - side faces at the ends;
     - the cast shadow on the ground below.
   - **Scree:** `screen.scree`.
-  - **Trees:** the tree's crown mask (`props.crown_shadow`), laid with its steps as the runtime lays it, so a baked tree's shadow and the same tree's live one agree (SUN2; Matt, 28 Nov: "Yes, switch it"). It replaced `screen.tree_shadow_hd`'s ellipses with sun flecks. On water a shadow darkens within the water's own ramp and stops at its shade tone (`volume.WATER_SHADE`, the deep thread's tone 1), never the navy under a north bank.
+  - **Trees:** the tree's crown mask (`props.crown_shadow`), laid with its steps as the runtime lays it, so a baked tree's shadow and the same tree's live one agree (SUN2; Matt, 28 Nov: "Yes, switch it"). It replaced `screen.tree_shadow_hd`'s ellipses with sun flecks. On water a shadow darkens within the water's own ramp and stops at its shade tone (`volume.WATER_SHADE`, the deep thread's tone 1), never the navy under a north bank. A crown's shade on water, packed earth and path steps one tone at most, down to tone 1 (`volume.SOFT_FAMS`), so the river's bands and lit streaks and the clods' own contrast show through it; on grass it keeps its two steps (the detail audit of #548). The live view does not cap water or soften earth yet: the shader (`terrain.gdshader` `step_code`) and `compose.shadows` still step every ground the mask's full levels, so an edited cell shows the uncapped shade (navy on water) until the zone is baked again. Bringing the runtime into line waits for Matt.
   - **Everything else:** the shadow of its own sprite.
   - **Afterwards:** the woodland's ground detail and lawn dressing.
 

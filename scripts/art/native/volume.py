@@ -530,16 +530,23 @@ def bake_cast(levels: np.ndarray, entry: dict, at, W: int, H: int) -> bool:
 # only the three rows right under a north bank carry (SUN2, the woodland review of #545).
 WATER_FAMS = ('water', 'water_warm', 'water_cool')
 WATER_SHADE = 1
+# A crown's shade (lay_levels soft=True) on water, packed earth and path steps one tone, whatever its
+# level, and stops at tone 1: the water's bands, checker and lit streaks, and the clods' own contrast,
+# survive one tone darker, instead of a flat slab on the river or the path's lip tones as a speckled
+# stain (the detail audit of #548, F1 and F2). Grass keeps the full two-step core.
+SOFT_FAMS = WATER_FAMS + ('earth', 'earth_warm', 'earth_cool', 'path', 'path_warm', 'path_cool')
+SOFT_FLOOR = 1
 
 
-def lay_levels(G, before: np.ndarray, levels: np.ndarray) -> None:
+def lay_levels(G, before: np.ndarray, levels: np.ndarray, soft: bool = False) -> None:
     """Lay the houses' volume and the trees' crown shadows on a bake's ground canvas with their
     authored levels: each texel steps `levels` tones down its own ramp from the ground it had
     before any shadow (`before`, G.tone then), as the zone painter (town.py, one step per band) and
     the runtime (kit compose.shadows, terrain_ground.gd) lay them, never collapsed to a rim and a
     core. On water the step stops at the water's shade tone (WATER_SHADE; a texel already darker
-    keeps its own). Where another shadow already lies the darker of the two stays (the runtime's
-    deepest step wins)."""
+    keeps its own). With `soft` (the trees' crowns) a texel of SOFT_FAMS steps one tone at most and
+    stops at SOFT_FLOOR. Where another shadow already lies the darker of the two stays (the
+    runtime's deepest step wins)."""
     sel = (levels > 0) & (before < 6)
     if sel.any():
         lv = levels.astype(np.int16)
@@ -547,4 +554,8 @@ def lay_levels(G, before: np.ndarray, levels: np.ndarray) -> None:
         wfam = [i for i, f in enumerate(G.fams) if f in WATER_FAMS]
         wat = np.isin(G.fam, wfam)
         floor[wat] = np.minimum(before[wat], WATER_SHADE)
+        if soft:
+            sf = np.isin(G.fam, [i for i, f in enumerate(G.fams) if f in SOFT_FAMS])
+            lv = np.where(sf, np.minimum(lv, 1), lv)
+            floor[sf] = np.minimum(before[sf], SOFT_FLOOR)
         G.tone[sel] = np.minimum(G.tone[sel], np.clip(before[sel] - lv[sel], floor[sel], 5))

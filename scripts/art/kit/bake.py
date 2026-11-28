@@ -695,7 +695,8 @@ def bake(plan: dict, lib: dict | None = None):
                             shadow_dx=SN.P(1), shadow_dy=SN.P(0.5))
     # shadows and the lawn's detail (screen.build's order)
     casts, things, trees, objects = [], [], [], []
-    vol = np.zeros((h, w), np.uint8)        # the houses' volume and the trees' crown shadows, their steps 1/2/3
+    vol = np.zeros((h, w), np.uint8)        # the houses' volume shadows, their steps 1/2/3
+    crowns = np.zeros((h, w), np.uint8)     # the trees' crown shadows, their steps 1/2/3
     for pc in pieces:
         e = idx.get(pc['piece'])
         if not e or ((lib.get(pc['piece'], {}).get('rendering') or {}).get('paint')):
@@ -715,7 +716,7 @@ def bake(plan: dict, lib: dict | None = None):
             # the runtime lays it (kit compose.shadows, terrain_ground.gd; Matt, 28 Nov: "Yes, switch
             # it"), so a baked tree's shadow and the same tree's live one agree
             ex, kind = _tree_ex(pc['piece'], img)
-            crown_cast(vol, e, pc.get('variant'), at, w, h)
+            crown_cast(crowns, e, pc.get('variant'), at, w, h)
             trees.append((fx, fy, ex['w'], kind))
         elif sh:
             casts.append(CO.shadow_mask(a, anc, D, w, h, at, *CO.SHADOW))
@@ -741,7 +742,7 @@ def bake(plan: dict, lib: dict | None = None):
             limg = CO.fallen_leaf(D, lrng)
             low.append((at[1] / D - 30, limg, (limg.width / 2, limg.height), at, False))
     low += SN.lawn_dressing_hd(cv, pl, h, w)
-    shade = vol > 0
+    shade = (vol > 0) | (crowns > 0)
     for m in casts:
         shade |= m
     SN.ground_detail_hd(cv, pl, trees, h, w, shade, soft=True)
@@ -757,6 +758,8 @@ def bake(plan: dict, lib: dict | None = None):
     CO.cast_shadows(G, casts, [], things + [(l[0], l[1], l[2], l[3]) for l in low if l[4]], D)
     # a house's and a tree's shadow keep their authored bands (town.py, kit compose.shadows, terrain_ground.gd)
     VOL.lay_levels(G, before, vol)
+    # a crown's shade on water, earth and path steps one tone (volume.SOFT_FAMS; the detail audit of #548)
+    VOL.lay_levels(G, before, crowns, soft=True)
     ground = G.rgba()
     for (_y, im, an, at_, _c) in sorted(low, key=lambda t: t[0]):
         CO.paste(ground, im, an, at_)

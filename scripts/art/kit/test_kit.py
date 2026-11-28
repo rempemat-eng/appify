@@ -1673,35 +1673,77 @@ class CrownMaskConsumers(unittest.TestCase):
 
     def test_the_bake_and_the_bar_lay_the_crown_mask_the_runtime_lays(self):
         # SUN2 (Matt, 28 Nov: "Yes, switch it"): the bake lays a tree's crown mask with its steps,
-        # exactly the runtime's (kit compose.shadows), and the detail bar's shadow region is that mask
+        # exactly the runtime's (kit compose.shadows), the placed variant's own mask where it has one,
+        # and the detail bar's shadow region is that mask
         from scripts.art.kit import bake as BK, compose as CK, detail_bar as DB
         H, W = 16 * 24, 24 * 24
-        plan = self._plan(self.TREE)
-        lv = np.zeros((H, W), np.uint8)
-        pc = plan['pieces'][0]
-        BK.crown_cast(lv, self.idx[self.TREE], pc.get('variant'), pc['at'], W, H)
-        live = CK.shadows(plan['pieces'], H, W)
-        self.assertTrue((lv > 0).any())
-        self.assertTrue((lv == live).all(), int((lv != live).sum()))
-        self.assertTrue((DB.regions(plan, H, W)['shadow'] == (live > 0)).all())
+        # a tree whose placed variant carries its own mask, different from the piece's, so ignoring
+        # the variant would lay the wrong one
+        def cast(pid, vid):
+            out = np.zeros((H, W), np.uint8)
+            BK.crown_cast(out, self.idx[pid], vid, [288, 200], W, H)
+            return out
+        pid, vid = next((k, vk) for k, e in sorted(self.idx.items()) if BK.is_crown_mask(e)
+                        for vk, vv in sorted((e.get('variants') or {}).items())
+                        if ((vv or {}).get('shadow') or {}).get('png') not in (None, e['shadow']['mask']['png'])
+                        and not (cast(k, vk) == cast(k, None)).all())
+        for plan in (self._plan(self.TREE),
+                     {'legend': {'.': 'lawn'}, 'rows': ['.' * 24] * 16,
+                      'pieces': [{'id': pid, 'piece': pid, 'at': [288, 200], 'variant': vid}]}):
+            pc = plan['pieces'][0]
+            lv = np.zeros((H, W), np.uint8)
+            BK.crown_cast(lv, self.idx[pc['piece']], pc.get('variant'), pc['at'], W, H)
+            live = CK.shadows(plan['pieces'], H, W)
+            self.assertTrue((lv > 0).any())
+            self.assertTrue((lv == live).all(), (pc['piece'], int((lv != live).sum())))
+            self.assertTrue((DB.regions(plan, H, W)['shadow'] == (live > 0)).all())
+        # the piece's own mask is a different shadow: the variant was read
+        self.assertFalse((cast(pid, None) == lv).all(), (pid, vid))
 
     def test_a_shadow_on_water_darkens_within_the_water_s_ramp(self):
-        # SUN2: a crown's core over a river stops at the water's shade tone (the deep thread's, 1),
-        # never the near-black navy (0); a texel already at 0 keeps it; land still steps fully
+        # SUN2: a shadow over a river never reaches the near-black navy (tone 0); a texel already at
+        # 0 keeps it. A house's volume (lay_levels) stops water at tone 1; a crown's shade
+        # (soft=True, the detail audit of #548) steps water, earth and path one tone at most, down to
+        # tone 1, while grass keeps the full steps
         from scripts.art.native import compose as CO, volume as VO
         from scripts.art.native.palette import FI
-        codes = np.array([[FI['water'] * 8 + t for t in (1, 2, 3, 4, 5, 0)],
-                          [FI['water_warm'] * 8 + t for t in (1, 2, 3, 4, 5, 0)],
-                          [FI['grass'] * 8 + t for t in (1, 2, 3, 4, 5, 0)]])
-        G = CO.ground_from_codes(codes, 3)
+        fams = ('water', 'water_warm', 'water_cool', 'earth', 'path', 'grass')
+        codes = np.array([[FI[f] * 8 + t for t in (1, 2, 3, 4, 5, 0)] for f in fams])
+        for soft, lvl, want in ((False, 3, {'water': [1, 1, 1, 1, 2, 0], 'grass': [0, 0, 0, 1, 2, 0]}),
+                                (False, 1, {'water': [1, 1, 2, 3, 4, 0]}),
+                                (True, 2, {'water': [1, 1, 2, 3, 4, 0], 'earth': [1, 1, 2, 3, 4, 0],
+                                           'path': [1, 1, 2, 3, 4, 0], 'grass': [0, 0, 1, 2, 3, 0]}),
+                                (True, 1, {'water': [1, 1, 2, 3, 4, 0], 'grass': [0, 1, 2, 3, 4, 0]})):
+            G = CO.ground_from_codes(codes, 3)
+            before = G.tone.copy()
+            VO.lay_levels(G, before, np.full(codes.shape, lvl, np.uint8), soft=soft)
+            for f, row in want.items():
+                fl = ('water', 'water_warm', 'water_cool') if f == 'water' else (f,)
+                for g in fl:
+                    self.assertEqual(G.tone[fams.index(g)].tolist(), row, (soft, lvl, g))
+
+    def test_a_crown_s_shade_keeps_the_river_s_bands_and_streaks(self):
+        # the detail audit of #548, F1: under a crown's core the painted river keeps at least three
+        # tones and its lit streaks stay a tone above the water round them (no flat slab)
+        from scripts.art.native import compose as CO, softground as GD, volume as VO
+        from scripts.art.native.palette import FI
+        H, W = 160, 120
+        m = np.zeros((H, W), bool)
+        m[:, 30:90] = True
+        cv = GD.lawn(H, W, 977)
+        GD.water(cv, m, 402, bank_h=10, flow='auto', stones=0.0)
+        G = CO.ground_from_codes(cv, 3)
         before = G.tone.copy()
-        VO.lay_levels(G, before, np.full(codes.shape, 3, np.uint8))
-        self.assertEqual(G.tone[0].tolist(), [1, 1, 1, 1, 2, 0])
-        self.assertEqual(G.tone[1].tolist(), [1, 1, 1, 1, 2, 0])
-        self.assertEqual(G.tone[2].tolist(), [0, 0, 0, 1, 2, 0])
-        G = CO.ground_from_codes(codes, 3)
-        VO.lay_levels(G, before, np.full(codes.shape, 1, np.uint8))
-        self.assertEqual(G.tone[0].tolist(), [1, 1, 2, 3, 4, 0])
+        lv = np.zeros((H, W), np.uint8)
+        lv[40:120, :] = 2
+        VO.lay_levels(G, before, lv, soft=True)
+        wat = np.isin(G.fam, [FI[f] for f in VO.WATER_FAMS]) & (lv == 2) & (before < 6)
+        self.assertGreater(int(wat.sum()), 1000)
+        self.assertGreaterEqual(len(np.unique(G.tone[wat])), 3, np.unique(G.tone[wat]))
+        lit = wat & (before >= 4)
+        self.assertGreater(int(lit.sum()), 0)
+        self.assertTrue((G.tone[lit] == before[lit] - 1).all())
+        self.assertTrue((G.tone[wat & (before > 0)] > 0).all())
 
 
 class FootprintShadows(unittest.TestCase):
