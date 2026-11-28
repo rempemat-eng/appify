@@ -524,13 +524,27 @@ def bake_cast(levels: np.ndarray, entry: dict, at, W: int, H: int) -> bool:
     return True
 
 
+# On water a cast shadow darkens within the water's own ramp: never below the tone the water
+# painter itself shades with (softground.water: the deep thread and the bank's shade band, tone 1),
+# so a crown's core over a river is the water's own deep tone, not the near-black navy (tone 0) that
+# only the three rows right under a north bank carry (SUN2, the woodland review of #545).
+WATER_FAMS = ('water', 'water_warm', 'water_cool')
+WATER_SHADE = 1
+
+
 def lay_levels(G, before: np.ndarray, levels: np.ndarray) -> None:
-    """Lay the houses' volume shadows on a bake's ground canvas with their authored levels: each
-    texel steps `levels` tones down its own ramp from the ground it had before any shadow
-    (`before`, G.tone then), as the zone painter (town.py, one step per band) and the runtime
-    (kit compose.shadows, terrain_ground.gd) lay them, never collapsed to a rim and a core. Where
-    another shadow already lies the darker of the two stays (the runtime's deepest step wins)."""
+    """Lay the houses' volume and the trees' crown shadows on a bake's ground canvas with their
+    authored levels: each texel steps `levels` tones down its own ramp from the ground it had
+    before any shadow (`before`, G.tone then), as the zone painter (town.py, one step per band) and
+    the runtime (kit compose.shadows, terrain_ground.gd) lay them, never collapsed to a rim and a
+    core. On water the step stops at the water's shade tone (WATER_SHADE; a texel already darker
+    keeps its own). Where another shadow already lies the darker of the two stays (the runtime's
+    deepest step wins)."""
     sel = (levels > 0) & (before < 6)
     if sel.any():
         lv = levels.astype(np.int16)
-        G.tone[sel] = np.minimum(G.tone[sel], np.clip(before[sel] - lv[sel], 0, 5))
+        floor = np.zeros(before.shape, np.int16)
+        wfam = [i for i, f in enumerate(G.fams) if f in WATER_FAMS]
+        wat = np.isin(G.fam, wfam)
+        floor[wat] = np.minimum(before[wat], WATER_SHADE)
+        G.tone[sel] = np.minimum(G.tone[sel], np.clip(before[sel] - lv[sel], floor[sel], 5))

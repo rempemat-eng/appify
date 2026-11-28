@@ -7,8 +7,11 @@ regions from the kit plan's cells is measured on both:
 
   water     the water cells and one cell of bank round them
   path      the route cells and one cell of verge
-  shadow    the tree pieces' crown shadows (screen.tree_shadow_hd at their feet)
-  lawn      the open lawn (lawn cells a cell from anything else, out of the shadows): held to
+  shadow    the tree pieces' crown shadows: each tree's crown mask (props.crown_shadow) laid at its
+            foot as the bake and the runtime lay it (bake.crown_cast; SUN2, Matt, 28 Nov: the region
+            follows the crown masks, the same 0.02 flat margin)
+  lawn      the open lawn (lawn cells a cell from anything else, out of the old ellipse shadows,
+            screen.tree_shadow_hd at the trees' feet, as before SUN2): held to
             the painted grain both ways, edges within 8 % and tones at most 10 % over
   tiers     the face bands under raised ground (kit only: the painted woodland has none; it is
             measured against the plateau swatch that Matt liked, softgrid_swatches sw_plateau)
@@ -153,13 +156,18 @@ def regions(plan: dict, H: int, W: int) -> dict:
     tx = lambda c: np.kron(ndi.binary_dilation(c, iterations=1), np.ones((CELL, CELL), bool))[:H, :W]  # noqa: E731
     out = {'water': tx(wc), 'path': tx(pc) & ~tx(wc)}
     sh = np.zeros((H, W), bool)
+    crown = np.zeros((H, W), np.uint8)
     for p in plan.get('pieces', []):
         e = idx.get(p['piece']) or {}
         if BK.is_crown_mask(e):
             img, _anc = BK._sprite(e, p.get('variant'))
             ex, _k = BK._tree_ex(p['piece'], img)
+            # the lawn region still leaves out the old ellipses (unchanged by SUN2)
             sh |= SN.tree_shadow_hd(p['at'][0] / 3.0, p['at'][1] / 3.0, ex, W, H)
-    out['shadow'] = sh & ~out['water'] & ~out['path']
+            # the shadow region: the crown mask the bake lays (Matt, 28 Nov: moved onto the crown
+            # masks with the same 0.02 margin; the ellipses held 5,638 texels of lit lawn after SUN2)
+            BK.crown_cast(crown, e, p.get('variant'), p['at'], W, H)
+    out['shadow'] = (crown > 0) & ~out['water'] & ~out['path']
     lc = np.isin(mat, ['lawn'])
     out['lawn'] = np.kron(lc & ~ndi.binary_dilation(~lc, iterations=1), np.ones((CELL, CELL), bool))[:H, :W] & ~sh
     falls = np.zeros((H, W), bool)

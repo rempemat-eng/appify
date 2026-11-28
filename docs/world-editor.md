@@ -346,7 +346,7 @@ Matt, 27 Oct 17:00, on the woodland before and after: "i prefer the water, paths
     - side faces at the ends;
     - the cast shadow on the ground below.
   - **Scree:** `screen.scree`.
-  - **Trees:** the crown's shadow with sun flecks (`screen.tree_shadow_hd`).
+  - **Trees:** the tree's crown mask (`props.crown_shadow`), laid with its steps as the runtime lays it, so a baked tree's shadow and the same tree's live one agree (SUN2; Matt, 28 Nov: "Yes, switch it"). It replaced `screen.tree_shadow_hd`'s ellipses with sun flecks. On water a shadow darkens within the water's own ramp and stops at its shade tone (`volume.WATER_SHADE`, the deep thread's tone 1), never the navy under a north bank.
   - **Everything else:** the shadow of its own sprite.
   - **Afterwards:** the woodland's ground detail and lawn dressing.
 
@@ -415,7 +415,7 @@ The pick never repeats the variant of the cell to the west or north. The plain s
 
 - **water:** the water cells and a cell of bank;
 - **path:** the routes and a cell of verge;
-- **shadow:** the trees' crown shadows;
+- **shadow:** the trees' crown shadows, laid from their crown masks as the bake lays them (`bake.crown_cast`). Until SUN2 the region was `screen.tree_shadow_hd`'s ellipses; Matt approved moving it onto the crown masks with the same 0.02 flat margin (28 Nov). The lawn region still leaves out the old ellipses;
 - **lawn:** the open lawn, held to the painted grain in both directions, so neither busier nor calmer;
 - **tiers:** the faces in `kitlab_tiers` against the plateau swatch Matt liked.
 

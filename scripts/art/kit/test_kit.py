@@ -1671,6 +1671,38 @@ class CrownMaskConsumers(unittest.TestCase):
         self.assertTrue(tree.any())
         self.assertTrue((DB.regions(self._plan(self.OTHER, self.TREE), H, W)['shadow'] == tree).all())
 
+    def test_the_bake_and_the_bar_lay_the_crown_mask_the_runtime_lays(self):
+        # SUN2 (Matt, 28 Nov: "Yes, switch it"): the bake lays a tree's crown mask with its steps,
+        # exactly the runtime's (kit compose.shadows), and the detail bar's shadow region is that mask
+        from scripts.art.kit import bake as BK, compose as CK, detail_bar as DB
+        H, W = 16 * 24, 24 * 24
+        plan = self._plan(self.TREE)
+        lv = np.zeros((H, W), np.uint8)
+        pc = plan['pieces'][0]
+        BK.crown_cast(lv, self.idx[self.TREE], pc.get('variant'), pc['at'], W, H)
+        live = CK.shadows(plan['pieces'], H, W)
+        self.assertTrue((lv > 0).any())
+        self.assertTrue((lv == live).all(), int((lv != live).sum()))
+        self.assertTrue((DB.regions(plan, H, W)['shadow'] == (live > 0)).all())
+
+    def test_a_shadow_on_water_darkens_within_the_water_s_ramp(self):
+        # SUN2: a crown's core over a river stops at the water's shade tone (the deep thread's, 1),
+        # never the near-black navy (0); a texel already at 0 keeps it; land still steps fully
+        from scripts.art.native import compose as CO, volume as VO
+        from scripts.art.native.palette import FI
+        codes = np.array([[FI['water'] * 8 + t for t in (1, 2, 3, 4, 5, 0)],
+                          [FI['water_warm'] * 8 + t for t in (1, 2, 3, 4, 5, 0)],
+                          [FI['grass'] * 8 + t for t in (1, 2, 3, 4, 5, 0)]])
+        G = CO.ground_from_codes(codes, 3)
+        before = G.tone.copy()
+        VO.lay_levels(G, before, np.full(codes.shape, 3, np.uint8))
+        self.assertEqual(G.tone[0].tolist(), [1, 1, 1, 1, 2, 0])
+        self.assertEqual(G.tone[1].tolist(), [1, 1, 1, 1, 2, 0])
+        self.assertEqual(G.tone[2].tolist(), [0, 0, 0, 1, 2, 0])
+        G = CO.ground_from_codes(codes, 3)
+        VO.lay_levels(G, before, np.full(codes.shape, 1, np.uint8))
+        self.assertEqual(G.tone[0].tolist(), [1, 1, 2, 3, 4, 0])
+
 
 class FootprintShadows(unittest.TestCase):
     """The footprint shadow rule (Frostline audit Z4, 12 Nov; the audit of #479, round 2;
