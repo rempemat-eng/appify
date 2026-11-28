@@ -1,7 +1,7 @@
 {
  "id": "crossroads/ground",
  "file": "game/zones/crossroads/art/ground.png",
- "sha256": "692c2b617ec5e0ea8195bbdac5c22b1aed039db5ee12199f18b4bc675ce16dba",
+ "sha256": "e7897583207e9466ce41c57894453e8b5e8c5c02e2510ce109cfdd51dbf5cdb9",
  "kind": "ground",
  "biome": "valley",
  "H": 74.0,

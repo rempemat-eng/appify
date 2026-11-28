@@ -86,8 +86,9 @@ INPUTS = ('village.py', 'houses.py', 'volume.py', 'town.py', 'palette.py', 'rast
 # '<zone>/<name>'): the woodland's trees and shrubs that passed the 9 Nov detail audit (round 9 of
 # docs/reviews/2026-11-09-woodland-assets.md, PR #446). The picture is copied byte for byte, so its
 # copy is the approved picture (same sha256); its foot is the middle of its bottom edge, where the
-# woodland's generator puts it (screen.foot_at_bottom_centre). A tree's shade is the woodland's
-# (screen.tree_shadow_hd, as wide as its master), a shrub's the woodland's (screen.shrub_cast).
+# woodland's generator puts it (screen.foot_at_bottom_centre). A tree's shade is thrown by the one sun
+# from its own picture as the kit's trees' are (kit/props.crown_levels; SUN2), a shrub's the woodland's
+# (screen.shrub_cast).
 APPROVED = {'woodland/oak': 'zones_props_oak.png', 'woodland/beech': 'zones_props_beech.png',
             'woodland/birch': 'zones_props_birch.png', 'woodland/hollow_tree': 'zones_props_hollow_tree.png',
             'woodland/bush': None, 'woodland/bush_b': None, 'woodland/bush_c': None}
@@ -103,6 +104,9 @@ def input_hash(plan_path: str, density: float) -> str:
     h = hashlib.sha256(('density %g\n' % density).encode())
     files = [os.path.join(HERE, f) for f in INPUTS] + [plan_path, os.path.join(ROOT, 'art', 'house-palette.json'),
                                                        os.path.join(ROOT, 'scripts', 'art', 'house_palette.py')]
+    # the one sun and the kit's tree shade the oaks are thrown by (SUN2 round 2)
+    files += [os.path.join(ROOT, 'game', 'data', 'sun.json'), os.path.join(ROOT, 'scripts', 'art', 'sun.py'),
+              os.path.join(ROOT, 'scripts', 'art', 'kit', 'props.py')]
     plan = json.load(open(plan_path))
     files.append(os.path.join(ROOT, 'scripts', 'art', 'biomes', plan.get('art', {}).get('biome', 'meadow') + '.json'))
     files += [approved_path(r) for r in sorted({d['sprite'] for d in plan.get('art', {}).get('dressing', []) if d.get('sprite')})]
@@ -330,6 +334,23 @@ def prop_shadow(solids, foot, d, W, H, kx, ky):
             continue
         m[y0:y1, x0_:x1_] |= VO._inside(poly, X[y0:y1, x0_:x1_], Y[y0:y1, x0_:x1_])
     return m
+
+
+def shade_by_colour(cv, pre, mask):
+    """(SUN2 round 2, detail audit of #547 F2) a shadow's stepped edge shades by the colour a texel
+    shows: where the steps left a texel of `mask` unlike all four neighbours although, before the
+    shadow, it was like one of them (a sett's edge cut by the wedge's diagonal, a joint's end), it
+    takes the shade that like neighbour took, so no lone speck is left on the stones."""
+    H, W = cv.shape
+    inner = np.zeros((H, W), bool)
+    inner[1:-1, 1:-1] = True
+    nbrs = [(np.roll(cv, s_, a_), np.roll(pre, s_, a_)) for s_, a_ in ((1, 0), (-1, 0), (1, 1), (-1, 1))]
+    lone = inner & mask & np.logical_and.reduce([cv != c_ for c_, _p in nbrs])
+    done = np.zeros((H, W), bool)
+    for c_, p_ in nbrs:
+        sel = lone & ~done & (pre == p_)
+        cv[sel] = c_[sel]
+        done |= sel
 
 
 def setts_puddle(cv, cx, cy, rx, ry, seed=0):
@@ -1028,9 +1049,19 @@ def build(plan: dict, out_dir: str, preview: str | None = None) -> dict:
             # then two, its core three (the third step is laid by the loop below)
             lv = VO.cast_at(*o['cast'], o['foot'], W, H)
             return lv > 0, lv > 1, CO.foot_shadow(pics[o['png']], o['anchor'], W, H, o['foot'], D)
+        if hd and o['kind'] == 'oak' and not o.get('oak_legacy'):
+            # (SUN2 round 2; detail and logic audits of #547, F1 and 1) an oak's shade thrown by the one
+            # sun from its own picture, as the kit's trees are (kit/props.crown_levels): a contact pad
+            # under the trunk's base, the trunk's run along the ray, the crown's silhouette projected,
+            # nothing west of the trunk; its length grows with the tree's height. The rim one step
+            # down, the rest two; the pad is its contact
+            from scripts.art.kit.props import crown_levels
+            lv_, ox_, oy_ = crown_levels(np.asarray(pics[o['png']].convert('RGBA')), o['anchor'])
+            lv = VO.cast_at(lv_, ox_, oy_, o['foot'], W, H)
+            return lv > 0, lv > 1, np.zeros((H, W), bool)
         if hd and o['kind'] == 'oak':
-            # density 3: a crown's shade lies under the crown as the woodland's does (scalloped, sun
-            # flecks), from the trunk's foot east, not the sprite's long silhouette thrown on the lawn
+            # the shade the lawn was laid with (`oak_legacy`, the lawn's first drawing only): under the
+            # crown as the woodland's (scalloped, sun flecks), from the trunk's foot east
             from scripts.art.native import screen as SN
             m = SN.tree_shadow_hd(o['foot'][0] / D, o['foot'][1] / D, o.get('tree_ex', tree_ex['oak']), W, H)
         elif hd and o['kind'] == 'waystone':
@@ -1125,6 +1156,10 @@ def build(plan: dict, out_dir: str, preview: str | None = None) -> dict:
                 pics[key] = img_
                 o = {k_: v_ for k_, v_ in o.items() if k_ not in ('tree_ex', 'shrub')}
                 o.update(png=key, alpha=al_, anchor=anc_, swap=True, foot=o.get('legacy_foot') or o['foot'])
+            if o['kind'] == 'oak':
+                # the lawn as it stands was laid with the oaks' old pool shade; their shade by the sun
+                # is the second drawing's, kept round them (`swap`, as for a redrawn house)
+                o = dict(o, oak_legacy=True)
             objs_old.append(o)
         shade_old, foots_old, near_old = lawn_inputs(objs_old)
         shade, foots, near_new = lawn_inputs([dict(o, swap=True) if o.get('legacy') is not None else o for o in objects])
@@ -1137,22 +1172,31 @@ def build(plan: dict, out_dir: str, preview: str | None = None) -> dict:
         # in shade the trodden earth shows its clods closer (the shade keeps them, two tones down)
         SE.soil_marks(cv, pathm & ndi.binary_erosion(shade_old, iterations=2), rng, drawn, spacing=0.7, p=0.9)
         drawn_new = lawn_detail_hd(cv_new, pathm | pave, shade, foots, rng_new, noise, soft=True)
-        SE.soil_marks(cv_new, pathm & ndi.binary_erosion(shade, iterations=2), rng_new, drawn_new, spacing=0.7, p=0.9)
+        # (SUN2 round 2, detail audit of #547 F2) the clods only on earth that shows: the roads run on
+        # under the square's setts, and clods drawn there stepped sett texels into lone dark specks
+        # where a new shadow crosses the seam (the first drawing keeps its marks as they lie)
+        SE.soil_marks(cv_new, pathm & ~pave & ndi.binary_erosion(shade, iterations=2), rng_new, drawn_new, spacing=0.7, p=0.9)
         local = ndi.binary_dilation(near_old | near_new, iterations=q(2))
         cv[local] = cv_new[local]
         drawn = np.where(local, drawn_new, drawn)
     else:
         drawn = np.zeros((H, W), bool)
+    pre_shade, sun_m = cv.copy(), np.zeros((H, W), bool)
     for o in objects:
         if not o.get('static') or o.get('png') is None or o['kind'] in NOSHADE:
             continue
         m, core, contact = shade_masks(o)
+        if hd and (o.get('cast') is not None or o['kind'] == 'oak'):
+            sun_m |= m | contact
         cv[m] = step(cv[m], -1)
         cv[core] = step(cv[core], -1)
         cv[contact] = step(cv[contact], -1)
         if o.get('cast') is not None:
             deep = VO.cast_at(*o['cast'], o['foot'], W, H) > 2
             cv[deep] = step(cv[deep], -1)
+    if hd:
+        # the houses' and oaks' shadows by the one sun, where they overlap the props' too
+        shade_by_colour(cv, pre_shade, sun_m)
     lone_fix(cv, keep=(cv % 8 >= 6) | drawn | keep_marks)        # (the blade marks are diagonal: they stay)
     # the brief repairs after a lost raid night (game/data/raids/<raid>.json `repairs` with a `picture`):
     # drawn here so they sit on this ground and on its buildings, after the lawn and the static shadows

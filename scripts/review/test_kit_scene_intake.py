@@ -96,8 +96,11 @@ class RealSource(unittest.TestCase):
             # fallen_bell_shadow; every changed pixel lies within those pictures (was 1b38e86c...)
             # SUN2 (Matt, 28 Nov: "Redraw and re-review") regenerates the ground only, its house shadows
             # by the one sun: 40,264 composite pixels, all at x 343..1697, y 60..1275, round the seven
-            # houses; every sprite keeps its bytes (was 68cbf3c7...)
-            'crossroads': '276cbc2036f108f506452b31a6cc2320fc249e21817668f2f6d784b5242010c9',
+            # houses; every sprite keeps its bytes (was 68cbf3c7...). Round 2 throws the ten oaks by the
+            # sun too (kit/props.crown_levels) and shades the casts' edges by colour: 60,097 more pixels
+            # change against round 1 (x 12..1919, y 86..1679), 99,947 against main (x 12..1919,
+            # y 60..1679), the ground only (was 276cbc20...)
+            'crossroads': '0aad639f3fa6919396b6de1304731cabbc1208f4bf9981f105d437c20081c50b',
         }
         for name, digest in expected.items():
             self.assertEqual(hashlib.sha256(SN.composite(SN.load_zone(name)).tobytes()).hexdigest(), digest)

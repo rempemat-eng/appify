@@ -62,10 +62,20 @@ def crown_shadow(png_res: str, foot, out_name: str, deep: bool = False):
         third step lies 3 texels further in, along the trunk's axis and on the pad, so the shade
         reads as shade and not as a drift (snow's tones lie 5 % apart at the top of its ramp).
     Written as an R8 mask with its offset from the foot; TerrainGround and compose.shadows lay it
-    like the ellipses."""
+    like the ellipses. The mask itself is crown_levels'."""
     from PIL import Image
-    from scipy import ndimage as ndi
     rgba = np.asarray(Image.open(os.path.join(ROOT, 'game', png_res[len('res://'):])).convert('RGBA'))
+    out, x0, y0 = crown_levels(rgba, foot, deep)
+    Image.fromarray(out, 'L').save(os.path.join(OUT, 'art', out_name))
+    return {'png': 'res://kit/props/art/' + out_name, 'offset': [int(x0), int(y0)]}
+
+
+def crown_levels(rgba: np.ndarray, foot, deep: bool = False):
+    """crown_shadow's mask from a tree picture's RGBA texels and its foot (in the picture's texels):
+    (levels, x0, y0), the steps down per texel (0 outside, 1 the rim, 2 the core, 3 the third step on
+    snow) and the mask's top-left from the foot. Also thrown by the Crossroads painter (native/town.py)
+    for its oaks, so the zone's trees and the kit's fall by the one sun alike."""
+    from scipy import ndimage as ndi
     a = rgba[..., 3] > 0
     H, W = a.shape
     fx, fy = foot
@@ -153,8 +163,7 @@ def crown_shadow(png_res: str, foot, out_name: str, deep: bool = False):
     if deep:
         out[ndi.binary_dilation(out == 3, sq) & (out == 1)] = 2     # never three tones beside one
     out[:max(0, -y0)] = 0                           # nothing north of the foot row (the trunk's rim at the foot)
-    Image.fromarray(out, 'L').save(os.path.join(OUT, 'art', out_name))
-    return {'png': 'res://kit/props/art/' + out_name, 'offset': [int(x0), int(y0)]}
+    return out, x0, y0
 
 
 # the footprint shadow rule (Frostline audit Z4, 12 Nov; round 2 after the audit of #479; house-style 6,
