@@ -1120,12 +1120,12 @@ def ground_detail_hd(cv: np.ndarray, plan: dict, trees: list, h: int, w: int, sh
     if path_shade is None:
         SE.soil_marks(cv, pathlike & ndi.binary_erosion(shade, iterations=2), rng, spacing=0.55, p=1.0)
     else:
-        # the shared stream draws as it would under the whole shade (on a copy that is thrown away),
-        # so the litter, twigs, clover and mushrooms after this land where they always did; the
-        # path's own close clods take a stream of their own
-        SE.soil_marks(cv.copy(), pathlike & ndi.binary_erosion(shade, iterations=2), rng, spacing=0.55, p=1.0)
-        SE.soil_marks(cv, pathlike & ndi.binary_erosion(path_shade, iterations=2), np.random.default_rng(2612),
-                      spacing=0.55, p=1.0)
+        # drawn as under the whole shade (so the shared stream, and the litter, twigs, clover and
+        # mushrooms drawn after this, land where they always did), but kept only under path_shade
+        full = cv.copy()
+        SE.soil_marks(full, pathlike & ndi.binary_erosion(shade, iterations=2), rng, spacing=0.55, p=1.0)
+        keep = pathlike & ndi.binary_erosion(path_shade, iterations=2)
+        cv[keep] = full[keep]
     # 3. leaf litter, twigs and clover in drifts under the broadleaf crowns
     leaf_tones = [C('clay', 4), C('brass', 4), C('earth_warm', 3), C('leaf_warm', 2), C('clay', 5)]
     for (fx, fy, cw, kind_) in trees:
