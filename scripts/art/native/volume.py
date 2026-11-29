@@ -536,9 +536,11 @@ WATER_SHADE = 1
 #     stays; the body (2) becomes a 50 % ordered checker of 1 and 2 on the parity the river's own
 #     depth fade uses (softground.water), so the thread stays the darkest band and the shaded body
 #     reads half a step down, never one flat slab;
-#   - packed earth and path (SOFT_LAND): the crown's full steps, as on grass (one sun, one shade
-#     ratio: the core about 45 % darker everywhere), but never below tone 1, so the lip's and the
-#     contact lines' tone 0 stays theirs.
+#   - packed earth and path (SOFT_LAND): every texel one tone, rim and core alike, never below
+#     tone 1. A clod's face (mostly tone 3) and its joint (tone 2) stay a tone apart, so the clods
+#     read under the shade; with two steps and the floor they met on tone 1 as one flat slab (round
+#     3, 84 to 91 % one tone), and tone 0 stays the lip's and the contact lines' (Matt, 29 Nov:
+#     "One quick fix, then merge").
 # Grass and everything else take the full steps.
 SOFT_LAND = ('earth', 'earth_warm', 'earth_cool', 'path', 'path_warm', 'path_cool')
 SOFT_FAMS = WATER_FAMS + SOFT_LAND
@@ -564,6 +566,7 @@ def lay_levels(G, before: np.ndarray, levels: np.ndarray, soft: bool = False) ->
         if soft:
             land = np.isin(G.fam, [i for i, f in enumerate(G.fams) if f in SOFT_LAND])
             floor[land] = np.minimum(before[land], SOFT_FLOOR)
+            lv = np.where(land, np.minimum(lv, 1), lv)
             yy, xx = np.indices(before.shape)
             even = (yy + xx) % 2 == 0
             # water: one tone from 3 up, the thread kept, the body a checker of 1 and 2

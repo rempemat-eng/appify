@@ -113,7 +113,8 @@ class IntakeFixture(unittest.TestCase):
             (self.game / path).mkdir(parents=True, exist_ok=True)
         for source in ('scripts/art/kit/bake.py', 'scripts/art/kit/surface.py',
                        'scripts/art/kit/structures.py', 'scripts/art/native/softground.py',
-                       'scripts/art/native/volume.py'):
+                       'scripts/art/native/volume.py', 'scripts/art/native/screen.py',
+                       'scripts/art/native/softedge.py'):
             target = self.root / source
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / source, target)
@@ -312,7 +313,8 @@ position = Vector2(36, 24)
     def test_stale_stamp_or_changed_bake_source_is_rejected(self):
         self.write('zones/example/ground_baked.json', {'zone': 'example', 'hash': 'old'})
         self.fails('stale baked-ground input hash')
-        for source in ('scripts/art/kit/surface.py', 'scripts/art/native/softground.py', 'scripts/art/native/volume.py'):
+        for source in ('scripts/art/kit/surface.py', 'scripts/art/native/softground.py', 'scripts/art/native/volume.py',
+                       'scripts/art/native/screen.py'):
             with self.subTest(source=source):
                 self.flush()
                 with (self.root / source).open('a') as f:

@@ -1704,7 +1704,7 @@ class CrownMaskConsumers(unittest.TestCase):
     def _soft_want(fam, before, lvl, y, x):
         """The tone a crown's shade (lay_levels soft=True) leaves (the audits of #548): water from 3 up
         one tone, the thread (1) and tone 0 kept, the body (2) a checker of 1 and 2 on the river's own
-        parity; earth and path the full steps, never below 1; anything else the full steps."""
+        parity; earth and path one tone, never below 1 (Matt, 29 Nov); anything else the full steps."""
         if before >= 6:
             return before
         if fam.startswith('water'):
@@ -1712,7 +1712,7 @@ class CrownMaskConsumers(unittest.TestCase):
                 return before - 1
             return 1 if before == 2 and (y + x) % 2 == 0 else before
         if fam.startswith(('earth', 'path')):
-            return max(before - lvl, min(before, 1))
+            return max(before - 1, min(before, 1))
         return max(before - lvl, 0)
 
     def test_a_shadow_on_water_darkens_within_the_water_s_ramp(self):
@@ -1839,8 +1839,49 @@ class CrownMaskConsumers(unittest.TestCase):
         self.assertGreater(int(wat.sum()), 200)
         self.assertGreater(int((path & (before == 1)).sum()) + int((wat & (before >= 3)).sum()), 0)
         self.assertTrue((before[wat] - G.tone[wat] <= 1).all())
+        self.assertTrue((before[path] - G.tone[path] <= 1).all())
         self.assertTrue((G.tone[path & (before > 0)] > 0).all())
         self.assertTrue((G.tone[wat & (before > 0)] > 0).all())
+
+    def test_under_a_crown_alone_the_path_keeps_its_lit_clods(self):
+        # the audits of #548: screen.ground_detail_hd's close clods (step 2b) follow the other casts
+        # only (path_shade): a path under nothing but a crown is the same ground, before its shade,
+        # as with no tree at all; and its core keeps the clods a tone apart (no one-tone slab)
+        from scipy import ndimage as ndi
+        from scripts.art.kit import bake as BK
+        from scripts.art.native import compose as CO
+        g0 = CO.ground_from_codes
+
+        def ground_of(plan):
+            seen = {}
+
+            def ground(*a, **k):
+                G = g0(*a, **k)
+                seen['G'], seen['before'] = G, G.tone.copy()
+                return G
+            try:
+                CO.ground_from_codes = ground
+                BK.bake(plan)
+            finally:
+                CO.ground_from_codes = g0
+            return seen['G'], seen['before']
+        rows = ['....#####.......'] * 10
+        G, before = ground_of({'legend': {'.': 'lawn', '#': 'path'}, 'rows': rows,
+                               'pieces': [{'id': 'oak', 'piece': self.TREE, 'at': [48, 120]}]})
+        _G0, before0 = ground_of({'legend': {'.': 'lawn', '#': 'path'}, 'rows': rows, 'pieces': []})
+        H, W = before.shape
+        lv = np.zeros((H, W), np.uint8)
+        BK.crown_cast(lv, self.idx[self.TREE], None, [48, 120], W, H)
+        names = np.array(G.fams, dtype=object)[G.fam]
+        far = np.ones((H, W), bool)
+        far[96:132, :] = False                            # the trunk's foot, its contact and its sprite
+        path = np.isin(names, ('path', 'path_warm', 'path_cool')) & (lv > 0) & far
+        path &= ndi.binary_erosion(path, iterations=3)
+        self.assertGreater(int(path.sum()), 300)
+        self.assertTrue((before[path] == before0[path]).all(), int((before[path] != before0[path]).sum()))
+        core = path & (lv == 2) & (before < 6)
+        share = np.bincount(G.tone[core], minlength=8) / max(1, core.sum())
+        self.assertLessEqual(share.max(), 0.7, share.round(2).tolist())
 
 
 class FootprintShadows(unittest.TestCase):

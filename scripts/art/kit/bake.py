@@ -56,7 +56,9 @@ ZONES = os.path.join(ROOT, 'game', 'kit', 'zones')
 # The shared soil body is a direct baked-material dependency: changing it must invalidate a bake,
 # just as a recipe change does. Other native painters retain their existing next-bake behaviour.
 SOURCES = ['scripts/art/kit/bake.py', 'scripts/art/kit/surface.py', 'scripts/art/kit/structures.py',
-           'scripts/art/native/softground.py', 'scripts/art/native/volume.py']
+           'scripts/art/native/softground.py', 'scripts/art/native/volume.py',
+           # the lawn's detail and the path's clods under shade (ground_detail_hd, soil_marks; the logic audit of #548)
+           'scripts/art/native/screen.py', 'scripts/art/native/softedge.py']
 
 
 def _lay(cv, dec, x, y):
