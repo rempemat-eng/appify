@@ -58,7 +58,7 @@ from .palette import step
 q, code, fill, Pic, finish, grid, paint, lam, bar = V.q, V.code, V.fill, V.Pic, V.finish, V.grid, V.paint, V.lam, V.bar
 
 PAD = 160            # texels added above the building's picture: the cupola stands over its top row
-CAST = (0.46, 0.22)  # game/data/sun.json `cast`: a texel h above the ground lands this far east and south
+from scripts.art.sun import CAST  # noqa: E402  the one sun (game/data/sun.json): a texel h above the ground lands CAST h east and south
 
 
 def _tri(X, Y, p0, p1, p2):
