@@ -524,13 +524,51 @@ def bake_cast(levels: np.ndarray, entry: dict, at, W: int, H: int) -> bool:
     return True
 
 
-def lay_levels(G, before: np.ndarray, levels: np.ndarray) -> None:
-    """Lay the houses' volume shadows on a bake's ground canvas with their authored levels: each
-    texel steps `levels` tones down its own ramp from the ground it had before any shadow
-    (`before`, G.tone then), as the zone painter (town.py, one step per band) and the runtime
-    (kit compose.shadows, terrain_ground.gd) lay them, never collapsed to a rim and a core. Where
-    another shadow already lies the darker of the two stays (the runtime's deepest step wins)."""
+# On water a cast shadow darkens within the water's own ramp: never below the tone the water
+# painter itself shades with (softground.water: the deep thread and the bank's shade band, tone 1),
+# so a crown's core over a river is the water's own deep tone, not the near-black navy (tone 0) that
+# only the three rows right under a north bank carry (SUN2, the woodland review of #545).
+WATER_FAMS = ('water', 'water_warm', 'water_cool')
+WATER_SHADE = 1
+# A crown's shade (lay_levels soft=True) keeps each material's own marks (the detail and logic audits
+# of #548):
+#   - water (WATER_FAMS): a lit band or streak (tone 3 and up) steps one tone; the deep thread (1)
+#     stays; the body (2) becomes a 50 % ordered checker of 1 and 2 on the parity the river's own
+#     depth fade uses (softground.water), so the thread stays the darkest band and the shaded body
+#     reads half a step down, never one flat slab;
+#   - packed earth and path (SOFT_LAND): every texel one tone, rim and core alike, never below
+#     tone 1. A clod's face (mostly tone 3) and its joint (tone 2) stay a tone apart, so the clods
+#     read under the shade; with two steps and the floor they met on tone 1 as one flat slab (round
+#     3, 84 to 91 % one tone), and tone 0 stays the lip's and the contact lines' (Matt, 29 Nov:
+#     "One quick fix, then merge").
+# Grass and everything else take the full steps.
+SOFT_LAND = ('earth', 'earth_warm', 'earth_cool', 'path', 'path_warm', 'path_cool')
+SOFT_FAMS = WATER_FAMS + SOFT_LAND
+SOFT_FLOOR = 1
+
+
+def lay_levels(G, before: np.ndarray, levels: np.ndarray, soft: bool = False) -> None:
+    """Lay the houses' volume and the trees' crown shadows on a bake's ground canvas with their
+    authored levels: each texel steps `levels` tones down its own ramp from the ground it had
+    before any shadow (`before`, G.tone then), as the zone painter (town.py, one step per band) and
+    the runtime (kit compose.shadows, terrain_ground.gd) lay them, never collapsed to a rim and a
+    core. On water the step stops at the water's shade tone (WATER_SHADE; a texel already darker
+    keeps its own). With `soft` (the trees' crowns) water and SOFT_LAND follow the rules above.
+    Where another shadow already lies the darker of the two stays (the runtime's deepest step
+    wins)."""
     sel = (levels > 0) & (before < 6)
     if sel.any():
         lv = levels.astype(np.int16)
-        G.tone[sel] = np.minimum(G.tone[sel], np.clip(before[sel] - lv[sel], 0, 5))
+        floor = np.zeros(before.shape, np.int16)
+        wfam = [i for i, f in enumerate(G.fams) if f in WATER_FAMS]
+        wat = np.isin(G.fam, wfam)
+        floor[wat] = np.minimum(before[wat], WATER_SHADE)
+        if soft:
+            land = np.isin(G.fam, [i for i, f in enumerate(G.fams) if f in SOFT_LAND])
+            floor[land] = np.minimum(before[land], SOFT_FLOOR)
+            lv = np.where(land, np.minimum(lv, 1), lv)
+            yy, xx = np.indices(before.shape)
+            even = (yy + xx) % 2 == 0
+            # water: one tone from 3 up, the thread kept, the body a checker of 1 and 2
+            lv = np.where(wat, np.where(before >= 3, np.minimum(lv, 1), np.where((before == 2) & even, 1, 0)), lv)
+        G.tone[sel] = np.minimum(G.tone[sel], np.clip(before[sel] - lv[sel], floor[sel], 5))

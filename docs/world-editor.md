@@ -346,7 +346,7 @@ Matt, 27 Oct 17:00, on the woodland before and after: "i prefer the water, paths
     - side faces at the ends;
     - the cast shadow on the ground below.
   - **Scree:** `screen.scree`.
-  - **Trees:** the crown's shadow with sun flecks (`screen.tree_shadow_hd`).
+  - **Trees:** the tree's crown mask (`props.crown_shadow`), laid with its steps as the runtime lays it, so a baked tree's shadow and the same tree's live one agree (SUN2; Matt, 28 Nov: "Yes, switch it"). It replaced `screen.tree_shadow_hd`'s ellipses with sun flecks. On water a shadow darkens within the water's own ramp and stops at its shade tone (`volume.WATER_SHADE`, the deep thread's tone 1), never the navy under a north bank. A crown's shade keeps each material's own marks (`volume.lay_levels(soft=True)`; the detail and logic audits of #548). On water, a lit band or streak (tone 3 and up) steps one tone, the deep thread (tone 1) stays, and the body (tone 2) becomes a 50 % checker of tones 1 and 2 on the parity of the river's own depth fade, so a shaded stretch is never one flat slab. On packed earth or path every texel steps one tone, rim and core alike, and never goes below tone 1 (which stays the lip's and the contact lines'), so a clod's face and its joint stay a tone apart and the clods read under the shade; two steps with that floor merged them into one flat slab (Matt, 29 Nov). Under a crown the path keeps its own lit clods: the close clods that `screen.ground_detail_hd` lays on a path in shade (its step 2b) follow only the other casts in the kit bake (`path_shade`: they are drawn as under the whole shade, so the random stream and the litter, twigs, clover and mushrooms drawn after them land where they did, and kept only under the other casts); every other caller is unchanged. `screen.py` and `softedge.py` are among the bake's inputs (`bake.SOURCES`). The live view does not cap water or soften earth or path yet: the shader (`terrain.gdshader` `step_code`) and `compose.shadows` still step every ground the mask's full levels, so an edited cell shows the uncapped shade (navy on water, tone 0 on a path) until the zone is baked again. Bringing the runtime into line waits for Matt.
   - **Everything else:** the shadow of its own sprite.
   - **Afterwards:** the woodland's ground detail and lawn dressing.
 
@@ -415,7 +415,7 @@ The pick never repeats the variant of the cell to the west or north. The plain s
 
 - **water:** the water cells and a cell of bank;
 - **path:** the routes and a cell of verge;
-- **shadow:** the trees' crown shadows;
+- **shadow:** the trees' crown shadows, laid from their crown masks as the bake lays them (`bake.crown_cast`). Until SUN2 the region was `screen.tree_shadow_hd`'s ellipses; Matt approved moving it onto the crown masks with the same 0.02 flat margin (28 Nov). The lawn region still leaves out the old ellipses;
 - **lawn:** the open lawn, held to the painted grain in both directions, so neither busier nor calmer;
 - **tiers:** the faces in `kitlab_tiers` against the plateau swatch Matt liked.
 
