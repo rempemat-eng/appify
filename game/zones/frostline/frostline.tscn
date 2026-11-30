@@ -166,7 +166,7 @@ metadata/kit_zone_plan = {
 "piece": "frost_col_hut",
 "variant": "still"
 }, {
-"at": [60.0, 888.0],
+"at": [48.0, 888.0],
 "facing": "s",
 "id": "woodpile",
 "piece": "frost_woodpile",
@@ -208,7 +208,7 @@ metadata/kit_zone_plan = {
 "piece": "frost_snow_pole",
 "variant": "still"
 }, {
-"at": [636.0, 144.0],
+"at": [636.0, 168.0],
 "facing": "s",
 "id": "snow_pole_2",
 "piece": "frost_snow_pole",
@@ -707,10 +707,10 @@ metadata/kit_zone_entry = {
 metadata/facing = "s"
 
 [node name="woodpile" parent="Props" unique_id=864930020 instance=ExtResource("9_uqd5p")]
-position = Vector2(60, 888)
+position = Vector2(48, 888)
 variant = "still"
 metadata/kit_zone_entry = {
-"at": [60.0, 888.0],
+"at": [48.0, 888.0],
 "facing": "s",
 "id": "woodpile",
 "piece": "frost_woodpile",
@@ -791,10 +791,10 @@ metadata/kit_zone_entry = {
 metadata/facing = "s"
 
 [node name="snow_pole_2" parent="Props" unique_id=868643444 instance=ExtResource("13_05pdw")]
-position = Vector2(636, 144)
+position = Vector2(636, 168)
 variant = "still"
 metadata/kit_zone_entry = {
-"at": [636.0, 144.0],
+"at": [636.0, 168.0],
 "facing": "s",
 "id": "snow_pole_2",
 "piece": "frost_snow_pole",
