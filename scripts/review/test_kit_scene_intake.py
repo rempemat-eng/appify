@@ -94,7 +94,13 @@ class RealSource(unittest.TestCase):
             'woodland': '4fea5f4f055a47a9730f78122a83317aff7bbc1b7e7890c0bae6a64f0b65cb50',
             # #499 (the bell tower) adds cupola_empty/cupola_hung, cupola_shadow, fallen_bell and
             # fallen_bell_shadow; every changed pixel lies within those pictures (was 1b38e86c...)
-            'crossroads': '68cbf3c7676aa18c2f35271d2319b54bb980244df18d7748a988ec1fa7131cc5',
+            # SUN2 (Matt, 28 Nov: "Redraw and re-review") regenerates the ground only, its house shadows
+            # by the one sun: 40,264 composite pixels, all at x 343..1697, y 60..1275, round the seven
+            # houses; every sprite keeps its bytes (was 68cbf3c7...). Round 2 throws the ten oaks by the
+            # sun too (kit/props.crown_levels) and shades the casts' edges by colour: 60,097 more pixels
+            # change against round 1 (x 12..1919, y 86..1679), 99,947 against main (x 12..1919,
+            # y 60..1679), the ground only (was 276cbc20...)
+            'crossroads': '0aad639f3fa6919396b6de1304731cabbc1208f4bf9981f105d437c20081c50b',
         }
         for name, digest in expected.items():
             self.assertEqual(hashlib.sha256(SN.composite(SN.load_zone(name)).tobytes()).hexdigest(), digest)
@@ -113,7 +119,8 @@ class IntakeFixture(unittest.TestCase):
             (self.game / path).mkdir(parents=True, exist_ok=True)
         for source in ('scripts/art/kit/bake.py', 'scripts/art/kit/surface.py',
                        'scripts/art/kit/structures.py', 'scripts/art/native/softground.py',
-                       'scripts/art/native/volume.py'):
+                       'scripts/art/native/volume.py', 'scripts/art/native/screen.py',
+                       'scripts/art/native/softedge.py'):
             target = self.root / source
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / source, target)
@@ -312,7 +319,8 @@ position = Vector2(36, 24)
     def test_stale_stamp_or_changed_bake_source_is_rejected(self):
         self.write('zones/example/ground_baked.json', {'zone': 'example', 'hash': 'old'})
         self.fails('stale baked-ground input hash')
-        for source in ('scripts/art/kit/surface.py', 'scripts/art/native/softground.py', 'scripts/art/native/volume.py'):
+        for source in ('scripts/art/kit/surface.py', 'scripts/art/native/softground.py', 'scripts/art/native/volume.py',
+                       'scripts/art/native/screen.py'):
             with self.subTest(source=source):
                 self.flush()
                 with (self.root / source).open('a') as f:

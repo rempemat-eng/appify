@@ -18,8 +18,9 @@ and rounded), painted by its own painter with its own parameters, the ones in it
 - scree: screen.scree.
 Pieces with a `rendering.paint` block are painted into the ground where they stand: the waterfall
 (rocks.face and rocks.fall, the woodland's cascade) and the log steps (softground.log_steps, cheeks,
-treads with their noses and the risers' shade). Trees cast screen.tree_shadow_hd (the crown's shade
-with sun flecks), everything else its sprite's own shadow (compose.shadow_mask), and the lawn takes
+treads with their noses and the risers' shade). Trees cast their crown masks (props.crown_shadow,
+laid with their steps as the runtime lays them), houses their volumes, everything else its sprite's
+own shadow (compose.shadow_mask), and the lawn takes
 screen.ground_detail_hd and lawn_dressing_hd, as the woodland does.
 
     python3 -m scripts.art.kit.bake <zone>            # writes game/zones/<zone>/ground_baked.png
@@ -55,7 +56,9 @@ ZONES = os.path.join(ROOT, 'game', 'kit', 'zones')
 # The shared soil body is a direct baked-material dependency: changing it must invalidate a bake,
 # just as a recipe change does. Other native painters retain their existing next-bake behaviour.
 SOURCES = ['scripts/art/kit/bake.py', 'scripts/art/kit/surface.py', 'scripts/art/kit/structures.py',
-           'scripts/art/native/softground.py', 'scripts/art/native/volume.py']
+           'scripts/art/native/softground.py', 'scripts/art/native/volume.py',
+           # the lawn's detail and the path's clods under shade (ground_detail_hd, soil_marks; the logic audit of #548)
+           'scripts/art/native/screen.py', 'scripts/art/native/softedge.py']
 
 
 def _lay(cv, dec, x, y):
@@ -164,6 +167,16 @@ def is_crown_mask(entry: dict) -> bool:
     roles, so a new masked prop (the mill wheel's silhouette, a house's volume) stays out until
     it is a tree."""
     return (entry or {}).get('role') == 'tree' and 'mask' in ((entry or {}).get('shadow') or {})
+
+
+def crown_cast(levels: np.ndarray, entry: dict, variant: str | None, at, W: int, H: int) -> None:
+    """A tree's crown shadow for the bake: the placed variant's own mask (else the piece's), its
+    steps (1 the rim, 2, 3 the snow core) kept per texel in levels, the deepest where shadows meet,
+    exactly as kit compose.shadows and KitPiece.shadow pick and lay it."""
+    sh = entry['shadow']
+    mk = ((entry.get('variants') or {}).get(variant or '') or {}).get('shadow') or sh['mask']
+    arr = np.asarray(Image.open(os.path.join(ROOT, 'game', mk['png'][len('res://'):])).convert('L'))
+    np.maximum(levels, VOL.cast_at(arr, mk['offset'][0], mk['offset'][1], at, W, H), out=levels)
 
 
 def crown_cells(pieces: list, idx: dict, R: int, Cc: int) -> np.ndarray:
@@ -685,6 +698,7 @@ def bake(plan: dict, lib: dict | None = None):
     # shadows and the lawn's detail (screen.build's order)
     casts, things, trees, objects = [], [], [], []
     vol = np.zeros((h, w), np.uint8)        # the houses' volume shadows, their steps 1/2/3
+    crowns = np.zeros((h, w), np.uint8)     # the trees' crown shadows, their steps 1/2/3
     for pc in pieces:
         e = idx.get(pc['piece'])
         if not e or ((lib.get(pc['piece'], {}).get('rendering') or {}).get('paint')):
@@ -700,8 +714,11 @@ def bake(plan: dict, lib: dict | None = None):
         if VOL.bake_cast(vol, e, at, w, h):
             continue
         if is_crown_mask(e):
+            # the tree's crown mask (props.crown_shadow, thrown by the one sun) laid with its steps, as
+            # the runtime lays it (kit compose.shadows, terrain_ground.gd; Matt, 28 Nov: "Yes, switch
+            # it"), so a baked tree's shadow and the same tree's live one agree
             ex, kind = _tree_ex(pc['piece'], img)
-            casts.append(SN.tree_shadow_hd(fx, fy, ex, w, h))
+            crown_cast(crowns, e, pc.get('variant'), at, w, h)
             trees.append((fx, fy, ex['w'], kind))
         elif sh:
             casts.append(CO.shadow_mask(a, anc, D, w, h, at, *CO.SHADOW))
@@ -727,10 +744,13 @@ def bake(plan: dict, lib: dict | None = None):
             limg = CO.fallen_leaf(D, lrng)
             low.append((at[1] / D - 30, limg, (limg.width / 2, limg.height), at, False))
     low += SN.lawn_dressing_hd(cv, pl, h, w)
-    shade = vol > 0
+    cast_shade = vol > 0
     for m in casts:
-        shade |= m
-    SN.ground_detail_hd(cv, pl, trees, h, w, shade, soft=True)
+        cast_shade |= m
+    shade = cast_shade | (crowns > 0)
+    # under a crown the path keeps its own lit clods (screen step 2b's close clods only under the
+    # other casts): the crown's steps darken them whole (the detail audit of #548, F2)
+    SN.ground_detail_hd(cv, pl, trees, h, w, shade, soft=True, path_shade=cast_shade)
     # in the trees' shade the turf grows long and dark (screen.ground_detail_hd's rule): tufts
     # stand closer there, so a crown's shadow is never a flat rug over the calm lawn
     srng = np.random.default_rng(613)
@@ -741,8 +761,10 @@ def bake(plan: dict, lib: dict | None = None):
     G = CO.ground_from_codes(cv, D)
     before = G.tone.copy()
     CO.cast_shadows(G, casts, [], things + [(l[0], l[1], l[2], l[3]) for l in low if l[4]], D)
-    # a house's shadow keeps its authored bands (town.py, kit compose.shadows, terrain_ground.gd)
+    # a house's and a tree's shadow keep their authored bands (town.py, kit compose.shadows, terrain_ground.gd)
     VOL.lay_levels(G, before, vol)
+    # a crown's shade keeps water's bands and earth's and path's lip tones (volume.lay_levels soft; #548)
+    VOL.lay_levels(G, before, crowns, soft=True)
     ground = G.rgba()
     for (_y, im, an, at_, _c) in sorted(low, key=lambda t: t[0]):
         CO.paste(ground, im, an, at_)
