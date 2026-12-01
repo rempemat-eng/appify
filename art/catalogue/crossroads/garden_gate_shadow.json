@@ -1,14 +1,14 @@
 {
  "id": "crossroads/garden_gate_shadow",
  "file": "game/zones/crossroads/art/garden_gate_shadow.png",
- "sha256": "33283a942681334b4bffab83783ec439b5e98716c956d8d5d831c7383ebb6d86",
+ "sha256": "1680d29894a40bb80f9b8a18b0198c0f97bda11a49c67b66bb1662238da00d55",
  "kind": "garden_gate_shadow",
  "biome": "valley",
  "H": 74.0,
  "density": 3.0,
  "size": [
-  119,
-  15
+  120,
+  16
  ],
  "status": "pass",
  "counts": {
@@ -21,8 +21,7 @@
  "reviewed": "2026-12-01",
  "reviewer": {
   "agent": "detail-auditor",
-  "verdict": "pass",
-  "date": "2026-12-01",
-  "note": "Independent detail audit r1 of PR #553 at b552abe8 (report: audit_detail_r1_553.md in the session scratchpad). Registered to the new ground (every texel darker than the ground under it), falls east and down from the posts. Redraw with the gate when the gate is redrawn (a byte change resets it)."
+  "verdict": "pending",
+  "note": "detectors only; the agent checklist has not been run on this asset"
  }
 }

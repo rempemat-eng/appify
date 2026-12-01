@@ -1,7 +1,7 @@
 {
  "id": "crossroads/beds_dug_shadow",
  "file": "game/zones/crossroads/art/beds_dug_shadow.png",
- "sha256": "e68e7d004746b49ef15c3af218bd37c22c8a966bfd2412a34d9038a3f4315915",
+ "sha256": "70fdd9ab85dc0a2179f51ad3c571cca12a7d9160326f97cf3af10144404efbad",
  "kind": "beds_dug_shadow",
  "biome": "valley",
  "H": 74.0,
@@ -21,8 +21,7 @@
  "reviewed": "2026-12-01",
  "reviewer": {
   "agent": "detail-auditor",
-  "verdict": "pass",
-  "date": "2026-12-01",
-  "note": "Independent detail audit r1 of PR #553 at b552abe8 (report: audit_detail_r1_553.md in the session scratchpad). Shadow mask identical in shape to the approved main picture; only the ground copied beneath it re-rolled. Every shadow texel is darker than the new ground under it at its kit.json placement (100%), no seam, east-and-down cast unchanged."
+  "verdict": "pending",
+  "note": "detectors only; the agent checklist has not been run on this asset"
  }
 }

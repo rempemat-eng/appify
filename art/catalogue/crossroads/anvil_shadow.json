@@ -1,7 +1,7 @@
 {
  "id": "crossroads/anvil_shadow",
  "file": "game/zones/crossroads/art/anvil_shadow.png",
- "sha256": "702b3680c8f723a69d4e0f93ffc6516d10856abc9e9e5fa1cf3544b5ab9f4445",
+ "sha256": "b3010af32016fdac30239c8dd5137b1fd297aff9a58845d8dac81113d6b04740",
  "kind": "anvil_shadow",
  "biome": "valley",
  "H": 74.0,
@@ -21,8 +21,7 @@
  "reviewed": "2026-12-01",
  "reviewer": {
   "agent": "detail-auditor",
-  "verdict": "pass",
-  "date": "2026-12-01",
-  "note": "Independent detail audit r1 of PR #553 at b552abe8 (report: audit_detail_r1_553.md in the session scratchpad). Shadow mask identical in shape to the approved main picture; only the ground copied beneath it re-rolled. Every shadow texel is darker than the new ground under it at its kit.json placement (100%), no seam, east-and-down cast unchanged."
+  "verdict": "pending",
+  "note": "detectors only; the agent checklist has not been run on this asset"
  }
 }

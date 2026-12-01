@@ -6,7 +6,7 @@
  "biomes": [
   "village"
  ],
- "version": 4,
+ "version": 5,
  "variants": [
   {
    "id": "square_puddles",
@@ -27,12 +27,12 @@
  },
  "geometry": {
   "size_px": [
-   395,
-   264
+   475,
+   224
   ],
   "size_cells": [
-   17,
-   11
+   20,
+   10
   ],
   "z_sort": "ground",
   "collision": {

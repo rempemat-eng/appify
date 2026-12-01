@@ -5,7 +5,7 @@
   1920,
   1680
  ],
- "inputs": "782013e9214772fa62725a27cf2f8b9297283348d36467df9d57e5ca5d501e66",
+ "inputs": "cf57c55a54b45d021cf1e765f21bee775e8012fa9e8efab7c59c67348cca61c1",
  "kit_drawn": [
   "anvil.png",
   "bakery.png",
@@ -47,11 +47,15 @@
   "flower_tub_60.png",
   "flower_tub_9.png",
   "forge_fire.png",
+  "garden_fence_e.png",
+  "garden_fence_n.png",
+  "garden_fence_w.png",
   "garden_gate.png",
   "grindstone_36.png",
   "handcart.png",
   "hay_19.png",
   "hay_20.png",
+  "herb_bed.png",
   "herbalist.png",
   "herbalist_damage.png",
   "hut.png",
@@ -787,15 +791,15 @@
   },
   {
    "id": "garden_gate",
-   "kind": "fence",
+   "kind": "wicket",
    "png": "garden_gate.png",
    "foot": [
     288,
-    1440
+    1296
    ],
    "offset": [
     -54,
-    -59
+    -62
    ],
    "cond": {
     "not_restored": [
@@ -804,9 +808,69 @@
    },
    "solid": [
     80,
-    476,
+    428,
     32,
     4
+   ]
+  },
+  {
+   "id": "garden_fence_n",
+   "kind": "fence",
+   "png": "garden_fence_n.png",
+   "foot": [
+    444,
+    1296
+   ],
+   "offset": [
+    -114,
+    -59
+   ],
+   "cond": null,
+   "solid": [
+    112,
+    428,
+    72,
+    4
+   ]
+  },
+  {
+   "id": "garden_fence_w",
+   "kind": "fence_side",
+   "png": "garden_fence_w.png",
+   "foot": [
+    228,
+    1392
+   ],
+   "offset": [
+    -12,
+    -143
+   ],
+   "cond": null,
+   "solid": [
+    74,
+    432,
+    4,
+    32
+   ]
+  },
+  {
+   "id": "garden_fence_e",
+   "kind": "fence_side",
+   "png": "garden_fence_e.png",
+   "foot": [
+    552,
+    1392
+   ],
+   "offset": [
+    -12,
+    -143
+   ],
+   "cond": null,
+   "solid": [
+    182,
+    432,
+    4,
+    32
    ]
   },
   {
@@ -1729,8 +1793,8 @@
    "kind": "bush",
    "png": "bush_48.png",
    "foot": [
-    1320,
-    1512
+    1152,
+    1632
    ],
    "offset": [
     -54,
@@ -1738,8 +1802,8 @@
    ],
    "cond": null,
    "solid": [
-    432,
-    499,
+    376,
+    539,
     16,
     6
    ]
@@ -1985,6 +2049,21 @@
    ]
   },
   {
+   "id": "herb_bed",
+   "kind": "beds_dug",
+   "png": "herb_bed.png",
+   "foot": [
+    444,
+    1368
+   ],
+   "offset": [
+    -69,
+    -80
+   ],
+   "cond": null,
+   "solid": null
+  },
+  {
    "id": "well_choked_shadow",
    "kind": "shadow",
    "png": "well_choked_shadow.png",
@@ -2210,7 +2289,7 @@
    "png": "garden_gate_shadow.png",
    "foot": [
     239,
-    1436
+    1292
    ],
    "offset": [
     0,
@@ -2249,8 +2328,8 @@
    "kind": "shadow",
    "png": "square_puddles.png",
    "foot": [
-    817,
-    724
+    783,
+    741
    ],
    "offset": [
     0,

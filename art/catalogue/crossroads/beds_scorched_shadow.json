@@ -1,7 +1,7 @@
 {
  "id": "crossroads/beds_scorched_shadow",
  "file": "game/zones/crossroads/art/beds_scorched_shadow.png",
- "sha256": "4075718f76ec0b8bf142e9c5e3420673383851aeaf6427d28046c4031bd9fe71",
+ "sha256": "90965e257ee366107bdc974fb0841bb425aae8e0c43fce6f8006466a2847ae76",
  "kind": "beds_scorched_shadow",
  "biome": "valley",
  "H": 74.0,
@@ -21,8 +21,7 @@
  "reviewed": "2026-12-01",
  "reviewer": {
   "agent": "detail-auditor",
-  "verdict": "pass",
-  "date": "2026-12-01",
-  "note": "Independent detail audit r1 of PR #553 at b552abe8 (report: audit_detail_r1_553.md in the session scratchpad). Shadow mask identical in shape to the approved main picture; only the ground copied beneath it re-rolled. Every shadow texel is darker than the new ground under it at its kit.json placement (100%), no seam, east-and-down cast unchanged."
+  "verdict": "pending",
+  "note": "detectors only; the agent checklist has not been run on this asset"
  }
 }

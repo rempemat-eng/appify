@@ -378,7 +378,7 @@
           480
         ]
       ],
-      "why": "the back lane: south off the halt road between the burnt workshop lot and the herbalist's, to Morel's garden steps down to the green (the loop, change 4)",
+      "why": "the back lane: south off the halt road between the burnt workshop lot and the herbalist's, through Morel's wicket and his garden to the garden steps down to the green (the loop, change 4)",
       "why_place": "two cells, 88 to 104: clear of the lot (16-80) and the herbalist's picture (108-188)"
     },
     {
@@ -388,14 +388,14 @@
       "points": [
         [
           96,
-          400
+          392
         ],
         [
           176,
-          400
+          392
         ]
       ],
-      "why": "the back lane to the herbalist's door (172, 384): its door on a street (change 6)"
+      "why": "the back lane to the herbalist's door (172, 384), its north edge on the door step: its door on a street (change 5)"
     },
     {
       "id": "green_walk",
@@ -941,10 +941,10 @@
     },
     {
       "id": "garden_gate",
-      "kind": "fence",
+      "kind": "wicket",
       "rect": [
         80,
-        476,
+        428,
         32,
         4
       ],
@@ -955,7 +955,46 @@
           "apothecary"
         ]
       },
-      "why": "Morel's garden gate at the foot of his steps, shut across the gap in the green wall: bolted on the garden side until the herbalist's is mended (restore apothecary, the mended stage), then gone, which opens the loop between the green and the halt road (change 4). No new flag, rule or reward"
+      "why": "Morel's wicket gate, where the back lane enters his garden (the plot between the herbalist's and the green wall, fenced on three sides, the wall and its garden steps the fourth): locked until the herbalist's is mended (restore apothecary, the mended stage), then gone. Shut, the only way between the square's floor and the lower green is the green stair; open, the back lane runs through the garden and down the steps (change 4). No new flag, rule or reward"
+    },
+    {
+      "id": "garden_fence_n",
+      "kind": "fence",
+      "rect": [
+        112,
+        428,
+        72,
+        4
+      ],
+      "solid": true,
+      "colour": "#6a5030",
+      "why": "Morel's garden, its north side: from the wicket east to the plot's corner below the herbalist's south-east corner (placement-logic: a kitchen garden fenced against animals, its gate on its owner's path)"
+    },
+    {
+      "id": "garden_fence_w",
+      "kind": "fence_side",
+      "rect": [
+        74,
+        432,
+        4,
+        32
+      ],
+      "solid": true,
+      "colour": "#6a5030",
+      "why": "Morel's garden, its west side, from the wicket's post to the green wall"
+    },
+    {
+      "id": "garden_fence_e",
+      "kind": "fence_side",
+      "rect": [
+        182,
+        432,
+        4,
+        32
+      ],
+      "solid": true,
+      "colour": "#6a5030",
+      "why": "Morel's garden, its east side, from the north fence's end to the green wall"
     }
   ],
   "people": [
@@ -1143,10 +1182,11 @@
       "verb": "Look",
       "at": [
         320,
-        520
+        528
       ],
       "colour": "#00000000",
-      "why": "the lower green's landmark (change 7)"
+      "why": "the lower green's landmark (change 6); 16 px round the ring's middle, clear of the training yard's mark at the ring's north rim",
+      "radius": 16
     },
     {
       "id": "shard_crater",
@@ -1165,7 +1205,7 @@
       "verb": "Look",
       "at": [
         96,
-        488
+        432
       ],
       "colour": "#00000000",
       "if": {
@@ -1173,7 +1213,8 @@
           "apothecary"
         ]
       },
-      "why": "the shut gate says why it is shut, from the green side (change 4)"
+      "why": "the shut wicket says why it is shut, from either side (its talk area 14 px round the gate, so it is the gate you stand at)",
+      "radius": 14
     }
   ],
   "restore_sites": [
@@ -2327,11 +2368,11 @@
       {
         "kind": "bush",
         "at": [
-          440,
-          504
+          384,
+          544
         ],
         "sprite": "woodland/bush_c",
-        "why": "moved off the green wall's line (change 3)"
+        "why": "clear of the beech's crown (moved from 440, 504; change 2)"
       },
       {
         "kind": "bush",
@@ -2492,6 +2533,20 @@
           12,
           6
         ]
+      },
+      {
+        "kind": "beds_dug",
+        "at": [
+          148,
+          456
+        ],
+        "size": [
+          40,
+          20
+        ],
+        "solid": false,
+        "id": "herb_bed",
+        "why": "Morel's herb bed, inside his garden (what the fence keeps the animals off; placement-logic rule 3)"
       }
     ],
     "setts": [
@@ -2517,15 +2572,15 @@
     "puddles": [
       [
         272,
-        246,
+        248,
         10,
-        4
+        5.2
       ],
       [
         404,
-        330,
-        8,
-        3
+        324,
+        10.4,
+        7.2
       ],
       [
         228,
@@ -2534,6 +2589,7 @@
         2.5
       ]
     ],
-    "why_setts": "a ring of setts round the well, and one round the shard lantern across the square's axis (x 320): cx, cy, r0, r1 in world px. The lantern's is its own (`setts_spokes` names it by its middle): larger, older flags in three wide rings, each breaking bond with the next, in the well's own stone, a little smaller (the first pass ran the joints out like spokes in a cooler stone, which read bare as a cut pie and darker than the well's: audit of 13 Nov, G1); the well's is small setts in close rings"
+    "why_setts": "a ring of setts round the well, and one round the shard lantern across the square's axis (x 320): cx, cy, r0, r1 in world px. The lantern's is its own (`setts_spokes` names it by its middle): larger, older flags in three wide rings, each breaking bond with the next, in the well's own stone, a little smaller (the first pass ran the joints out like spokes in a cooler stone, which read bare as a cut pie and darker than the well's: audit of 13 Nov, G1); the well's is small setts in close rings",
+    "why_puddles": "the two storm puddles (x, y, rx, ry in world px) re-fitted on 1 Dec to the square's re-laid setts (the green wall and ring changed the ground's random stream): each over two to three sett courses, at least main's size (round 1 audit of #553, D2)"
   }
 }

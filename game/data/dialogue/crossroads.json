@@ -289,7 +289,7 @@
   "garden_gate": {
     "name": "Garden gate",
     "entries": [
-      { "lines": ["Morel's garden gate, bolted on the far side. His steps climb past it to the back lane and the herbalist's door."] }
+      { "lines": ["Morel's garden gate, locked. He keeps the key on him while his roof is open to the rain, and his herbs behind it."] }
     ]
   }
 }

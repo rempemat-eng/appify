@@ -1,14 +1,14 @@
 {
  "id": "crossroads/square_puddles",
  "file": "game/zones/crossroads/art/square_puddles.png",
- "sha256": "e20b124be87e0ab326013bd9665af1a3a214207c5774046cb936f0a33fd98e63",
+ "sha256": "69eda111ab5f8d68ab5babb8f89b59436eba80745159958e084277c3359cfa04",
  "kind": "square_puddles",
  "biome": "valley",
  "H": 74.0,
  "density": 3.0,
  "size": [
-  395,
-  264
+  475,
+  224
  ],
  "status": "pass",
  "counts": {
@@ -21,12 +21,7 @@
  "reviewed": "2026-12-01",
  "reviewer": {
   "agent": "detail-auditor",
-  "verdict": "fail",
-  "date": "2026-12-01",
-  "note": "Independent detail audit r1 of PR #553 at b552abe8 (report: audit_detail_r1_553.md in the session scratchpad). Regression from the approved main picture: both puddles shrank from about 1100 and 1250 px to 575 and 486 px and became one-course pills (52x14, 42x14) with a ruler-straight 25 px highlight line; at 1x they read as two blue dashes (calibration: the flat blue channel line), where main's followed the sett joints over two courses. Fix: each puddle at least main's size (about 60x30 art px, two to three courses), edges following the sett joints raggedly, a dark band under the far rim, a short 3 to 5 px glint instead of a line, and no stray 1 px rim strips (puddle 1, x4-48, y12).",
-  "fix_list": [
-   "XR553-D2 (fault): puddles shrank to one-course pills with a 25 px straight highlight; draw each at least about 60x30 art px over two to three courses, edges along the sett joints, dark band under the far rim, a 3 to 5 px glint, no stray 1 px rim strips.",
-   "XR7-P1 (polish): stamp-like: every south and east edge texel is lit and every north one dark, round one flat body (puddle 2: 663 texels of #6e7890). Break the lit lip where a sett face is flush (about one in three), let one or two drowned joints show faintly in the shallow margin, and vary the streak between the puddles."
-  ]
+  "verdict": "pending",
+  "note": "detectors only; the agent checklist has not been run on this asset"
  }
 }

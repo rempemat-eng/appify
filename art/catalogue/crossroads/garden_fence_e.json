@@ -1,0 +1,81 @@
+{
+ "id": "crossroads/garden_fence_e",
+ "file": "game/zones/crossroads/art/garden_fence_e.png",
+ "sha256": "d3ba81bc7f6d471ec99f2c75e8c061639478867ccbc08f028a74c3918dc1bf72",
+ "kind": "garden_fence_e",
+ "biome": "valley",
+ "H": 74.0,
+ "density": 3.0,
+ "size": [
+  24,
+  147
+ ],
+ "status": "fail",
+ "counts": {
+  "blocker": 0,
+  "fault": 3,
+  "polish": 0
+ },
+ "detail_bar": {
+  "ours": {
+   "patches": 5,
+   "tones": 13.2,
+   "shapes": 19.8
+  },
+  "band": {
+   "tones": 27.0,
+   "shapes": 50.36,
+   "boxes": 10,
+   "patches": 83
+  },
+  "ratio": 0.393,
+  "tones_ratio": 0.489,
+  "shapes_ratio": 0.393,
+  "passed": false,
+  "group": "prop"
+ },
+ "findings": [
+  {
+   "detector": "logic.scale",
+   "severity": "fault",
+   "box": [
+    7,
+    1,
+    18,
+    144
+   ],
+   "message": "crossroads/garden_fence_e: tall 143 art px (1.93 A) is too big for a fence: the size table gives 41 to 67 (0.55 to 0.91 A); Eastward at the same character height: farm gate 40 E, palisade 40 to 45 E (0.75 to 0.83 A) in 17, 12 and 38",
+   "fix": "redraw it 41 to 67 art px tall (target about 54), checked beside Bramble (74 art px) in the asset sheet"
+  },
+  {
+   "detector": "detail.volume",
+   "severity": "fault",
+   "box": [
+    8,
+    2,
+    17,
+    142
+   ],
+   "message": "crossroads/garden_fence_e: the wood reads 2D: 2 light planes, luminance spread 25",
+   "fix": "give it volume: a lit top plane, a mid front and a dark side (or a cylinder: a highlight band left of centre and a core shadow right), occlusion where parts meet, and thickness on thin parts"
+  },
+  {
+   "detector": "detail.bar",
+   "severity": "fault",
+   "box": [
+    7,
+    1,
+    18,
+    144
+   ],
+   "message": "crossroads/garden_fence_e: detail bar 0.39 of Eastward's prop band (13.2 tones, 19.8 shapes a patch against 27.0, 50.36)",
+   "fix": "add drawn structure in clusters of two or more pixels: parts, joints, wear, texture of the material, small story details (art-style.md, Eastward's level of detail is required)"
+  }
+ ],
+ "reviewed": "2026-12-01",
+ "reviewer": {
+  "agent": "detail-auditor",
+  "verdict": "pending",
+  "note": "detectors only; the agent checklist has not been run on this asset"
+ }
+}
