@@ -200,6 +200,11 @@ func test_the_lantern_clears_the_well_without_a_restore_payment() -> void:
 	_finish_slice()
 	SaveGame.data.quests["a1_bread_for_the_bothy"] = {"state": "done", "step": 3}
 	SaveGame.data.glint = 0
+	# Moss's words follow the cut restore (Matt, 22 Nov): the lantern cleared it, no mark to pay at.
+	var offer := "\n".join(Dialogue.lines_for("moss"))
+	assert_str(offer).contains("The lantern's light got down into it")
+	assert_str(offer).not_contains("mark")
+	assert_bool(Dialogue.speakers.has("restore_well")).is_false()
 	Quests.notify("talk:moss")
 	# The shard was brought home before Moss asked: the existing flag settles the step.
 	assert_str(_step("a1_the_choked_well")).is_equal("moss")
@@ -211,6 +216,20 @@ func test_the_lantern_clears_the_well_without_a_restore_payment() -> void:
 	assert_bool(SaveGame.has_flag("well_clear")).is_true()
 	# Keep the authored quest reward; clearing the water itself charges nothing.
 	assert_int(int(SaveGame.data.glint)).is_equal(15)
+
+## Once the ring is open and nothing is active, the tracker points at Moss's well before it says the
+## story waits on the sealed ice caves (the act 1 playthrough, 1 Dec: the well had no lead at all).
+func test_the_well_has_a_lead_before_the_sealed_ice_caves() -> void:
+	Zones.table.erase("ice_caves")
+	_finish_slice()
+	for q: String in ["a1_bread_for_the_bothy", "a1_the_ring_is_shut"]:
+		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
+	assert_str(Quests.tracked_id()).is_equal("")
+	assert_str(Quests.lead().get("text", "")).contains("Moss has news of the well")
+	Quests.notify("talk:moss")
+	Quests.notify("talk:moss")
+	assert_str(Quests.state("a1_the_choked_well")).is_equal("done")
+	assert_str(Quests.lead().get("text", "")).contains("ice caves under the glacier's snout are sealed")
 
 func test_training_yard_uses_its_authored_price_after_the_warden_asks() -> void:
 	SaveGame.data.glint = 40

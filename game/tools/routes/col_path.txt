@@ -9,7 +9,9 @@
 # her quest starts). Before that the woodland's north door stays shut and its shard crows sleep. Then the
 # crows on the upper lawn by the stair (Matt, 22 Nov), the door, the Frostline as a real zone (its quest on
 # the HUD, autosaved there, the "unfinished art" tag), the warden and her loaf, the ibex on the High Fells,
-# the report, and back down to the woodland.
+# the report, and back down to the woodland. Last, home to Crossroads for The choked well: the lantern has
+# cleared it, with no restore and no Glint paid (Matt, 22 Nov: "Lantern clears it, cut the restore"), and
+# then the act stops at the sealed ice caves, which are not built yet.
 # Commands: tools/play_driver.gd.
 
 step in Crossroads at the end of the slice: the test build says so, and Moss's loaf is the lead
@@ -115,4 +117,43 @@ door 600 1090 woodland
 expect zone woodland
 expect at 312 168 16
 expect tag test build: unfinished art
+expect hud Moss has news of the well
+
+step down the stair and home: Moss has the well, which the lantern has already cleared
+goto 384 770 10
+goto 384 930 10
+goto 892 1352 12
+door 951 1356 crossroads
+expect zone crossroads
+expect glint 144
+expect shown Props/If_well/Well yes
+expect shown Props/If_well_choked/WellChoked no
+goto 1152 830 10
+expect prompt Talk
+talk Moss
+expect said The lantern's light got down into it
+expect quest a1_the_choked_well active moss
+expect hud Tell Moss the well is clear
+expect glint 144
+expect notrestored well
+
+step look in the well, then tell Moss: no mark, no Glint paid, and the quest's own reward
+goto 864 1010 12
+shot 06_well
+goto 1152 830 10
+talk Moss
+expect said Clear water!
+expect quest a1_the_choked_well done
+expect flag well_clear
+expect glint 159
+expect notrestored well
+
+step here act 1 stops in the test build: the ice caves are not built, and the lead says so
+expect hud The ice caves under the glacier's snout are sealed
+restart
+expect zone crossroads
+expect quest a1_the_choked_well done
+expect quest a1_under_the_snout none
+expect glint 159
+expect hud The ice caves under the glacier's snout are sealed
 end
