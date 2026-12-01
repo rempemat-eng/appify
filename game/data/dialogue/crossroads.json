@@ -253,5 +253,43 @@
         "lines": ["Rubble blocks the Ferns' door. Clearing it needs 20 Glint of timber."]
       }
     ]
+  },
+  "old_oak": {
+    "name": "The old oak",
+    "entries": [{ "lines": ["The old oak by the garden walk, hollow to the knees. It has stood through worse storms than this one."] }]
+  },
+  "burnt_workshop": {
+    "name": "Burnt lot",
+    "entries": [
+      { "lines": ["Charred posts and a cold forge-pit where the workshop stood. The halt road runs on past it, west to Valley Halt."] }
+    ]
+  },
+  "burnt_glassworks": {
+    "name": "Burnt lot",
+    "entries": [
+      { "lines": ["Cinders and slivers of green glass where the glassworks stood. The harbour road runs on east from here, down to the coast."] }
+    ]
+  },
+  "the_ring": {
+    "name": "The ring",
+    "entries": [
+      { "lines": ["A ring worn into the grass by years of practice bouts, at the foot of the square's steps. The grass is creeping back over it."] }
+    ]
+  },
+  "shard_crater": {
+    "name": "The crater",
+    "entries": [
+      {
+        "if": { "flags": ["shard_home:woodland"] },
+        "lines": ["Where the shard came down. The earth has gone cold since its light went up to the lantern."]
+      },
+      { "lines": ["Where the shard came down in the storm. The earth still smokes."] }
+    ]
+  },
+  "garden_gate": {
+    "name": "Garden gate",
+    "entries": [
+      { "lines": ["Morel's garden gate, bolted on the far side. His steps climb past it to the back lane and the herbalist's door."] }
+    ]
   }
 }

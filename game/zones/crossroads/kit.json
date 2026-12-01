@@ -5,7 +5,7 @@
   1920,
   1680
  ],
- "inputs": "824c835bdf3cabeb5da86fb8c08583447bc835cc7db64c3c7c1e5d1c2293d74e",
+ "inputs": "782013e9214772fa62725a27cf2f8b9297283348d36467df9d57e5ca5d501e66",
  "kit_drawn": [
   "anvil.png",
   "bakery.png",
@@ -47,6 +47,7 @@
   "flower_tub_60.png",
   "flower_tub_9.png",
   "forge_fire.png",
+  "garden_gate.png",
   "grindstone_36.png",
   "handcart.png",
   "hay_19.png",
@@ -712,8 +713,8 @@
    "kind": "smoke",
    "png": "crater_smoke.png",
    "foot": [
-    1515,
-    1320
+    1545,
+    1488
    ],
    "offset": [
     -126,
@@ -782,6 +783,30 @@
     240,
     36,
     16
+   ]
+  },
+  {
+   "id": "garden_gate",
+   "kind": "fence",
+   "png": "garden_gate.png",
+   "foot": [
+    288,
+    1440
+   ],
+   "offset": [
+    -54,
+    -59
+   ],
+   "cond": {
+    "not_restored": [
+     "apothecary"
+    ]
+   },
+   "solid": [
+    80,
+    476,
+    32,
+    4
    ]
   },
   {
@@ -1544,8 +1569,8 @@
    "kind": "oak",
    "png": "oak_40.png",
    "foot": [
-    984,
-    1656
+    120,
+    1632
    ],
    "offset": [
     -106,
@@ -1553,8 +1578,8 @@
    ],
    "cond": null,
    "solid": [
-    324,
-    549,
+    36,
+    541,
     8,
     4
    ]
@@ -1564,8 +1589,8 @@
    "kind": "oak",
    "png": "oak_41.png",
    "foot": [
-    1176,
-    1632
+    1296,
+    1656
    ],
    "offset": [
     -96,
@@ -1573,8 +1598,8 @@
    ],
    "cond": null,
    "solid": [
-    388,
-    541,
+    428,
+    549,
     8,
     4
    ]
@@ -1704,8 +1729,8 @@
    "kind": "bush",
    "png": "bush_48.png",
    "foot": [
-    1344,
-    1440
+    1320,
+    1512
    ],
    "offset": [
     -54,
@@ -1713,8 +1738,8 @@
    ],
    "cond": null,
    "solid": [
-    440,
-    475,
+    432,
+    499,
     16,
     6
    ]
@@ -1724,8 +1749,8 @@
    "kind": "bush",
    "png": "bush_49.png",
    "foot": [
-    1716,
-    1344
+    1704,
+    1632
    ],
    "offset": [
     -46,
@@ -1733,8 +1758,8 @@
    ],
    "cond": null,
    "solid": [
-    564,
-    443,
+    560,
+    539,
     16,
     6
    ]
@@ -1784,8 +1809,8 @@
    "kind": "boulder",
    "png": "boulder_52.png",
    "foot": [
-    1056,
-    1296
+    1200,
+    1512
    ],
    "offset": [
     -41,
@@ -1793,8 +1818,8 @@
    ],
    "cond": null,
    "solid": [
-    346,
-    428,
+    394,
+    500,
     12,
     5
    ]
@@ -2180,6 +2205,26 @@
    "of": "beds_dug"
   },
   {
+   "id": "garden_gate_shadow",
+   "kind": "shadow",
+   "png": "garden_gate_shadow.png",
+   "foot": [
+    239,
+    1436
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "cond": {
+    "not_restored": [
+     "apothecary"
+    ]
+   },
+   "solid": null,
+   "of": "garden_gate"
+  },
+  {
    "id": "handcart_shadow",
    "kind": "shadow",
    "png": "handcart_shadow.png",
@@ -2204,8 +2249,8 @@
    "kind": "shadow",
    "png": "square_puddles.png",
    "foot": [
-    799,
-    738
+    817,
+    724
    ],
    "offset": [
     0,
