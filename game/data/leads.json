@@ -216,6 +216,19 @@
           "a1_the_ring_is_shut"
         ],
         "not_started": [
+          "a1_the_training_yard"
+        ]
+      },
+      "title": "The Frostline",
+      "text": "The hut warden wants Crossroads to have a ring of its own. Ask her at the Col hut",
+      "why": "A ring of our own starts on the warden once The ring is shut is done (Matt, 1 Dec: \"Yes, offer it after the ring\"). It normally starts at the same talk that closes the ring; this lead covers a save that closed the ring before that change, so the tracker names the warden before the sealed ice caves"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_ring_is_shut"
+        ],
+        "not_started": [
           "a1_under_the_snout"
         ],
         "not_flags": [

@@ -3,12 +3,12 @@
   "title": "A ring of our own",
   "kind": "village",
   "region": "valley",
-  "summary": "The hut warden thinks Crossroads should have a ring of its own, with a stove beside it.",
+  "summary": "With the Col hut's ring open again, the hut warden thinks Crossroads should have a ring of its own, with a stove beside it.",
   "start": {
     "on": "talk:hut_warden",
     "if": {
       "done": [
-        "a1_a_cup_by_the_stove"
+        "a1_the_ring_is_shut"
       ]
     }
   },
