@@ -82,9 +82,10 @@ goto 552 1470 8
 goto 576 1416 6
 expect at 576 1416 8
 waitfor 20 calm Draughts/GalleryDraught 4.4
-goto 600 1390 8
-goto 600 1110 10
+goto 612 1384 6
+hold up 3.4
 expect zone ice_caves
+expect at 612 1110 40
 
 step the draught hall: three shardstruck, the gust across the middle
 goto 432 1080 10

@@ -1115,6 +1115,10 @@ func fight(limit: float) -> String:
 	var anchor := p.global_position
 	var g := grid()
 	g.forget()
+	# an icicle brought down mid-fight (world/icicle.gd) is a new solid: plan round it from then on
+	for ic in Zones.current.find_children("*", "Icicle", true, false) if Zones.current != null else []:
+		if not (ic as Icicle).fell.is_connected(_forget_grid):
+			(ic as Icicle).fell.connect(_forget_grid)
 	var ground := g.reachable(p.global_position)   # enemies behind a closed wall are not this fight's
 	_boss_attacks = 0
 	_boss_rolled_for = -1
@@ -1296,6 +1300,9 @@ func _boss_turn(p: Node2D, b: Thornback) -> int:
 		await click()
 	await _sleep(0.04)
 	return 0
+
+func _forget_grid() -> void:
+	grid().forget()
 
 ## The way out of a draught's lane (world/draught.gd) when its gust is under 0.8 s away and would shove the
 ## player: towards the nearest edge of the lane whose far side is open floor. Zero when no gust threatens.
