@@ -182,6 +182,14 @@ func test_the_loaf_the_ring_and_the_ibex_play_out_here_and_the_snout_waits_for_t
 	Quests.notify("talk:hut_warden")
 	assert_str(Quests.state("a1_the_ring_is_shut")).is_equal("done")
 	assert_bool(SaveGame.has_flag("ring_open:frostline")).is_true()
+	# the same talk starts the town's ring (Matt, 1 Dec: "Yes, offer it after the ring"); while it is
+	# open the warden talks about the yard, and once Hale has seen it she is back to the snout
+	assert_str(Quests.current_step("a1_the_training_yard").get("id", "")).is_equal("yard")
+	assert_str(Dialogue.lines_for("hut_warden")[0]).starts_with("The old ring's on your green")
+	SaveGame.data.village.restored["training_yard"] = 1
+	Quests.notify("restore:training_yard")
+	Quests.notify("talk:hale")
+	assert_str(Quests.state("a1_the_training_yard")).is_equal("done")
 	# the ice caves are not built: the snout does not start, the warden says why, the HUD says so
 	SaveGame.data.quests["a1_the_torn_roof"] = {"state": "done", "step": Quests.defs["a1_the_torn_roof"].steps.size()}
 	assert_str(Quests.state("a1_under_the_snout")).is_equal("none")
