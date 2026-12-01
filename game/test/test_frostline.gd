@@ -186,6 +186,9 @@ func test_the_loaf_the_ring_and_the_ibex_play_out_here_and_the_snout_waits_for_t
 	SaveGame.data.quests["a1_the_torn_roof"] = {"state": "done", "step": Quests.defs["a1_the_torn_roof"].steps.size()}
 	assert_str(Quests.state("a1_under_the_snout")).is_equal("none")
 	assert_str("\n".join(Dialogue.lines_for("hut_warden"))).contains("sealed with new ice")
+	# first the lead points at Moss's well (the act 1 playthrough, 1 Dec), then at the sealed caves
+	assert_str(Quests.lead().get("text", "")).contains("Moss has news of the well")
+	SaveGame.data.quests["a1_the_choked_well"] = {"state": "done", "step": Quests.defs["a1_the_choked_well"].steps.size()}
 	assert_str(Quests.lead().get("text", "")).contains("sealed")
 	# once they are, it starts as act 1 tells it
 	Zones.table["ice_caves"] = "res://test/fixtures/zone_a.tscn"

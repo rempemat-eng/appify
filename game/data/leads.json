@@ -200,6 +200,19 @@
     {
       "if": {
         "done": [
+          "a1_bread_for_the_bothy"
+        ],
+        "not_started": [
+          "a1_the_choked_well"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "Moss has news of the well on the square. Talk to her at the stall",
+      "why": "The choked well starts on talking to Moss once the loaf is delivered. Without this lead the tracker went from The ring is shut straight to the sealed ice caves, so nothing pointed at Moss (act 1 playthrough, 1 Dec)"
+    },
+    {
+      "if": {
+        "done": [
           "a1_the_ring_is_shut"
         ],
         "not_started": [
