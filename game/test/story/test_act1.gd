@@ -222,7 +222,7 @@ func test_the_lantern_clears_the_well_without_a_restore_payment() -> void:
 func test_the_well_has_a_lead_before_the_sealed_ice_caves() -> void:
 	Zones.table.erase("ice_caves")
 	_finish_slice()
-	for q: String in ["a1_bread_for_the_bothy", "a1_the_ring_is_shut"]:
+	for q: String in ["a1_the_torn_roof", "a1_bread_for_the_bothy", "a1_the_ring_is_shut"]:
 		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
 	assert_str(Quests.tracked_id()).is_equal("")
 	assert_str(Quests.lead().get("text", "")).contains("Moss has news of the well")
