@@ -1,0 +1,46 @@
+{
+  "tam_bead": {
+    "name": "A wooden bead",
+    "entries": [
+      {
+        "if": { "done": ["a1_under_the_snout"] },
+        "lines": ["The bead is still frozen to the wall. Tam says she will come back for it in the thaw."]
+      },
+      {
+        "lines": ["A wooden bead on a snapped thread, frozen to the wall at shoulder height. Tam came this way, and she was in a hurry."]
+      }
+    ]
+  },
+  "cutters_rope": {
+    "name": "Old rope",
+    "entries": [
+      {
+        "lines": ["A cutter's rope, frozen into the wall years ago. Someone cut ice down here long before the storm, and left by the shutter."]
+      }
+    ]
+  },
+  "ice_caves_shutter": {
+    "name": "Shutter lever",
+    "entries": [
+      {
+        "if": { "flags": ["ice_caves_shortcut_open"] },
+        "lines": ["The shutter stands open. The mouth of the caves is just the other side."]
+      },
+      {
+        "lines": ["The cutters' old lever is iced into its slot. You lean on it until the ice cracks, and the shutter's timbers lift. The way back to the mouth is open."]
+      }
+    ]
+  },
+  "bothy_stove": {
+    "name": "The bothy stove",
+    "entries": [
+      {
+        "if": { "done": ["a1_a_cup_by_the_stove"] },
+        "lines": ["Tam has left the kettle on the stove for you. You warm your hands, drink a cup, and go on rested."]
+      },
+      {
+        "lines": ["The warden's stove is lit, as it always is, and the door stands open. You sit by it until your hands are hands again, and go on rested."]
+      }
+    ]
+  }
+}

@@ -9,9 +9,11 @@
 # her quest starts). Before that the woodland's north door stays shut and its shard crows sleep. Then the
 # crows on the upper lawn by the stair (Matt, 22 Nov), the door, the Frostline as a real zone (its quest on
 # the HUD, autosaved there, the "unfinished art" tag), the warden and her loaf, the ibex on the High Fells,
-# the report, and back down to the woodland. Last, home to Crossroads for The choked well: the lantern has
-# cleared it, with no restore and no Glint paid (Matt, 22 Nov: "Lantern clears it, cut the restore"), and
-# then the act stops at the sealed ice caves, which are not built yet.
+# the report, which also starts Under the snout (the ice caves are in the test build since 1 Dec,
+# docs/vision/regions/ice-caves.md), and back down to the woodland. Last, home to Crossroads for The choked
+# well: the lantern has cleared it, with no restore and no Glint paid (Matt, 22 Nov: "Lantern clears it, cut
+# the restore"), and the tracker goes back to the ice-cutter. The caves themselves are routes/ice_caves.txt,
+# which starts from the save this route leaves behind (ice_caves.save.json).
 # Commands: tools/play_driver.gd.
 
 step in Crossroads at the end of the slice: the test build says so, and Moss's loaf is the lead
@@ -99,15 +101,17 @@ fight 180
 expect flag camp_cleared:fells_ibex
 expect quest a1_the_ring_is_shut active report
 
-step back down to the warden: the ring opens
+step back down to the warden: the ring opens, and she sends the player after Tam under the snout
 goto 600 204 10
 goto 600 312 10
 goto 600 948 10
 goto 190 948 10
 talk HutWarden
-expect said before the new ice closed the snout
+expect said Tam went in after it, the night of the starfall
 expect quest a1_the_ring_is_shut done
 expect flag ring_open:frostline
+expect quest a1_under_the_snout active cutter
+expect hud Ask the ice-cutter
 shot 05_ring_open
 
 step down the Col Path and out through the door to the woodland's north edge
@@ -117,7 +121,7 @@ door 600 1090 woodland
 expect zone woodland
 expect at 312 168 16
 expect tag test build: unfinished art
-expect hud Moss has news of the well
+expect hud Ask the ice-cutter
 
 step down the stair and home: Moss has the well, which the lantern has already cleared
 goto 384 770 10
@@ -148,12 +152,12 @@ expect flag well_clear
 expect glint 159
 expect notrestored well
 
-step here act 1 stops in the test build: the ice caves are not built, and the lead says so
-expect hud The ice caves under the glacier's snout are sealed
+step the well done, the tracker goes back to Under the snout: the ice-cutter by the tarn
+expect hud Ask the ice-cutter
 restart
 expect zone crossroads
 expect quest a1_the_choked_well done
-expect quest a1_under_the_snout none
+expect quest a1_under_the_snout active cutter
 expect glint 159
-expect hud The ice caves under the glacier's snout are sealed
+expect hud Ask the ice-cutter
 end

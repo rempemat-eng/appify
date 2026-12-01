@@ -1,0 +1,204 @@
+#! args: --test-build
+#! save: ice_caves.save.json
+# The ice caves under the glacier's snout in the test build (docs/vision/regions/ice-caves.md; Matt, 1 Dec:
+# the caves as plays best, the Rime Wyrm a burrower, a bothy stove rest in the Frostline), played with real
+# input. ice_caves.save.json is the test build's save that game/tools/routes/col_path.txt leaves behind,
+# copied byte for byte from its profile after a passing run on this branch (the ring shut, Under the snout
+# started, the well cleared; it resumes in Crossroads), not a save made for this route.
+# Up through the woodland's north door to the Frostline, the ice-cutter, the mouth at the north edge, the
+# draught gallery (shelter in the rock's lee, shoot the icicle down, hop lee to lee between gusts), the
+# draught hall's three shardstruck, the shortcut's lever, the Rime Wyrm, Tam and the shard, out through the
+# shortcut, the bothy stove, the shard home to the lantern, and back up for A cup by the stove.
+# Commands: tools/play_driver.gd.
+
+step in Crossroads after the well: Under the snout is tracked, the ice-cutter first
+wait 1.0
+expect zone crossroads
+expect tag test build
+expect quest a1_under_the_snout active cutter
+expect hud Ask the ice-cutter
+
+step out through the woodland and up the stair to the north door
+door 12 210 woodland
+expect zone woodland
+goto 384 930 10
+goto 384 770 10
+goto 312 110 10
+door 312 78 frostline
+expect zone frostline
+expect tag test build: unfinished art
+expect shown Actors/If_IceCavesMouth/IceCavesMouth yes
+
+step up the cirque's stair to the ice-cutter: she saw where the light went
+goto 600 948 10
+goto 600 560 10
+goto 600 312 10
+goto 460 312 10
+expect prompt Talk
+talk IceCutter
+expect said A blue mouth in the ice
+expect quest a1_under_the_snout active caves
+
+step along the trod to the mouth under the snout
+goto 600 312 10
+goto 600 204 10
+goto 708 120 10
+goto 708 72 10
+goto 612 60 8
+shot 01_frostline_mouth
+door 612 12 ice_caves
+expect zone ice_caves
+expect tag test build: unfinished art
+expect quest a1_under_the_snout active rooms
+expect hud Free the shardstruck in the ice caves
+shot 02_mouth
+
+step the mouth: one of Tam's beads, frozen to the wall
+goto 480 1872 12
+expect prompt Look
+talk TamBead
+expect said Tam came this way
+
+step the gallery: into the rock's lee as a gust ends, and watch the next one blow past
+goto 624 1830 10
+waitfor 20 calm Draughts/GalleryDraught 4.4
+goto 600 1746 6
+wait 3.75
+shot 03_gallery_gust
+expect at 600 1746 8
+
+step shoot the icicle down from the lee: a new shelter
+aim 600 1300
+wait 0.3
+aim 600 1300
+click
+wait 1.2
+expect flag ice_caves_icicle_gallery
+shot 04_gallery_icicle
+
+step lee to lee between the gusts, and out of the gallery into the hall
+waitfor 20 calm Draughts/GalleryDraught 4.4
+goto 552 1470 8
+goto 576 1416 6
+expect at 576 1416 8
+waitfor 20 calm Draughts/GalleryDraught 4.4
+goto 600 1390 8
+goto 600 1110 10
+expect zone ice_caves
+
+step the draught hall: three shardstruck, the gust across the middle
+goto 432 1080 10
+shot 05_hall
+fight 180
+expect flag camp_cleared:ice_caves_rooms
+expect quest a1_under_the_snout active wyrm
+expect hud Free the Rime Wyrm
+
+step down the shortcut: the lever frees the mouth's shutter from this side
+goto 1100 1068 12
+goto 1100 1950 12
+goto 912 1984 10
+expect prompt Pull
+talk ShutterLever
+expect said the shutter's timbers lift
+expect flag ice_caves_shortcut_open
+expect shown Props/If_shutter_shut no
+shot 06_shortcut
+
+step back up to the den: the Wyrm sleeps under the ice until the player steps in
+goto 1100 1950 12
+goto 1100 1068 12
+goto 624 744 10
+shot 07_den_asleep
+
+step the Rime Wyrm: it dives, surfaces with a tell, freezes the floor; free it while it is up
+expect enemies 0
+goto 624 640 10
+wait 1.5
+expect enemies 1
+shot 08_wyrm_wakes
+?fight 7
+shot 08b_wyrm_fight
+fight 300
+expect flag camp_cleared:rime_wyrm
+expect quest a1_under_the_snout active tam
+shot 09_wyrm_freed
+
+step the ice wall has melted: Tam in the shard chamber, then the shard
+goto 576 160 10
+expect prompt Talk
+talk Tam
+expect said You came in
+expect quest a1_under_the_snout active shard
+shot 10_tam
+goto 696 150 10
+expect prompt Take
+talk FrostShard
+expect flag shard_taken:frostline
+expect quest a1_under_the_snout active lantern
+shot 11_shard
+
+step out by the shortcut and the mouth to the Frostline
+goto 624 744 10
+goto 1100 1068 12
+goto 1100 1950 12
+goto 912 1984 10
+goto 780 1980 10
+goto 624 2040 10
+door 624 2100 frostline
+expect zone frostline
+expect at 600 72 24
+
+step down the trod to the Col hut: the bothy stove, full hearts and a save for nothing
+goto 708 72 10
+goto 708 120 10
+goto 600 204 10
+goto 600 312 10
+goto 600 560 10
+goto 600 948 10
+goto 252 966 10
+expect prompt Rest
+?expect hurt
+expect glint 178
+talk BothyStove
+expect said The warden's stove is lit
+expect hp 5
+expect glint 178
+shot 12_stove
+restart
+expect zone frostline
+expect quest a1_under_the_snout active lantern
+
+step down through the woodland to Crossroads: the Frostline's shard into the lantern
+goto 600 948 10
+goto 600 1032 10
+door 600 1090 woodland
+goto 384 770 10
+goto 384 930 10
+goto 892 1352 12
+door 951 1356 crossroads
+expect zone crossroads
+goto 1056 1010 10
+talk ShardLantern
+expect said You lift the Frostline's shard
+expect quest a1_under_the_snout done
+expect flag shard_home:frostline
+expect hud Tam is warming up
+
+step back up to the Col hut: the warden pours the cup, Tam joins
+door 12 210 woodland
+goto 384 930 10
+goto 384 770 10
+goto 312 110 10
+door 312 78 frostline
+goto 600 948 10
+goto 190 948 10
+talk HutWarden
+expect quest a1_a_cup_by_the_stove active tam
+goto 150 972 10
+talk TamAtTheHut
+expect said Can I walk with you a while
+expect quest a1_a_cup_by_the_stove done
+expect flag folk:tam
+shot 13_cup
+end

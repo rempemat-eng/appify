@@ -1,0 +1,75 @@
+{
+  "_about": "The ice caves under the glacier's snout (Claude A, 1 Dec 2026; docs/vision/regions/ice-caves.md, from Matt's answers of 1 Dec: the caves as plays best, the Rime Wyrm a burrower). The Frostline's dungeon, played in the test build only (data/test_build.json) in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_ice_caves.py writes zones/ice_caves/ice_caves.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `floor` lists the walkable rectangles (rooms and the openings between them); every other cell of the box is cave wall. `seals` are solids over floor cells that stand while their `if` holds. `rocks` are low solids (feet stop, arrows fly over, a draught's lee). `icicles` hang until shot (world/icicle.gd). `draughts` (world/draught.gd): `rect` the lane, `wind` the way it blows, timings in seconds. `camps`: the hall's shardstruck in Codex's roles and the Rime Wyrm (bosses/rime_wyrm.gd) with its `arena`. No rule, price or reward here: the quests are a1_under_the_snout.json and a1_a_cup_by_the_stove.json as written.",
+  "id": "ice_caves",
+  "owner": "claude-a",
+  "tool": "game/tools/gen_ice_caves.py",
+  "stand_in": true,
+  "box": [0, 0, 432, 720],
+  "colours": {
+    "wall": "#2b3a52",
+    "wall_top": "#3f5574",
+    "floor": "#b9d3e8",
+    "lake": "#9fc0dd",
+    "void": "#141c28"
+  },
+  "rooms": [
+    { "id": "chamber", "rect": [160, 16, 96, 48], "why": "the shard chamber: Tam and the Frostline's great shard, behind an ice wall that melts when the Wyrm is freed" },
+    { "id": "den", "rect": [64, 72, 288, 168], "lake": true, "why": "the Wyrm's den: lake ice under the snout, one screen" },
+    { "id": "hall", "rect": [80, 248, 256, 128], "why": "the draught hall: the fight with the draught (three shardstruck, a gust lane across its middle)" },
+    { "id": "gallery", "rect": [152, 384, 112, 216], "why": "the draught gallery: teaches the draught with nothing to fight; the gap past the last rock is longer than a calm and a tell let you walk, so the icicle is the way" },
+    { "id": "mouth", "rect": [136, 608, 144, 96], "why": "in from the Frostline: calm, no draught; the frozen shutter in its east wall" },
+    { "id": "corridor", "rect": [344, 344, 48, 344], "why": "the shortcut down from the hall to the mouth" },
+    { "id": "corridor_foot", "rect": [288, 640, 56, 48], "why": "the shortcut's foot, by the shutter and its lever" }
+  ],
+  "floor_extra": [
+    { "id": "den_to_chamber", "rect": [192, 64, 32, 8] },
+    { "id": "hall_to_den", "rect": [192, 240, 32, 8] },
+    { "id": "gallery_to_hall", "rect": [184, 376, 48, 8] },
+    { "id": "mouth_to_gallery", "rect": [184, 600, 48, 8] },
+    { "id": "hall_to_corridor", "rect": [336, 344, 8, 24] },
+    { "id": "shutter", "rect": [280, 648, 8, 32] }
+  ],
+  "seals": [
+    { "id": "ice_wall", "rect": [192, 64, 32, 8], "height": 48, "if": { "not_flags": ["camp_cleared:rime_wyrm"] }, "why": "the chamber's ice wall: it melts when the Wyrm is freed" },
+    { "id": "shutter_shut", "rect": [280, 648, 8, 32], "height": 40, "timber": true, "if": { "not_flags": ["ice_caves_shortcut_open"] }, "why": "the mouth's shutter, frozen shut until the lever on the corridor's side frees it" }
+  ],
+  "rocks": [
+    { "id": "gallery_rock", "rect": [176, 564, 32, 12], "why": "the gallery's one natural lee, near its foot: from here the icicle is in bow range (about 116 px), and the far opening (192 px) is out of reach of one calm and its tell, even rolling twice (docs/vision/regions/ice-caves.md)" },
+    { "id": "hall_rock", "rect": [136, 300, 12, 24], "why": "a lee in the hall's gust lane, west of the fight" },
+    { "id": "hall_rock_ne", "rect": [256, 264, 24, 16], "why": "a fallen block by the shooter, out of the lane" },
+    { "id": "den_rock_w", "rect": [88, 96, 24, 16], "why": "a frozen boulder in the den's corner, a body's cover from nothing: the Wyrm comes from below" }
+  ],
+  "icicles": [
+    { "id": "gallery_icicle", "at": [184, 460], "block": [24, 12], "flag": "ice_caves_icicle_gallery", "why": "the gallery's question: down, it is the shelter between the rock and the far opening" },
+    { "id": "hall_icicle", "at": [248, 324], "block": [12, 24], "flag": "ice_caves_icicle_hall", "why": "a second lee in the hall's lane, where the fight wants one" }
+  ],
+  "draughts": [
+    { "id": "gallery_draught", "rect": [152, 384, 112, 216], "wind": [0, 1], "calm": 3.6, "tell": 1.0, "gust": 1.0, "phase": 0.0, "why": "the hall's cold pouring down the gallery" },
+    { "id": "hall_draught", "rect": [80, 288, 256, 48], "wind": [1, 0], "calm": 2.0, "tell": 1.0, "gust": 1.0, "phase": 1.0, "push": 180, "why": "through the crack in the hall's west wall, across its middle" }
+  ],
+  "things": [
+    { "id": "tam_bead", "speaker": "tam_bead", "verb": "Look", "at": [152, 624], "why": "pillar 2 in the mouth: a bead from Tam's string frozen to the wall, she came this way" },
+    { "id": "cutters_rope", "speaker": "cutters_rope", "verb": "Look", "at": [380, 480], "why": "pillar 2 in the corridor: an old cutter's rope frozen into the wall" },
+    { "id": "frost_shard", "speaker": "frost_shard", "verb": "Take", "at": [232, 36], "if": { "past": ["a1_under_the_snout", "tam"], "not_flags": ["shard_taken:frostline"] }, "why": "Under the snout, step shard: it can be taken once Tam has spoken" }
+  ],
+  "people": [
+    { "id": "Tam", "speaker": "tam", "character": "tam", "facing": "S", "at": [184, 44], "if": { "not_past": ["a1_under_the_snout", "shard"] }, "why": "Under the snout, step tam: she holds the cold back from the shard until it is taken, then follows (the warden: 'Tam will be along')" }
+  ],
+  "shard": { "at": [232, 32], "if": { "not_flags": ["shard_taken:frostline"] }, "why": "the great shard frozen into the chamber wall (a stand-in drawing)" },
+  "lever": { "id": "shutter_lever", "speaker": "ice_caves_shutter", "verb": "Pull", "at": [304, 652], "needs_flag": "visited:ice_caves", "flag": "ice_caves_shortcut_open", "why": "opens from inside (pillar 2, a shortcut): after it, getting up at the mouth is a short walk back to the den" },
+  "camps": [
+    { "id": "ice_caves_rooms", "enemies": [[128, 264, "rusher"], [296, 260, "shooter"], [288, 360, "shield"]], "why": "Under the snout, step rooms: three shardstruck in the hall, in the woodland creatures' looks (enemies/creature_dresser.gd) until the Frostline's are drawn" },
+    { "id": "rime_wyrm", "boss": true, "at": [208, 152], "arena": [72, 80, 272, 152], "why": "Under the snout, step wyrm: the Rime Wyrm, freed not killed" }
+  ],
+  "spawns": [
+    { "id": "start", "at": [208, 672], "why": "the mouth: where the door from the Frostline brings the player, and where a downed player gets up" },
+    { "id": "frostline", "at": [208, 672] },
+    { "id": "gallery", "at": [208, 592], "why": "screenshots and tests" },
+    { "id": "hall", "at": [208, 368], "why": "screenshots and tests" },
+    { "id": "den", "at": [208, 244], "why": "the den's doorway, outside the arena: the Wyrm still sleeps" },
+    { "id": "chamber", "at": [208, 56], "why": "screenshots and tests" }
+  ],
+  "doors": [
+    { "id": "ToFrostline", "rect": [192, 696, 32, 8], "to": "frostline", "spawn": "ice_caves", "why": "out under the snout to the Frostline's north edge" }
+  ]
+}
