@@ -59,7 +59,7 @@
         },
         "priority": 10,
         "lines": [
-          "The well's mark is by the lantern. Rubble mostly, and one very surprised frog."
+          "Have you looked in the well yet? Go on, it's by the lantern. Then come and tell me I'm not dreaming."
         ]
       },
       {
@@ -111,8 +111,9 @@
         },
         "priority": 10,
         "lines": [
-          "The warden's fed? Good. Now our well. It's still full of the storm.",
-          "Clear it at the mark by the lantern and we'll have water on the square again."
+          "The warden's fed? Good. Now look at our well. It was full of the storm, and this morning it isn't.",
+          "The lantern's light got down into it overnight. Rubble lifted, water rising, and one very surprised frog.",
+          "Go and look, then come and tell me I'm not dreaming."
         ]
       },
       {
@@ -565,34 +566,6 @@
       {
         "lines": [
           "Half the roof is in the bakery's yard. Putting it back needs 40 Glint of timber and slates."
-        ]
-      }
-    ]
-  },
-  "restore_well": {
-    "name": "The well",
-    "entries": [
-      {
-        "if": {
-          "restored": [
-            "well"
-          ]
-        },
-        "lines": [
-          "Clear water, all the way down."
-        ]
-      },
-      {
-        "if": {
-          "glint_at_least": 20
-        },
-        "lines": [
-          "You pay 20 Glint for rope and a hired barrow. The rubble comes out, and one very surprised frog."
-        ]
-      },
-      {
-        "lines": [
-          "The well is choked with rubble. Clearing it needs 20 Glint for rope and a barrow."
         ]
       }
     ]

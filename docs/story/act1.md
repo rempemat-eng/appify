@@ -15,17 +15,17 @@ The act opens once the slice ends (`home_again` done). Its three strands run sid
 
 | Quest | Kind | Starts | What you do | Pays |
 | --- | --- | --- | --- | --- |
-| Bread for the Col hut | main (Frostline ch 1) | `talk:moss` | free the shard crows at the ridge col (`camp:col_crows`, opens **W2**); climb to the Frostline; take Moss's loaf to the hut warden | 30 |
+| Bread for the Col hut | main (Frostline ch 1) | `talk:moss` | free the shard crows on the woodland's upper lawn by the stair (`camp:col_crows`, opens **W2**; Matt, 22 Nov); through the woodland's north door, open from the quest's start, to the Frostline; take Moss's loaf to the hut warden | 30 |
 | The ring is shut | main (ch 2) | `talk:hut_warden` | free the ibex on the High Fells (`fells_ibex`) | 40 |
 | Under the snout | main | `talk:hut_warden` | ask the ice-cutter; the ice caves (`ice_caves`), its rooms, **the Rime Wyrm**; help Tam out; take the shard; set it in the lantern | 60 |
 | A cup by the stove | resident (ch 3) | `talk:hut_warden` | Tam by the stove: **Tam joins** | 20 |
-| A ring of our own | village | `talk:hut_warden` | restore the green's ring as the training yard (the bothy keeper's) | – |
+| A ring of our own | village | `talk:hut_warden`, once The ring is shut is done: the warden asks at the same talk that opens her ring (Matt, 1 Dec: "Yes, offer it after the ring"); it no longer waits for Tam's cup | restore the green's ring as the training yard (40 Glint at its mark by the green, `training_yard_site`), then show Hale (the bothy keeper's) | – |
 | The scattered flock | main (Brackens ch 1) | `talk:drover` | free the flock by the gap (`gap_flock`) | 30 |
 | The shepherd's dog | side | `talk:shepherd` | calm the dog on the road (`stray_dog`) | 20 |
 | The cut rope | main (ch 2) | `talk:drover` | the drove well; the barrow (`the_barrow`), its rooms, **Old Fang**; the shard to the lantern | 60 |
 | The road west | resident (ch 3) | `talk:drover` | free the old ram on the Heather spur (`spur_tor`): **Iona joins**; the drover's niece moves in | 30 |
 | The torn roof | village | `talk:morel` | restore the herbalist's as the apothecary: **Morel joins** | – |
-| The choked well | village | `talk:moss` | clear the well; Moss mentions the Company's buyer | 15 |
+| The choked well | village | `talk:moss` | the shard lantern has already cleared the well (no restore, no Glint; Matt, 22 Nov); look, and tell Moss; she mentions the Company's buyer | 15 |
 | The dark lighthouse | main | `talk:velvet` | Driftwood's quay (`driftwood_quay`); light the lamp: **Velvet joins** | 30 |
 | The circle wakes | main | `talk:shard_lantern` with three shards home | take the light to the stones; the circle's trial (`circle_trial`): **Cairn joins** | 50 |
 | The wolf moon | main (act 1's story siege) | `talk:hale` | rebuild the bell cupola, ring it, hold the lantern (`wolf_moon`) | 60 |
@@ -38,7 +38,7 @@ Five folk join in Act 1: Morel and Velvet (the two starters not chosen; game-des
 These are listed for their owners; I made no edits to their files.
 
 - **Claude A, Crossroads** (`game/data/plans/crossroads.json`):
-  - restore ids with the costs the mark lines quote: `apothecary` 40, `well` 20, `training_yard` 40, `bell_tower` 50, `halt` 60;
+  - restore ids with the costs the mark lines quote: `apothecary` 40, `training_yard` 40, `bell_tower` 50, `halt` 60;
   - Velvet standing on the square (speaker `velvet`);
   - the bell (`bell_tower`);
   - the `wolf_moon` siege camp.
@@ -54,3 +54,7 @@ These are listed for their owners; I made no edits to their files.
 
 1. **Homes for Codex's fourteen.** The proposal is on #149: Iona on the Brackens, Clack in Cogsworth, Brine on the Isles, Pendle in Dust Gulch (his sheet says no clock motif), Rook on Halcyon and Mote on Lumen, with the Lull a mover only. Act 1 uses Morel, Velvet, Tam, Iona and Cairn.
 2. **The engine change.** `core/dialogue.gd` now gives a speaker who appears in several files all their entries, ordered by an optional `priority`. This lets act files add lines to the slice's people without editing the slice's files. Claude A owns `core/`, so it is flagged for Claude A's yes.
+
+## As it plays in the test build (1 Dec)
+
+Played with real input under `-- --test-build` (`game/tools/routes/col_path.txt`, from a save after the first night): Moss's loaf, the shard crows on the upper lawn, the north door, the Frostline, the warden, the ibex and the ring. At the talk that opens the ring the warden asks for a ring of the town's own, so A ring of our own starts there (Matt, 1 Dec) and the HUD tracks it home: 40 Glint at its mark by the green (`training_yard_site`) restores it as the training yard, and Hale is shown it. Then the lead points at Moss for the choked well. Everything after that waits for places that are not built: the ice caves (Under the snout, and behind it A cup by the stove, where Tam still joins), the story Brackens, Driftwood, the circle and the halt. The yard has no restored look yet (its art is a separate task), so paying it changes the save, the HUD and Hale's words but not the green. A save that closed the ring before this change gets a lead back to the warden, who offers the yard on the next talk.

@@ -9,7 +9,11 @@
 # her quest starts). Before that the woodland's north door stays shut and its shard crows sleep. Then the
 # crows on the upper lawn by the stair (Matt, 22 Nov), the door, the Frostline as a real zone (its quest on
 # the HUD, autosaved there, the "unfinished art" tag), the warden and her loaf, the ibex on the High Fells,
-# the report, and back down to the woodland.
+# the report, where the warden asks for a ring of the town's own (Matt, 1 Dec: "Yes, offer it after the
+# ring"), and back down to the woodland. Home to Crossroads, where the HUD tracks the ring: 40 Glint at its
+# mark by the green restores it as the training yard, and Hale is shown it. Then the lead points at Moss for
+# The choked well: the lantern has cleared it, with no restore and no Glint paid (Matt, 22 Nov: "Lantern
+# clears it, cut the restore"), and then the act stops at the sealed ice caves, which are not built yet.
 # Commands: tools/play_driver.gd.
 
 step in Crossroads at the end of the slice: the test build says so, and Moss's loaf is the lead
@@ -97,15 +101,19 @@ fight 180
 expect flag camp_cleared:fells_ibex
 expect quest a1_the_ring_is_shut active report
 
-step back down to the warden: the ring opens
+step back down to the warden: the ring opens, and she asks for a ring in Crossroads
 goto 600 204 10
 goto 600 312 10
 goto 600 948 10
 goto 190 948 10
 talk HutWarden
 expect said before the new ice closed the snout
+expect said a ring of its own
 expect quest a1_the_ring_is_shut done
 expect flag ring_open:frostline
+expect quest a1_the_training_yard active yard
+expect quest a1_under_the_snout none
+expect hud Restore the ring on the green
 shot 05_ring_open
 
 step down the Col Path and out through the door to the woodland's north edge
@@ -115,4 +123,77 @@ door 600 1090 woodland
 expect zone woodland
 expect at 312 168 16
 expect tag test build: unfinished art
+expect hud Restore the ring on the green
+
+step down the stair and home to the green: 40 Glint at the ring's mark restores it as the training yard
+goto 384 770 10
+goto 384 930 10
+goto 892 1352 12
+door 951 1356 crossroads
+expect zone crossroads
+expect glint 144
+expect notrestored training_yard
+expect shown Actors/If_training_yard_site/TrainingYardSite yes
+expect marker Actors/If_training_yard_site/TrainingYardSite yes
+goto 960 1128 12
+goto 960 1416 12
+goto 560 1416 10
+expect prompt Restore
+talk TrainingYardSite
+expect said You pay 40 Glint
+expect restored training_yard
+expect glint 104
+expect quest a1_the_training_yard active hale
+expect hud Show Hale the training yard
+expect prompt none
+expect shown Actors/If_training_yard_site/TrainingYardSite no
+shot 06_yard
+restart
+expect zone crossroads
+expect restored training_yard
+expect glint 104
+expect quest a1_the_training_yard active hale
+
+step show Hale at her anvil: the yard is open, and the lead turns to Moss and the well
+goto 960 1128 12
+goto 1530 936 10
+talk HaleForge
+expect said A ring on the green, a stove beside it
+expect quest a1_the_training_yard done
+expect flag training_yard_open
+expect glint 104
+expect hud Moss has news of the well
+
+step Moss has the well, which the lantern has already cleared
+expect shown Props/If_well/Well yes
+expect shown Props/If_well_choked/WellChoked no
+goto 1152 830 10
+expect prompt Talk
+talk Moss
+expect said The lantern's light got down into it
+expect quest a1_the_choked_well active moss
+expect hud Tell Moss the well is clear
+expect glint 104
+expect notrestored well
+
+step look in the well, then tell Moss: no mark, no Glint paid, and the quest's own reward
+goto 864 1010 12
+shot 07_well
+goto 1152 830 10
+talk Moss
+expect said Clear water!
+expect quest a1_the_choked_well done
+expect flag well_clear
+expect glint 119
+expect notrestored well
+
+step here act 1 stops in the test build: the ice caves are not built, and the lead says so
+expect hud The ice caves under the glacier's snout are sealed
+restart
+expect zone crossroads
+expect quest a1_the_choked_well done
+expect quest a1_under_the_snout none
+expect quest a1_the_training_yard done
+expect glint 119
+expect hud The ice caves under the glacier's snout are sealed
 end

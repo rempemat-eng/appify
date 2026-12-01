@@ -200,6 +200,32 @@
     {
       "if": {
         "done": [
+          "a1_bread_for_the_bothy"
+        ],
+        "not_started": [
+          "a1_the_choked_well"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "Moss has news of the well on the square. Talk to her at the stall",
+      "why": "The choked well starts on talking to Moss once the loaf is delivered. Without this lead the tracker went from The ring is shut straight to the sealed ice caves, so nothing pointed at Moss (act 1 playthrough, 1 Dec)"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_ring_is_shut"
+        ],
+        "not_started": [
+          "a1_the_training_yard"
+        ]
+      },
+      "title": "The Frostline",
+      "text": "The hut warden wants Crossroads to have a ring of its own. Ask her at the Col hut",
+      "why": "A ring of our own starts on the warden once The ring is shut is done (Matt, 1 Dec: \"Yes, offer it after the ring\"). It normally starts at the same talk that closes the ring; this lead covers a save that closed the ring before that change, so the tracker names the warden before the sealed ice caves"
+    },
+    {
+      "if": {
+        "done": [
           "a1_the_ring_is_shut"
         ],
         "not_started": [
