@@ -6,7 +6,7 @@
  "biomes": [
   "village"
  ],
- "version": 2,
+ "version": 3,
  "variants": [
   {
    "id": "garden_gate",
@@ -65,11 +65,46 @@
     1,
     -1
    ]
+  ],
+  "interaction_points": [
+   {
+    "id": "garden_gate",
+    "at": [
+     0.0,
+     0.0
+    ],
+    "verb": "Look",
+    "if": {
+     "not_restored": [
+      "apothecary"
+     ]
+    },
+    "radius": 14.0
+   }
   ]
  },
- "placement": {},
+ "placement": {
+  "purpose": "contain",
+  "role": "boundary",
+  "forbids": [
+   {
+    "rel": "on",
+    "what": "water"
+   }
+  ]
+ },
  "rendering": {},
- "function": {},
+ "function": {
+  "interact": {
+   "verb": "look",
+   "triggers": [
+    {
+     "type": "dialogue",
+     "ref": "res://data/dialogue/crossroads.json#/garden_gate"
+    }
+   ]
+  }
+ },
  "story": {
   "owner": null,
   "gating": {
@@ -78,7 +113,10 @@
      "apothecary"
     ]
    }
-  }
+  },
+  "dialogue": [
+   "res://data/dialogue/crossroads.json#/garden_gate"
+  ]
  },
  "gameplay": {
   "blocks_move": true,
