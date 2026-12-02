@@ -15,6 +15,7 @@
 		"hale_walked_home": true,
 		"met_hut_warden": true,
 		"met_moss": true,
+		"mover:bothy_keeper": true,
 		"ring_open:frostline": true,
 		"seeds:valley": true,
 		"seen:closing": true,
@@ -22,6 +23,7 @@
 		"shard_home:woodland": true,
 		"shard_taken:woodland": true,
 		"thornback_freed": true,
+		"training_yard_open": true,
 		"undercroft_open": true,
 		"undercroft_plate": true,
 		"undercroft_seal_open": true,
@@ -33,7 +35,7 @@
 		"well_clear": true,
 		"woodland_stones_done": true
 	},
-	"glint": 159,
+	"glint": 119,
 	"ledger": {
 		"opening": {
 			"from_version": 2,
@@ -57,7 +59,7 @@
 		"fells_ibex/Shooter3": true
 	},
 	"player": {
-		"hp": 5,
+		"hp": 4,
 		"max_hp": 5
 	},
 	"quests": {
@@ -74,6 +76,10 @@
 			"step": 2
 		},
 		"a1_the_torn_roof": {
+			"state": "done",
+			"step": 2
+		},
+		"a1_the_training_yard": {
 			"state": "done",
 			"step": 2
 		},
@@ -125,7 +131,8 @@
 			"apothecary": 1,
 			"bell_tower": 1,
 			"fern_cottage": 1,
-			"forge": 1
+			"forge": 1,
+			"training_yard": 1
 		}
 	},
 	"zone": "crossroads"

@@ -4,7 +4,8 @@
 # the caves as plays best, the Rime Wyrm a burrower, a bothy stove rest in the Frostline), played with real
 # input. ice_caves.save.json is the test build's save that game/tools/routes/col_path.txt leaves behind,
 # copied byte for byte from its profile after a passing run on this branch (the ring shut, Under the snout
-# started, the well cleared; it resumes in Crossroads), not a save made for this route.
+# started, the training yard paid and shown to Hale, the well cleared; it resumes in Crossroads), not a save
+# made for this route.
 # Up through the woodland's north door to the Frostline, the ice-cutter, the mouth at the north edge, the
 # draught gallery (shelter in the rock's lee, shoot the icicle down, hop lee to lee between gusts), the
 # draught hall's three shardstruck (the den's ice wall melts with them), the shortcut's lever, the Rime
@@ -167,11 +168,11 @@ goto 600 948 10
 goto 252 966 10
 expect prompt Rest
 ?expect hurt
-expect glint 178
+expect glint 138
 talk BothyStove
 expect said The warden's stove is lit
 expect hp 5
-expect glint 178
+expect glint 138
 shot 12_stove
 restart
 expect zone frostline
