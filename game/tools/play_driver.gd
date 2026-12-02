@@ -96,6 +96,7 @@ var _hooked: Node = null
 var _said: PackedStringArray = []
 var _grid: WalkGrid
 var _grid_zone: Node = null
+var _avoid_lanes: Array[Rect2] = []   # during a fight: draught lanes (world/draught.gd) with neither the player nor an enemy in them
 var _boss_attacks := 0          # the Thornback pilot (`_boss_turn`): wind-ups seen, the one last rolled for
 var _boss_rolled_for := -1
 var _boss_last := ""
@@ -1043,6 +1044,8 @@ func _door_rects() -> Array[Rect2]:
 			var cs := s as CollisionShape2D
 			if cs != null and cs.shape != null and not cs.disabled:
 				rects.append((cs.global_transform * cs.shape.get_rect()).grow(DOOR_MARGIN))
+	if _fighting:
+		rects.append_array(_avoid_lanes)      # a draught's lane the fight is not in counts as a door (fight)
 	return rects
 
 ## Whether going `reach` texels from `from` along `dir` comes near a door. A door the player already stands
@@ -1120,6 +1123,14 @@ func fight(limit: float) -> String:
 		if not (ic as Icicle).fell.is_connected(_forget_grid):
 			(ic as Icicle).fell.connect(_forget_grid)
 	var ground := g.reachable(p.global_position)   # enemies behind a closed wall are not this fight's
+	# a draught's lane that neither the player nor any enemy stands in is kept out of, as a door is: a dodge into
+	# the ice caves' gallery got the pilot shoved down it, away from the fight, every gust
+	_avoid_lanes.clear()
+	for d in Zones.current.find_children("*", "Draught", true, false) if Zones.current != null else []:
+		var lane := (d as Draught).lane_rect()
+		if lane.has_point(p.global_position) or enemies().any(func(e: Node2D) -> bool: return lane.has_point(e.global_position)):
+			continue
+		_avoid_lanes.append(lane.grow(24.0))
 	_boss_attacks = 0
 	_boss_rolled_for = -1
 	_boss_last = ""
