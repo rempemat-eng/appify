@@ -4,41 +4,6 @@
     "entries": [
       {
         "if": {
-          "done": [
-            "a1_the_training_yard"
-          ]
-        },
-        "lines": [
-          "Training yard on the green, is it? Good. Tell Hale I said the stove goes on the north side, out of the wind."
-        ]
-      },
-      {
-        "if": {
-          "done": [
-            "a1_a_cup_by_the_stove"
-          ]
-        },
-        "lines": [
-          "You'll want a ring in Crossroads too, now. Somewhere to practise that isn't my doorstep.",
-          "Restore the old one on the green. I'll send down how we built the hut's: a stove beside it, always lit."
-        ]
-      },
-      {
-        "if": {
-          "done": [
-            "a1_under_the_snout"
-          ],
-          "not_started": [
-            "a1_a_cup_by_the_stove"
-          ]
-        },
-        "lines": [
-          "Tam's sitting by my stove, and I'm sitting next to her. Both of us. Sitting.",
-          "Go and say hello. She's been asking for you."
-        ]
-      },
-      {
-        "if": {
           "step": [
             "a1_under_the_snout",
             "lantern"
@@ -83,6 +48,20 @@
       },
       {
         "if": {
+          "done": [
+            "a1_under_the_snout"
+          ],
+          "not_started": [
+            "a1_a_cup_by_the_stove"
+          ]
+        },
+        "lines": [
+          "Tam's sitting by my stove, and I'm sitting next to her. Both of us. Sitting.",
+          "Go and say hello. She's been asking for you."
+        ]
+      },
+      {
+        "if": {
           "step": [
             "a1_the_ring_is_shut",
             "report"
@@ -94,7 +73,8 @@
         "lines": [
           "The fells are clear? Then I can open the ring again, and you can hear the rest.",
           "The light that fell up here slid under the glacier. Tam went in after it the night of the starfall, before the new ice closed the snout.",
-          "She has the shard's warmth to keep her. We're cutting toward her from this side. When the snout opens, I'll send for you."
+          "She has the shard's warmth to keep her. We're cutting toward her from this side. When the snout opens, I'll send for you.",
+          "And your town ought to have a ring of its own, now. Restore the old one on the green, with a stove beside it, the way we built ours."
         ]
       },
       {
@@ -107,7 +87,8 @@
         "lines": [
           "The fells are clear? Then I can open the ring again, and you can hear the rest.",
           "The light that fell up here slid under the glacier. Tam went in after it, the night of the starfall.",
-          "Tam came up here to sit in the snow and think. She's stubborn and she's warm-blooded. Go and fetch her."
+          "Tam came up here to sit in the snow and think. She's stubborn and she's warm-blooded. Go and fetch her.",
+          "And your town ought to have a ring of its own, now. Restore the old one on the green, with a stove beside it, the way we built ours."
         ]
       },
       {
@@ -149,6 +130,43 @@
       },
       {
         "if": {
+          "step": [
+            "a1_the_training_yard",
+            "yard"
+          ]
+        },
+        "lines": [
+          "The old ring's on your green, where the lane from the square ends. Its mark's at the ring's gate.",
+          "Posts, a fresh rope, and a stove on the north side, out of the wind. Somewhere to practise that isn't my doorstep."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a1_the_training_yard",
+            "hale"
+          ]
+        },
+        "lines": [
+          "Built? Then go and show Hale. Tell her I said the stove stays lit."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a1_the_ring_is_shut"
+          ],
+          "not_started": [
+            "a1_the_training_yard"
+          ]
+        },
+        "lines": [
+          "You'll want a ring in Crossroads too. Somewhere to practise that isn't my doorstep.",
+          "Restore the old one on the green. I'll send down how we built the hut's: a stove beside it, always lit."
+        ]
+      },
+      {
+        "if": {
           "done": [
             "a1_the_ring_is_shut"
           ],
@@ -163,6 +181,16 @@
           "The ring's open, and the kettle's on. Sit a while.",
           "The snout's sealed with new ice since the storm. We're cutting toward Tam from this side, a block a day.",
           "When it rots enough to let a body in, I'll tell you. Not before."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a1_the_training_yard"
+          ]
+        },
+        "lines": [
+          "Training yard on the green, is it? Good. Keep the stove lit. A cold ring teaches nothing but shivering."
         ]
       },
       {

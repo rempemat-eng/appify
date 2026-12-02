@@ -516,10 +516,11 @@ func test_after_the_cup_the_lead_sends_the_player_back_to_the_warden() -> void:
 	_finish(SLICE + ["a1_the_torn_roof", "a1_bread_for_the_bothy", "a1_the_ring_is_shut", "a1_the_choked_well", SNOUT,
 		"a1_a_cup_by_the_stove"])
 	SaveGame.set_flag("first_night_won")
-	assert_str(Quests.lead().get("text", "")).contains("The warden has an idea for Crossroads")
+	# A ring of our own starts at the ring's report since #554; a save without it still gets a lead to the warden
+	assert_str(Quests.lead().get("text", "")).contains("a ring of its own")
 	Quests.notify("talk:hut_warden")
 	assert_str(Quests.state("a1_the_training_yard")).is_equal("active")
-	assert_str(Quests.lead().get("text", "")).not_contains("The warden has an idea")
+	assert_str(Quests.lead().get("text", "")).not_contains("a ring of its own")
 
 # --- the quests -------------------------------------------------------------------------------------
 func test_under_the_snout_and_the_cup_play_out_on_the_scenes() -> void:

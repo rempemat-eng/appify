@@ -221,6 +221,19 @@
           "a1_the_ring_is_shut"
         ],
         "not_started": [
+          "a1_the_training_yard"
+        ]
+      },
+      "title": "The Frostline",
+      "text": "The hut warden wants Crossroads to have a ring of its own. Ask her at the Col hut",
+      "why": "A ring of our own starts on the warden once The ring is shut is done (Matt, 1 Dec: \"Yes, offer it after the ring\"). It normally starts at the same talk that closes the ring; this lead covers a save that closed the ring before that change, so the tracker names the warden before the sealed ice caves"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_ring_is_shut"
+        ],
+        "not_started": [
           "a1_under_the_snout"
         ],
         "not_flags": [
@@ -242,19 +255,6 @@
       "title": "The Frostline",
       "text": "Tam is warming up by the Col hut's stove. Talk to the warden",
       "why": "A cup by the stove starts with the warden once the shard is home (the ice caves, 1 Dec): without this lead the tracker said nothing after the lantern"
-    },
-    {
-      "if": {
-        "done": [
-          "a1_a_cup_by_the_stove"
-        ],
-        "not_started": [
-          "a1_the_training_yard"
-        ]
-      },
-      "title": "The Frostline",
-      "text": "The warden has an idea for Crossroads. Talk to her at the Col hut",
-      "why": "A ring of our own starts with the warden once Tam has joined: without this lead the tracker said nothing after the cup (the audit of #555, N4)"
     }
   ]
 }
