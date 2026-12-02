@@ -14,6 +14,7 @@ Rime Wyrm's camp (bosses/rime_wyrm.gd), spawns and the door to the Frostline. No
 the zone "unfinished art" (core/test_build.gd).
 """
 import json
+import math
 import os
 import sys
 
@@ -122,6 +123,19 @@ def build(plan):
         x, y = shard['at']
         s.polygon('Shard', parent, [[x - 4, y], [x, y - 10], [x + 4, y], [x, y + 3]], B.colour('#b49cdc'))
 
+    freed = plan.get('freed_wyrm')
+    if freed:
+        # the bosses/rime_wyrm.gd calm drawing (texels from its feet), as polygons in world px
+        parent = s.wrap('Props', freed, 'If_freed_wyrm')
+        fx, fy = freed['at']
+        coils = [(x, -12, 21, '#56789a') for x in (-60, -20, 20, 60)] + [(x, -15, 18, '#9fc4e0') for x in (-60, -20, 20, 60)]
+        coils.append((84, -18, 24, '#9fc4e0'))
+        for i, (cx, cy, r, tone) in enumerate(coils):
+            pts = [[fx + (cx + r * math.cos(2 * math.pi * k / 12)) / B.DENSITY, fy + (cy + r * math.sin(2 * math.pi * k / 12)) / B.DENSITY]
+                   for k in range(12)]
+            s.polygon('FreedWyrm%d' % i, parent, pts, B.colour(tone))
+        s.polygon('FreedWyrmEye', parent, B.rect_points([fx + 26, fy - 8.5, 4, 1]), B.colour('#1d2a3a'))
+
     # the draughts, over the floor and under everyone
     s.node('Draughts', 'Node2D', '.')
     for d in plan.get('draughts', []):
@@ -129,7 +143,7 @@ def build(plan):
         s.node(B.pascal(d['id']), 'Node2D', 'Draughts', {
             'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("draught")',
             'lane': B.vec(B.t(w), B.t(h)), 'wind': B.vec(*d['wind']), 'calm': d['calm'], 'tell': d['tell'],
-            'gust': d['gust'], 'phase': d.get('phase', 0.0), 'push': d.get('push', 450)})
+            'gust': d['gust'], 'phase': d.get('phase', 0.0), 'push': d.get('push', 450), 'lee': d.get('lee', 96)})
 
     # actors: y-sorted with the player
     s.node('Actors', 'Node2D', '.', {'y_sort_enabled': 'true'})

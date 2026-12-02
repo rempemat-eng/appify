@@ -115,6 +115,9 @@ func test_the_frostline_door_waits_for_the_caves_and_the_ice_cutter() -> void:
 	Quests.notify("talk:hut_warden")
 	assert_str(Quests.current_step(SNOUT).get("id", "")).is_equal("cutter")
 	assert_bool(door.is_open()).is_false()
+	# the mouth's picture waits with the door: nothing looks open before it is (N5)
+	await _ticks(1)
+	assert_bool(Zones.current.get_node("Actors/If_IceCavesMouth").visible).is_false()
 	Quests.notify("talk:ice_cutter")
 	assert_bool(door.is_open()).is_true()
 	assert_bool(Zones.current.get_node("Actors/If_IceCavesMouth").visible).is_true()
@@ -160,8 +163,15 @@ func test_every_place_in_the_caves_can_be_walked_to_and_the_seals_hold_until_the
 	for e in zone.get_node("Actors/IceCavesRoomsCamp").get_children():
 		if e is SliceEnemy:
 			assert_bool(_reached(seen, (e as Node2D).global_position, 40.0)).is_true()
+	# the den is sealed until the hall's three are freed (the audit of #555, N1): the hall cannot be run past
 	var wyrm := zone.get_node("Actors/RimeWyrmCamp/Wyrm") as RimeWyrm
+	assert_bool(_reached(seen, wyrm.global_position, 40.0)).override_failure_message("the den is open before the hall").is_false()
+	SaveGame.set_flag("camp_cleared:ice_caves_rooms")
+	Village.changed.emit("camp_cleared:ice_caves_rooms")
+	await _ticks(2)
+	seen = _reach(zone, zone.spawn_position("start"))
 	assert_bool(_reached(seen, wyrm.global_position, 40.0)).is_true()
+	assert_bool(_reached(seen, zone.spawn_position("chamber"), 12.0)).override_failure_message("the ice wall is open").is_false()
 	# the shutter: shut, the mouth does not reach the corridor's foot except round through the caves; open, it does
 	var shutter := zone.get_node("Props/If_shutter_shut") as Conditional
 	assert_bool(shutter.visible).is_true()
@@ -215,11 +225,19 @@ func test_the_gallery_asks_for_the_icicle() -> void:
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/plans/ice_caves.json"))
 	var rock: Array = plan.rocks[0].rect
 	var gallery: Array = plan.rooms.filter(func(r: Dictionary) -> bool: return r.id == "gallery")[0].rect
-	# a calm and its tell, walking, and with both rolls on top, do not carry the player from the rock's lee out
-	# of the lane; with the icicle down, each hop (rock to the block's lee, the block to the lane's end) does
+	# a calm and its tell, walking and rolling at every charge (two at once, then one back every ROLL_RECHARGE,
+	# each roll counted whole and with the roll's own ease, actors/player.gd), do not carry the player from the
+	# rock's lee out of the lane: the icicle is required. With it down, each hop (rock to the block's lee, the
+	# block to the lane's end) fits in one window on foot
 	var walk := _player.walk_speed
-	var window := (d.calm + d.tell) * walk
-	var rolls := Player.ROLL_CHARGES * Player.ROLL_TIME * (Player.ROLL_SPEED - walk)
+	var t := d.calm + d.tell
+	var window := t * walk
+	var roll := 0.0                              # texels one roll carries, the ease of player.gd integrated
+	for k in 420:
+		roll += Player.ROLL_SPEED * (0.55 + 0.45 * (1.0 - (k + 0.5) / 420.0)) * Player.ROLL_TIME / 420.0
+	var charges := Player.ROLL_CHARGES + int(floor(t / Player.ROLL_RECHARGE))
+	var rolls := charges * (roll - walk * Player.ROLL_TIME)
+	assert_int(charges).is_equal(4)
 	var rock_foot := float(rock[1] + rock[3]) * 3.0
 	var lane_end := float(gallery[1]) * 3.0
 	assert_float(rock_foot - lane_end).is_greater(window + rolls)
@@ -227,9 +245,9 @@ func test_the_gallery_asks_for_the_icicle() -> void:
 	var block_foot := icicle.global_position.y
 	assert_float(rock_foot - (block_foot + d.lee)).is_less(window)
 	assert_float(block_foot - lane_end).is_less(window)
-	# the icicle is in bow range of the rock's lee
+	# the icicle is in bow range from right under the rock (a body's height below its foot)
 	var reach := Arrow.SPEED * Arrow.LIFETIME
-	assert_float(rock_foot - (block_foot - icicle.block.y * 0.5)).is_less(reach)
+	assert_float(rock_foot + PLAYER_R + PLAYER_UP - (block_foot - icicle.block.y * 0.5) - Icicle.HIT_RADIUS).is_less(reach)
 
 func test_an_arrow_brings_the_icicle_down_for_good() -> void:
 	var zone := _caves("gallery")
@@ -373,6 +391,135 @@ func test_the_wyrm_turns_at_half_strength_is_freed_at_none_and_heals_when_left()
 	assert_bool(w.is_in_group("enemy")).is_false()
 	assert_bool(SaveGame.has_flag("camp_cleared:rime_wyrm")).is_true()
 	assert_int(int(SaveGame.data.glint)).is_equal(glint + GlintCache.fight_glint("boss"))
+
+# --- the Wyrm's fairness (the audit of #555: S1, S2, N2, N3, N6) ----------------------------------------
+func _set_patch(w: RimeWyrm, at: Vector2) -> void:
+	w.patches.append({"at": at, "t": 0.0, "set": true})
+
+## A burst aimed at a player who stands on set rime: the spot is off every patch, and she takes nothing.
+func _burst_at_player_on_rime(w: RimeWyrm) -> void:
+	_player._iframe_t = 0.0
+	var hp := _player.hp
+	w.spot = w.burst_spot(_player.global_position)
+	assert_bool(w.on_rime(w.spot)).override_failure_message("the burst comes up through rime at %s" % w.spot).is_false()
+	w._burst()
+	assert_int(_player.hp).override_failure_message("hit on rime at %s" % _player.global_position).is_equal(hp)
+
+func test_set_rime_shelters_from_the_burst_anywhere_on_it() -> void:
+	var w := _wyrm()
+	_wake(w, w.home + Vector2(0, 150))
+	var c := w.home + Vector2(-150, 60)
+	_set_patch(w, c)
+	for off: float in [0.0, 20.0, 40.0, 60.0, 80.0]:
+		for dir: Vector2 in [Vector2.RIGHT, Vector2.UP, Vector2(-0.6, 0.8)]:
+			_player.global_position = c + dir * off
+			assert_bool(w.on_rime(_player.global_position)).is_true()
+			_burst_at_player_on_rime(w)
+	# off the rime a burst still hits
+	_player.global_position = c + Vector2(RimeWyrm.PATCH_RADIUS + 40.0, 0)
+	_player._iframe_t = 0.0
+	var hp := _player.hp
+	w.spot = w.burst_spot(_player.global_position)
+	w._burst()
+	assert_int(_player.hp).is_equal(hp - 2)
+
+func test_two_patches_never_let_it_up_through_rime() -> void:
+	var w := _wyrm()
+	_wake(w, w.home + Vector2(0, 150))
+	# phase 2 lays them PATCH_BESIDE apart, never overlapping; and even two that overlap leave no burst on rime
+	assert_float(RimeWyrm.PATCH_BESIDE).is_greater_equal(2.0 * RimeWyrm.PATCH_RADIUS)
+	var a := w.home + Vector2(-120, 40)
+	var b := a + Vector2(RimeWyrm.PATCH_RADIUS * 1.5, 0)
+	_set_patch(w, a)
+	_set_patch(w, b)
+	for p: Vector2 in [a, b, (a + b) * 0.5, a + Vector2(0, 60), b + Vector2(40, -40), a + Vector2(-70, 0)]:
+		_player.global_position = p
+		_burst_at_player_on_rime(w)
+
+func test_phase_two_breath_lays_two_separate_patches_inside_the_den() -> void:
+	var w := _wyrm()
+	_wake(w, w.home + Vector2(0, 150))
+	for i in RimeWyrm.MAX_HP - RimeWyrm.PHASE2_AT:
+		w.take_hit(1, Vector2.UP)
+	assert_float(_until(w, "surfaced")).is_greater_equal(0.0)
+	# at the den's south-west corner, in its slack: the patches still lie inside it
+	var r := w.arena_global()
+	_player.global_position = Vector2(r.position.x - 12.0, r.end.y + 12.0)
+	_run(w, RimeWyrm.BREATH_AT + DT)
+	var laid := w.creeping()
+	assert_int(laid.size()).is_equal(2)
+	for patch: Dictionary in laid:
+		assert_bool(r.grow(0.5).has_point(patch.at)).override_failure_message("a patch at %s outside %s" % [patch.at, r]).is_true()
+	assert_float((laid[0].at as Vector2).distance_to(laid[1].at)).is_greater_equal(2.0 * RimeWyrm.PATCH_RADIUS)
+
+func test_phase_one_rings_and_patches_can_be_walked_out_of() -> void:
+	# from the middle, at Bramble's own walk, with a quarter of a second to see it start
+	var react := 0.25
+	var walk := _player.walk_speed
+	assert_float(walk).is_greater(70.0)
+	assert_float(walk * (RimeWyrm.PATCH_TELL[0] - react)).is_greater(RimeWyrm.PATCH_RADIUS)
+	assert_float(walk * (RimeWyrm.TELL[0] - react)).is_greater(RimeWyrm.BURST_RADIUS)
+	# and on the real floor: a patch laid at her feet, she walks straight out and is not touched
+	var w := _wyrm()
+	_wake(w, w.home + Vector2(0, 150))
+	_player.global_position = w.home + Vector2(-90, 120)
+	var start := _player.global_position
+	_run(w, RimeWyrm.BREATH_AT + DT)
+	assert_int(w.creeping().size()).is_equal(1)
+	var hp := _player.hp
+	var t := 0.0
+	while w.creeping().size() > 0:
+		if t >= react:
+			_player.global_position = start + Vector2(walk * (t - react), 0)
+		w.step(DT)
+		t += DT
+	assert_int(_player.hp).is_equal(hp)
+
+func test_from_the_doorway_every_arrow_glances_and_a_step_in_does_not_stop_the_heal() -> void:
+	var w := _wyrm()
+	_wake(w, w.home + Vector2(0, 150))
+	var door := (Zones.current.get_node("Spawns/den") as Marker2D).global_position
+	_player.global_position = door
+	assert_bool(w.player_in_arena()).is_false()
+	assert_bool(w.take_hit(1, Vector2.UP)).is_false()
+	w.take_hit(1, Vector2.UP)
+	assert_int(w.hp).is_equal(RimeWyrm.MAX_HP)
+	# in and out of the doorway, a frame in for every 2 s out: it still goes home whole
+	_player.global_position = w.home + Vector2(0, 150)
+	w.take_hit(3, Vector2.UP)
+	var t := 0.0
+	while t < RimeWyrm.HOME_HEAL_TIME * 3.0 and w.state != "asleep":
+		_player.global_position = door if fmod(t, 2.0) > DT else w.home + Vector2(0, 150)
+		w.step(DT)
+		t += DT
+	assert_str(w.state).is_equal("asleep")
+	assert_int(w.hp).is_equal(RimeWyrm.MAX_HP)
+
+func test_the_freed_wyrm_lies_calm_at_home_now_and_on_every_later_visit() -> void:
+	var w := _wyrm()
+	_wake(w, w.home + Vector2(0, 150))
+	assert_float(_until(w, "under")).is_greater(0.0)
+	_run(w, 0.5)
+	assert_vector(w.global_position).is_not_equal(w.home)
+	assert_float(_until(w, "surfaced")).is_greater(0.0)
+	for i in RimeWyrm.MAX_HP:
+		w.take_hit(1, Vector2.UP)
+	assert_str(w.state).is_equal("freed")
+	assert_vector(w.global_position).is_equal(w.home)
+	var zone := _caves("den")
+	await _ticks(2)
+	var picture := zone.get_node("Props/If_freed_wyrm") as Conditional
+	assert_bool(picture.visible).is_true()
+	assert_object(zone.get_node_or_null("Actors/RimeWyrmCamp/Wyrm")).is_null()
+
+func test_after_the_cup_the_lead_sends_the_player_back_to_the_warden() -> void:
+	_finish(SLICE + ["a1_the_torn_roof", "a1_bread_for_the_bothy", "a1_the_ring_is_shut", "a1_the_choked_well", SNOUT,
+		"a1_a_cup_by_the_stove"])
+	SaveGame.set_flag("first_night_won")
+	assert_str(Quests.lead().get("text", "")).contains("The warden has an idea for Crossroads")
+	Quests.notify("talk:hut_warden")
+	assert_str(Quests.state("a1_the_training_yard")).is_equal("active")
+	assert_str(Quests.lead().get("text", "")).not_contains("The warden has an idea")
 
 # --- the quests -------------------------------------------------------------------------------------
 func test_under_the_snout_and_the_cup_play_out_on_the_scenes() -> void:

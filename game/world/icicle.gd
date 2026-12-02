@@ -10,7 +10,7 @@ extends Node2D
 
 signal fell
 
-const HIT_RADIUS := 36.0        ## texels round the spot an arrow must pass over
+const HIT_RADIUS := 60.0        ## texels round the spot an arrow must pass over
 const HANG := 96.0              ## texels: how high the hanging icicle is drawn above its spot
 const FALL_TIME := 0.22
 const ICE := Color("#d8ecfa")

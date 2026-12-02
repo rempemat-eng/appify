@@ -40,6 +40,10 @@
    "if": {
     "flags": [
      "zone_built:ice_caves"
+    ],
+    "past": [
+     "a1_under_the_snout",
+     "cutter"
     ]
    },
    "kind": "scene",

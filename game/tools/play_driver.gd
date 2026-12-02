@@ -1326,8 +1326,8 @@ func _out_of_draught(p: Node2D, g: WalkGrid) -> Vector2:
 	return Vector2.ZERO
 
 ## One turn of the fight against the Rime Wyrm (bosses/rime_wyrm.gd, the ice caves): out of a burst's ring
-## once its tell has begun (rolling through its last moment), out of frost that is creeping in, stays on set
-## rime while it holds (the Wyrm cannot break out through it), and shoots only while it is surfaced, from
+## once its tell has begun (rolling through its last moment) unless it stands on set rime (a burst never hurts
+## there), out of frost that is creeping in, stays on set rime while it holds, and shoots only while it is surfaced, from
 ## under 360 texels, inside the den. Returns the rolls, or -1 when the aim has no HUD-clear click point.
 func _wyrm_turn(p: Node2D, w: RimeWyrm) -> int:
 	var arena := w.arena_global()
@@ -1336,8 +1336,7 @@ func _wyrm_turn(p: Node2D, w: RimeWyrm) -> int:
 	var at := p.global_position
 	var want := Vector2.ZERO
 	var urgent := false
-	if w.state == "tell" and at.distance_to(w.spot) < RimeWyrm.BURST_RADIUS + 36.0 \
-			and not (w.on_rime(at) and at.distance_to(w.spot) > RimeWyrm.BURST_RADIUS + 9.0):
+	if w.state == "tell" and at.distance_to(w.spot) < RimeWyrm.BURST_RADIUS + 36.0 and not w.on_rime(at):
 		want = (at - w.spot).normalized() if at.distance_to(w.spot) > 2.0 else (centre - at).normalized()
 		urgent = at.distance_to(w.spot) < RimeWyrm.BURST_RADIUS - 10.0 or w.elapsed >= RimeWyrm.TELL[w.phase_index()] - 0.45
 	else:

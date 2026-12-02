@@ -7,8 +7,8 @@
 # started, the well cleared; it resumes in Crossroads), not a save made for this route.
 # Up through the woodland's north door to the Frostline, the ice-cutter, the mouth at the north edge, the
 # draught gallery (shelter in the rock's lee, shoot the icicle down, hop lee to lee between gusts), the
-# draught hall's three shardstruck, the shortcut's lever, the Rime Wyrm, Tam and the shard, out through the
-# shortcut, the bothy stove, the shard home to the lantern, and back up for A cup by the stove.
+# draught hall's three shardstruck (the den's ice wall melts with them), the shortcut's lever, the Rime
+# Wyrm, Tam and the shard, out through the shortcut, the bothy stove, the shard home to the lantern, and back up for A cup by the stove.
 # Commands: tools/play_driver.gd.
 
 step in Crossroads after the well: Under the snout is tracked, the ice-cutter first
@@ -27,7 +27,7 @@ goto 312 110 10
 door 312 78 frostline
 expect zone frostline
 expect tag test build: unfinished art
-expect shown Actors/If_IceCavesMouth/IceCavesMouth yes
+expect shown Actors/If_IceCavesMouth/IceCavesMouth no
 
 step up the cirque's stair to the ice-cutter: she saw where the light went
 goto 600 948 10
@@ -38,6 +38,7 @@ expect prompt Talk
 talk IceCutter
 expect said A blue mouth in the ice
 expect quest a1_under_the_snout active caves
+expect shown Actors/If_IceCavesMouth/IceCavesMouth yes
 
 step along the trod to the mouth under the snout
 goto 600 312 10
@@ -61,31 +62,37 @@ expect said Tam came this way
 
 step the gallery: into the rock's lee as a gust ends, and watch the next one blow past
 goto 624 1830 10
-waitfor 20 calm Draughts/GalleryDraught 4.4
-goto 600 1746 6
-wait 3.75
+waitfor 20 calm Draughts/GalleryDraught 3.35
+goto 600 1718 6
+wait 2.5
 shot 03_gallery_gust
-expect at 600 1746 8
+expect at 600 1718 8
 
-step shoot the icicle down from the lee: a new shelter
-aim 600 1300
-wait 0.3
-aim 600 1300
+step in the next calm, a step out of the lee to stand under the icicle, shoot it down, and back: a new shelter
+waitfor 20 calm Draughts/GalleryDraught 3.35
+goto 525 1718 6
+aim 525 1300
+wait 0.2
+aim 525 1300
 click
-wait 1.2
+wait 0.9
+goto 564 1718 4
+expect at 564 1718 6
 expect flag ice_caves_icicle_gallery
 shot 04_gallery_icicle
 
-step lee to lee between the gusts, and out of the gallery into the hall
-waitfor 20 calm Draughts/GalleryDraught 4.4
-goto 552 1470 8
-goto 576 1416 6
-expect at 576 1416 8
-waitfor 20 calm Draughts/GalleryDraught 4.4
-goto 612 1384 6
-hold up 3.4
+step lee to lee between the gusts (round the rock, up into the block's lee, round the block), out into the hall
+waitfor 20 calm Draughts/GalleryDraught 3.35
+hold left 0.27
+hold up 2.75
+expect at 543 1503 12
+hold up 2.0
+expect at 543 1348 10
+waitfor 20 calm Draughts/GalleryDraught 3.35
+hold right 0.4
+hold up 2.7
 expect zone ice_caves
-expect at 612 1110 40
+expect at 574 1137 30
 
 step the draught hall: three shardstruck, the gust across the middle
 goto 432 1080 10
@@ -106,10 +113,10 @@ expect flag ice_caves_shortcut_open
 expect shown Props/If_shutter_shut no
 shot 06_shortcut
 
-step back up to the den: the Wyrm sleeps under the ice until the player steps in
+step back up to the den: its ice wall melted with the hall freed, and the Wyrm sleeps under the ice until the player steps in
 goto 1100 1950 12
 goto 1100 1068 12
-goto 624 744 10
+goto 624 768 10
 shot 07_den_asleep
 
 step the Rime Wyrm: it dives, surfaces with a tell, freezes the floor; free it while it is up

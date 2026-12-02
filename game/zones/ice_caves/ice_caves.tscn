@@ -406,18 +406,18 @@ z_index = -5
 
 [node name="GalleryRock" type="Polygon2D" parent="Props"]
 color = Color(0.863, 0.918, 0.965, 1.000)
-polygon = PackedVector2Array(528, 1674, 624, 1674, 624, 1728, 528, 1728)
+polygon = PackedVector2Array(552, 1647, 648, 1647, 648, 1701, 552, 1701)
 
 [node name="GalleryRockShade" type="Polygon2D" parent="Props"]
 color = Color(0.557, 0.682, 0.796, 1.000)
-polygon = PackedVector2Array(528, 1692, 624, 1692, 624, 1728, 528, 1728)
+polygon = PackedVector2Array(552, 1665, 648, 1665, 648, 1701, 552, 1701)
 
 [node name="GalleryRockBody" type="StaticBody2D" parent="Props"]
 collision_layer = 17
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Props/GalleryRockBody"]
-position = Vector2(576, 1710)
+position = Vector2(600, 1683)
 shape = SubResource("s20")
 
 [node name="HallRock" type="Polygon2D" parent="Props"]
@@ -485,6 +485,23 @@ metadata/impact_material = "stone"
 position = Vector2(624, 204)
 shape = SubResource("s23")
 
+[node name="If_den_gate" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"camp_cleared:ice_caves_rooms\"]}"
+
+[node name="DenGate" type="Polygon2D" parent="Props/If_den_gate"]
+color = Color(0.894, 0.949, 0.988, 1.000)
+polygon = PackedVector2Array(576, 672, 672, 672, 672, 744, 576, 744)
+
+[node name="DenGateBody" type="StaticBody2D" parent="Props/If_den_gate"]
+collision_mask = 0
+metadata/impact_face = 48
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/If_den_gate/DenGateBody"]
+position = Vector2(624, 732)
+shape = SubResource("s23")
+
 [node name="If_shutter_shut" type="Node2D" parent="Props"]
 script = ExtResource("cond")
 only_if = "{\"not_flags\":[\"ice_caves_shortcut_open\"]}"
@@ -510,6 +527,50 @@ only_if = "{\"not_flags\":[\"shard_taken:frostline\"]}"
 color = Color(0.706, 0.612, 0.863, 1.000)
 polygon = PackedVector2Array(684, 96, 696, 66, 708, 96, 696, 105)
 
+[node name="If_freed_wyrm" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"camp_cleared:rime_wyrm\"]}"
+
+[node name="FreedWyrm0" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.337, 0.471, 0.604, 1.000)
+polygon = PackedVector2Array(585, 444, 582.187, 454.5, 574.5, 462.187, 564, 465, 553.5, 462.187, 545.813, 454.5, 543, 444, 545.813, 433.5, 553.5, 425.813, 564, 423, 574.5, 425.813, 582.187, 433.5)
+
+[node name="FreedWyrm1" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.337, 0.471, 0.604, 1.000)
+polygon = PackedVector2Array(625, 444, 622.187, 454.5, 614.5, 462.187, 604, 465, 593.5, 462.187, 585.813, 454.5, 583, 444, 585.813, 433.5, 593.5, 425.813, 604, 423, 614.5, 425.813, 622.187, 433.5)
+
+[node name="FreedWyrm2" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.337, 0.471, 0.604, 1.000)
+polygon = PackedVector2Array(665, 444, 662.187, 454.5, 654.5, 462.187, 644, 465, 633.5, 462.187, 625.813, 454.5, 623, 444, 625.813, 433.5, 633.5, 425.813, 644, 423, 654.5, 425.813, 662.187, 433.5)
+
+[node name="FreedWyrm3" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.337, 0.471, 0.604, 1.000)
+polygon = PackedVector2Array(705, 444, 702.187, 454.5, 694.5, 462.187, 684, 465, 673.5, 462.187, 665.813, 454.5, 663, 444, 665.813, 433.5, 673.5, 425.813, 684, 423, 694.5, 425.813, 702.187, 433.5)
+
+[node name="FreedWyrm4" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.624, 0.769, 0.878, 1.000)
+polygon = PackedVector2Array(582, 441, 579.588, 450, 573, 456.588, 564, 459, 555, 456.588, 548.412, 450, 546, 441, 548.412, 432, 555, 425.412, 564, 423, 573, 425.412, 579.588, 432)
+
+[node name="FreedWyrm5" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.624, 0.769, 0.878, 1.000)
+polygon = PackedVector2Array(622, 441, 619.588, 450, 613, 456.588, 604, 459, 595, 456.588, 588.412, 450, 586, 441, 588.412, 432, 595, 425.412, 604, 423, 613, 425.412, 619.588, 432)
+
+[node name="FreedWyrm6" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.624, 0.769, 0.878, 1.000)
+polygon = PackedVector2Array(662, 441, 659.588, 450, 653, 456.588, 644, 459, 635, 456.588, 628.412, 450, 626, 441, 628.412, 432, 635, 425.412, 644, 423, 653, 425.412, 659.588, 432)
+
+[node name="FreedWyrm7" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.624, 0.769, 0.878, 1.000)
+polygon = PackedVector2Array(702, 441, 699.588, 450, 693, 456.588, 684, 459, 675, 456.588, 668.412, 450, 666, 441, 668.412, 432, 675, 425.412, 684, 423, 693, 425.412, 699.588, 432)
+
+[node name="FreedWyrm8" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.624, 0.769, 0.878, 1.000)
+polygon = PackedVector2Array(732, 438, 728.785, 450, 720, 458.785, 708, 462, 696, 458.785, 687.215, 450, 684, 438, 687.215, 426, 696, 417.215, 708, 414, 720, 417.215, 728.785, 426)
+
+[node name="FreedWyrmEye" type="Polygon2D" parent="Props/If_freed_wyrm"]
+color = Color(0.114, 0.165, 0.227, 1.000)
+polygon = PackedVector2Array(702, 430.5, 714, 430.5, 714, 433.5, 702, 433.5)
+
 [node name="Draughts" type="Node2D" parent="."]
 
 [node name="GalleryDraught" type="Node2D" parent="Draughts"]
@@ -517,11 +578,12 @@ position = Vector2(456, 1152)
 script = ExtResource("draught")
 lane = Vector2(336, 648)
 wind = Vector2(0, 1)
-calm = 3.6
+calm = 2.5
 tell = 1.0
 gust = 1.0
 phase = 0.0
 push = 450
+lee = 170
 
 [node name="HallDraught" type="Node2D" parent="Draughts"]
 position = Vector2(240, 864)
@@ -533,6 +595,7 @@ tell = 1.0
 gust = 1.0
 phase = 1.0
 push = 180
+lee = 96
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -596,7 +659,7 @@ collision_mask = 0
 shape = SubResource("s27")
 
 [node name="GalleryIcicle" type="Node2D" parent="Actors"]
-position = Vector2(552, 1398)
+position = Vector2(525, 1335)
 script = ExtResource("icicle")
 flag = "ice_caves_icicle_gallery"
 block = Vector2(72, 36)
@@ -670,7 +733,7 @@ position = Vector2(624, 1776)
 position = Vector2(624, 1104)
 
 [node name="den" type="Marker2D" parent="Spawns"]
-position = Vector2(624, 732)
+position = Vector2(624, 768)
 
 [node name="chamber" type="Marker2D" parent="Spawns"]
 position = Vector2(624, 168)

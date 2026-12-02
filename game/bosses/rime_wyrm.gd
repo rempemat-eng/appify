@@ -19,8 +19,11 @@ extends CharacterBody2D
 ## A patch that sets costs 1 heart to whoever stands in it as it sets; set, it is rime for RIME_TIME and the
 ## Wyrm cannot break out through it. Below PHASE2_AT strength the timings shorten and it breathes two
 ## patches. 3 s after the player has left the arena it sinks home whole (HOME_HEAL_TIME, the Thornback's
-## rule of 11 Nov). Only surfaced does it collide and count a hit; any other arrow glances off
-## (enemies/glance.gd) or flies over the ice. It joins the group "enemy" when it wakes and leaves it asleep
+## rule of 11 Nov; the clock runs down again while the player is back in, it is not reset by a step in). Only
+## surfaced, and only to an archer inside the den, does a hit count; any other arrow glances off
+## (enemies/glance.gd) or flies over the ice. Whoever stands on set rime takes no harm from a burst, and a burst
+## never comes up through rime (burst_spot). Patches are laid inside the den. Freed, it lies down at home, where
+## the zone's calm picture shows it on every later visit (the camp frees its node on load). It joins the group "enemy" when it wakes and leaves it asleep
 ## or freed. Stand-in drawing (the test build's "unfinished art"); its
 ## sounds are the Thornback's cues.
 
@@ -38,7 +41,7 @@ const WAKE_TIME := 1.2
 const SURFACED := [3.6, 3.0]
 const BREATH_AT := 1.2
 const PATCHES := [1, 2]
-const PATCH_TELL := [1.2, 1.0]
+const PATCH_TELL := [1.5, 1.2]
 const RIME_TIME := 7.0
 const THAW := 0.5
 const DIVE := 0.5
@@ -48,7 +51,7 @@ const TELL := [1.2, 1.0]
 const BURST := 0.2
 const BURST_RADIUS := 24.0 * DENSITY
 const PATCH_RADIUS := 28.0 * DENSITY
-const PATCH_BESIDE := 52.0 * DENSITY      ## the second patch, this far beside the first
+const PATCH_BESIDE := 60.0 * DENSITY      ## the second patch, this far beside the first (two radii and more: never one merged sheet)
 const BODY_RADIUS := 16.0 * DENSITY
 const HOME_HEAL_TIME := 3.0
 const ARENA_SLACK := 8.0 * DENSITY        ## the floor just inside the arena's walls counts as in it
@@ -136,12 +139,14 @@ func step(delta: float) -> void:
 	_step_patches(delta)
 	if freed:
 		return
+	# out of the den the heal clock runs; back in it runs down again, not to nothing at once, so a step in and out
+	# of the doorway never keeps it from healing
 	if is_instance_valid(target) and not player_in_arena():
 		_away_t += delta
 		if _away_t >= HOME_HEAL_TIME and state != "asleep":
 			_go_home()
 	else:
-		_away_t = 0.0
+		_away_t = maxf(_away_t - delta, 0.0)
 	elapsed += delta
 	var i := phase_index()
 	match state:
@@ -199,6 +204,7 @@ func _enter(next: String) -> void:
 
 func _go_home() -> void:
 	_release_slot()
+	_away_t = 0.0
 	global_position = home
 	hp = MAX_HP
 	phase = 1
@@ -220,23 +226,30 @@ func _start_tell() -> void:
 	Sound.boss_tell("slam")
 	telegraph_started.emit("burst", TELL[phase_index()])
 
-## Where a burst aimed at `at` breaks out: there, unless that is on set rime, then just outside its edge
-## (away from the patch's centre), kept inside the arena.
+## Where a burst aimed at `at` breaks out: there, unless that is on set rime; then the nearest point to it that is
+## on no set patch at all (rings round `at`, 12 texels apart), kept inside the arena. It never comes up through rime.
 func burst_spot(at: Vector2) -> Vector2:
-	var p := at
-	for patch: Dictionary in patches:
-		if not bool(patch.set):
-			continue
-		var c: Vector2 = patch.at
-		if p.distance_to(c) < PATCH_RADIUS:
-			var away := (p - c).normalized() if p.distance_to(c) > 1.0 else (arena_global().get_center() - c).normalized()
-			if away == Vector2.ZERO:
-				away = Vector2.DOWN
-			p = c + away * (PATCH_RADIUS + 3.0)
-	if arena.size != Vector2.ZERO:
-		var r := arena_global().grow(-BODY_RADIUS)
-		p = Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))
+	var p := _in_arena(at, BODY_RADIUS)
+	if not on_rime(p):
+		return p
+	var r := 12.0
+	while r <= 600.0:
+		var best := Vector2.INF
+		for j in 24:
+			var q := _in_arena(at + Vector2.from_angle(TAU * float(j) / 24.0) * r, BODY_RADIUS)
+			if not on_rime(q) and (best == Vector2.INF or q.distance_to(at) < best.distance_to(at)):
+				best = q
+		if best != Vector2.INF:
+			return best
+		r += 12.0
 	return p
+
+## `at` kept `inset` texels inside the arena (unchanged without one).
+func _in_arena(at: Vector2, inset: float) -> Vector2:
+	if arena.size == Vector2.ZERO:
+		return at
+	var r := arena_global().grow(-inset)
+	return Vector2(clampf(at.x, r.position.x, r.end.x), clampf(at.y, r.position.y, r.end.y))
 
 func on_rime(at: Vector2) -> bool:
 	for patch: Dictionary in patches:
@@ -249,22 +262,29 @@ func _burst() -> void:
 	Sound.boss_attack("slam")
 	get_tree().call_group("camera_nudge", "nudge", Vector2.UP)
 	burst_at.emit(spot)
-	if is_instance_valid(target) and target.global_position.distance_to(spot) <= BURST_RADIUS and target.has_method("take_damage"):
+	# whoever stands on set rime is sheltered from it: it cannot break the frozen floor under them
+	if is_instance_valid(target) and target.global_position.distance_to(spot) <= BURST_RADIUS and not on_rime(target.global_position) \
+			and target.has_method("take_damage"):
 		target.take_damage(2, spot.direction_to(target.global_position))
 
 # --- the breath --------------------------------------------------------------------------------------
 func _breathe() -> void:
 	if not is_instance_valid(target):
 		return
-	var first := target.global_position
+	var first := _in_arena(target.global_position, 0.0)
 	var at: Array[Vector2] = [first]
 	if PATCHES[phase_index()] > 1:
 		var side := (first - global_position).orthogonal().normalized()
 		if side == Vector2.ZERO:
 			side = Vector2.RIGHT
-		var beside := first + side * PATCH_BESIDE
-		if arena.size != Vector2.ZERO and not arena_global().grow(-PATCH_RADIUS * 0.5).has_point(beside):
-			beside = first - side * PATCH_BESIDE
+		# beside her, inside the den and never touching the first: the side with room, else towards the middle
+		var inward := (arena_global().get_center() - first).normalized() if arena.size != Vector2.ZERO else -side
+		var beside := _in_arena(first + side * PATCH_BESIDE, 0.0)
+		for way: Vector2 in [side, -side, inward, inward.orthogonal(), -inward.orthogonal()]:
+			var q := _in_arena(first + way * PATCH_BESIDE, 0.0)
+			if q.distance_to(first) >= 2.0 * PATCH_RADIUS + 3.0:
+				beside = q
+				break
 		at.append(beside)
 	for p in at:
 		patches.append({"at": p, "t": 0.0, "set": false})
@@ -287,8 +307,9 @@ func _step_patches(delta: float) -> void:
 		keep.append(patch)
 	patches = keep
 
-## Every ring and patch can be walked out of from its middle within its tell at Bramble's walk (78 texels a
-## second: 72 texels in 1.2 s, 84 in 1.2 s), in phase 1; in phase 2 that takes a quick start or a roll.
+## At Bramble's walk (78 texels a second) a ring (72 texels) takes 0.92 s to walk out of from its middle against a
+## 1.2 s tell, and a patch (84 texels) 1.08 s against a 1.5 s tell: in phase 1 both leave a human's reaction time.
+## In phase 2 (1.0 s and 1.2 s) they take a quick start or a roll, or standing on set rime.
 
 ## The patches still creeping in (not yet set), for the play driver and the tests.
 func creeping() -> Array:
@@ -299,7 +320,8 @@ func creeping() -> Array:
 func take_hit(amount: int, _dir: Vector2, _knockback: float = 0.0) -> bool:
 	if freed or amount <= 0:
 		return false
-	if state != "surfaced":
+	# only surfaced, and only to an archer inside the den: from the doorway every arrow glances
+	if state != "surfaced" or (is_instance_valid(target) and not player_in_arena()):
 		glance_t = Glance.TIME
 		Glance.clink(global_position)
 		glanced.emit()
@@ -322,6 +344,7 @@ func _free() -> void:
 	trail.clear()
 	state = "freed"
 	elapsed = 0.0
+	global_position = home        # it lies down at home, where a later visit's calm picture shows it
 	collision_layer = 0
 	remove_from_group("enemy")
 	Sound.play(&"boss_freed")

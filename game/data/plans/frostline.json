@@ -217,7 +217,7 @@
           "cutter"
         ]
       },
-      "why": "the ice caves' mouth at the north edge, where the snow poles of the trod above the ice-cut end (the ice-cutter: 'a blue mouth in the ice, at the end of the crevasse trod'). Open in the test build once the ice-cutter has said where it is (docs/vision/regions/ice-caves.md); its stand-in mouth (zones/frostline/ice_caves_mouth.tscn) shows while the caves are built"
+      "why": "the ice caves' mouth at the north edge, where the snow poles of the trod above the ice-cut end (the ice-cutter: 'a blue mouth in the ice, at the end of the crevasse trod'). Open in the test build once the ice-cutter has said where it is (docs/vision/regions/ice-caves.md); its stand-in mouth (zones/frostline/ice_caves_mouth.tscn) shows on the same condition as the door, so nothing at the north edge looks open before it is (the audit of #555, N5)"
     }
   ],
   "gated": [
