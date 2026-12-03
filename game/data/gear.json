@@ -15,14 +15,14 @@
           "name": "Waxed string",
           "price": 40,
           "effect": {"draw_speed": 1.3},
-          "says": "A waxed string, now: same bow, quicker hands. Draws a third faster.",
+          "says": "Same bow, quicker hands: I wax and serve the string, and it draws a third faster.",
           "pitch": "Hale can wax and serve the string so the bow draws a third faster."
         },
         {
           "name": "Bodkin heads",
           "price": 90,
           "effect": {"arrow_damage": 2},
-          "says": "Steel bodkins on every shaft. Each arrow strikes twice as hard.",
+          "says": "Steel heads on every shaft. Each arrow strikes twice as hard.",
           "pitch": "Hale can forge steel bodkin heads: each arrow strikes twice as hard."
         }
       ]
@@ -63,7 +63,7 @@
           "name": "Ice cleats",
           "price": 40,
           "effect": {"roll_charges": 3},
-          "says": "Cleats like mine. You'll roll and be up again: three rolls before you're winded.",
+          "says": "Cleats like mine. Three rolls before you're winded.",
           "pitch": "The ice-cutter can fit cleats to your boots: a third roll."
         },
         {

@@ -124,7 +124,7 @@ static func offer(speaker: String) -> Dictionary:
 	var have := int(SaveGame.data.glint)
 	var buy := "Buy, %d Glint" % cost if have >= cost else "Buy, %d Glint (you have %d)" % [cost, have]
 	return {"line": id, "tier": int(next.tier), "price": cost,
-		"text": "%s: %s" % [next.name, next.get("says", "")],
+		"text": "%s, for your %s. %s" % [next.name, String(line(id).name).to_lower(), next.get("says", "")],
 		"options": PackedStringArray([buy, "Not now"]), "enabled": [have >= cost, true]}
 
 ## Buys the next tier of `id`: pays, records the tier and its receipt, saves in one transaction, then puts the

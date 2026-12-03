@@ -323,7 +323,7 @@ func test_the_seller_offers_at_the_end_of_the_talk_and_buy_pays() -> void:
 		box.advance()
 		pages += 1
 		await _frames(1)
-	assert_str(box.shown_line()).starts_with("Ice cleats:")
+	assert_str(box.shown_line()).starts_with("Ice cleats, for your boots. Cleats like mine.")
 	assert_array(Array(box.shown_choices())).is_equal(["Buy, 40 Glint", "Not now"])
 	# the focus starts on Not now: paging on with E would never buy
 	var focus := get_viewport().gui_get_focus_owner()
@@ -350,7 +350,7 @@ func test_not_now_buys_nothing() -> void:
 		box.advance()
 		pages += 1
 		await _frames(1)
-	assert_str(box.shown_line()).starts_with("Waxed string:")
+	assert_str(box.shown_line()).starts_with("Waxed string, for your bow.")
 	(box.find_child("Choice1", true, false) as Button).pressed.emit()
 	await get_tree().create_timer(0.3).timeout
 	assert_int(Gear.tier("bow")).is_equal(0)
