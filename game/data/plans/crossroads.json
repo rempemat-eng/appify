@@ -133,11 +133,11 @@
         ],
         [
           640,
-          560
+          464
         ],
         [
           0,
-          560
+          464
         ]
       ]
     },
@@ -188,6 +188,30 @@
         ]
       ],
       "why": "the garden walk west to the woodland"
+    },
+    {
+      "id": "lower_green",
+      "tier": 3,
+      "colour": "#6f9a52",
+      "outline": [
+        [
+          0,
+          464
+        ],
+        [
+          640,
+          464
+        ],
+        [
+          640,
+          560
+        ],
+        [
+          0,
+          560
+        ]
+      ],
+      "why": "the green a wall's height below the square (docs/vision/regions/crossroads-layout.md, change 3): the ring sits on it, at the foot of the square's axis"
     }
   ],
   "faces": [
@@ -239,6 +263,36 @@
         150
       ],
       "why": "the hay slope's foot"
+    },
+    {
+      "id": "green_face_w",
+      "rect": [
+        0,
+        464,
+        80,
+        12
+      ],
+      "why": "the green wall west of Morel's garden steps"
+    },
+    {
+      "id": "green_face_m",
+      "rect": [
+        112,
+        464,
+        188,
+        12
+      ],
+      "why": "the green wall between the garden steps and the green stair"
+    },
+    {
+      "id": "green_face_e",
+      "rect": [
+        340,
+        464,
+        300,
+        12
+      ],
+      "why": "the green wall east of the green stair"
     }
   ],
   "routes": [
@@ -286,15 +340,10 @@
         ],
         [
           320,
-          472
-        ],
-        [
-          184,
-          472
+          480
         ]
       ],
-      "bend": 96,
-      "why_shape": "a desire line (Matt, 27 Oct): two cells wide, leaving the square on its axis, one long rounded bend of 96 px from the square's edge, arriving at the ring's east entrance"
+      "why_shape": "straight on the square's axis (x 320) from the square's south edge down the green stair to the ring's north edge (docs/vision/regions/crossroads-layout.md, change 1): nothing solid stands between its ends, so it does not bend. It replaces the 96 px desire-line bend of 27 Oct, which curved for no visible reason"
     },
     {
       "id": "garden_walk",
@@ -314,6 +363,76 @@
           152
         ]
       ]
+    },
+    {
+      "id": "back_lane",
+      "kind": "lane",
+      "width": 24,
+      "points": [
+        [
+          96,
+          312
+        ],
+        [
+          96,
+          480
+        ]
+      ],
+      "why": "the back lane: south off the halt road between the burnt workshop lot and the herbalist's, through Morel's wicket and his garden to the garden steps down to the green (the loop, change 4)",
+      "why_place": "two cells, 88 to 104: clear of the lot (16-80) and the herbalist's picture (108-188)"
+    },
+    {
+      "id": "herbalist_path",
+      "kind": "path",
+      "width": 24,
+      "points": [
+        [
+          96,
+          392
+        ],
+        [
+          176,
+          392
+        ]
+      ],
+      "why": "the back lane to the herbalist's door (172, 384), its north edge on the door step: its door on a street (change 5)"
+    },
+    {
+      "id": "green_walk",
+      "kind": "path",
+      "width": 24,
+      "points": [
+        [
+          96,
+          480
+        ],
+        [
+          96,
+          496
+        ],
+        [
+          272,
+          496
+        ]
+      ],
+      "why": "the foot of the garden steps east along the green wall to the ring's west rim",
+      "why_shape": "it turns once, at the foot of the steps, because the wall it comes down stands in the way north (change 4)"
+    },
+    {
+      "id": "fern_path",
+      "kind": "path",
+      "width": 24,
+      "points": [
+        [
+          320,
+          424
+        ],
+        [
+          472,
+          424
+        ]
+      ],
+      "why": "the green lane to the Ferns' door (472, 416) along the top of the green wall: its door on a street (change 6)"
     }
   ],
   "stairs": [
@@ -328,6 +447,30 @@
       "width": 40,
       "kind": "stone",
       "why": "the garden's gate stair on the square's axis (valley.json's gate_stair)"
+    },
+    {
+      "id": "green_stair",
+      "at": [
+        320,
+        470
+      ],
+      "from_tier": 4,
+      "to_tier": 3,
+      "width": 40,
+      "kind": "stone",
+      "why": "the square's axis steps down to the green and its ring (change 3), as wide as the gate stair above"
+    },
+    {
+      "id": "garden_steps",
+      "at": [
+        96,
+        470
+      ],
+      "from_tier": 4,
+      "to_tier": 3,
+      "width": 32,
+      "kind": "stone",
+      "why": "Morel's garden steps: the back lane down to the green, behind the garden gate until the herbalist's is mended (change 4)"
     }
   ],
   "places": [
@@ -346,25 +489,25 @@
       "id": "green",
       "kind": "green",
       "rect": [
-        40,
-        408,
-        168,
-        136
+        264,
+        480,
+        112,
+        72
       ],
       "colour": "#6f9a52",
-      "why": "the green and its ring (training yard, stage 1)"
+      "why": "the green and its ring (training yard), on the square's axis at the foot of the green stair, ending the south view (change 2)"
     },
     {
       "id": "crater",
       "kind": "crater",
       "rect": [
-        472,
-        440,
+        480,
+        496,
         72,
         48
       ],
       "colour": "#4a4038",
-      "why": "the shard crater in the park, smoking until the shard comes home"
+      "why": "the shard crater on the lower green, smoking until the shard comes home"
     }
   ],
   "buildings": [
@@ -488,7 +631,7 @@
     {
       "id": "halt_lot",
       "rect": [
-        24,
+        16,
         320,
         64,
         64
@@ -737,8 +880,8 @@
       "id": "crater_smoke",
       "kind": "smoke",
       "rect": [
-        490,
-        420,
+        500,
+        476,
         30,
         20
       ],
@@ -795,6 +938,63 @@
       "solid": true,
       "colour": "#b08a4a",
       "why": "Moss's stall, the one thing open"
+    },
+    {
+      "id": "garden_gate",
+      "kind": "wicket",
+      "rect": [
+        80,
+        428,
+        32,
+        4
+      ],
+      "solid": true,
+      "colour": "#6a5030",
+      "if": {
+        "not_restored": [
+          "apothecary"
+        ]
+      },
+      "why": "Morel's wicket gate, where the back lane enters his garden (the plot between the herbalist's and the green wall, fenced on three sides, the wall and its garden steps the fourth): locked until the herbalist's is mended (restore apothecary, the mended stage), then gone. Shut, the only way between the square's floor and the lower green is the green stair; open, the back lane runs through the garden and down the steps (change 4). No new flag, rule or reward"
+    },
+    {
+      "id": "garden_fence_n",
+      "kind": "fence",
+      "rect": [
+        112,
+        428,
+        72,
+        4
+      ],
+      "solid": true,
+      "colour": "#6a5030",
+      "why": "Morel's garden, its north side: from the wicket east to the plot's corner below the herbalist's south-east corner (placement-logic: a kitchen garden fenced against animals, its gate on its owner's path)"
+    },
+    {
+      "id": "garden_fence_w",
+      "kind": "fence_side",
+      "rect": [
+        74,
+        432,
+        4,
+        32
+      ],
+      "solid": true,
+      "colour": "#6a5030",
+      "why": "Morel's garden, its west side, from the wicket's post to the green wall"
+    },
+    {
+      "id": "garden_fence_e",
+      "kind": "fence_side",
+      "rect": [
+        182,
+        432,
+        4,
+        32
+      ],
+      "solid": true,
+      "colour": "#6a5030",
+      "why": "Morel's garden, its east side, from the north fence's end to the green wall"
     }
   ],
   "people": [
@@ -942,6 +1142,79 @@
       ],
       "colour": "#00000000",
       "why": "the hut's doorstep: full hearts and a save, for nothing (Matt, 10 Nov). The door itself does not open yet, so the verb is Rest, not Enter"
+    },
+    {
+      "id": "old_oak",
+      "speaker": "old_oak",
+      "verb": "Look",
+      "at": [
+        184,
+        64
+      ],
+      "colour": "#00000000",
+      "why": "the terrace's point of interest: the hollow veteran oak by the garden walk (change 7)"
+    },
+    {
+      "id": "burnt_workshop",
+      "speaker": "burnt_workshop",
+      "verb": "Look",
+      "at": [
+        48,
+        352
+      ],
+      "colour": "#00000000",
+      "why": "the west's point of interest: the halt lot (change 7)"
+    },
+    {
+      "id": "burnt_glassworks",
+      "speaker": "burnt_glassworks",
+      "verb": "Look",
+      "at": [
+        596,
+        384
+      ],
+      "colour": "#00000000",
+      "why": "the east's point of interest: the harbour lot, and word of where the harbour road goes (change 7)"
+    },
+    {
+      "id": "the_ring",
+      "speaker": "the_ring",
+      "verb": "Look",
+      "at": [
+        320,
+        528
+      ],
+      "colour": "#00000000",
+      "why": "the lower green's landmark (change 6); 16 px round the ring's middle, clear of the training yard's mark at the ring's north rim",
+      "radius": 16
+    },
+    {
+      "id": "shard_crater",
+      "speaker": "shard_crater",
+      "verb": "Look",
+      "at": [
+        516,
+        520
+      ],
+      "colour": "#00000000",
+      "why": "the crater, on the lower green (change 7)"
+    },
+    {
+      "id": "garden_gate",
+      "speaker": "garden_gate",
+      "verb": "Look",
+      "at": [
+        96,
+        432
+      ],
+      "colour": "#00000000",
+      "if": {
+        "not_restored": [
+          "apothecary"
+        ]
+      },
+      "why": "the shut wicket says why it is shut, from either side (its talk area 14 px round the gate, so it is the gate you stand at)",
+      "radius": 14
     }
   ],
   "restore_sites": [
@@ -1009,8 +1282,8 @@
       "id": "training_yard_site",
       "restore": "training_yard",
       "at": [
-        184,
-        472
+        320,
+        488
       ],
       "if": {
         "started": [
@@ -1020,7 +1293,7 @@
           "training_yard"
         ]
       },
-      "why": "At the existing green_lane entrance to the green's ring; no new art or geometry."
+      "why": "At the foot of the green stair, where the green lane meets the ring (moved with the ring, change 2); no new art."
     }
   ],
   "spawns": [
@@ -1142,8 +1415,8 @@
     {
       "id": "pad_crater",
       "at": [
-        520,
-        400
+        464,
+        488
       ],
       "size": 20,
       "stage": 1
@@ -1219,6 +1492,12 @@
         140,
         300,
         12
+      ],
+      [
+        0,
+        464,
+        640,
+        12
       ]
     ],
     "paving": [
@@ -1236,10 +1515,10 @@
       ]
     ],
     "ring": [
-      125,
-      475,
-      62,
-      46,
+      320,
+      518,
+      56,
+      36,
       8
     ],
     "looks": {
@@ -2019,10 +2298,10 @@
       {
         "kind": "oak",
         "at": [
-          328,
-          552
+          40,
+          544
         ],
-        "why": "the park round the crater, west of oak_41 with their crowns apart (10 Nov: at 376, 520 it stood 29 px behind oak_41 and the two crowns read as one column)",
+        "why": "the lower green's west corner (moved off the ring's south rim; change 2)",
         "sprite": "woodland/oak",
         "lawn_at": [
           376,
@@ -2032,10 +2311,11 @@
       {
         "kind": "oak",
         "at": [
-          392,
-          544
+          432,
+          552
         ],
-        "sprite": "woodland/beech"
+        "sprite": "woodland/beech",
+        "why": "east of the ring with its crown clear of the ring's rim (moved from 392, 544; change 2)"
       },
       {
         "kind": "oak",
@@ -2088,18 +2368,20 @@
       {
         "kind": "bush",
         "at": [
-          448,
-          480
+          384,
+          544
         ],
-        "sprite": "woodland/bush_c"
+        "sprite": "woodland/bush_c",
+        "why": "clear of the beech's crown (moved from 440, 504; change 2)"
       },
       {
         "kind": "bush",
         "at": [
-          572,
-          448
+          568,
+          544
         ],
-        "sprite": "woodland/bush"
+        "sprite": "woodland/bush",
+        "why": "moved off the green wall's line (change 3)"
       },
       {
         "kind": "bush",
@@ -2120,9 +2402,10 @@
       {
         "kind": "boulder",
         "at": [
-          352,
-          432
-        ]
+          400,
+          504
+        ],
+        "why": "a seat by the ring's east rim (moved off the green wall's line; change 3)"
       },
       {
         "kind": "debris",
@@ -2250,6 +2533,20 @@
           12,
           6
         ]
+      },
+      {
+        "kind": "beds_dug",
+        "at": [
+          148,
+          456
+        ],
+        "size": [
+          40,
+          20
+        ],
+        "solid": false,
+        "id": "herb_bed",
+        "why": "Morel's herb bed, inside his garden (what the fence keeps the animals off; placement-logic rule 3)"
       }
     ],
     "setts": [
@@ -2275,15 +2572,15 @@
     "puddles": [
       [
         272,
-        246,
+        248,
         10,
-        4
+        5.2
       ],
       [
         404,
-        330,
-        8,
-        3
+        324,
+        10.4,
+        7.2
       ],
       [
         228,
@@ -2292,6 +2589,7 @@
         2.5
       ]
     ],
-    "why_setts": "a ring of setts round the well, and one round the shard lantern across the square's axis (x 320): cx, cy, r0, r1 in world px. The lantern's is its own (`setts_spokes` names it by its middle): larger, older flags in three wide rings, each breaking bond with the next, in the well's own stone, a little smaller (the first pass ran the joints out like spokes in a cooler stone, which read bare as a cut pie and darker than the well's: audit of 13 Nov, G1); the well's is small setts in close rings"
+    "why_setts": "a ring of setts round the well, and one round the shard lantern across the square's axis (x 320): cx, cy, r0, r1 in world px. The lantern's is its own (`setts_spokes` names it by its middle): larger, older flags in three wide rings, each breaking bond with the next, in the well's own stone, a little smaller (the first pass ran the joints out like spokes in a cooler stone, which read bare as a cut pie and darker than the well's: audit of 13 Nov, G1); the well's is small setts in close rings",
+    "why_puddles": "the two storm puddles (x, y, rx, ry in world px) re-fitted on 1 Dec to the square's re-laid setts (the green wall and ring changed the ground's random stream): each over two to three sett courses, at least main's size (round 1 audit of #553, D2)"
   }
 }

@@ -5267,6 +5267,350 @@
   },
   "z_sort": "foot"
  },
+ "crossroads_garden_fence_e": {
+  "approval": "candidate",
+  "blocks_move": true,
+  "collision": [
+   -6.0,
+   -96.0,
+   12,
+   96
+  ],
+  "deck": null,
+  "foot": [
+   12,
+   143
+  ],
+  "footprint": [
+   [
+    -1,
+    -4
+   ],
+   [
+    0,
+    -4
+   ],
+   [
+    -1,
+    -3
+   ],
+   [
+    0,
+    -3
+   ],
+   [
+    -1,
+    -2
+   ],
+   [
+    0,
+    -2
+   ],
+   [
+    -1,
+    -1
+   ],
+   [
+    0,
+    -1
+   ]
+  ],
+  "forbids": [
+   {
+    "rel": "on",
+    "what": "route"
+   },
+   {
+    "rel": "on",
+    "what": "water"
+   }
+  ],
+  "function": {},
+  "kind": "prop",
+  "name": "Garden fence e",
+  "painted": false,
+  "requires": [],
+  "role": "boundary",
+  "shadow": null,
+  "size_cells": [
+   1,
+   7
+  ],
+  "snap": "cell",
+  "story": {
+   "owner": null
+  },
+  "variants": {
+   "garden_fence_e": {
+    "foot": [
+     12,
+     143
+    ],
+    "png": "res://zones/crossroads/art/garden_fence_e.png"
+   }
+  },
+  "z_sort": "foot"
+ },
+ "crossroads_garden_fence_n": {
+  "approval": "candidate",
+  "blocks_move": true,
+  "collision": [
+   -108.0,
+   -12.0,
+   216,
+   12
+  ],
+  "deck": null,
+  "foot": [
+   114,
+   59
+  ],
+  "footprint": [
+   [
+    -5,
+    -1
+   ],
+   [
+    -4,
+    -1
+   ],
+   [
+    -3,
+    -1
+   ],
+   [
+    -2,
+    -1
+   ],
+   [
+    -1,
+    -1
+   ],
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ],
+  "forbids": [
+   {
+    "rel": "on",
+    "what": "route"
+   },
+   {
+    "rel": "on",
+    "what": "water"
+   }
+  ],
+  "function": {},
+  "kind": "prop",
+  "name": "Garden fence n",
+  "painted": false,
+  "requires": [],
+  "role": "boundary",
+  "shadow": null,
+  "size_cells": [
+   10,
+   3
+  ],
+  "snap": "cell",
+  "story": {
+   "owner": null
+  },
+  "variants": {
+   "garden_fence_n": {
+    "foot": [
+     114,
+     59
+    ],
+    "png": "res://zones/crossroads/art/garden_fence_n.png"
+   }
+  },
+  "z_sort": "foot"
+ },
+ "crossroads_garden_fence_w": {
+  "approval": "candidate",
+  "blocks_move": true,
+  "collision": [
+   -6.0,
+   -96.0,
+   12,
+   96
+  ],
+  "deck": null,
+  "foot": [
+   12,
+   143
+  ],
+  "footprint": [
+   [
+    -1,
+    -4
+   ],
+   [
+    0,
+    -4
+   ],
+   [
+    -1,
+    -3
+   ],
+   [
+    0,
+    -3
+   ],
+   [
+    -1,
+    -2
+   ],
+   [
+    0,
+    -2
+   ],
+   [
+    -1,
+    -1
+   ],
+   [
+    0,
+    -1
+   ]
+  ],
+  "forbids": [
+   {
+    "rel": "on",
+    "what": "route"
+   },
+   {
+    "rel": "on",
+    "what": "water"
+   }
+  ],
+  "function": {},
+  "kind": "prop",
+  "name": "Garden fence w",
+  "painted": false,
+  "requires": [],
+  "role": "boundary",
+  "shadow": null,
+  "size_cells": [
+   1,
+   7
+  ],
+  "snap": "cell",
+  "story": {
+   "owner": null
+  },
+  "variants": {
+   "garden_fence_w": {
+    "foot": [
+     12,
+     143
+    ],
+    "png": "res://zones/crossroads/art/garden_fence_w.png"
+   }
+  },
+  "z_sort": "foot"
+ },
+ "crossroads_garden_gate": {
+  "approval": "candidate",
+  "blocks_move": true,
+  "collision": [
+   -48.0,
+   -12.0,
+   96,
+   12
+  ],
+  "deck": null,
+  "foot": [
+   54,
+   62
+  ],
+  "footprint": [
+   [
+    -2,
+    -1
+   ],
+   [
+    -1,
+    -1
+   ],
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ]
+  ],
+  "forbids": [
+   {
+    "rel": "on",
+    "what": "water"
+   }
+  ],
+  "function": {
+   "interact": {
+    "triggers": [
+     {
+      "ref": "res://data/dialogue/crossroads.json#/garden_gate",
+      "type": "dialogue"
+     }
+    ],
+    "verb": "look"
+   }
+  },
+  "kind": "prop",
+  "name": "Garden gate",
+  "painted": false,
+  "requires": [],
+  "role": "boundary",
+  "shadow": null,
+  "size_cells": [
+   5,
+   3
+  ],
+  "snap": "cell",
+  "story": {
+   "dialogue": [
+    "res://data/dialogue/crossroads.json#/garden_gate"
+   ],
+   "gating": {
+    "if": {
+     "not_restored": [
+      "apothecary"
+     ]
+    }
+   },
+   "owner": null
+  },
+  "variants": {
+   "garden_gate": {
+    "foot": [
+     54,
+     62
+    ],
+    "png": "res://zones/crossroads/art/garden_gate.png"
+   }
+  },
+  "z_sort": "foot"
+ },
  "crossroads_grindstone": {
   "approval": "candidate",
   "blocks_move": true,
@@ -5457,6 +5801,52 @@
      31
     ],
     "png": "res://kit/props/art/farm/hay_heap.png"
+   }
+  },
+  "z_sort": "foot"
+ },
+ "crossroads_herb_bed": {
+  "approval": "candidate",
+  "blocks_move": false,
+  "collision": null,
+  "deck": null,
+  "foot": [
+   69,
+   80
+  ],
+  "footprint": [],
+  "forbids": [
+   {
+    "rel": "on",
+    "what": "route"
+   },
+   {
+    "rel": "on",
+    "what": "water"
+   }
+  ],
+  "function": {},
+  "kind": "prop",
+  "name": "Herb bed",
+  "painted": false,
+  "requires": [],
+  "role": "garden",
+  "shadow": null,
+  "size_cells": [
+   6,
+   4
+  ],
+  "snap": "cell",
+  "story": {
+   "owner": null
+  },
+  "variants": {
+   "herb_bed": {
+    "foot": [
+     69,
+     80
+    ],
+    "png": "res://zones/crossroads/art/herb_bed.png"
    }
   },
   "z_sort": "foot"
@@ -7854,8 +8244,8 @@
   "role": "clutter",
   "shadow": null,
   "size_cells": [
-   19,
-   12
+   20,
+   10
   ],
   "snap": "cell",
   "story": {

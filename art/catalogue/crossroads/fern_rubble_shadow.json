@@ -1,7 +1,7 @@
 {
  "id": "crossroads/fern_rubble_shadow",
  "file": "game/zones/crossroads/art/fern_rubble_shadow.png",
- "sha256": "c108d8a2aa20d76960dc3f6ad07b10b767f24ac0fa96fdaaf534ada18b8bf58a",
+ "sha256": "eb300108a33e1d82fe47b3e971cb0978fd58c8ce2dc2596bd52c4827ddf90515",
  "kind": "fern_rubble_shadow",
  "biome": "valley",
  "H": 74.0,
@@ -18,11 +18,11 @@
  },
  "detail_bar": null,
  "findings": [],
- "reviewed": "2026-11-09",
+ "reviewed": "2026-12-01",
  "reviewer": {
   "agent": "detail-auditor",
   "verdict": "pass",
-  "date": "2026-11-09",
-  "note": "Round 2 review at 99aff0a3 (PR #447), docs/reviews/2026-11-08-crossroads-placed.md, round 2. Cast shadow east and down, two tones down with a one-tone rim, follows the new rubble outline; no beam stubs left."
+  "date": "2026-12-01",
+  "note": "Matt's by-eye decision of 1 Dec 2026, not a second independent audit. PR #553 had its single independent audit round (r1 at b552abe8, audit_detail_r1_553.md and audit_logic_r1_553.md), then the builder's one fix pass (87f1dda4). Asked in chat whether the thirteen redrawn pictures could pass by eye and merge after the final checks, Matt answered \"Pass by eye, merge\" (rule: one audit round, then Matt decides by eye; decisions-2026-11-11.md). Recorded by detail-auditor after a sanity look only: file sha256 and size match this record, picture not blank or wrong. Polish leads: none from the detectors; r1 found the mask identical to main's approved picture with only the copied ground re-rolled."
  }
 }

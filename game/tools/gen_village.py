@@ -156,6 +156,7 @@ TIMBER_PLINTHS = {
 DRAWN_FACES = {
     'lane_bank': (36, 'stone'), 'lane_face': (36, 'stone'),
     'terrace_face_w': (36, 'stone'), 'terrace_face_e': (36, 'stone'),
+    'green_face_w': (36, 'stone'), 'green_face_m': (36, 'stone'), 'green_face_e': (36, 'stone'),
     'hut': (90, 'timber'), 'north_cottages': (110, 'timber'), 'fern_cottage': (110, 'timber'),
     'library': (110, 'stone'), 'bakery': (120, 'stone'), 'herbalist': (110, 'stone'), 'smithy': (118, 'stone'),
 }

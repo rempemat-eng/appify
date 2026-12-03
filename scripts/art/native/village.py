@@ -2580,6 +2580,91 @@ def p_cart(w, h, seed):
     return finish(p)
 
 
+def p_wicket(w, h, seed):
+    """A garden wicket gate, w world px between its posts (Crossroads, Morel's garden, 1 Dec): two square
+    posts with lit caps; a ledged and braced leaf hung between them, its pales standing on two rails with
+    a Z brace (lit top edges, dark undersides, grain); two dark iron strap hinges on the west post's rails,
+    each with a lit texel; a drop latch and its keeper on the east post; the foot on the ground line."""
+    rng = np.random.default_rng(seed)
+    p = _pic(w, h, up=16, side=1)
+    a, cx, yb = p.a, p.ax, p.ay
+    x0, x1 = cx - q(w / 2), cx + q(w / 2)
+    pw = q(3)
+    # the posts, a little taller than the leaf
+    for xx in (x0, x1 - pw):
+        prism(a, xx, yb - q(16), xx + pw, yb, q(1.4), 'timber', 3, side=q(1.1))
+    lx0, lx1 = x0 + pw + 1, x1 - pw - 1
+    top, bot = yb - q(12.5), yb - q(1.5)
+    # the pales, edge to edge, each a plank standing up with its lit west arris
+    k = 0
+    xx = lx0
+    while xx < lx1 - 2:
+        pwid = min(int(rng.integers(q(2.2), q(2.9))), lx1 - xx)
+        fill(a, xx, top + int(rng.integers(0, 2)), xx + pwid, bot, code('timber_warm', 3 + (k % 2 == 0)))
+        fill(a, xx, top, xx + 1, bot, code('timber_warm', 5))
+        fill(a, xx + pwid - 1, top, xx + pwid, bot, code('timber_warm', 2))
+        # grain: broken lines a tone down along the pale, and now and then a knot
+        for g in range(2):
+            gx = xx + 2 + int(rng.integers(0, max(1, pwid - 4)))
+            gy = top + int(rng.integers(2, q(4)))
+            ge = min(bot - 2, gy + int(rng.integers(q(3), q(8))))
+            m = _rect(a.shape, gx, gy, gx + 1, ge) & (a >= 0)
+            a[m] = np.maximum((a[m] // 8) * 8, a[m] - 1)
+        if rng.random() < 0.4:
+            ky = top + int(rng.integers(q(3), q(8)))
+            kx = xx + pwid // 2
+            fill(a, kx, ky, kx + 2, ky + 2, code('timber', 1))
+            fill(a, kx, ky, kx + 1, ky + 1, code('timber_warm', 5))
+        xx += pwid
+        k += 1
+    # the leaf's form: its lower third a tone down where the ground and the brace shade it
+    low = _rect(a.shape, lx0, bot - q(3.5), lx1, bot) & (a >= 0)
+    a[low] = np.maximum((a[low] // 8) * 8, a[low] - 1)
+    # the gap under the leaf, dark, and the pales' cut tops lit
+    fill(a, lx0, bot, lx1, bot + 2, code('timber', 0))
+    # the two ledges (rails) across the back of the pales, seen through: lit top, dark underside
+    for yy in (top + q(2), bot - q(3.5)):
+        board(a, lx0, yy, lx1 - lx0, q(1.8), 0, 'timber', 4, rng, split=False)
+        fill(a, lx0, yy + q(1.8), lx1, yy + q(1.8) + 2, code('timber', 1))
+    # the Z brace from the low hinge side up to the high latch side
+    bar(a, lx0 + q(1), bot - q(3.5), lx1 - q(1), top + q(3.8), max(2.0, q(0.75)), 'timber', 4)
+    # strap hinges on the west post: dark iron straps along each ledge, a lit texel on each
+    for yy in (top + q(2), bot - q(3.5)):
+        fill(a, x0 + pw - 2, yy + 1, lx0 + q(7), yy + 4, code('iron', 1))
+        fill(a, x0 + pw - 2, yy + 1, lx0 + q(7), yy + 2, code('iron', 2))
+        fill(a, lx0 + q(5), yy + 1, lx0 + q(5) + 1, yy + 2, code('iron', 5))
+    # the drop latch on the east: a bar across the post and its keeper, lit on top
+    ly = top + q(5.5)
+    fill(a, lx1 - q(4), ly, x1 - 2, ly + 3, code('iron', 1))
+    fill(a, lx1 - q(4), ly, x1 - 2, ly + 1, code('iron', 3))
+    fill(a, x1 - pw + 1, ly - 3, x1 - pw + 4, ly + 6, code('iron', 1))
+    fill(a, x1 - pw + 1, ly - 3, x1 - pw + 2, ly - 2, code('iron', 5))
+    return finish(p)
+
+
+def p_fence_side(w, h, seed):
+    """A post and rail fence running north to south, h world px long, seen from above the front: square
+    posts one behind the other with lit caps and west faces, the two rails between them as lit strips
+    on the posts' line, the near (south) post the lowest."""
+    rng = np.random.default_rng(seed)
+    p = _pic(w, h, up=15, side=1)
+    a, cx, yb = p.a, p.ax, p.ay
+    y0 = yb - q(h)
+    n = max(2, int(round(h / 16)) + 1)
+    ys = [int(y0 + (yb - y0) * k / (n - 1)) for k in range(n)]
+    pw = q(3)
+    # the rails first, behind the posts: two lit strips, one above the other, running north to south
+    for lift in (q(12), q(6)):
+        fill(a, cx - 2, ys[0] - lift, cx + 2, yb - lift, code('timber_warm', 3))
+        fill(a, cx - 2, ys[0] - lift, cx - 1, yb - lift, code('timber_warm', 5))
+        fill(a, cx + 1, ys[0] - lift, cx + 2, yb - lift, code('timber_warm', 1))
+    for yy in ys:
+        prism(a, cx - pw // 2, yy - q(15), cx - pw // 2 + pw, yy, q(1.4), 'timber', 3, side=q(1.1))
+        for lift in (q(12), q(6)):
+            nail(a, cx, yy - lift + 1, rng=rng)
+    return finish(p)
+
+
 PROPS = {
     'debris': p_debris,
     'cart': p_cart,
@@ -2606,6 +2691,8 @@ PROPS = {
     'hay': p_hay,
     'bench': p_bench,
     'fence': p_fence,
+    'wicket': p_wicket,
+    'fence_side': p_fence_side,
     'flower_tub': p_flower_tub,
     'sacks': p_sacks,
 }

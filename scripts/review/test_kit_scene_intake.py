@@ -100,7 +100,10 @@ class RealSource(unittest.TestCase):
             # sun too (kit/props.crown_levels) and shades the casts' edges by colour: 60,097 more pixels
             # change against round 1 (x 12..1919, y 86..1679), 99,947 against main (x 12..1919,
             # y 60..1679), the ground only (was 276cbc20...)
-            'crossroads': '0aad639f3fa6919396b6de1304731cabbc1208f4bf9981f105d437c20081c50b',
+            # The layout pass (#553; Matt, 1 Dec: "Pass by eye, merge") moves the green lane, the ring
+            # and the green wall, adds Morel's garden and its wicket, and re-lays the ground's detail
+            # (was 0aad639f...)
+            'crossroads': '933e37dc1a67a56927adf899b3b230a472aa732b93196efbd0c670c4803ab749',
         }
         for name, digest in expected.items():
             self.assertEqual(hashlib.sha256(SN.composite(SN.load_zone(name)).tobytes()).hexdigest(), digest)
