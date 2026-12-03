@@ -12,7 +12,8 @@ raid pad markers (group "raid_pad"). An item with "if" is wrapped in a Condition
 so the one scene holds every stage. Positions are world px times DENSITY (3 texels). No art: replace the
 scene with a kit-rendered one when the zone is drawn, keeping the node names: a plan with "art" is drawn by
 tools/gen_village.py (Crossroads) and skipped here, and so is a plan with "kit_plan", whose scene tools/kit_zone.gd
-builds from that kit plan (the Frostline).
+builds from that kit plan (the Frostline), and so is a plan with "tool", whose own generator writes its scene (the ice
+caves: tools/gen_ice_caves.py).
 """
 import json
 import os
@@ -301,6 +302,10 @@ def main(ids):
         plan = json.load(open(os.path.join(PLANS, zid + '.json')))
         if 'art' in plan:
             print(zid, 'is drawn: python3 game/tools/gen_village.py', zid)
+            continue
+        if 'tool' in plan:
+            # a plan with a generator of its own (the ice caves: tools/gen_ice_caves.py)
+            print(zid, 'has its own tool: python3', plan['tool'])
             continue
         if 'kit_plan' in plan:
             # built in the world editor's format: its scene comes from its kit plan (docs/world-editor.md)

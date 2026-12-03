@@ -13,7 +13,10 @@
 # ring"), and back down to the woodland. Home to Crossroads, where the HUD tracks the ring: 40 Glint at its
 # mark by the green restores it as the training yard, and Hale is shown it. Then the lead points at Moss for
 # The choked well: the lantern has cleared it, with no restore and no Glint paid (Matt, 22 Nov: "Lantern
-# clears it, cut the restore"), and then the act stops at the sealed ice caves, which are not built yet.
+# clears it, cut the restore"). The ice caves are in the test build since 1 Dec (docs/vision/regions/ice-caves.md),
+# so the ring's report also starts Under the snout and the tracker follows it whenever the yard is not the
+# quest that moved last; the caves themselves are routes/ice_caves.txt, which starts from the save this route
+# leaves behind (ice_caves.save.json).
 # Commands: tools/play_driver.gd.
 
 step in Crossroads at the end of the slice: the test build says so, and Moss's loaf is the lead
@@ -107,13 +110,13 @@ goto 600 312 10
 goto 600 948 10
 goto 190 948 10
 talk HutWarden
-expect said before the new ice closed the snout
+expect said Tam went in after it, the night of the starfall
 expect said a ring of its own
 expect quest a1_the_ring_is_shut done
 expect flag ring_open:frostline
 expect quest a1_the_training_yard active yard
-expect quest a1_under_the_snout none
-expect hud Restore the ring on the green
+expect quest a1_under_the_snout active cutter
+expect hud Ask the ice-cutter
 shot 05_ring_open
 
 step down the Col Path and out through the door to the woodland's north edge
@@ -123,7 +126,7 @@ door 600 1090 woodland
 expect zone woodland
 expect at 312 168 16
 expect tag test build: unfinished art
-expect hud Restore the ring on the green
+expect hud Ask the ice-cutter
 
 step down the stair and home to the green: 40 Glint at the ring's mark restores it as the training yard
 goto 384 770 10
@@ -162,7 +165,7 @@ expect said A ring on the green, a stove beside it
 expect quest a1_the_training_yard done
 expect flag training_yard_open
 expect glint 104
-expect hud Moss has news of the well
+expect hud Ask the ice-cutter
 
 step Moss has the well, which the lantern has already cleared
 expect shown Props/If_well/Well yes
@@ -187,13 +190,13 @@ expect flag well_clear
 expect glint 119
 expect notrestored well
 
-step here act 1 stops in the test build: the ice caves are not built, and the lead says so
-expect hud The ice caves under the glacier's snout are sealed
+step the well done, the tracker is on Under the snout: the ice-cutter by the tarn
+expect hud Ask the ice-cutter
 restart
 expect zone crossroads
 expect quest a1_the_choked_well done
-expect quest a1_under_the_snout none
+expect quest a1_under_the_snout active cutter
 expect quest a1_the_training_yard done
 expect glint 119
-expect hud The ice caves under the glacier's snout are sealed
+expect hud Ask the ice-cutter
 end

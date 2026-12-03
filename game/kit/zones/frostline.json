@@ -30,6 +30,50 @@
    "id": "FellsIbexCamp",
    "kind": "scene",
    "scene": "res://zones/frostline/fells_ibex_camp.tscn"
+  },
+  {
+   "at": [
+    600,
+    24
+   ],
+   "id": "IceCavesMouth",
+   "if": {
+    "flags": [
+     "zone_built:ice_caves"
+    ],
+    "past": [
+     "a1_under_the_snout",
+     "cutter"
+    ]
+   },
+   "kind": "scene",
+   "scene": "res://zones/frostline/ice_caves_mouth.tscn"
+  },
+  {
+   "at": [
+    246,
+    930
+   ],
+   "id": "BothyStove",
+   "kind": "scene",
+   "scene": "res://zones/frostline/bothy_stove.tscn"
+  },
+  {
+   "at": [
+    138,
+    942
+   ],
+   "character": "tam",
+   "id": "TamAtTheHut",
+   "if": {
+    "done": [
+     "a1_under_the_snout"
+    ]
+   },
+   "kind": "villager",
+   "radius": 40,
+   "speaker": "tam",
+   "verb": "Talk"
   }
  ],
  "doors": [
@@ -43,6 +87,26 @@
    ],
    "spawn": "frostline",
    "to": "woodland"
+  },
+  {
+   "id": "ToIceCaves",
+   "if": {
+    "flags": [
+     "zone_built:ice_caves"
+    ],
+    "past": [
+     "a1_under_the_snout",
+     "cutter"
+    ]
+   },
+   "rect": [
+    24,
+    0,
+    2,
+    1
+   ],
+   "spawn": "frostline",
+   "to": "ice_caves"
   }
  ],
  "lab": true,
@@ -167,7 +231,7 @@
   },
   {
    "at": [
-    60,
+    48,
     888
    ],
    "facing": "s",
@@ -238,7 +302,7 @@
   {
    "at": [
     636,
-    144
+    168
    ],
    "facing": "s",
    "id": "snow_pole_2",
@@ -825,6 +889,10 @@
   "..................aaa...bb....................."
  ],
  "spawns": {
+  "ice_caves": [
+   600,
+   72
+  ],
   "start": [
    600,
    1032

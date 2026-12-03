@@ -61,6 +61,8 @@ extends Node
 ##       960 x 540 picture, at least <margin> texels from its edges, default 0, and under none of the HUD's top
 ##       pieces, ui/hud.gd top_panels: world/camera_framing.gd)
 ##       marker <path> <yes|no> (an interactable of the zone by its path: its "!" drawn now or not)
+##       calm <path> <secs> (a draught of the zone by its path, world/draught.gd: at least <secs> before its
+##       next gust; `waitfor 12 calm Draughts/GalleryDraught 2` waits for the start of a calm)
 ##   restart                 close the window as a player would; the runner starts the game again from the
 ##                           save and the route carries on at the next line
 ##   end                     pass (the end of the file passes too)
@@ -94,6 +96,7 @@ var _hooked: Node = null
 var _said: PackedStringArray = []
 var _grid: WalkGrid
 var _grid_zone: Node = null
+var _avoid_lanes: Array[Rect2] = []   # during a fight: draught lanes (world/draught.gd) with neither the player nor an enemy in them
 var _boss_attacks := 0          # the Thornback pilot (`_boss_turn`): wind-ups seen, the one last rolled for
 var _boss_rolled_for := -1
 var _boss_last := ""
@@ -658,6 +661,12 @@ func expect(a: PackedStringArray) -> String:
 				return "the zone has no interactable %s" % a[2]
 			var drawn := it.is_visible_in_tree() and not it.leaving and it.wants_talk()
 			return "" if drawn == (a[3] == "yes") else "%s's marker is %s" % [a[2], "drawn" if drawn else "not drawn"]
+		"calm":
+			var dr := Zones.current.get_node_or_null(NodePath(a[2])) as Draught if Zones.current != null else null
+			if dr == null:
+				return "the zone has no draught %s" % a[2]
+			var left := dr.until_gust()
+			return "" if left >= float(a[3]) else "%.1fs to the next gust (%s)" % [left, dr.state()]
 		"repairs":
 			var shown := not get_tree().get_nodes_in_group("raid_repair").filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).is_empty()
 			return "" if shown == (a[2] == "yes") else "the repairs are %s" % ("shown" if shown else "not shown")
@@ -1035,6 +1044,8 @@ func _door_rects() -> Array[Rect2]:
 			var cs := s as CollisionShape2D
 			if cs != null and cs.shape != null and not cs.disabled:
 				rects.append((cs.global_transform * cs.shape.get_rect()).grow(DOOR_MARGIN))
+	if _fighting:
+		rects.append_array(_avoid_lanes)      # a draught's lane the fight is not in counts as a door (fight)
 	return rects
 
 ## Whether going `reach` texels from `from` along `dir` comes near a door. A door the player already stands
@@ -1107,7 +1118,19 @@ func fight(limit: float) -> String:
 	var anchor := p.global_position
 	var g := grid()
 	g.forget()
+	# an icicle brought down mid-fight (world/icicle.gd) is a new solid: plan round it from then on
+	for ic in Zones.current.find_children("*", "Icicle", true, false) if Zones.current != null else []:
+		if not (ic as Icicle).fell.is_connected(_forget_grid):
+			(ic as Icicle).fell.connect(_forget_grid)
 	var ground := g.reachable(p.global_position)   # enemies behind a closed wall are not this fight's
+	# a draught's lane that neither the player nor any enemy stands in is kept out of, as a door is: a dodge into
+	# the ice caves' gallery got the pilot shoved down it, away from the fight, every gust
+	_avoid_lanes.clear()
+	for d in Zones.current.find_children("*", "Draught", true, false) if Zones.current != null else []:
+		var lane := (d as Draught).lane_rect()
+		if lane.has_point(p.global_position) or enemies().any(func(e: Node2D) -> bool: return lane.has_point(e.global_position)):
+			continue
+		_avoid_lanes.append(lane.grow(24.0))
 	_boss_attacks = 0
 	_boss_rolled_for = -1
 	_boss_last = ""
@@ -1147,6 +1170,14 @@ func fight(limit: float) -> String:
 				near = e
 		if near == null:
 			break
+		if near is RimeWyrm:
+			var wyrm_rolls := await _wyrm_turn(p, near as RimeWyrm)
+			if wyrm_rolls < 0:
+				hold(Vector2.ZERO)
+				_fighting = false
+				return "no HUD-clear fight aim"
+			rolls += wyrm_rolls
+			continue
 		if near is Thornback:
 			var boss_rolls := await _boss_turn(p, near as Thornback)
 			if boss_rolls < 0:
@@ -1164,6 +1195,11 @@ func fight(limit: float) -> String:
 		if out_of_door != Vector2.ZERO and not p.is_rolling():
 			_door_turns += 1
 			hold(out_of_door)   # too near a door: out of its margin before anything else
+			await _sleep(0.12)
+			continue
+		var lee := _out_of_draught(p, g)
+		if lee != Vector2.ZERO and not p.is_rolling():
+			hold(lee)                # a gust is coming and the player stands in its lane: out of it first
 			await _sleep(0.12)
 			continue
 		var threat := _threat(p)
@@ -1272,6 +1308,92 @@ func _boss_turn(p: Node2D, b: Thornback) -> int:
 		move = _door_safe(p.global_position, move, 40.0)
 	hold(move)
 	if move == Vector2.ZERO and not p.is_shooting() and not p.is_rolling():
+		await click()
+	await _sleep(0.04)
+	return 0
+
+func _forget_grid() -> void:
+	grid().forget()
+
+## The way out of a draught's lane (world/draught.gd) when its gust is under 0.8 s away and would shove the
+## player: towards the nearest edge of the lane whose far side is open floor. Zero when no gust threatens.
+func _out_of_draught(p: Node2D, g: WalkGrid) -> Vector2:
+	if Zones.current == null:
+		return Vector2.ZERO
+	var at := p.global_position
+	for d in Zones.current.find_children("*", "Draught", true, false):
+		var dr := d as Draught
+		if dr.until_gust() > 0.8 or not dr.exposed(at, [(p as CollisionObject2D).get_rid()]):
+			continue
+		var r := dr.lane_rect()
+		var best := Vector2.ZERO
+		var best_d := INF
+		for out: Vector2 in [Vector2(r.position.x - 48.0, at.y), Vector2(r.end.x + 48.0, at.y),
+				Vector2(at.x, r.position.y - 48.0), Vector2(at.x, r.end.y + 48.0)]:
+			if g.is_free(WalkGrid.cell_of(out)) and at.distance_to(out) < best_d:
+				best_d = at.distance_to(out)
+				best = (out - at).normalized()
+		return best
+	return Vector2.ZERO
+
+## One turn of the fight against the Rime Wyrm (bosses/rime_wyrm.gd, the ice caves): out of a burst's ring
+## once its tell has begun (rolling through its last moment) unless it stands on set rime (a burst never hurts
+## there), out of frost that is creeping in, stays on set rime while it holds, and shoots only while it is surfaced, from
+## under 360 texels, inside the den. Returns the rolls, or -1 when the aim has no HUD-clear click point.
+func _wyrm_turn(p: Node2D, w: RimeWyrm) -> int:
+	var arena := w.arena_global()
+	var centre := arena.get_center() if arena.size != Vector2.ZERO else w.global_position
+	var safe := arena.grow(-36.0) if arena.size != Vector2.ZERO else Rect2(p.global_position - Vector2(999, 999), Vector2(1998, 1998))
+	var at := p.global_position
+	var want := Vector2.ZERO
+	var urgent := false
+	if w.state == "tell" and at.distance_to(w.spot) < RimeWyrm.BURST_RADIUS + 36.0 and not w.on_rime(at):
+		want = (at - w.spot).normalized() if at.distance_to(w.spot) > 2.0 else (centre - at).normalized()
+		urgent = at.distance_to(w.spot) < RimeWyrm.BURST_RADIUS - 10.0 or w.elapsed >= RimeWyrm.TELL[w.phase_index()] - 0.45
+	else:
+		for patch: Dictionary in w.creeping():
+			var c: Vector2 = patch.at
+			if at.distance_to(c) < RimeWyrm.PATCH_RADIUS + 24.0:
+				want = (at - c).normalized() if at.distance_to(c) > 2.0 else (centre - at).normalized()
+				urgent = float(patch.t) >= RimeWyrm.PATCH_TELL[w.phase_index()] - 0.5
+				break
+	if want != Vector2.ZERO:
+		if not safe.has_point(at + want * 100.0):
+			want = (want + (centre - at).normalized() * 1.2).normalized()
+		hold(want)
+		if urgent and p.roll_charges > 0 and not p.is_rolling():
+			await _sleep(0.03)
+			await tap(KEY_SPACE)
+			await _sleep(0.3)
+			hold(Vector2.ZERO)
+			return 1
+		await _sleep(0.08)
+		return 0
+	if not w.player_in_arena() or not safe.has_point(at):
+		hold((centre - at).normalized())
+		await _sleep(0.1)
+		return 0
+	if not _aim_for_fight(w.global_position + Vector2(0, -24)):
+		return -1
+	var move := Vector2.ZERO
+	var d := at.distance_to(w.global_position)
+	if w.state == "surfaced":
+		if d > 360.0:
+			move = (w.global_position - at).normalized()
+	elif not w.on_rime(at):
+		# under the ice or diving: stand on set rime that will hold through the next burst, if there is one
+		for patch: Dictionary in w.patches:
+			if bool(patch.set) and float(patch.t) < RimeWyrm.RIME_TIME - 3.0 and at.distance_to(patch.at) < 360.0:
+				move = ((patch.at as Vector2) - at).normalized()
+				break
+	elif w.on_rime(at):
+		for patch: Dictionary in w.patches:
+			var c: Vector2 = patch.at
+			if bool(patch.set) and at.distance_to(c) < RimeWyrm.PATCH_RADIUS and at.distance_to(c) > 24.0:
+				move = (c - at).normalized()       # to its middle, out of a burst at its edge
+				break
+	hold(move)
+	if w.state == "surfaced" and move == Vector2.ZERO and not p.is_shooting() and not p.is_rolling():
 		await click()
 	await _sleep(0.04)
 	return 0
