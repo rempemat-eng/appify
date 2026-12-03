@@ -1,6 +1,6 @@
 # Matt's decisions, 1 December 2026
 
-Matt gave these on 1 Dec 2026, in chat: a direction for how the game and the work should feel, and one option picked from each of Claude A's multiple-choice questions. They stand until he changes them, and they override older text where the two disagree, `decisions-2026-11-22.md`, `decisions-2026-11-13.md` and `decisions-2026-11-11.md` included. Those pages stay valid wherever this one says nothing. AGENTS.md carries the process rules. Claude A recorded them here on 3 Dec.
+Matt gave these on 1 Dec 2026, in chat: a direction for how the game and the work should feel, and one option picked from each of Claude A's multiple-choice questions. They stand until he changes them, and they override older text where the two disagree, `decisions-2026-11-22.md`, `decisions-2026-11-13.md` and `decisions-2026-11-11.md` included. Those pages stay valid wherever this one says nothing. AGENTS.md carries the process rules. Claude A recorded them here on 3 Dec, with the answers Matt added that day.
 
 **Two kinds of line are on this page.** A line headed "Matt, 1 Dec" quotes his words. A line marked "Claude A's reading (1 Dec)" is not his: it is how Claude A reads that choice, and where it goes beyond his words it binds nobody until he confirms it.
 
@@ -27,12 +27,19 @@ Matt gave these on 1 Dec 2026, in chat: a direction for how the game and the wor
 - **The bothy stove.** Matt, 1 Dec: "Yes".
   Claude A's reading (1 Dec): resting at the bothy's stove fills the hearts and saves, for nothing. It adds no cost and no reward beyond that.
 
+## Added 3 December
+
+- **The ice caves (#555, with Codex's #550).** Matt, 3 Dec: "Merge both". This is his OK by eye for both, judged from screenshots with the art stand-in.
+- **What Glint buys.** Matt, 3 Dec: "Gear upgrades".
+  Claude A's reading (3 Dec): Glint buys tiers of the gear the player already carries (the bow, the lantern, the boots), sold by act 1's cast, so that spending changes how the game plays. No new currency; cosmetics and more restores are not the sink.
+- **The gust's cost.** Matt, 3 Dec: "None, just pushback". A gust costs ground, never a heart.
+
 ## Still open
 
 None of these is decided; each waits for Matt.
 
 - **The ice caves' art and sound**, the Rime Wyrm's included; all of #555's art is stand-in.
-- **The gust's cost** in hearts, and **where the cave mouth sits** on the Frostline.
-- **What Glint is spent on** beyond restores (a full run of act 1 ends with about 258).
+- **Where the cave mouth sits** on the Frostline.
+- **The gear tiers' prices and effects**, once drafted.
 - **Tam**: what is canon.
 - The items still open on 22 Nov: act 1's extent, the crows' and ibex's roles, the warden's and cutter's designs, what `ring_open:frostline` does, the training yard's look, and the optional extras.
