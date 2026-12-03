@@ -135,6 +135,14 @@ TABLE = {
                             "garden's wattle (placement.enclosure)."),
     'crossroads_beds_scorched': ('grow', 'garden', [], [OFF_ROUTE, OFF_WATER], 'fixed',
                                  'Redrawn with the beds (3 Nov): the same ridges burnt, crops black stubs in ash, green coming back.'),
+    **{k: ('contain', 'boundary', [], [OFF_ROUTE, OFF_WATER], 'fine',
+           "Morel's garden fence (#553): closes her herb garden between the herbalist's yard and the green wall.")
+       for k in ('crossroads_garden_fence_e', 'crossroads_garden_fence_n', 'crossroads_garden_fence_w')},
+    'crossroads_garden_gate': ('contain', 'boundary', [], [OFF_WATER], 'fine',
+                               "The wicket in Morel's garden fence (#553), on the herbalist's path; locked until the apothecary is "
+                               'restored, then a shortcut down to the lower green.'),
+    'crossroads_herb_bed': ('grow', 'garden', [], [OFF_ROUTE, OFF_WATER], 'fine',
+                            "Morel's herb bed inside her fenced garden (#553): the herbalist grows what she sells."),
     'crossroads_trough': ('feed', 'trough', [R('near', 'stock', 4, 'its animals drink from it'),
                                              R('within', 'boundary', 4, 'inside their pen or paddock')], [OFF_ROUTE], 'fixed',
                           'The kit now has animals (`farm_sheep*`, `farm_hen_*`, role stock) and pens (the fence cells): it stands '

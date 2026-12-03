@@ -813,6 +813,8 @@ def build(plan: dict, out_dir: str, preview: str | None = None) -> dict:
         cut = np.zeros((H, W), bool)
         for st in stairs:
             sx, sy = st['at']
+            if not y - 12 <= sy <= y + h + 12:
+                continue        # a stair cuts only the wall it climbs (the green wall's two, 1 Dec)
             sw = st.get('width', 40)
             cut |= rect_m([sx - sw / 2, y - 1, sw, h + 2])
         sel = (tmp >= 0) & ~cut
@@ -846,7 +848,8 @@ def build(plan: dict, out_dir: str, preview: str | None = None) -> dict:
     for st in stairs:
         sx, sy = st['at']
         sw = st.get('width', 40)
-        wall = [f for f in art.get('walls', []) if f[0] <= sx <= f[0] + f[2] or abs(f[1] - sy) < 12]
+        # the walls it climbs: those at its own height (a wall higher up the same column is another level)
+        wall = [f for f in art.get('walls', []) if abs(f[1] - sy) < 12]
         y0w = min(f[1] for f in wall) if wall else sy - 6
         y1w = max(f[1] + f[3] for f in wall) if wall else sy + 6
         x0, x1 = q(sx - sw / 2), q(sx + sw / 2)

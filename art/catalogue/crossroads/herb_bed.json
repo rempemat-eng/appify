@@ -1,0 +1,58 @@
+{
+ "id": "crossroads/herb_bed",
+ "file": "game/zones/crossroads/art/herb_bed.png",
+ "sha256": "8e53119ff9ca6ad4ee01f0ca9c105dfba2151eab5807966fae71dd360616bba5",
+ "kind": "herb_bed",
+ "biome": "valley",
+ "H": 74.0,
+ "density": 3.0,
+ "size": [
+  138,
+  84
+ ],
+ "status": "fail",
+ "counts": {
+  "blocker": 0,
+  "fault": 1,
+  "polish": 0
+ },
+ "detail_bar": {
+  "ours": {
+   "patches": 21,
+   "tones": 27.952380952380953,
+   "shapes": 51.904761904761905
+  },
+  "band": {
+   "tones": 27.0,
+   "shapes": 50.36,
+   "boxes": 10,
+   "patches": 83
+  },
+  "ratio": 1.031,
+  "tones_ratio": 1.035,
+  "shapes_ratio": 1.031,
+  "passed": true,
+  "group": "prop"
+ },
+ "findings": [
+  {
+   "detector": "logic.scale",
+   "severity": "fault",
+   "box": [
+    6,
+    12,
+    132,
+    82
+   ],
+   "message": "crossroads/herb_bed: wide 126 art px (1.70 A) is too big for a bed: the size table gives 56 to 81 (0.76 to 1.09 A); Eastward at the same character height: none in the shots; from real size seen from above",
+   "fix": "redraw it 56 to 81 art px wide (target about 68), checked beside Bramble (74 art px) in the asset sheet"
+  }
+ ],
+ "reviewed": "2026-12-01",
+ "reviewer": {
+  "agent": "detail-auditor",
+  "verdict": "pass",
+  "date": "2026-12-01",
+  "note": "Matt's by-eye decision of 1 Dec 2026, not a second independent audit. PR #553 had its single independent audit round (r1 at b552abe8, audit_detail_r1_553.md and audit_logic_r1_553.md), then the builder's one fix pass (87f1dda4). Asked in chat whether the thirteen redrawn pictures could pass by eye and merge after the final checks, Matt answered \"Pass by eye, merge\" (rule: one audit round, then Matt decides by eye; decisions-2026-11-11.md). Recorded by detail-auditor after a sanity look only: file sha256 and size match this record, picture not blank or wrong. Polish leads (detector status fail left as written): wide 126 art px against a 56-81 size range for a bed (it is a plot of four beds, so the range is a lead, not a fault). Seen at 4x: the beds show plank sides and dark soil strips but no herbs drawn; add leaf clusters (lit caps, dark undersides) so it reads as a herb bed."
+ }
+}

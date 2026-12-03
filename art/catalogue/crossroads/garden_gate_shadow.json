@@ -1,0 +1,28 @@
+{
+ "id": "crossroads/garden_gate_shadow",
+ "file": "game/zones/crossroads/art/garden_gate_shadow.png",
+ "sha256": "1680d29894a40bb80f9b8a18b0198c0f97bda11a49c67b66bb1662238da00d55",
+ "kind": "garden_gate_shadow",
+ "biome": "valley",
+ "H": 74.0,
+ "density": 3.0,
+ "size": [
+  120,
+  16
+ ],
+ "status": "pass",
+ "counts": {
+  "blocker": 0,
+  "fault": 0,
+  "polish": 0
+ },
+ "detail_bar": null,
+ "findings": [],
+ "reviewed": "2026-12-01",
+ "reviewer": {
+  "agent": "detail-auditor",
+  "verdict": "pass",
+  "date": "2026-12-01",
+  "note": "Matt's by-eye decision of 1 Dec 2026, not a second independent audit. PR #553 had its single independent audit round (r1 at b552abe8, audit_detail_r1_553.md and audit_logic_r1_553.md), then the builder's one fix pass (87f1dda4). Asked in chat whether the thirteen redrawn pictures could pass by eye and merge after the final checks, Matt answered \"Pass by eye, merge\" (rule: one audit round, then Matt decides by eye; decisions-2026-11-11.md). Recorded by detail-auditor after a sanity look only: file sha256 and size match this record, picture not blank or wrong. Polish leads: r1 noted the shadow is faint under the posts; give each post a darker 2-3 texel contact."
+ }
+}
