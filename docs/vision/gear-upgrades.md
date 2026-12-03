@@ -1,6 +1,6 @@
-# Gear upgrades: what Glint buys (draft, 3 Dec 2026)
+# Gear upgrades: what Glint buys (3 Dec 2026)
 
-**Status: Claude A's proposal. The lines, tiers and effects are drafted for Matt; every price awaits his OK.** Matt, 3 Dec: "Gear upgrades" (`decisions-2026-12-01.md`, "What Glint buys"). Claude A's reading of that answer: Glint buys tiers of the gear Bramble already carries, sold by act 1's cast, so that spending changes how the game plays; no new currency, and cosmetics and more restores are not the sink.
+**Status: the lines, tiers, prices and effects below are Matt's decision.** Matt, 3 Dec, answering Claude A's questions on the draft: prices and effects "Keep as drafted"; the coat as the third line "Coat is fine"; the bodkin heads' damage "Keep 2". Matt, 3 Dec: "Gear upgrades" (`decisions-2026-12-01.md`, "What Glint buys"). Claude A's reading of that answer: Glint buys tiers of the gear Bramble already carries, sold by act 1's cast, so that spending changes how the game plays; no new currency, and cosmetics and more restores are not the sink.
 
 The data is `game/data/gear.json`; the rules are `game/core/gear.gd`; `game/test/test_gear.gd` holds the numbers below.
 
@@ -31,15 +31,15 @@ Tier 2 keeps tier 1's effect; tiers are bought in order.
 
 ## How buying works
 
-- **In the seller's talk.** When the talk is over and nothing in the story waits on it (no quest starts or moves on by talking to them now) and no raid is announced or under way, the seller's last line is the offer ("Ice cleats, for your boots. Cleats like mine. Three rolls before you're winded."), with two answers under it: **Buy, 40 Glint** and **Not now**. The focus starts on Not now, so paging through a talk with E never buys. Without the Glint, Buy is greyed out and says what you have. Answers are at least 44 screen px tall; tap, click, E, Enter or the pad's A or Y presses the focused one.
+- **In the seller's talk.** When the talk is over and nothing in the story waits on it (no quest starts or moves on by talking to them now) and no raid is announced or under way, the seller's last line is the offer ("Ice cleats, for your boots. Cleats like mine. Three rolls before you're winded."), with two answers under it: **Buy, 40 Glint** and **Not now**. The focus starts on Not now, so paging through a talk with E never buys. Without the Glint, Buy is greyed out and says what you have. The mouse over an answer only lights it: the keyboard focus stays where the keys put it, so a cursor drifting over Buy never turns the next E into a purchase, and a key that finds the focus elsewhere puts it back on Not now. Answers are at least 44 screen px tall; tap, click, E, Enter or the pad's A or Y presses the focused one.
 - **The ledger.** A purchase pays and records in one save transaction, as the forge's restore does: the tier in `gear.tiers`, and a receipt (`gear:<line>:t<tier>`, a forge or shop spend, eligible, with its tier) in `gear.receipts`. On disk or it did not happen. A save from before gear loads with none bought; a damaged gear record is set aside (`gear_quarantine`) and the rest of the save loads.
-- **The effect.** The owned tiers go on the player as the game starts, and at once on a purchase. The HUD shows what is owned under the Glint count ("Bow 1/2, Coat 1/2"), the hearts and the roll meter show the new counts.
+- **The hearts.** A coat tier's new heart arrives filled, and the purchase's own save writes the hearts with it, so a crash before the next autosave cannot bring it back empty.
+- **The save check.** The tiers must agree with the receipts (each line's receipts are its tiers 1, 2 in order, as many as the tier owned) and stay within the line's tiers. A gear record that fails this is quarantined like a damaged one. A quarantined record keeps the Glint already spent, as the ledger's quarantine does: the purse is the save's, and nothing is refunded or replayed.
+- **The effect.** The owned tiers go on the player as the game starts, and at once on a purchase (a new roll charge from the cleats is there on the next frame). The HUD shows what is owned under the Glint count, left of the pause button so the button never moves ("Bow 1/2, Coat 1/2"), the hearts and the roll meter show the new counts.
 - In a lab or a picture mode a purchase is in memory only, as restores are there.
 
 ## Left for Matt
 
-- The prices (all six), and whether about four of six for a full act 1 run is the right amount of choice.
-- The coat as the third line, in place of a lantern Bramble does not carry.
 - The look: no tier changes Bramble's drawing yet (a gold string, steel heads, a jersey collar, cleats would each be a small redraw of the cast sheet).
-- Whether the bodkins' double damage is too strong against the bosses (the Thornback's stagger doubles it again).
+- The feel of the quicker draw and the three rolls with real input (the combat auditor's check, Matt, 11 Nov).
 - What act 2's cast sells: this page covers act 1 only.

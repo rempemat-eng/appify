@@ -511,8 +511,9 @@ func _ledger_error(value: Variant) -> Error:
 		ids[checked.receipt.id] = true
 	return OK
 
-## The gear record's shape (core/gear.gd): tiers are whole numbers from 0 by line id, receipts are valid gear
-## receipts with unique ids. Which lines exist and what they cost is the game's data, not the save's.
+## The gear record (core/gear.gd): tiers are whole numbers from 0 by line id, receipts are valid gear receipts
+## with unique ids, and the two agree: each line's receipts are its tiers 1, 2, ... in order, as many as the tier
+## owned, and no tier is past the line's last in data/gear.json (a hand-edited "bow": 5 is refused).
 func _gear_error(value: Variant) -> Error:
 	if not value is Dictionary or not value.get("tiers") is Dictionary or not value.get("receipts") is Array:
 		return ERR_INVALID_DATA
@@ -521,11 +522,22 @@ func _gear_error(value: Variant) -> Error:
 		if not id is String or not _whole_number(t) or t < 0:
 			return ERR_INVALID_DATA
 	var ids := {}
+	var bought := {}             # line id -> tiers received so far, in receipt order
 	for receipt: Variant in value.receipts:
 		var checked := GlintEconomy.validate_gear_receipt(receipt)
 		if not checked.ok or ids.has(checked.receipt.id):
 			return ERR_INVALID_DATA
 		ids[checked.receipt.id] = true
+		var item := String(checked.receipt.item)
+		bought[item] = int(bought.get(item, 0)) + 1
+		if int(checked.receipt.tier) != bought[item]:
+			return ERR_INVALID_DATA
+	for id: Variant in value.tiers:
+		if int(value.tiers[id]) > Gear.max_tier(id) or int(value.tiers[id]) != int(bought.get(id, 0)):
+			return ERR_INVALID_DATA
+	for item: String in bought:
+		if int(value.tiers.get(item, 0)) != bought[item]:
+			return ERR_INVALID_DATA
 	return OK
 
 func _target_error(target: String) -> Error:

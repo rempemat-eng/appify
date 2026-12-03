@@ -19,7 +19,9 @@ extends Control
 ## shot), takes no focus (the pad's A never presses it), and is hidden while paused and while the raid's
 ## prepare screen covers it.
 ## Under the Glint count, the gear bought with it (core/gear.gd): each owned line and its tier ("Bow 1/2,
-## Coat 1/2"), in the dim cream, hidden until something is bought. The roll meter counts the boots' charges.
+## Coat 1/2"), in the cream text colour, hidden until something is bought. It stands left of the pause button,
+## on the button's top line, and the button never makes room for it: the button stays where it was before the
+## first purchase. The roll meter counts the boots' charges.
 
 const MARGIN := 8
 const CARD_FADE := 0.4
@@ -46,7 +48,7 @@ var _card_left := 0.0                ## seconds the card still shows
 var _card_tween: Tween
 var _card_paused := false            ## the card was hidden by the pause and comes back on resume
 var _glint_box: HBoxContainer
-var _gear := UiStyle.label("", UiStyle.DIM)   ## the owned gear tiers, under the Glint count
+var _gear := UiStyle.label()   ## the owned gear tiers, under the Glint count, left of the pause button
 var _pause_menu: Control
 var _pause_button: PauseButton
 
@@ -246,7 +248,7 @@ func _pause_card(paused: bool) -> void:
 
 ## The HUD's pieces the pause button keeps clear of (a title card only while it shows).
 func pause_button_clear_of() -> Array[Control]:
-	var out: Array[Control] = [_hearts, _rolls, _quest, _glint_box, _gear, _prompt]
+	var out: Array[Control] = [_hearts, _rolls, _quest, _glint_box, _prompt]
 	if _card.visible:
 		out.append(_card)
 	return out
@@ -307,7 +309,8 @@ func _glint_changed(from: int, to: int) -> void:
 	_glint.modulate = Color("#f5d49c") if to > from else Color("#d98a7a")
 	create_tween().tween_property(_glint, "modulate", Color.WHITE, GLINT_FLASH)
 
-## The owned gear under the Glint count, its right edge on the count's ("" hides it).
+## The owned gear under the Glint count ("" hides it): left of the pause button on its top line while the button
+## shows, otherwise right-aligned with the count.
 func _show_gear(text: String) -> void:
 	if _shown.get("gear") != text:
 		_shown.gear = text
@@ -315,7 +318,11 @@ func _show_gear(text: String) -> void:
 		_gear.visible = text != ""
 		_gear.reset_size()
 	if _gear.visible:
-		_gear.position = Vector2(size.x - MARGIN - _gear.size.x, _glint_box.position.y + _glint_box.size.y + 1)
+		var below := _glint_box.position.y + _glint_box.size.y + 1
+		if _pause_button.visible:
+			_gear.position = Vector2(_pause_button.position.x - PAUSE_GAP - _gear.size.x, maxf(below, _pause_button.position.y))
+		else:
+			_gear.position = Vector2(size.x - MARGIN - _gear.size.x, below)
 
 ## What the HUD shows right now, as text (the play driver and the tests read the screen through this).
 func shown_text() -> Dictionary:

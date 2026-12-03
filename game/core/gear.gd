@@ -3,7 +3,7 @@ extends RefCounted
 ## Gear upgrades: what Glint buys (Matt, 3 Dec: "Gear upgrades"; docs/vision/gear-upgrades.md). Tiers of the
 ## gear Bramble already carries (the bow, his coat, his boots), sold by act 1's cast at the end of their talk
 ## (core/dialogue.gd asks, ui/dialogue_box.gd shows Buy and Not now). Lines, tiers, prices, sellers and
-## effects are data (data/gear.json); every price is Claude A's proposal awaiting Matt.
+## effects are data (data/gear.json): Claude A's draft, kept by Matt on 3 Dec ("Keep as drafted").
 ##
 ## The save holds `gear.tiers` (line id -> tier owned, 0 when none) and `gear.receipts`, one ledger receipt per
 ## tier bought (core/glint_economy.gd validates them: kind spend, category forge or shop, eligible, with its
@@ -71,7 +71,8 @@ static func effects() -> Dictionary:
 	return out
 
 ## Puts the owned tiers on the player. Before it enters the tree (game.gd) this sets its starting hearts and
-## rolls; afterwards a new heart arrives filled and a new roll charge comes back through the usual recharge.
+## rolls; afterwards a new heart arrives filled, and a new roll charge arrives on the next physics frame (the
+## recharge clock stands at 0 while the charges are full, so the first missing one is back at once).
 static func apply(player: Node) -> void:
 	if player == null:
 		return
@@ -149,11 +150,18 @@ static func buy(id: String, tree: SceneTree = null) -> Dictionary:
 		return {"ok": false, "applied": false, "code": applied.code}
 	var stored: Dictionary = applied.receipt.duplicate(true)
 	stored.tier = int(next.tier)
+	# the hearts go to disk with the purchase: a bought heart arrives filled (apply), and a crash before the
+	# next autosave must not bring it back empty
+	var player: Node = tree.get_first_node_in_group("player") if tree != null else null
+	var hearts_before := int(effects().max_hp)
+	var hp_before := int(player.hp) if player != null and player.is_inside_tree() else int(SaveGame.data.player.hp)
 	var change := func() -> void:
 		SaveGame.data.glint = applied.state.balance
 		SaveGame.data.gear.tiers[id] = int(next.tier)
 		SaveGame.data.gear.receipts.append(stored.duplicate(true))
-		SaveGame.data.player.max_hp = int(effects().max_hp)
+		var hearts := int(effects().max_hp)
+		SaveGame.data.player.max_hp = hearts
+		SaveGame.data.player.hp = clampi(hp_before + maxi(hearts - hearts_before, 0), 1, hearts)
 	if not _writes_allowed(tree):
 		SaveGame.apply_in_memory(change)
 	elif SaveGame.commit_transaction(change) != OK:

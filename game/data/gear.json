@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "proposal (Claude A, 3 Dec 2026, from Matt's 3 Dec answer \"Gear upgrades\"): the lines, tiers and effects are Claude A's; every price awaits Matt (docs/vision/gear-upgrades.md)",
+  "status": "decided (Matt, 3 Dec 2026: \"Gear upgrades\"; on Claude A's draft, prices and effects \"Keep as drafted\", the coat \"Coat is fine\", the bodkins \"Keep 2\"; docs/vision/gear-upgrades.md)",
   "why": "Glint buys tiers of the gear Bramble already carries, sold by act 1's cast; each tier changes how the game plays. Effects are cumulative: tier 2 keeps tier 1's. A full act 1 run ends with about 258 Glint; the six tiers cost 370, so a run buys about four of them and the player chooses which.",
   "lines": [
     {
@@ -39,7 +39,7 @@
           "name": "Warden's wool",
           "price": 50,
           "effect": {"max_hp": 6},
-          "says": "My own knitting, under your coat. One more heart before the cold gets in.",
+          "says": "My own knitting, to wear under it. One more heart before the cold gets in.",
           "pitch": "The hut warden has a wool jersey to go under your coat: one more heart."
         },
         {

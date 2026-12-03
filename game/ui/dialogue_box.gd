@@ -5,7 +5,10 @@ extends PanelContainer
 ## When the talk ends in an offer (Dialogue.choice: a seller's gear, core/gear.gd), its answers show as a row of
 ## buttons under the last line, at least 44 screen px tall: E, Enter, the pad's A or Y, a click or a tap
 ## presses the focused one (left and right move the focus, which starts on Not now, so paging through with E
-## never buys), and the box closes with Dialogue.picked set. A greyed-out answer cannot be pressed.
+## never buys), and the box closes with Dialogue.picked set. A greyed-out answer cannot be pressed. The mouse
+## over an answer only lights it (its hover colour): the keyboard focus stays where the keys put it, so a cursor
+## drifting over Buy never turns the next E into a purchase; a click or tap presses what it is on. A key that
+## arrives with the focus outside the answers (lost to a click elsewhere) puts it back on Not now.
 
 const CHARS_PER_SEC := 60.0
 
@@ -84,6 +87,8 @@ func _process(delta: float) -> void:
 				var focused := get_viewport().gui_get_focus_owner() as Button
 				if focused != null and focused.get_parent() == _choices and not focused.disabled:
 					focused.pressed.emit()
+				else:
+					_focus_not_now()
 		else:
 			advance()
 
@@ -141,11 +146,14 @@ func _show_choices() -> void:
 		mark.border_color = UiStyle.TITLE
 		b.add_theme_stylebox_override("focus", mark)
 		b.pressed.connect(_choose.bind(i))
-		b.mouse_entered.connect(func() -> void: if not b.disabled: b.grab_focus())
 		_choices.add_child(b)
 	offset_top = -128 - CHOICE_ROW
 	_choices.visible = true
 	_choices_frame = Engine.get_process_frames()
+	_focus_not_now()
+
+## The focus on the last answer (Not now).
+func _focus_not_now() -> void:
 	if _choices.get_child_count() > 0:
 		(_choices.get_child(_choices.get_child_count() - 1) as Button).grab_focus()
 

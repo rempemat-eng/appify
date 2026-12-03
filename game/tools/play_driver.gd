@@ -1269,7 +1269,7 @@ func fight(limit: float) -> String:
 				side = -side
 			side = _door_safe(p.global_position, side, DODGE_REACH)
 			hold(side)
-			if p.roll_charges > 0 and (p.is_shooting() or str(threat.get("state")) != "windup" or threat.get("arena") != null or p.roll_charges == Player.ROLL_CHARGES):
+			if p.roll_charges > 0 and (p.is_shooting() or str(threat.get("state")) != "windup" or threat.get("arena") != null or p.roll_charges == p.max_rolls):
 				await _sleep(0.03)
 				await tap(KEY_SPACE)
 				rolls += 1

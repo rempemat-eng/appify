@@ -76,7 +76,7 @@ func test_the_draft_prices_sellers_and_effects() -> void:
 	assert_int(total).is_greater(258)
 	var cheapest_four := [40, 40, 50, 70]
 	assert_int(cheapest_four.reduce(func(a: int, b: int) -> int: return a + b, 0)).is_less_equal(258)
-	assert_bool(Gear.doc().status.contains("proposal")).is_true()
+	assert_bool(Gear.doc().status.contains("Keep as drafted")).is_true()
 
 func test_effects_are_the_players_own_values_retuned_and_cumulative() -> void:
 	var p := _player()
@@ -375,3 +375,102 @@ func test_cleats_are_not_sold_before_the_ice_caves_are_done() -> void:
 	assert_str(Gear.line_on_offer("ice_cutter")).is_equal("")
 	assert_str(Gear.buy("boots").code).is_equal("not_offered")
 	assert_dict(Gear.line("boots")["if"]).is_equal({"done": ["a1_under_the_snout"]})
+
+# --- the audit's fixes (3 Dec) -----------------------------------------------------------------------------
+
+func _press_advance() -> void:
+	Input.action_press("ui_advance")
+	await _frames(2)
+	Input.action_release("ui_advance")
+	await _frames(2)
+
+func _to_the_offer(box: PanelContainer, speaker: String) -> void:
+	Dialogue.talk(speaker)
+	await _frames(2)
+	var pages := 0
+	while box.shown_choices().is_empty() and pages < 10:
+		box.advance()
+		pages += 1
+		await _frames(1)
+
+func test_the_mouse_over_buy_does_not_move_the_focus_and_e_buys_nothing() -> void:
+	_all_open()
+	SaveGame.data.glint = 100
+	SaveGame.data.settings.reduced_motion = true
+	var box: PanelContainer = auto_free(preload("res://ui/dialogue_box.gd").new())
+	add_child(box)
+	await _to_the_offer(box, "hale")
+	var buy := box.find_child("Choice0", true, false) as Button
+	buy.mouse_entered.emit()                          # the cursor drifts over Buy
+	buy.notification(Control.NOTIFICATION_MOUSE_ENTER)
+	await _frames(2)
+	assert_str(String(get_viewport().gui_get_focus_owner().name)).is_equal("Choice1")
+	await _press_advance()                            # the habitual E: Not now
+	await get_tree().create_timer(0.3).timeout
+	assert_int(Gear.tier("bow")).is_equal(0)
+	assert_int(SaveGame.data.glint).is_equal(100)
+	assert_str(box.shown_line()).is_equal("")
+
+func test_a_key_with_the_focus_lost_puts_it_back_on_not_now() -> void:
+	_all_open()
+	SaveGame.data.glint = 100
+	SaveGame.data.settings.reduced_motion = true
+	var box: PanelContainer = auto_free(preload("res://ui/dialogue_box.gd").new())
+	add_child(box)
+	await _to_the_offer(box, "hale")
+	get_viewport().gui_release_focus()
+	await _press_advance()                            # finds the focus gone: Not now gets it, nothing pressed
+	assert_array(Array(box.shown_choices())).is_equal(["Buy, 40 Glint", "Not now"])
+	assert_str(String(get_viewport().gui_get_focus_owner().name)).is_equal("Choice1")
+	await _press_advance()                            # now it declines
+	await get_tree().create_timer(0.3).timeout
+	assert_str(box.shown_line()).is_equal("")
+	assert_int(Gear.tier("bow")).is_equal(0)
+
+func test_the_bought_heart_is_saved_filled_with_the_purchase() -> void:
+	_all_open()
+	SaveGame.data.glint = 50
+	SaveGame.data.player.hp = 2
+	var p := _player()
+	add_child(p)
+	await _frames(1)
+	p.hp = 5
+	assert_bool(Gear.buy("coat", get_tree()).applied).is_true()
+	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	assert_int(int(on_disk.player.hp)).is_equal(6)
+	assert_int(int(on_disk.player.max_hp)).is_equal(6)
+	assert_int(p.hp).is_equal(6)
+	p.queue_free()
+
+func test_tiers_that_disagree_with_their_receipts_are_set_aside() -> void:
+	_all_open()
+	SaveGame.data.glint = 200
+	assert_bool(Gear.buy("bow").applied).is_true()
+	var good: Dictionary = SaveGame.data.gear.duplicate(true)
+	assert_int(SaveGame._gear_error(good)).is_equal(OK)
+	var cases: Array = []
+	var past := good.duplicate(true)
+	past.tiers.bow = 5                                  # past the line's last tier, receipts or not
+	cases.append(past)
+	var no_receipt := good.duplicate(true)
+	no_receipt.tiers.coat = 1                           # a tier nobody paid for
+	cases.append(no_receipt)
+	var lost := good.duplicate(true)
+	lost.tiers.erase("bow")                             # a receipt with no tier
+	cases.append(lost)
+	var skipped := good.duplicate(true)
+	skipped.receipts[0].tier = 2                        # tier 2 bought before tier 1
+	skipped.receipts[0].id = "gear:bow:t2"
+	skipped.tiers.bow = 1
+	cases.append(skipped)
+	for gear: Dictionary in cases:
+		assert_int(SaveGame._gear_error(gear)).is_equal(ERR_INVALID_DATA)
+	var doc := SaveGame.fresh()
+	doc.gear = past
+	doc.glint = 160
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(doc))
+	f.close()
+	assert_int(SaveGame.load_save()).is_equal(OK)
+	assert_dict(SaveGame.data.gear).is_equal({"tiers": {}, "receipts": []})
+	assert_int(SaveGame.data.glint).is_equal(160)       # the Glint already spent stays spent, as with the ledger
