@@ -5,6 +5,11 @@
       "title": "The meadow is quiet",
       "subtitle": "The mosslings have run back into the trees",
       "seconds": 4
+    },
+    "camp:rime_wyrm": {
+      "title": "The Rime Wyrm is free",
+      "subtitle": "It lies on the ice, and the chamber's wall is melting",
+      "seconds": 4
     }
   },
   "cards": [
@@ -237,6 +242,19 @@
       },
       "title": "The Frostline",
       "text": "The ice caves under the glacier's snout are sealed. The story goes on when they open"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_under_the_snout"
+        ],
+        "not_started": [
+          "a1_a_cup_by_the_stove"
+        ]
+      },
+      "title": "The Frostline",
+      "text": "Tam is warming up by the Col hut's stove. Talk to the warden",
+      "why": "A cup by the stove starts with the warden once the shard is home (the ice caves, 1 Dec): without this lead the tracker said nothing after the lantern"
     }
   ]
 }

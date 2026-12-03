@@ -132,6 +132,21 @@
         100
       ],
       "why": "Under the snout (step cutter); her default lines otherwise. No cast art yet (a stand-in, not placeable): she speaks from her sledge"
+    },
+    {
+      "id": "TamAtTheHut",
+      "speaker": "tam",
+      "character": "tam",
+      "at": [
+        46,
+        314
+      ],
+      "if": {
+        "done": [
+          "a1_under_the_snout"
+        ]
+      },
+      "why": "A cup by the stove (step tam): back from the ice caves, Tam sits by the Col hut's stove, at its door, once the shard is home; the warden starts the quest, Tam finishes it (folk:tam). Tam's cast art (a villager), not a stand-in"
     }
   ],
   "camps": [
@@ -160,6 +175,14 @@
         344
       ],
       "why": "where the woodland's north door brings the player in (its spawn on this side)"
+    },
+    {
+      "id": "ice_caves",
+      "at": [
+        200,
+        24
+      ],
+      "why": "where the ice caves' door brings the player back out, just below the mouth"
     }
   ],
   "doors": [
@@ -174,6 +197,27 @@
       "to": "woodland",
       "spawn": "frostline",
       "why": "down the Col Path to the woodland. The woodland has no 'frostline' spawn and no north door yet (Claude A sequences them after #476): until then this door lands at the woodland's first spawn (world/zone.gd spawn_position)"
+    },
+    {
+      "id": "ToIceCaves",
+      "rect": [
+        192,
+        0,
+        16,
+        8
+      ],
+      "to": "ice_caves",
+      "spawn": "frostline",
+      "if": {
+        "flags": [
+          "zone_built:ice_caves"
+        ],
+        "past": [
+          "a1_under_the_snout",
+          "cutter"
+        ]
+      },
+      "why": "the ice caves' mouth at the north edge, where the snow poles of the trod above the ice-cut end (the ice-cutter: 'a blue mouth in the ice, at the end of the crevasse trod'). Open in the test build once the ice-cutter has said where it is (docs/vision/regions/ice-caves.md); its stand-in mouth (zones/frostline/ice_caves_mouth.tscn) shows on the same condition as the door, so nothing at the north edge looks open before it is (the audit of #555, N5)"
     }
   ],
   "gated": [
@@ -183,7 +227,7 @@
     },
     {
       "quest": "a1_under_the_snout",
-      "why": "needs the ice caves (enter:ice_caves, camp:ice_caves_rooms, camp:rime_wyrm, Tam, the frost shard), which are not built: its start now also waits for zone_built:ice_caves, as the bread waits for the Frostline, so it cannot start and then wait on rooms that do not exist"
+      "why": "needs the ice caves (enter:ice_caves, camp:ice_caves_rooms, camp:rime_wyrm, Tam, the frost shard): its start waits for zone_built:ice_caves, as the bread waits for the Frostline. Since 1 Dec the caves are built in the test build (data/test_build.json, docs/vision/regions/ice-caves.md), so there it starts with the warden at the ring's report; in a shipped build it still waits"
     }
   ],
   "stages": [
@@ -199,6 +243,18 @@
         ]
       },
       "why": "the ibex freed: the High Fells quiet"
+    }
+  ],
+  "rests": [
+    {
+      "id": "BothyStove",
+      "speaker": "bothy_stove",
+      "at": [
+        82,
+        310
+      ],
+      "scene": "res://zones/frostline/bothy_stove.tscn",
+      "why": "the bothy stove at the Col hut's door (Matt, 1 Dec 2026: the hut doorstep's rule, full hearts and a save, for nothing; world/rest_spot.gd, never in a fight). The Frostline's shelter, as its verb asks (docs/vision/pillars.md, 4). A stand-in drawing, not solid, so the Col Path stays clear"
     }
   ]
 }
