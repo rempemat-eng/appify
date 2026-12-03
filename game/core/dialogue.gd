@@ -9,6 +9,10 @@ extends Node
 ## whatever box listens to `opened` (ui/dialogue_box.gd), waits for `closed`, then reports
 ## "talk:<id>" to Quests. With no box listening (tests, headless checks) it closes at once.
 ## Dialogic was considered and not adopted yet: see docs/godot.md.
+##
+## A speaker who sells gear (core/gear.gd, data/gear.json) adds the offer as a last line, with two answers
+## (`choice`: Buy, greyed out without the Glint, and Not now). The box shows them after that line and sets
+## `picked`; Buy pays through Gear.buy once the talk is over. With no box, nothing is picked and nothing bought.
 
 signal opened(speaker: String, lines: PackedStringArray)
 signal closed
@@ -17,6 +21,10 @@ const DIR := "res://data/dialogue"
 
 var speakers: Dictionary = {}
 var busy := false
+## The answers the box offers after the talk's last line ({} for none): "options" (the buttons' text) and
+## "enabled" (one bool each). Set while a talk is open; `picked` is the answer chosen, -1 for none.
+var choice: Dictionary = {}
+var picked := -1
 
 func _ready() -> void:
 	var files := Array(DirAccess.get_files_at(DIR))
@@ -55,14 +63,23 @@ func talk(id: String) -> void:
 	if busy:
 		return
 	var lines := lines_for(id)
+	var offer := {} if lines.is_empty() else Gear.offer(id)
+	picked = -1
 	if not lines.is_empty():
 		busy = true
 		if opened.get_connections().is_empty():
 			busy = false
 		else:
+			if not offer.is_empty():
+				lines.append(offer.text)
+				choice = {"options": offer.options, "enabled": offer.enabled}
 			opened.emit(speakers[id].get("name", id), lines)
 			await closed
+			choice = {}
 			# stay busy a moment, so the key that closed the box does not reopen it or swing
 			await get_tree().create_timer(0.15).timeout
 			busy = false
 	Quests.notify("talk:" + id)
+	if not offer.is_empty() and picked == 0:
+		Gear.buy(offer.line, get_tree())
+	picked = -1

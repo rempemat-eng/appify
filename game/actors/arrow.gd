@@ -26,6 +26,7 @@ const FLETCH := Color("#e4e0da")
 signal struck(target: Node)
 
 var dir := Vector2.RIGHT
+var damage := 1                  ## what a hit takes from a creature: 1, 2 with the bow's bodkin heads (core/gear.gd)
 var height := 0.0
 var _t := 0.0
 var _left := false
@@ -133,7 +134,7 @@ func _on_body(body: Node) -> void:
 	if body.is_in_group("enemy") and body.has_method("take_hit"):
 		# an enemy says whether the hit counted; one that glanced off (enemies/glance.gd) is not reported as
 		# struck, so the camera does not shake for it as for a hit
-		var counted: Variant = body.take_hit(1, dir, KNOCKBACK)
+		var counted: Variant = body.take_hit(damage, dir, KNOCKBACK)
 		if counted == null or bool(counted):
 			if _leave(Impact.Kind.HIT, body as Node2D) != null:
 				Impact.hit_stop(get_tree())

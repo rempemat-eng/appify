@@ -171,6 +171,25 @@ static func validate_restore_receipt(value: Variant) -> Dictionary:
 	receipt.tier = tier
 	return {"ok": true, "receipt": receipt}
 
+## SaveGame's gear record (core/gear.gd) stores each bought tier's applied spend with its tier, the way a
+## restoration receipt is stored: a forge or shop spend, eligible, never replayed as money.
+static func validate_gear_receipt(value: Variant) -> Dictionary:
+	if typeof(value) != TYPE_DICTIONARY:
+		return _error("invalid_receipt", "A gear receipt must be an object")
+	var tier: int = _number(value.get("tier"))
+	if tier <= 0:
+		return _error("invalid_receipt", "A gear receipt needs a positive exact tier")
+	var payload: Dictionary = value.duplicate(true)
+	payload.erase("tier")
+	var checked: Dictionary = _event(payload)
+	if not checked.ok:
+		return checked
+	if checked.event.kind != "spend" or checked.event.category not in ["forge", "shop"] or not checked.event.eligible:
+		return _error("invalid_receipt", "Only an applied eligible forge or shop spend is a gear receipt")
+	var receipt: Dictionary = checked.event
+	receipt.tier = tier
+	return {"ok": true, "receipt": receipt}
+
 ## Item identity and unlock provenance come from the supplied folk document.
 ## Price/access remain explicit caller assumptions; prose prices are not parsed.
 static func quote_cosmetic(folk: Variant, item_id: Variant, price: Variant, eligible: Variant) -> Dictionary:
