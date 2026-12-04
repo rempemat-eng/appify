@@ -668,7 +668,19 @@ def load_wiring_zone(zone_id: str, zones: dict | None = None) -> Zone:
             raise
         visual_error = str(err)
     try:
-        nodes = _kit_nodes(parse_tscn(zone_scene_path(zone_id, zones)))
+        tscn = parse_tscn(zone_scene_path(zone_id, zones))
+        roots = [n for n in tscn['nodes'] if n.get('parent') is None]
+        if (len(roots) != 1 or tscn['nodes'][0] is not roots[0] or
+                not isinstance(roots[0].get('name'), str) or not roots[0]['name'] or
+                roots[0]['name'] in ('.', '..') or '/' in roots[0]['name'] or
+                not (isinstance(roots[0].get('type'), str) and
+                     re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', roots[0]['type']) or roots[0].get('instance'))):
+            raise ValueError('missing or invalid scene root')
+        nodes = _kit_nodes(tscn)
+        if (not nodes or nodes[0]['key'] != '.' or
+                not isinstance(nodes[0]['node'].get('type'), str) or
+                not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', nodes[0]['node']['type'])):
+            raise ValueError('no valid expanded scene root')
         z = Zone(zone_id, (0, 0), None, visual_error=visual_error)
         for e in nodes:
             n, props = e['node'], e['node']['props']
@@ -1406,7 +1418,21 @@ def check_wiring(zone_ids=None, *, build: str = 'release') -> list[Finding]:
         if build == 'test':
             raise SceneIntakeError(build, 'wiring not covered: ' + str(err)) from err
         testing, test_error = {}, str(err)
-    test_zones = {**testing, **zones}  # add_test_zones never replaces a release registration
+    # A conservative source-only counterpart of add_test_zones: release entries win, and
+    # only native-valid ASCII ids with existing, statically readable scene resources qualify.
+    # Other registrations remain NOT COVERED, never members of the event-source registry.
+    listed, testing, rejected_testing = testing, {}, {}
+    for zid, resource in listed.items():
+        if zid in zones:
+            continue
+        if not isinstance(zid, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', zid):
+            rejected_testing[zid] = 'unsupported test-build zone identifier'
+        elif (not isinstance(resource, str) or not resource.startswith('res://') or
+              not resource.endswith('.tscn') or not os.path.isfile(res_path(resource))):
+            rejected_testing[zid] = 'no existing static scene resource'
+        else:
+            testing[zid] = resource
+    test_zones = {**testing, **zones}
     if build == 'test':
         zones = test_zones
     # One unreadable zone must not abort the review of another. A zone under review is still refused
@@ -1446,6 +1472,10 @@ def check_wiring(zone_ids=None, *, build: str = 'release') -> list[Finding]:
         fs.append(Finding('logic.wiring', 'polish', PLACEHOLDER_BOX,
                           'test-build wiring not covered: ' + test_error,
                           'fix data/test_build.json before reviewing that build', subject='test-build'))
+    for zid, reason in sorted(rejected_testing.items()):
+        fs.append(Finding('logic.wiring', 'polish', PLACEHOLDER_BOX,
+                          f'test-build registration {zid}: wiring not covered ({reason}); no zone or event source is credited',
+                          'supply a native-valid zone id and an existing supported scene resource', subject=zid))
     for zid, z in reviewed.items():
         if zone_ids and zid not in zone_ids:
             continue
@@ -1497,8 +1527,18 @@ def check_wiring(zone_ids=None, *, build: str = 'release') -> list[Finding]:
         q = _json_or(p, None)
         if isinstance(q, dict):
             quests[q.get('id', os.path.basename(p)[:-5])] = q
-    src = event_sources(zones, loaded, unreadable, dialogue)
-    test_src = (event_sources(test_zones, {**test_loaded, **loaded}, {**test_unreadable, **unreadable}, dialogue)
+    # Even an existing test scene can fail intake: do not verify enter:<id> or zone_built:<id>
+    # from registry membership when that test registration has no readable wiring source.
+    def sources_for(registry, readable, failures):
+        src = event_sources(registry, readable, {zid: err for zid, err in failures.items() if zid in registry}, dialogue)
+        if any(zid not in registry for zid in failures):
+            src.unreadable_texts = None  # excluded registrations cannot establish dormancy from absent text
+        return src
+
+    source_zones = {zid: path for zid, path in zones.items() if zid not in testing or zid in loaded}
+    src = sources_for(source_zones, loaded, unreadable)
+    verified_test_zones = {**{zid: path for zid, path in testing.items() if zid in test_loaded}, **source_zones}
+    test_src = (sources_for(verified_test_zones, {**test_loaded, **loaded}, {**test_unreadable, **unreadable})
                 if build == 'release' and testing else None)
     # Quests this build can never start (core/quests.gd): their unsendable events cannot leave a player
     # stuck, so they are advice; in a quest that can start they stay blockers.
@@ -1523,9 +1563,12 @@ def check_wiring(zone_ids=None, *, build: str = 'release') -> list[Finding]:
             if test_src is not None and test_src.sends(ev):
                 msg = (f'quest {qid}: event "{ev}" has a source only in the test build; no {kind} "{arg}" '
                        'is available in this release build')
-            elif kind in ('talk', 'camp', 'restore') and (unreadable or test_unreadable or test_error):
+            elif (kind in ('talk', 'camp', 'restore') and
+                  (unreadable or test_unreadable or rejected_testing or test_error) or
+                  kind == 'enter' and (arg in rejected_testing or arg in test_unreadable or
+                                       arg in testing and arg in unreadable)):
                 msg = (f'quest {qid}: source of event "{ev}" could not be verified; wiring not covered in '
-                       + ', '.join(sorted(set(unreadable) | set(test_unreadable)))
+                       + ', '.join(sorted(set(unreadable) | set(test_unreadable) | set(rejected_testing)))
                        + (' (test-build registry unreadable)' if test_error else ''))
             else:
                 msg = f'quest {qid}: event "{ev}" can never be sent (no {kind} "{arg}" in any zone in this {build} build)'

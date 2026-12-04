@@ -212,6 +212,95 @@ position = Vector2(36, 24)
         with self.assertRaisesRegex(SN.SceneIntakeError, fragment):
             SN.load_zone('example')
 
+    def test_empty_garbage_or_invalid_scene_roots_have_no_wiring_coverage(self):
+        (self.game / 'zones/example/empty_base.tscn').write_text('')
+        cases = ('', 'not a Godot scene\n', '[gd_scene format=3]\n',
+                 '[gd_scene format=3]\n[node name="Child" type="Node2D" parent="."]\n',
+                 '[gd_scene format=3]\n[node name="Untyped"]\n',
+                 '[gd_scene format=3]\n[node name="." type="Node2D"]\n',
+                 '[gd_scene format=3]\n[node name="Root" type="?"]\n',
+                 '[gd_scene format=3]\n[node name="A" type="Node2D"]\n[node name="B" type="Node2D"]\n',
+                 '[gd_scene format=3]\n[ext_resource type="PackedScene" path="res://zones/example/empty_base.tscn" id="base"]\n'
+                 '[node name="Root" instance=ExtResource("base")]\n')
+        for text in cases:
+            with self.subTest(text=text):
+                (self.game / 'zones/example/example.tscn').write_text(text)
+                with self.assertRaisesRegex(SN.SceneIntakeError, 'wiring not covered: .*scene root'):
+                    SN.load_wiring_zone('example')
+                with self.assertRaisesRegex(SN.SceneIntakeError, 'wiring not covered'):
+                    SN.check_wiring(['example'])
+
+    def test_test_registration_guards_precede_enter_and_placed_event_credit(self):
+        (self.game / 'zones/testing').mkdir()
+        (self.game / 'data/dialogue').mkdir()
+        (self.game / 'data/quests').mkdir()
+        (self.game / 'zones/testing/testing.tscn').write_text('''[gd_scene format=3]
+[node name="Testing" type="Node2D"]
+[node name="Spawns" type="Node2D" parent="."]
+[node name="start" type="Marker2D" parent="Spawns"]
+[node name="Talker" type="Area2D" parent="."]
+speaker_id = "test_only"
+''')
+        self.write('data/dialogue/testing.json', {'test_only': {}})
+        self.write('data/unsupported.json', {})
+        sources, captured = SN.event_sources, []
+
+        def record(registry, loaded, unreadable, dialogue):
+            src = sources(registry, loaded, unreadable, dialogue)
+            captured.append(src)
+            return src
+
+        cases = (('invalid-id', 'res://zones/testing/testing.tscn'),
+                 ('9invalid', 'res://zones/testing/testing.tscn'),
+                 ('missing_scene', 'res://zones/missing/missing.tscn'),
+                 ('wrong_resource', 'res://data/unsupported.json'),
+                 ('wrong_path_type', 7))
+        for zid, resource in cases:
+            self.write('data/test_build.json', {'zones': {zid: resource, 'example': 'res://missing.tscn'}})
+            self.write('data/quests/testing.json', {'id': 'test_quest', 'start': {'on': 'enter:' + zid},
+                                                   'steps': [{'id': 'talk', 'on': 'talk:test_only'}]})
+            for build in ('release', 'test'):
+                with self.subTest(zone=zid, build=build):
+                    captured.clear()
+                    with mock.patch.object(SN, 'event_sources', side_effect=record):
+                        findings = SN.check_wiring(['example'], build=build)
+                    self.assertTrue(captured)
+                    self.assertTrue(all(not src.sends('enter:' + zid) for src in captured))
+                    self.assertTrue(all(not src.sends('talk:test_only') for src in captured))
+                    self.assertTrue(any(f.subject == zid and 'registration' in f.message and
+                                        'not covered' in f.message for f in findings))
+                    self.assertFalse(any(f.subject == 'example' and 'registration' in f.message for f in findings))
+                    events = [f for f in findings if f.subject == 'test_quest']
+                    self.assertEqual(len(events), 2)
+                    self.assertTrue(all('could not be verified' in f.message for f in events))
+                    self.assertTrue(all('source only in the test build' not in f.message for f in events))
+
+    def test_existing_but_unreadable_test_scene_cannot_verify_enter_from_membership(self):
+        (self.game / 'zones/testing').mkdir()
+        (self.game / 'data/quests').mkdir()
+        (self.game / 'zones/testing/testing.tscn').write_text('not a Godot scene\n')
+        self.write('data/test_build.json', {'zones': {'testing': 'res://zones/testing/testing.tscn'}})
+        self.write('data/quests/testing.json', {'id': 'test_quest', 'start': {'on': 'enter:testing'}})
+        sources, captured = SN.event_sources, []
+
+        def record(registry, loaded, unreadable, dialogue):
+            src = sources(registry, loaded, unreadable, dialogue)
+            captured.append(src)
+            return src
+
+        for build in ('release', 'test'):
+            with self.subTest(build=build):
+                captured.clear()
+                with mock.patch.object(SN, 'event_sources', side_effect=record):
+                    findings = SN.check_wiring(['example'], build=build)
+                self.assertTrue(captured)
+                self.assertTrue(all(not src.sends('enter:testing') for src in captured))
+                self.assertTrue(any(f.subject == 'testing' and 'not covered' in f.message for f in findings))
+                events = [f for f in findings if f.subject == 'test_quest']
+                self.assertEqual(len(events), 1)
+                self.assertIn('could not be verified', events[0].message)
+                self.assertNotIn('source only in the test build', events[0].message)
+
     def test_static_wiring_without_a_kit_plan_or_ground_does_not_supply_a_picture(self):
         path = self.game / 'zones/example/example.tscn'
         text = '''[gd_scene format=3]
