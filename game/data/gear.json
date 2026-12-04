@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "status": "decided (Matt, 3 Dec 2026: \"Gear upgrades\"; on Claude A's draft, prices and effects \"Keep as drafted\", the coat \"Coat is fine\", the bodkins \"Keep 2\"; docs/vision/gear-upgrades.md)",
+  "why": "Glint buys tiers of the gear Bramble already carries, sold by act 1's cast; each tier changes how the game plays. Effects are cumulative: tier 2 keeps tier 1's. A full act 1 run ends with about 258 Glint; the six tiers cost 370, so a run buys about four of them and the player chooses which.",
+  "lines": [
+    {
+      "id": "bow",
+      "name": "Bow",
+      "seller": "hale",
+      "category": "forge",
+      "if": {"done": ["a1_the_training_yard"]},
+      "why_if": "Hale works the bow once Crossroads has a ring to practise in (A ring of our own): before that her forge is busy with the town, and the first night's routes talk to her without an offer",
+      "tiers": [
+        {
+          "name": "Waxed string",
+          "price": 40,
+          "effect": {"draw_speed": 1.3},
+          "says": "Same bow, quicker hands: I wax and serve the string, and it draws a third faster.",
+          "pitch": "Hale can wax and serve the string so the bow draws a third faster."
+        },
+        {
+          "name": "Bodkin heads",
+          "price": 90,
+          "effect": {"arrow_damage": 2},
+          "says": "Steel heads on every shaft. Each arrow strikes twice as hard.",
+          "pitch": "Hale can forge steel bodkin heads: each arrow strikes twice as hard."
+        }
+      ]
+    },
+    {
+      "id": "coat",
+      "name": "Coat",
+      "seller": "hut_warden",
+      "category": "shop",
+      "if": {"done": ["a1_the_ring_is_shut"]},
+      "why_if": "the warden trusts you once the fells are clear and the ring is open again",
+      "tiers": [
+        {
+          "name": "Warden's wool",
+          "price": 50,
+          "effect": {"max_hp": 6},
+          "says": "My own knitting, to wear under it. One more heart before the cold gets in.",
+          "pitch": "The hut warden has a wool jersey to go under your coat: one more heart."
+        },
+        {
+          "name": "Oiled wool",
+          "price": 80,
+          "effect": {"max_hp": 7},
+          "says": "Oiled through, like a shepherd's. Another heart, and the wet stays out.",
+          "pitch": "The warden can oil the wool through: one heart more again."
+        }
+      ]
+    },
+    {
+      "id": "boots",
+      "name": "Boots",
+      "seller": "ice_cutter",
+      "category": "shop",
+      "if": {"done": ["a1_under_the_snout"]},
+      "why_if": "the ice caves' draught gallery asks for its icicle because a calm and its tell cannot carry a roller past it (test/test_ice_caves.gd); cleats sold before the caves would let a third roll skip that question, so the ice-cutter sells only once the snout is done",
+      "tiers": [
+        {
+          "name": "Ice cleats",
+          "price": 40,
+          "effect": {"roll_charges": 3},
+          "says": "Cleats like mine. Three rolls before you're winded.",
+          "pitch": "The ice-cutter can fit cleats to your boots: a third roll."
+        },
+        {
+          "name": "Cutter's soles",
+          "price": 70,
+          "effect": {"roll_recharge": 0.8},
+          "says": "Thin soles, grooved like the tarn ice. Your wind comes back in two thirds the time.",
+          "pitch": "The ice-cutter can sole your boots: each roll comes back in 0.8 s, not 1.2."
+        }
+      ]
+    }
+  ]
+}

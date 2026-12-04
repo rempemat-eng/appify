@@ -18,6 +18,10 @@ extends Control
 ## card (and is not shown at all where guidance is off: the picture modes), presses on the touch itself (so the pause begins before the game can read the same press as a
 ## shot), takes no focus (the pad's A never presses it), and is hidden while paused and while the raid's
 ## prepare screen covers it.
+## Under the Glint count, the gear bought with it (core/gear.gd): each owned line and its tier ("Bow 1/2,
+## Coat 1/2"), in the cream text colour, hidden until something is bought. It stands left of the pause button,
+## on the button's top line, and the button never makes room for it: the button stays where it was before the
+## first purchase. The roll meter counts the boots' charges.
 
 const MARGIN := 8
 const CARD_FADE := 0.4
@@ -44,6 +48,7 @@ var _card_left := 0.0                ## seconds the card still shows
 var _card_tween: Tween
 var _card_paused := false            ## the card was hidden by the pause and comes back on resume
 var _glint_box: HBoxContainer
+var _gear := UiStyle.label()   ## the owned gear tiers, under the Glint count, left of the pause button
 var _pause_menu: Control
 var _pause_button: PauseButton
 
@@ -111,6 +116,13 @@ func _ready() -> void:
 	glint.add_child(_glint)
 	glint.add_child(UiStyle.icon("glint"))
 	add_child(glint)
+	_gear.name = "Gear"
+	_gear.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_gear.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gear.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, MARGIN)
+	_gear.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_gear.visible = false
+	add_child(_gear)
 	# the interact prompt, bottom right
 	_prompt.add_theme_constant_override("separation", 4)
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -199,7 +211,8 @@ func _process(delta: float) -> void:
 	if player == null or not is_instance_valid(player):
 		return
 	_meter(_hearts, "hearts", player.hp, player.max_hp, "heart")
-	_meter(_rolls, "rolls", player.roll_charges, Player.ROLL_CHARGES, "roll")
+	_meter(_rolls, "rolls", player.roll_charges, player.max_rolls, "roll")
+	_show_gear(Gear.summary())
 	var g := str(int(SaveGame.data.glint))
 	if _shown.get("glint") != g:
 		_glint_changed(int(_shown.get("glint", g)), int(g))
@@ -247,7 +260,7 @@ func pause_button_clear_of() -> Array[Control]:
 ## picture, and moving the camera for it would swing it twice.
 func top_panels() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var pieces: Array[Control] = [_hearts, _rolls, _quest, _glint_box, _pause_button]
+	var pieces: Array[Control] = [_hearts, _rolls, _quest, _glint_box, _gear, _pause_button]
 	for piece: Control in pieces:
 		if piece == null or not piece.is_visible_in_tree():
 			continue
@@ -296,6 +309,21 @@ func _glint_changed(from: int, to: int) -> void:
 	_glint.modulate = Color("#f5d49c") if to > from else Color("#d98a7a")
 	create_tween().tween_property(_glint, "modulate", Color.WHITE, GLINT_FLASH)
 
+## The owned gear under the Glint count ("" hides it): left of the pause button on its top line while the button
+## shows, otherwise right-aligned with the count.
+func _show_gear(text: String) -> void:
+	if _shown.get("gear") != text:
+		_shown.gear = text
+		_gear.text = text
+		_gear.visible = text != ""
+		_gear.reset_size()
+	if _gear.visible:
+		var below := _glint_box.position.y + _glint_box.size.y + 1
+		if _pause_button.visible:
+			_gear.position = Vector2(_pause_button.position.x - PAUSE_GAP - _gear.size.x, maxf(below, _pause_button.position.y))
+		else:
+			_gear.position = Vector2(size.x - MARGIN - _gear.size.x, below)
+
 ## What the HUD shows right now, as text (the play driver and the tests read the screen through this).
 func shown_text() -> Dictionary:
 	return {
@@ -303,6 +331,7 @@ func shown_text() -> Dictionary:
 		"quest_step": _quest_step.text if _quest.visible and _quest_step.visible else "",
 		"prompt": _prompt_verb.text if _prompt.visible else "",
 		"glint": _glint.text,
+		"gear": _gear.text if _gear.visible else "",
 		"banner": _card_title.text if (_card.visible or _card_paused) and _card_left > 0.0 else "",
 		"banner_text": _card_text.text if (_card.visible or _card_paused) and _card_left > 0.0 else "",
 		"lantern": "%d/%d" % [_shown.lantern.x, _shown.lantern.y] if _lantern.visible else "",

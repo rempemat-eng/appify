@@ -10,6 +10,9 @@
 # draught gallery (shelter in the rock's lee, shoot the icicle down, hop lee to lee between gusts), the
 # draught hall's three shardstruck (the den's ice wall melts with them), the shortcut's lever, the Rime
 # Wyrm, Tam and the shard, out through the shortcut, the bothy stove, the shard home to the lantern, and back up for A cup by the stove.
+# Gear (core/gear.gd, docs/vision/gear-upgrades.md): Hale's waxed string before the caves (the bow draws a third
+# faster through the Wyrm), the warden's wool at the stove (a sixth heart, kept through the restart), the
+# ice-cutter's cleats once the snout is done (a third roll).
 # Commands: tools/play_driver.gd.
 
 step in Crossroads after the well: Under the snout is tracked, the ice-cutter first
@@ -18,6 +21,19 @@ expect zone crossroads
 expect tag test build
 expect quest a1_under_the_snout active cutter
 expect hud Ask the ice-cutter
+expect gear bow 0
+expect glint 119
+
+step Hale at her anvil works the bow now the town has a yard: a waxed string, 40 Glint, the draw a third faster
+goto 960 1128 12
+goto 1530 936 10
+expect focus HaleForge
+buy HaleForge
+expect said Waxed string
+expect gear bow 1
+expect glint 79
+shot 00_bow_bought
+goto 960 1128 12
 
 step out through the woodland and up the stair to the north door
 door 12 210 woodland
@@ -168,15 +184,30 @@ goto 600 948 10
 goto 252 966 10
 expect prompt Rest
 ?expect hurt
-expect glint 138
+expect glint 98
 talk BothyStove
 expect said The warden's stove is lit
 expect hp 5
-expect glint 138
+expect glint 98
 shot 12_stove
+
+step the warden sells her wool for under the coat: 50 Glint, a sixth heart, and it comes filled
+goto 190 948 10
+expect focus HutWarden
+buy HutWarden
+expect said Warden's wool
+expect gear coat 1
+expect glint 48
+expect maxhp 6
+expect hp 6
+shot 12b_wool_six_hearts
 restart
 expect zone frostline
 expect quest a1_under_the_snout active lantern
+expect gear bow 1
+expect gear coat 1
+expect maxhp 6
+expect hudgear Bow 1/2, Coat 1/2
 
 step down through the woodland to Crossroads: the Frostline's shard into the lantern
 goto 600 948 10
@@ -210,4 +241,21 @@ expect said Can I walk with you a while
 expect quest a1_a_cup_by_the_stove done
 expect flag folk:tam
 shot 13_cup
+
+step the snout done, the ice-cutter fits cleats: 40 Glint, a third roll on the meter
+expect glint 128
+expect rolls 2
+goto 600 948 10
+goto 600 560 10
+goto 600 312 10
+goto 460 312 10
+buy IceCutter
+expect said Ice cleats
+expect gear boots 1
+expect glint 88
+expect rolls 3
+expect hudgear Bow 1/2, Coat 1/2, Boots 1/2
+roll
+wait 0.6
+shot 14_three_rolls
 end

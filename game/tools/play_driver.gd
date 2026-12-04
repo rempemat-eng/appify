@@ -16,7 +16,10 @@ extends Node
 ##   goto x y [tol]          walk there round the walls (fails when it does not arrive)
 ##   door x y <zone>         walk at a door until the zone changes to <zone>
 ##   talk [Node]             press E at the thing in reach and through its lines (fails with nothing
-##                           in reach, or when the focus is not the named node)
+##                           in reach, or when the focus is not the named node); an offer at the end is
+##                           declined (E presses the focused Not now)
+##   buy [Node]              the same, then click Buy on the offer at the end of the talk (core/gear.gd;
+##                           fails when no offer comes or Buy is greyed out)
 ##   fight [secs]            aim with the mouse, shoot, roll out of wind-ups, until no enemy that can be
 ##                           walked to is left in the zone
 ##   down [secs]             stand a few steps from the nearest enemy until downed, then get up
@@ -43,6 +46,10 @@ extends Node
 ##       zone <id> | quest <id> <none|active|done> [step id] | flag <f> | noflag <f> | focus <Node|none>
 ##       prompt <verb|none> | hp <n> | hurt (hearts missing) | glint <n> | restored <id> | notrestored <id> | enemies <n>
 ##       at x y <tol> | hud <text|none> | said <text> | banner <text|none> | paused <yes|no>
+##       gear <line> <tier> (the tier of a gear line the save owns: `expect gear bow 1`, core/gear.gd)
+##       hudgear <text|none> (the owned gear under the HUD's Glint count: `expect hudgear Bow 1/2, Coat 1/2`)
+##       rolls <n> (the player's roll charges when rested: the boots' tiers) | maxhp <n> (hearts in all)
+##       choices <text|none> (the answers on the dialogue box now, joined by " | ")
 ##       line <text|none> (the line on the dialogue box now) | tag <text|none> (the test build's corner tag)
 ##       uifocus <Node|none> (the node name of the control with the keyboard focus: Quit is the pause menu's
 ##       row, QuitConfirm the Quit under "Quit the game?")
@@ -439,6 +446,8 @@ func run(c: String) -> String:
 			return await goto(Vector2(float(a[1]), float(a[2])), 12.0, a[3])
 		"talk":
 			return await talk(a[1] if a.size() > 1 else "")
+		"buy":
+			return await buy(a[1] if a.size() > 1 else "")
 		"aim":
 			aim_at(Vector2(float(a[1]), float(a[2])))
 			await _sleep(0.15)
@@ -538,6 +547,21 @@ func expect(a: PackedStringArray) -> String:
 			return "" if p.hp > 0 and p.hp < p.max_hp else "hp is %d of %d" % [p.hp, p.max_hp]
 		"glint":
 			return "" if int(SaveGame.data.glint) == int(a[2]) else "Glint is %d" % int(SaveGame.data.glint)
+		"gear":
+			return "" if Gear.tier(a[2]) == int(a[3]) else "the %s is at tier %d" % [a[2], Gear.tier(a[2])]
+		"hudgear":
+			var owned := str(hud().get("gear", ""))
+			return "" if owned == rest or (rest == "none" and owned == "") else "the HUD shows gear '%s'" % owned
+		"rolls":
+			return "" if p.max_rolls == int(a[2]) else "%d roll charges" % p.max_rolls
+		"maxhp":
+			return "" if p.max_hp == int(a[2]) else "%d hearts in all" % p.max_hp
+		"choices":
+			var box := get_tree().get_first_node_in_group("dialogue_box")
+			var shown: String = " | ".join(box.shown_choices()) if box != null else ""
+			if rest == "none":
+				return "" if shown == "" else "the dialogue box offers '%s'" % shown
+			return "" if shown.to_lower().contains(rest.to_lower()) else "the dialogue box offers '%s'" % shown
 		"cached":
 			# the Glint lying in caches, everywhere (`expect cached 5`)
 			var lying := 0
@@ -990,6 +1014,38 @@ func talk(expected: String) -> String:
 		return "the dialogue did not close after %d presses" % presses
 	return ""
 
+## `talk`, but at the offer at the talk's end (its answers on the box) it clicks Buy as a player would.
+func buy(expected: String) -> String:
+	var p := player()
+	if p.focus == null or not is_instance_valid(p.focus):
+		return "nothing is in reach (no prompt)"
+	var who := focus_name()
+	if expected != "" and who != expected:
+		return "the thing in reach is %s" % who
+	var box := get_tree().get_first_node_in_group("dialogue_box")
+	var glint0 := int(SaveGame.data.glint)
+	_said.clear()
+	await tap(KEY_E)
+	await _sleep(0.4)
+	var presses := 1
+	while Dialogue.busy and box.shown_choices().is_empty() and presses < 80:
+		await tap(KEY_E)
+		presses += 1
+		await _sleep(0.3)
+	var offered := " | ".join(box.shown_choices())
+	if offered == "":
+		return "no offer at the end of the talk (%s)" % "\n    ".join(_said)
+	shot("buy_" + who.to_lower())
+	var problem := await press_button("Buy")
+	await _sleep(0.6)
+	out("BUY %s presses=%d offered '%s'  Glint %d -> %d\n    %s\n    -> %s" % [who, presses, offered, glint0,
+		int(SaveGame.data.glint), "\n    ".join(_said), status()])
+	if problem != "":
+		return problem
+	if Dialogue.busy and not box.shown_choices().is_empty():
+		return "Buy did not take (greyed out?): '%s'" % offered
+	return "" if int(SaveGame.data.glint) < glint0 else "nothing was paid ('%s')" % offered
+
 ## The direction an enemy's telegraphed attack will go: mosslings lock `attack_dir` when they wind up,
 ## the Undercroft's creatures lock `facing`; anything else is taken to come straight at the player.
 func _attack_dir(e: Node2D, p: Node2D) -> Vector2:
@@ -1213,7 +1269,7 @@ func fight(limit: float) -> String:
 				side = -side
 			side = _door_safe(p.global_position, side, DODGE_REACH)
 			hold(side)
-			if p.roll_charges > 0 and (p.is_shooting() or str(threat.get("state")) != "windup" or threat.get("arena") != null or p.roll_charges == Player.ROLL_CHARGES):
+			if p.roll_charges > 0 and (p.is_shooting() or str(threat.get("state")) != "windup" or threat.get("arena") != null or p.roll_charges == p.max_rolls):
 				await _sleep(0.03)
 				await tap(KEY_SPACE)
 				rolls += 1

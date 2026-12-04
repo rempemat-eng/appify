@@ -172,6 +172,9 @@ static func fresh() -> Dictionary:
 			"opening": {"glint": 0, "restored": {}, "from_version": VERSION}, "receipts": []},
 		"paid": {},          # creatures that have paid their Glint (core/glint_cache.gd), "<camp>/<name>": true
 		"caches": [],        # Glint left where the player went down: {zone, x, y, glint}
+		# gear bought with Glint (core/gear.gd, 3 Dec): line id -> tier owned, and one receipt per tier;
+		# older saves load with none bought
+		"gear": {"tiers": {}, "receipts": []},
 		# the one raid on the town (core/raids.gd): older saves load with this, no raid pending
 		"raid": {"id": "", "state": "none", "postponed": 0, "wave": 0, "layout": {}, "repairs": false},
 		# sound (core/sound.gd, ui/sound_menu.gd): effects and ambience on, Gentle sound off, since version 2
@@ -337,6 +340,12 @@ func _migrate(doc: Dictionary) -> Dictionary:
 			out["ledger_quarantine"] = damaged.duplicate(true) if (damaged is Dictionary or damaged is Array) else damaged
 		out.erase("ledger")
 		push_warning("SaveGame: damaged ledger quarantined; other progress kept")
+	# a damaged gear record is set aside the same way: the rest of the save loads, with no gear bought
+	if out.has("gear") and _gear_error(out.gear) != OK:
+		if not out.has("gear_quarantine"):
+			out["gear_quarantine"] = out.gear.duplicate(true) if (out.gear is Dictionary or out.gear is Array) else out.gear
+		out.erase("gear")
+		push_warning("SaveGame: damaged gear record quarantined; other progress kept")
 	var v := from_version
 	while v < VERSION:
 		match v:
@@ -398,6 +407,10 @@ func _migrate(doc: Dictionary) -> Dictionary:
 		out.ledger.opening.restored[id] = int(out.ledger.opening.restored[id])
 	for index: int in out.ledger.receipts.size():
 		out.ledger.receipts[index] = GlintEconomy.validate_restore_receipt(out.ledger.receipts[index]).receipt
+	for id: String in out.gear.tiers:
+		out.gear.tiers[id] = int(out.gear.tiers[id])
+	for index: int in out.gear.receipts.size():
+		out.gear.receipts[index] = GlintEconomy.validate_gear_receipt(out.gear.receipts[index]).receipt
 	return out
 
 func _opening_ledger(doc: Dictionary, from_version: int) -> Dictionary:
@@ -496,6 +509,35 @@ func _ledger_error(value: Variant) -> Error:
 		if not checked.ok or ids.has(checked.receipt.id):
 			return ERR_INVALID_DATA
 		ids[checked.receipt.id] = true
+	return OK
+
+## The gear record (core/gear.gd): tiers are whole numbers from 0 by line id, receipts are valid gear receipts
+## with unique ids, and the two agree: each line's receipts are its tiers 1, 2, ... in order, as many as the tier
+## owned, and no tier is past the line's last in data/gear.json (a hand-edited "bow": 5 is refused).
+func _gear_error(value: Variant) -> Error:
+	if not value is Dictionary or not value.get("tiers") is Dictionary or not value.get("receipts") is Array:
+		return ERR_INVALID_DATA
+	for id: Variant in value.tiers:
+		var t: Variant = value.tiers[id]
+		if not id is String or not _whole_number(t) or t < 0:
+			return ERR_INVALID_DATA
+	var ids := {}
+	var bought := {}             # line id -> tiers received so far, in receipt order
+	for receipt: Variant in value.receipts:
+		var checked := GlintEconomy.validate_gear_receipt(receipt)
+		if not checked.ok or ids.has(checked.receipt.id):
+			return ERR_INVALID_DATA
+		ids[checked.receipt.id] = true
+		var item := String(checked.receipt.item)
+		bought[item] = int(bought.get(item, 0)) + 1
+		if int(checked.receipt.tier) != bought[item]:
+			return ERR_INVALID_DATA
+	for id: Variant in value.tiers:
+		if int(value.tiers[id]) > Gear.max_tier(id) or int(value.tiers[id]) != int(bought.get(id, 0)):
+			return ERR_INVALID_DATA
+	for item: String in bought:
+		if int(value.tiers.get(item, 0)) != bought[item]:
+			return ERR_INVALID_DATA
 	return OK
 
 func _target_error(target: String) -> Error:
