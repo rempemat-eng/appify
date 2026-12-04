@@ -1,6 +1,6 @@
 # Matt's decisions, 1 December 2026
 
-Matt gave these on 1 Dec 2026, in chat: a direction for how the game and the work should feel, and one option picked from each of Claude A's multiple-choice questions. They stand until he changes them, and they override older text where the two disagree, `decisions-2026-11-22.md`, `decisions-2026-11-13.md` and `decisions-2026-11-11.md` included. Those pages stay valid wherever this one says nothing. AGENTS.md carries the process rules. Claude A recorded them here on 3 Dec, with the answers Matt added that day.
+Matt gave these on 1 Dec 2026, in chat: a direction for how the game and the work should feel, and one option picked from each of Claude A's multiple-choice questions. They stand until he changes them, and they override older text where the two disagree, `decisions-2026-11-22.md`, `decisions-2026-11-13.md` and `decisions-2026-11-11.md` included. Those pages stay valid wherever this one says nothing. AGENTS.md carries the process rules. Claude A recorded them here on 3 Dec, with the answers Matt added that day and on 4 Dec.
 
 **Two kinds of line are on this page.** A line headed "Matt, 1 Dec" quotes his words. A line marked "Claude A's reading (1 Dec)" is not his: it is how Claude A reads that choice, and where it goes beyond his words it binds nobody until he confirms it.
 
@@ -33,6 +33,14 @@ Matt gave these on 1 Dec 2026, in chat: a direction for how the game and the wor
 - **What Glint buys.** Matt, 3 Dec: "Gear upgrades".
   Claude A's reading (3 Dec): Glint buys tiers of the gear the player already carries (the bow, the lantern, the boots), sold by act 1's cast, so that spending changes how the game plays. No new currency; cosmetics and more restores are not the sink.
 - **The gust's cost.** Matt, 3 Dec: "None, just pushback". A gust costs ground, never a heart.
+- **The gear tiers (#558).** Matt, 3 Dec, to Claude A's three questions on the draft: the prices and effects, "Keep as drafted"; the coat as the third line (the player carries no lantern, so the coat holds the hearts), "Coat is fine"; the bodkin heads' arrows hitting for 2, bosses included, "Keep 2". The table is in `docs/vision/gear-upgrades.md`.
+
+## Added 4 December
+
+- **Landing the gear upgrades before their feel is checked.** Matt, 4 Dec: "Land, I'll judge feel". #558 merged.
+  Claude A's reading (4 Dec): the quicker draw, the third roll and the shorter recharge are his to judge by playing the build; for this one change that takes the place of the combat auditor's check of feel (11 Nov). The rule itself stands for later changes to the player.
+- **What comes after the Frostline.** Matt, 4 Dec: "Brackens strand".
+  Claude A's reading (4 Dec): the Brackens' four quests (the flock, the shepherd's dog, the cut rope with the barrow and Old Fang, the road west with Iona) are built next, in the test build with stand-in art, the way the ice caves were. This ends the Brackens' time as a lab only (11 Nov) for the test build; it ships after its art is approved, like the Frostline. The strand brings home the third great shard, which the circle's waking waits for.
 
 ## Still open
 
@@ -40,6 +48,7 @@ None of these is decided; each waits for Matt.
 
 - **The ice caves' art and sound**, the Rime Wyrm's included; all of #555's art is stand-in.
 - **Where the cave mouth sits** on the Frostline.
-- **The gear tiers' prices and effects**, once drafted.
+- **The Brackens' and the barrow's art and sound**, Old Fang's included, and where the Brackens' door sits in the valley, once drafted.
+- **How the gear feels in play** (Matt judges it in the build).
 - **Tam**: what is canon.
 - The items still open on 22 Nov: act 1's extent, the crows' and ibex's roles, the warden's and cutter's designs, what `ring_open:frostline` does, the training yard's look, and the optional extras.

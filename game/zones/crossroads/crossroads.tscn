@@ -2162,6 +2162,9 @@ position = Vector2(72, 900)
 [node name="square" type="Marker2D" parent="Spawns"]
 position = Vector2(1212, 888)
 
+[node name="brackens" type="Marker2D" parent="Spawns"]
+position = Vector2(120, 900)
+
 [node name="RaidPads" type="Node2D" parent="."]
 
 [node name="pad_halt_gate" type="Marker2D" parent="RaidPads"]
@@ -2212,4 +2215,14 @@ target_zone = "halt"
 target_spawn = "crossroads"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToHalt"]
+shape = SubResource("s47")
+
+[node name="ToBrackens" type="Area2D" parent="Doors"]
+position = Vector2(36, 900)
+script = ExtResource("door")
+target_zone = "brackens"
+target_spawn = "crossroads"
+only_if = "{\"flags\":[\"zone_built:brackens\",\"first_night_won\"],\"done\":[\"home_again\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToBrackens"]
 shape = SubResource("s47")

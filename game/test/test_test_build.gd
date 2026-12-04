@@ -50,9 +50,8 @@ func before_test() -> void:
 
 func after_test() -> void:
 	TestBuild.forced = null
-	Zones.table.erase("frostline")
-	Zones.table.erase("ice_caves")
-	Zones.table.erase("the_barrow")
+	for id: String in TestBuild.zones():
+		Zones.table.erase(id)
 	SaveGame.path = SaveGame.DEFAULT_PATH
 	for f: String in [SAVE, REAL, OWN, OWN + ".name-migration.tmp", OWN + ".tmp", OWN + ".legacy"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
@@ -106,6 +105,7 @@ func test_the_test_build_lists_the_frostline_and_its_caves_and_no_shipped_zone()
 	var listed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Zones.TABLE))
 	assert_dict(TestBuild.zones()).is_equal({"frostline": "res://zones/frostline/frostline.tscn",
 		"ice_caves": "res://zones/ice_caves/ice_caves.tscn",
+		"brackens": "res://zones/brackens/brackens.tscn",
 		"the_barrow": "res://zones/the_barrow/the_barrow.tscn"})
 	for id: String in TestBuild.zones():
 		assert_bool(listed.has(id)).override_failure_message("%s ships: take it out of data/test_build.json" % id).is_false()
@@ -152,7 +152,7 @@ func test_off_the_frostline_opened_by_name_is_still_a_lab() -> void:
 # --- switch on ----------------------------------------------------------------------------------
 func test_on_the_frostline_joins_the_table_and_is_no_lab() -> void:
 	TestBuild.forced = true
-	assert_array(Array(Zones.add_test_zones())).is_equal(["frostline", "ice_caves", "the_barrow"])
+	assert_array(Array(Zones.add_test_zones())).is_equal(["frostline", "ice_caves", "brackens", "the_barrow"])
 	assert_array(Array(Zones.add_test_zones())).is_empty()
 	assert_bool(Quests.has_flag("zone_built:frostline")).is_true()
 	assert_bool(Zones.go_to("frostline", "woodland")).is_true()
