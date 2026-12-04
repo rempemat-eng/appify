@@ -21,7 +21,11 @@ extends CharacterBody2D
 ##   recover   RECOVER: the spot was dark. He shakes himself and is gone again
 ##   roar      ROAR: at PHASE2_AT strength, once: the dazzle ends and every brazier in the hall is out (cold for
 ##             COLD_ROAR). From then on the timings shorten and he howls before every lunge
-##   freed     quiet, for good; the hall's braziers catch and burn steady
+##   freed     quiet, for good; the hall's braziers catch and burn steady, and he walks from where he stood to his
+##             place by the hearth (REST_WALK at the least, REST_TIME at the most: a plain walk, nothing that
+##             flickers, the same under reduced motion) and lies down there
+## Where he lies or stands still in the light he has a body (a low solid: feet stop, arrows fly on to him):
+## asleep, dazzled and at rest. Bramble walks round him, not over him. Prowling, crouching and lunging he has none.
 ## Only dazzled, and only to an archer inside the hall, does a hit count; any other arrow glances off
 ## (enemies/glance.gd). 3 s after the player has left the arena he goes back to the hearth whole
 ## (HOME_HEAL_TIME, the Thornback's rule of 11 Nov; the clock runs down again while the player is back in). He
@@ -63,6 +67,8 @@ const PROWL_SPEED := 110.0 * DENSITY      ## texels a second: how fast he takes 
 const LIGHT_MARGIN := 8.0 * DENSITY       ## he keeps this far outside every lit circle while he prowls
 const BODY_RADIUS := 12.0 * DENSITY
 const HOME_HEAL_TIME := 3.0
+const REST_WALK := 60.0 * DENSITY         ## freed, he walks to his rest at this speed at the least ...
+const REST_TIME := 2.5                    ## ... and is there after this long at the most
 const ARENA_SLACK := 8.0 * DENSITY        ## the floor just inside the arena's walls counts as in it
 
 @export var arena := Rect2()              ## texels in the zone; empty = no limit (tests)
@@ -73,6 +79,7 @@ var phase := 1
 var state := "asleep"
 var elapsed := 0.0
 var freed := false
+var at_rest := false          ## freed, and lying in his place by the hearth
 var dead := false             ## never true: freed is the end (the play driver reads `dead` and `state`)
 var home := Vector2.ZERO
 var spot := Vector2.ZERO      ## where the lunge lands (global), locked as the crouch begins
@@ -96,6 +103,8 @@ var _hurt_t := 0.0
 var _away_t := 0.0
 var _clock := 0.0
 var _shape: CollisionShape2D
+var _body_shape: CollisionShape2D
+var _rest_speed := 0.0
 
 func _ready() -> void:
 	home = global_position
@@ -107,6 +116,18 @@ func _ready() -> void:
 	_shape.shape = c
 	_shape.position = Vector2(0, -6.0 * DENSITY)
 	add_child(_shape)
+	var body := StaticBody2D.new()
+	body.name = "Body"
+	body.collision_layer = 17            # a low solid: feet stop, shots fly over it and meet him (docs/physics.md)
+	body.collision_mask = 0
+	_body_shape = CollisionShape2D.new()
+	_body_shape.name = "Shape"
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(54, 12)
+	_body_shape.shape = rect
+	_body_shape.position = Vector2(0, -6)
+	body.add_child(_body_shape)
+	add_child(body)
 	slots = SliceAttackSlots.new()
 	add_child(slots)
 	tell = _mark("Tell", _draw_tell, true)
@@ -139,6 +160,14 @@ func _physics_process(delta: float) -> void:
 
 func _set_solid(on: bool) -> void:
 	collision_layer = 4 if on else 0     # awake he stops arrows (they glance, or count while dazzled)
+
+## True while Bramble cannot walk through him: lying by the hearth, or standing dazzled.
+func has_body() -> bool:
+	return state == "asleep" or state == "dazzled" or (state == "freed" and at_rest)
+
+func _set_body() -> void:
+	if _body_shape != null:
+		_body_shape.set_deferred("disabled", not has_body())
 
 func phase_index() -> int:
 	return clampi(phase - 1, 0, 1)
@@ -194,6 +223,13 @@ func step(delta: float) -> void:
 	glance_t = maxf(glance_t - delta, 0.0)
 	_hurt_t = maxf(_hurt_t - delta, 0.0)
 	if freed:
+		if not at_rest:
+			global_position = global_position.move_toward(rest_global(), _rest_speed * delta)
+			if global_position.distance_to(rest_global()) < 0.5:
+				global_position = rest_global()
+				at_rest = true
+				_set_body()
+				_show()
 		return
 	# out of the hall the heal clock runs; back in it runs down again, not to nothing at once, so a step in and
 	# out of the doorway never keeps him from healing
@@ -258,6 +294,7 @@ func _enter(next: String) -> void:
 		add_to_group("enemy")
 	if next != "windup" and next != "lunge":
 		attack_dir = Vector2.ZERO
+	_set_body()
 	_show()
 
 func _show() -> void:
@@ -429,7 +466,10 @@ func _free() -> void:
 	state = "freed"
 	elapsed = 0.0
 	attack_dir = Vector2.ZERO
-	global_position = rest_global()     # he lies down by the hearth, where a later visit's calm picture shows him
+	# he walks to his place by the hearth, where a later visit's calm picture shows him, and lies down (step)
+	at_rest = global_position.distance_to(rest_global()) < 0.5
+	_rest_speed = maxf(REST_WALK, global_position.distance_to(rest_global()) / REST_TIME)
+	_set_body()
 	collision_layer = 0
 	remove_from_group("enemy")
 	for b in braziers():
@@ -464,10 +504,12 @@ func _still() -> bool:
 func _px(p: Vector2) -> Vector2:
 	return (p / DENSITY).round() * DENSITY
 
-## The way he looks: along the lunge, else at the player.
+## The way he looks: along the lunge, towards his rest as he walks to it, else at the player.
 func _look() -> Vector2:
 	if attack_dir != Vector2.ZERO:
 		return attack_dir
+	if state == "freed":
+		return global_position.direction_to(rest_global()) if not at_rest else Vector2.RIGHT
 	if is_instance_valid(target) and target.global_position.distance_to(global_position) > 1.0:
 		return global_position.direction_to(target.global_position)
 	return Vector2.DOWN
@@ -475,8 +517,11 @@ func _look() -> Vector2:
 func _side() -> float:
 	return -1.0 if _look().x < 0.0 else 1.0
 
+func _lying() -> bool:
+	return state == "asleep" or (state == "freed" and at_rest)
+
 func _head() -> Vector2:
-	if state == "freed" or state == "asleep":
+	if _lying():
 		return Vector2(33.0, -15.0)
 	var low := 9.0 if state == "windup" else 0.0
 	var up := -9.0 if state == "howl" or state == "roar" else 0.0
@@ -485,7 +530,7 @@ func _head() -> Vector2:
 func _draw() -> void:
 	var tint := Color.WHITE if _hurt_t <= 0.0 else Color(1.0, 0.8, 0.8)
 	var s := _side()
-	if state == "freed" or state == "asleep":
+	if _lying():
 		# lying down, his nose on his paws
 		draw_set_transform(Vector2(3, 3), 0.0, Vector2(1.0, 0.4))
 		draw_circle(Vector2.ZERO, 42.0, Color(INK, 0.35))

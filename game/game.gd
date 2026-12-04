@@ -185,7 +185,10 @@ func _update_test_tag() -> void:
 		return
 	test_tag.text = TestBuild.tag(Zones.current)
 	test_tag_panel.reset_size()
-	test_tag_panel.position = UiStyle.GRID - test_tag_panel.get_combined_minimum_size() - Vector2(6, 6)
+	# bottom left: the bottom right corner is the interact prompt's (ui/hud.gd), and the tag lay over "E Look",
+	# "E Light" and the rest in every test-build zone (the audit of #564); the hearts, the tracker, the Glint count
+	# and the pause button are along the top, the dialogue box is in the middle of the bottom edge
+	test_tag_panel.position = Vector2(6.0, UiStyle.GRID.y - test_tag_panel.get_combined_minimum_size().y - 6.0)
 
 static func parse_args(list: PackedStringArray) -> Dictionary:
 	var out := {}

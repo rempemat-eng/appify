@@ -4,7 +4,11 @@ extends SliceEnemy
 ## SliceEnemy in every way (roles, notice, leash, wind-up, strike, home and heal) with one rule more: it can
 ## only be hurt where it is lit (world/dark.gd). In the dark an arrow glances off it (enemies/glance.gd, the
 ## clink), though the shot still wakes it as a hit would, so it comes for the archer, into whatever light she
-## stands in. In the dark the canvas hides its body, so two children draw unshaded what must be read there:
+## stands in. Lit is asked at the middle of its body (BODY above its feet), not at its feet, so what looks lit
+## is what can be hurt (the audit of #564: at a circle's south rim its body stood in the light and clinked). And a
+## lit creature never clinks for being asleep: an arrow that reaches it where it stands lit at home wakes it and
+## counts, from anywhere inside its leash (SliceEnemy alone glances a sleeper shot from beyond WAKE; an arrow
+## flies 126 px, WAKE is 110). In the dark the canvas hides its body, so two children draw unshaded what must be read there:
 ## `Eyes` (its eyes while it is unlit, pale while it winds up, and the glance mark) and `Tell` (its wind-up's
 ## lines as SliceEnemy draws them, shown only while it winds up, so its tell reads in the dark as it does in
 ## daylight). No blinking. Stand-in drawing (the test build's "unfinished art").
@@ -12,6 +16,7 @@ extends SliceEnemy
 const EYE := Color("#ffb347")
 const EYE_TELL := Color("#fff1c2")
 const TELL := Color(1.0, 0.65, 0.15, 0.85)
+const BODY := Vector2(0, -15)       ## texels from its feet to the middle of its body: where light is asked
 
 var eyes: Node2D
 var tell: Node2D
@@ -39,7 +44,7 @@ func _changed(current: LimboState, previous: LimboState) -> void:
 
 ## True where it stands in light: it can be hurt, and its body shows.
 func in_light() -> bool:
-	return is_inside_tree() and Dark.lit(get_tree(), global_position)
+	return is_inside_tree() and Dark.lit(get_tree(), global_position + BODY)
 
 func step(delta: float) -> void:
 	super.step(delta)
@@ -59,6 +64,11 @@ func take_hit(amount: int, dir: Vector2, knockback: float = 200.0) -> bool:
 		if archer != null and (state == "idle" or state == "leash") and can_come_for(archer.global_position):
 			_wake(archer.global_position)
 		return false
+	# lit and asleep (or walking home, hearing): the arrow that reached it wakes it, so it is no clink in the light
+	var shooter: Node2D = target if is_instance_valid(target) else null
+	if shooter != null and (state == "idle" or (state == "leash" and not _gave_up)) and home.distance_to(shooter.global_position) <= LEASH \
+			and global_position.distance_to(home) <= LEASH and not can_come_for(shooter.global_position):
+		_wake(shooter.global_position)
 	var counted := super.take_hit(amount, dir, knockback)
 	if dead and tell != null:
 		tell.visible = false            # freed mid wind-up: its tell goes with it

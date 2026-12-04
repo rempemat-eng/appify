@@ -7,9 +7,8 @@
 Reads game/data/plans/the_barrow.json (world px) and writes the zone in texels (3 to the px) with the blockout
 generator's pieces (tools/gen_blockout.py: its Scene, polygons, solids and Conditionals) and the ice caves'
 wall merge (tools/gen_ice_caves.py): stand-in polygons for the floor and the mound's stone, solids for every
-wall cell, the seals (the hall's gate, the dig's slab) in Conditionals, the dark (world/dark.gd), the daylight
-at the mouth (world/light_pool.gd), the braziers (world/brazier.gd), the slab's bar (world/seal_lever.gd), the
-things to look at and take, the camps of Codex's creatures as dark creatures (world/dark_creature.gd) in the
+wall cell, the seal (the hall's gate) in a Conditional, the dark (world/dark.gd), the daylight
+at the mouth (world/light_pool.gd), the braziers (world/brazier.gd), the things to look at and take, the camps of Codex's creatures as dark creatures (world/dark_creature.gd) in the
 woodland looks (enemies/creature_dresser.gd), Old Fang's camp (bosses/old_fang.gd), spawns and the door to the
 moor. No art: the test build tags the zone "unfinished art" (core/test_build.gd).
 """
@@ -30,7 +29,6 @@ EXT = B.EXT + [
     ('dark', 'Script', 'res://world/dark.gd'),
     ('pool', 'Script', 'res://world/light_pool.gd'),
     ('brazier', 'Script', 'res://world/brazier.gd'),
-    ('lever', 'Script', 'res://world/seal_lever.gd'),
     ('creature', 'Script', 'res://world/dark_creature.gd'),
     ('dresser', 'Script', 'res://enemies/creature_dresser.gd'),
     ('fang', 'Script', 'res://bosses/old_fang.gd'),
@@ -103,6 +101,8 @@ def build(plan):
                 ('Tail', [(-39, 0), (-51, -6), (-51, -3), (-39, 3)], '#3a3744'),
                 ('Eye', [(33, -16), (42, -16), (42, -14), (33, -14)], '#17141c')):
             s.polygon('FreedFang' + name, parent, [[fx + px / B.DENSITY, fy + py / B.DENSITY] for px, py in pts], B.colour(tone))
+        # he has a body where he lies (a low solid, as bosses/old_fang.gd gives him at rest): Bramble walks round him
+        s.solid('FreedFangSolid', parent, [fx - 10, fy - 5, 22, 5], low=True)
 
     # the steady lights
     s.node('Lights', 'Node2D', '.')
@@ -128,15 +128,6 @@ def build(plan):
         s.node(name, 'Area2D', parent, {'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("talk")',
                                          'speaker_id': '"%s"' % p['speaker'], 'verb': '"%s"' % p.get('verb', 'Look')})
         s.node('Shape', 'CollisionShape2D', parent + '/' + name, {'shape': 'SubResource("%s")' % s.circle_shape(30)})
-    lever = plan.get('lever')
-    if lever:
-        x, y = lever['at']
-        name = B.pascal(lever['id'])
-        s.node(name, 'Area2D', 'Actors', {'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("lever")',
-                                           'speaker_id': '"%s"' % lever['speaker'], 'verb': '"%s"' % lever['verb'],
-                                           'needs_flag': '"%s"' % lever['needs_flag'], 'flag': '"%s"' % lever['flag']})
-        s.node('Shape', 'CollisionShape2D', 'Actors/' + name, {'shape': 'SubResource("%s")' % s.circle_shape(30)})
-        s.polygon('Bar', 'Actors/' + name, [[-6, -5], [6, -9], [6, -7], [-6, -3]], B.colour('#7a5a3c'))
     for camp in plan.get('camps', []):
         name = B.pascal(camp['id']) + 'Camp'
         if camp.get('boss'):

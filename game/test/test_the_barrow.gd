@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## player's own glow is no light); the creatures of the dark are only hurt in light; each room's ask; Old Fang's
 ## pattern as the page tells it (never hurt in the dark, dazzled by a lunge that ends in light, the howl, the
 ## roar and phase 2, home and whole when left, freed at the end); The cut rope plays out on the scene and the
-## shard goes home to the lantern; the shortcut; and the fight played by a simulated player: winnable with no
+## shard goes home to the lantern; and the fight stepped through by a simulated player: winnable with no
 ## gear, not trivial with all of it, and not winnable without light.
 
 const SAVE := "user://test_the_barrow_save.json"
@@ -117,6 +117,23 @@ func test_the_scene_is_what_its_plan_writes() -> void:
 	var code := OS.execute("python3", [ProjectSettings.globalize_path("res://tools/gen_the_barrow.py"), "--check"], output, true)
 	assert_int(code).override_failure_message("\n".join(output)).is_equal(0)
 
+func test_the_floor_that_is_drawn_is_the_floor_that_is_walked() -> void:
+	# the walls are cut on the plan's 8 px grid (tools/gen_ice_caves.py wall_rects): a room off that grid is drawn
+	# in one place and walled in another (the passage was, by 4 px: the audit's pilot found the edge)
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/plans/the_barrow.json"))
+	for item: Dictionary in (plan.rooms as Array) + (plan.floor_extra as Array) + (plan.seals as Array):
+		for v: float in item.rect:
+			assert_int(int(v) % 8).override_failure_message("%s is off the 8 px grid: %s" % [item.id, item.rect]).is_equal(0)
+	var zone := _barrow("passage")
+	await _ticks(2)
+	var space := zone.get_world_2d().direct_space_state
+	for room: Dictionary in plan.rooms:
+		var r := Rect2(room.rect[0], room.rect[1], room.rect[2], room.rect[3])
+		for corner: Vector2 in [r.position + Vector2(5, 6), Vector2(r.end.x - 5, r.position.y + 6), r.end - Vector2(5, 3), Vector2(r.position.x + 5, r.end.y - 3)]:
+			assert_bool(_stands(space, corner * 3.0)).override_failure_message("%s: its drawn floor is walled at %s" % [room.id, corner]).is_true()
+		for outside: Vector2 in [Vector2(r.position.x - 3, r.get_center().y + 20), Vector2(r.end.x + 3, r.get_center().y + 20)]:
+			assert_bool(_stands(space, outside * 3.0)).override_failure_message("%s: a body stands in its wall at %s" % [room.id, outside]).is_false()
+
 func test_the_moor_arrives_just_inside_the_mouth_and_the_door_leads_back() -> void:
 	var zone := _barrow("brackens")
 	await _ticks(2)
@@ -153,38 +170,27 @@ func test_every_place_can_be_walked_to_and_the_seals_hold_until_they_open() -> v
 		for e in zone.get_node("Actors/" + camp).get_children():
 			if e is SliceEnemy:
 				assert_bool(_reached(seen, (e as Node2D).global_position, 40.0)).is_true()
-	# the hall's gate stands until the chamber's three are freed: the chamber cannot be run past to Old Fang,
-	# and the slab keeps the dig from the mouth
-	var lever := zone.get_node("Actors/SlabBar") as SealLever
+	# the hall's gate stands until the chamber's three are freed: the chamber cannot be run past to Old Fang
 	var fang := zone.get_node("Actors/OldFangCamp/OldFang") as OldFang
 	assert_bool(_reached(seen, zone.spawn_position("threshold"), 12.0)).override_failure_message("the gate is open").is_false()
 	assert_bool(_reached(seen, fang.global_position, 40.0)).override_failure_message("the hall is open before the chamber").is_false()
-	assert_bool(_reached(seen, lever.global_position, lever.reach())).override_failure_message("the slab is open").is_false()
 	SaveGame.set_flag("camp_cleared:barrow_rooms")
 	Village.changed.emit("camp_cleared:barrow_rooms")
 	await _ticks(2)
 	seen = _reach(zone, zone.spawn_position("start"))
 	for sp in ["threshold", "hall"]:
 		assert_bool(_reached(seen, zone.spawn_position(sp), 12.0)).override_failure_message("spawn %s" % sp).is_true()
-	for path in ["Actors/BarrowDig", "Actors/SlabBar"] + HALL.map(func(n: String) -> String: return "Actors/" + n):
+	for path in HALL.map(func(n: String) -> String: return "Actors/" + n):
 		var it := zone.get_node(path) as Interactable
 		assert_bool(_reached(seen, it.global_position, it.reach() - PLAYER_R)).override_failure_message("%s cannot be walked to" % path).is_true()
 	# the threshold is outside the arena: standing there does not wake him
 	assert_bool(fang.arena_global().grow(OldFang.ARENA_SLACK).has_point(zone.spawn_position("threshold"))).is_false()
 	assert_bool(fang.arena_global().has_point(zone.spawn_position("hall"))).is_true()
-	# the slab: shut, the mouth reaches the dig's foot only round through the barrow; the bar opens it for good
-	var slab := zone.get_node("Props/If_slab_shut") as Conditional
-	assert_bool(slab.visible).is_true()
-	var space := zone.get_world_2d().direct_space_state
-	var gap := (zone.spawn_position("start") + lever.global_position) * 0.5
-	assert_bool(lever.pull()).is_true()
-	await _ticks(2)
-	assert_bool(slab.visible).is_false()
-	assert_bool(SaveGame.has_flag("the_barrow_shortcut_open")).is_true()
-	assert_bool(_stands(space, Vector2(228.0 * 3.0, 568.0 * 3.0))).override_failure_message("the slab's gap cannot be stood in at %s" % gap).is_true()
-	zone = _barrow()
-	await _ticks(2)
-	assert_bool(zone.get_node("Props/If_slab_shut").visible).is_false()
+	# there is no way round the rooms (the dig of the first version was longer than the rooms it went round, and is
+	# gone): from the mouth to the hall's doorway is one straight line, and it is short
+	assert_object(zone.get_node_or_null("Actors/SlabBar")).is_null()
+	var way := zone.spawn_position("start").distance_to(zone.spawn_position("threshold")) / 3.0
+	assert_float(way / 26.0).override_failure_message("the walk back to the hall is %.0f px" % way).is_less(16.0)
 
 # --- light and dark ---------------------------------------------------------------------------------
 func test_the_barrow_is_dark_but_for_the_daylight_at_its_mouth_and_the_player_is_always_seen() -> void:
@@ -285,7 +291,8 @@ func test_the_prompt_lights_it_through_the_players_focus() -> void:
 	_player.global_position = b.global_position + Vector2(40, 12)
 	await _ticks(4)
 	assert_object(_player.focus).is_same(zone.get_node("Actors/BarrowCarving"))
-	# a touch target of its own: the shared reach, 20 world px round it (44 screen px and more at any scale)
+	# its prompt reaches as far as every prompt's does: the shared reach, 20 world px round it. (The prompt is E or
+	# the pad's Y; nothing in the game takes a prompt by touch yet, so this is no touch target.)
 	assert_float(b.reach()).is_greater_equal(Interactable.REACH)
 
 func test_reduced_motion_holds_the_light_and_the_flame_still() -> void:
@@ -358,6 +365,17 @@ func test_a_creature_of_the_dark_is_only_hurt_in_light_and_a_shot_in_the_dark_br
 	assert_bool(c.in_light()).is_true()
 	assert_bool(c.take_hit(1, Vector2.UP)).is_true()
 	assert_int(c.hp).is_equal(c.max_hp - 1)
+	# light is asked at the middle of its body, so what looks lit is what is hurt: at the circle's south rim, its
+	# feet outside and its body in, the arrow counts; at the north rim, its feet in and its body out, it glances
+	c.global_position = b.global_position + Vector2(0, b.radius + 9.0)
+	assert_bool(b.lights(c.global_position)).is_false()
+	assert_bool(c.in_light()).is_true()
+	assert_bool(c.take_hit(1, Vector2.UP)).is_true()
+	c.hp = c.max_hp - 1
+	c.global_position = b.global_position + Vector2(0, -(b.radius - 6.0))
+	assert_bool(b.lights(c.global_position)).is_true()
+	assert_bool(c.in_light()).is_false()
+	assert_bool(c.take_hit(1, Vector2.UP)).is_false()
 	# a step outside the circle and it glances again
 	c.global_position = b.global_position + Vector2(0, -(b.radius + 6.0))
 	assert_bool(c.take_hit(1, Vector2.UP)).is_false()
@@ -368,6 +386,57 @@ func test_a_creature_of_the_dark_is_only_hurt_in_light_and_a_shot_in_the_dark_br
 	assert_bool(c.take_hit(c.hp, Vector2.UP)).is_true()
 	assert_bool(SaveGame.has_flag("camp_cleared:barrow_passage")).is_true()
 	assert_int(int(SaveGame.data.glint)).is_equal(glint + GlintCache.fight_glint("creature"))
+
+func test_a_creature_that_stands_lit_never_clinks_for_being_asleep() -> void:
+	# the chamber's west rusher sleeps 24 px from the west brazier. Lit there and shot from further off than a
+	# shot wakes a sleeper (SliceEnemy.WAKE), it clinked while standing in plain light. Now the arrow wakes it and counts
+	SaveGame.set_flag("camp_cleared:barrow_passage")
+	var zone := _barrow("chamber")
+	await _ticks(2)
+	var west := _brazier(zone, "ChamberBrazierW")
+	west.catch_fire()
+	var c := zone.get_node("Actors/BarrowRoomsCamp/Rusher1") as DarkCreature
+	c.set_physics_process(false)
+	c.target = _player
+	assert_bool(c.in_light()).is_true()
+	assert_str(c.state).is_equal("idle")
+	_player.global_position = c.global_position + Vector2(40, SliceEnemy.WAKE + 30.0)
+	assert_float(_player.global_position.distance_to(c.global_position)).is_between(SliceEnemy.WAKE, Arrow.SPEED * Arrow.LIFETIME)
+	assert_float(c.home.distance_to(_player.global_position)).is_less(SliceEnemy.LEASH)
+	var glances := [0]
+	c.glanced.connect(func() -> void: glances[0] += 1)
+	assert_bool(c.take_hit(1, Vector2.UP)).is_true()
+	assert_int(glances[0]).is_equal(0)
+	assert_int(c.hp).is_equal(c.max_hp - 1)
+	assert_str(c.state).is_equal("approach")
+	# unlit, the same shot from the same place is the old rule: a clink, and it sleeps on
+	var e := zone.get_node("Actors/BarrowRoomsCamp/Rusher2") as DarkCreature
+	e.set_physics_process(false)
+	e.target = _player
+	_player.global_position = e.global_position + Vector2(-40, SliceEnemy.WAKE + 30.0)
+	assert_bool(e.in_light()).is_false()
+	assert_bool(e.take_hit(1, Vector2.UP)).is_false()
+	assert_str(e.state).is_equal("idle")
+
+func test_burning_low_warns_in_time_to_reach_the_farthest_next_brazier() -> void:
+	# who leaves a brazier as it starts to burn low (from anywhere in its circle's near half) reaches the prompt of
+	# the farthest other brazier of the room and has it alight before the first is out
+	SaveGame.set_flag("camp_cleared:barrow_passage")
+	SaveGame.set_flag("camp_cleared:barrow_rooms")
+	var zone := _barrow("chamber")
+	await _ticks(2)
+	var walk := _player.walk_speed
+	for room: Array in [["ChamberBrazierS", "ChamberBrazierE", "ChamberBrazierW"], HALL]:
+		for a: String in room:
+			for b: String in room:
+				if a == b:
+					continue
+				var from := _brazier(zone, a)
+				var to := _brazier(zone, b)
+				var steps := from.global_position.distance_to(to.global_position) + 48.0 - (Interactable.REACH + PLAYER_R)
+				var needs := steps / walk + Brazier.KINDLE
+				assert_float(needs).override_failure_message("%s to %s takes %.1f s, the warning is %.1f s" % [a, b, needs, Brazier.LOW]).is_less(Brazier.LOW)
+				assert_float(from.burn).is_greater(Brazier.LOW * 1.5)
 
 # --- each room's ask --------------------------------------------------------------------------------
 func test_the_passage_lets_the_player_light_the_brazier_before_the_eyes_come() -> void:
@@ -414,10 +483,10 @@ func test_the_chamber_asks_for_light_kept_alight() -> void:
 	for b in braziers:
 		for c: DarkCreature in three:
 			assert_float(c.home.distance_to(b.global_position)).override_failure_message("%s cannot come to %s" % [c.name, b.name]).is_less(SliceEnemy.LEASH - 30.0)
-	# one brazier does not outlast the fight: 16 strength at an arrow every 0.65 s, if every arrow counted and
-	# none was dodged for, is half a burn; a real fight is twice that and more, so a second light is needed
-	var arrows_s := float(hp) * 0.65
-	assert_float(arrows_s).is_greater(first.burn * 0.5)
+	# one brazier does not carry the room: the chamber's burn 12 s, and 16 strength at an arrow every 0.65 s is
+	# 10 s if every arrow counted and none was dodged for (test_the_barrow_played.gd plays it: a second is lit)
+	assert_float(first.burn).is_equal(12.0)
+	assert_float(float(hp) * 0.65).is_greater(first.burn * 0.8)
 	# and the braziers' circles do not make one lit room: between any two there is dark to cross
 	for i in braziers.size():
 		for j in range(i + 1, braziers.size()):
@@ -687,12 +756,14 @@ func test_a_lunge_that_ends_in_light_dazzles_him_and_only_then_do_arrows_count()
 	assert_str(_lunge_at(w, at)).is_equal("dazzled")
 	assert_array(landed).is_equal([[at, true]])
 	assert_bool(w.is_dazzled()).is_true()
+	assert_bool(w.has_body()).is_true()                       # dazzled he stands there: no walking through him
 	assert_bool((w.get_node("Dazzle") as Node2D).visible).is_true()
 	assert_int(w.collision_layer).is_equal(4)
 	assert_bool(w.take_hit(1, Vector2.UP)).is_true()
 	assert_int(w.hp).is_equal(OldFang.MAX_HP - 1)
 	# the window is DAZZLE long, then he is gone into the dark and arrows glance again
 	assert_float(_until(w, "prowl")).is_equal_approx(OldFang.DAZZLE[0], DT * 1.5)
+	assert_bool(w.has_body()).is_false()
 	assert_bool((w.get_node("Dazzle") as Node2D).visible).is_false()
 	assert_bool(w.take_hit(1, Vector2.UP)).is_false()
 	assert_int(w.hp).is_equal(OldFang.MAX_HP - 1)
@@ -894,7 +965,26 @@ func test_freed_he_lies_quiet_by_the_hearth_the_hall_burns_steady_and_the_shard_
 	assert_bool(w.dead).is_false()                          # freed, never killed
 	assert_bool(w.is_in_group("enemy")).is_false()
 	assert_int(w.collision_layer).is_equal(0)
+	# he walks from where he stood to his place by the hearth, in REST_TIME at the most, and lies down there
+	assert_bool(w.at_rest).is_false()
+	assert_bool(w.has_body()).is_false()
+	var from := w.global_position
+	assert_float(from.distance_to(w.rest_global())).is_greater(100.0)
+	_tick(w, DT)
+	assert_float(w.global_position.distance_to(from)).is_between(1.0, 40.0)        # a walk, not a jump
+	var walked := DT
+	while not w.at_rest and walked < 10.0:
+		_tick(w, DT)
+		walked += DT
+	assert_float(walked).is_less_equal(OldFang.REST_TIME + DT * 2.0)
 	assert_vector(w.global_position).is_equal(w.rest_global())
+	# at rest he has a body: Bramble walks round him, not over him (a low solid, so no arrow stops at it)
+	assert_bool(w.has_body()).is_true()
+	await _ticks(2)
+	var body := w.get_node("Body") as StaticBody2D
+	assert_bool((body.get_node("Shape") as CollisionShape2D).disabled).is_false()
+	assert_bool(Arrow.is_low(body)).is_true()
+	assert_bool(_stands(zone.get_world_2d().direct_space_state, w.global_position)).override_failure_message("Bramble can stand on him").is_false()
 	assert_bool(SaveGame.has_flag("camp_cleared:old_fang")).is_true()
 	assert_int(int(SaveGame.data.glint)).is_equal(glint + GlintCache.fight_glint("boss"))
 	# the hall's braziers catch and burn steady: the dark is over there
@@ -914,6 +1004,7 @@ func test_freed_he_lies_quiet_by_the_hearth_the_hall_burns_steady_and_the_shard_
 		assert_bool(_brazier(zone, id).burning()).is_true()
 	var rest := zone.get_node("Actors/If_old_fang_at_rest/OldFangAtRest") as Interactable
 	assert_bool(rest.is_visible_in_tree()).is_true()
+	assert_bool(_stands(zone.get_world_2d().direct_space_state, rest.global_position)).override_failure_message("Bramble can stand on the calm picture").is_false()
 	assert_str(" ".join(Dialogue.lines_for("old_fang"))).contains("lets you pass")
 	# the chamber's and the passage's braziers are as they were: out, to be lit
 	assert_bool(_brazier(zone, "ChamberBrazierS").burning()).is_false()
@@ -985,7 +1076,6 @@ func test_going_down_in_the_barrow_costs_a_little_glint_never_progress() -> void
 	SaveGame.data.quests[ROPE] = {"state": "active", "step": 3}
 	SaveGame.set_flag("camp_cleared:barrow_passage")
 	SaveGame.set_flag("camp_cleared:barrow_rooms")
-	SaveGame.set_flag("the_barrow_shortcut_open")
 	SaveGame.data.glint = 100
 	var zone := _barrow("hall")
 	var left := GlintCache.drop("the_barrow", Vector2(500, 300))
@@ -996,13 +1086,12 @@ func test_going_down_in_the_barrow_costs_a_little_glint_never_progress() -> void
 	assert_str(Quests.current_step(ROPE).get("id", "")).is_equal("fang")
 	for camp in ["BarrowPassageCamp", "BarrowRoomsCamp"]:
 		assert_int(zone.get_node("Actors/" + camp).get_children().filter(func(c: Node) -> bool: return c is SliceEnemy and not c.is_queued_for_deletion()).size()).is_equal(0)
-	assert_bool(zone.get_node("Props/If_slab_shut").visible).is_false()
 	assert_bool(zone.get_node("Props/If_hall_gate").visible).is_false()
-	# Old Fang is whole again, and the way back to him is the dig: from the mouth through the slab's gap
+	# Old Fang is whole again, and the way back to him is open: the freed rooms, straight through
 	var w := zone.get_node("Actors/OldFangCamp/OldFang") as OldFang
 	assert_int(w.hp).is_equal(OldFang.MAX_HP)
 	var seen := _reach(zone, zone.spawn_position("start"))
-	assert_bool(_reached(seen, (zone.get_node("Actors/SlabBar") as Node2D).global_position, 60.0)).is_true()
+	assert_bool(_reached(seen, zone.spawn_position("hall"), 12.0)).is_true()
 
 # --- the fight, played ------------------------------------------------------------------------------
 ## The fight played by a simulated player on the real scene, real braziers and the real boss, stepped by hand

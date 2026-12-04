@@ -19,26 +19,6 @@
       }
     ]
   },
-  "barrow_dig": {
-    "name": "An old pick",
-    "entries": [
-      {
-        "lines": ["A pick with a rotten haft, left where it fell. Somebody dug their own way into the barrow long ago, and went out by it faster than they came."]
-      }
-    ]
-  },
-  "barrow_slab": {
-    "name": "The slab",
-    "entries": [
-      {
-        "if": { "flags": ["the_barrow_shortcut_open"] },
-        "lines": ["The slab lies flat across the dig's foot. The mouth of the barrow is just the other side."]
-      },
-      {
-        "lines": ["A slab stands on edge across the foot of the dig, wedged from this side with an oak bar. You knock the bar out and lean. The slab goes over, and daylight from the mouth comes in round it."]
-      }
-    ]
-  },
   "old_fang": {
     "name": "Old Fang",
     "entries": [

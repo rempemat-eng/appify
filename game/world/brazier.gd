@@ -1,10 +1,11 @@
 class_name Brazier
 extends Interactable
 ## A brazier in a dark place (world/dark.gd; the barrow: docs/vision/regions/the-barrow.md). The player lights
-## it by interacting (the prompt says "Light": E, the pad's Y or a tap, like every prompt), it takes KINDLE
+## it by interacting (the prompt says "Light": E or the pad's Y, like every prompt), it takes KINDLE
 ## seconds to catch, burns for `burn` seconds and goes out. Burning, every point within `radius` texels of its
 ## foot is lit (`lights`), and that circle is what its light draws. For its last LOW seconds it burns low: the
-## same circle, dimmer, so the player sees it coming. Out, it is cold for a while (COLD after burning down,
+## same circle, dimmer, so the player sees it coming. LOW is longer than the walk to the farthest next brazier
+## of any room plus the catch (test/test_the_barrow.gd holds it), so who leaves on the warning arrives in time. Out, it is cold for a while (COLD after burning down,
 ## longer after a howl blew it out) and cannot be lit until then; a burning one cannot be fed. So light is
 ## kept by lighting the next brazier, not by standing at one.
 ##
@@ -21,7 +22,7 @@ signal went_out(blown: bool)
 
 const DENSITY := 3.0
 const KINDLE := 1.2             ## seconds from the spark to the flame
-const LOW := 4.0                ## its last seconds: burning low
+const LOW := 6.0                ## its last seconds: burning low
 const COLD := 5.0               ## seconds it cannot be lit after burning down
 const LOW_ENERGY := 0.66
 const WARM := Color("#ffd9a0")

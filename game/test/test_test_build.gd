@@ -382,6 +382,48 @@ func test_the_tag_shows_only_in_the_test_build() -> void:
 	await _ticks(2)
 	assert_str(on.test_tag.text).is_equal("test build: unfinished art")
 
+## The tag covers nothing the player reads (the audit of #564: it lay over the interact prompt, so "E Light" and
+## "E Look" could not be read in any test-build zone): with a prompt showing and the longer tag, its panel
+## touches neither the prompt nor the hearts, the rolls, the tracker, the Glint count, the pause button or the
+## dialogue box, and it is wholly on the picture. The picture is always wholly in the window (the driver's
+## `expect fitted`, routes/window_resize.txt), so this holds at every window size.
+class Thing:
+	extends Node
+	var verb := "Light"
+
+func test_the_tag_covers_neither_the_prompt_nor_any_other_piece_of_the_hud() -> void:
+	SaveGame.set_flag("seen:opening")
+	TestBuild.forced = true
+	Zones.add_test_zones()
+	var on: Node2D = auto_free(load("res://game.tscn").instantiate())
+	add_child(on)
+	await _ticks(2)
+	assert_bool(Zones.go_to("frostline", "woodland")).is_true()
+	var thing: Node = auto_free(Thing.new())
+	add_child(thing)
+	on.player.focus = thing
+	Dialogue.opened.emit("hut_warden", PackedStringArray(["A line long enough to fill the box from side to side, and then some more of it."]))
+	await _ticks(3)
+	on.player.focus = thing
+	await _ticks(2)
+	var tag: Rect2 = on.test_tag_panel.get_global_rect()
+	assert_str(on.test_tag.text).is_equal(TestBuild.TAG_UNFINISHED)
+	assert_bool(tag.has_area()).is_true()
+	assert_bool(Rect2(Vector2.ZERO, UiStyle.GRID).encloses(tag)).override_failure_message("the tag is off the picture: %s" % tag).is_true()
+	var prompt: Control = on.hud._prompt
+	assert_bool(prompt.is_visible_in_tree()).is_true()
+	assert_str(on.hud.shown_text().prompt).is_equal("Light")
+	var pieces: Array[Control] = on.hud.pause_button_clear_of()
+	pieces.append(on.hud._pause_button)
+	pieces.append(on.get_node("UI/DialogueBox"))
+	assert_bool(pieces.has(prompt)).is_true()
+	for piece: Control in pieces:
+		if piece == null or not piece.is_visible_in_tree():
+			continue
+		var r := piece.get_global_rect()
+		assert_bool(r.has_area()).is_true()
+		assert_bool(tag.grow(2.0).intersects(r)).override_failure_message("the tag %s lies over %s %s" % [tag, piece.name, r]).is_false()
+
 # --- last: the real test-build save is untouched -------------------------------------------------
 ## Runs last (gdUnit keeps file order): every test above left the test-build save in user:// as it was.
 ## It must stay the last test function in this file: gdUnit4 runs tests in declaration order, not by name.

@@ -495,6 +495,26 @@ func test_from_the_doorway_every_arrow_glances_and_a_step_in_does_not_stop_the_h
 	assert_str(w.state).is_equal("asleep")
 	assert_int(w.hp).is_equal(RimeWyrm.MAX_HP)
 
+func test_a_long_wait_outside_the_den_does_not_send_the_woken_wyrm_home_on_the_first_frame_out() -> void:
+	# its away-clock ran while it slept (the audit of #564): after a minute in the caves, one frame outside the
+	# den in the first minute of the fight sent it home whole at once, not after HOME_HEAL_TIME
+	var w := _wyrm()
+	var door := (Zones.current.get_node("Spawns/den") as Marker2D).global_position
+	_player.global_position = door
+	_run(w, 60.0)
+	assert_str(w.state).is_equal("asleep")
+	assert_float(w._away_t).is_equal(0.0)
+	_wake(w, w.home + Vector2(0, 150))
+	assert_bool(w.take_hit(3, Vector2.UP)).is_true()
+	_player.global_position = door
+	w.step(DT)
+	assert_str(w.state).is_not_equal("asleep")
+	assert_int(w.hp).is_equal(RimeWyrm.MAX_HP - 3)
+	# and the rule itself stands: HOME_HEAL_TIME outside, and it is home and whole
+	_run(w, RimeWyrm.HOME_HEAL_TIME)
+	assert_str(w.state).is_equal("asleep")
+	assert_int(w.hp).is_equal(RimeWyrm.MAX_HP)
+
 func test_the_freed_wyrm_lies_calm_at_home_now_and_on_every_later_visit() -> void:
 	var w := _wyrm()
 	_wake(w, w.home + Vector2(0, 150))
