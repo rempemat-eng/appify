@@ -14,10 +14,12 @@ func before_test() -> void:
 	# (the Frostline for the loaf, the ice caves for Under the snout).
 	Zones.table["frostline"] = "res://test/fixtures/zone_a.tscn"
 	Zones.table["ice_caves"] = "res://test/fixtures/zone_a.tscn"
+	Zones.table["circle_trial"] = "res://test/fixtures/zone_a.tscn"   # the circle's trial, for The circle wakes
 
 func after_test() -> void:
 	Zones.table.erase("frostline")
 	Zones.table.erase("ice_caves")
+	Zones.table.erase("circle_trial")
 	SaveGame.reset()
 
 func _step(q: String) -> String:
@@ -162,6 +164,11 @@ func test_the_valley_and_the_end_of_act1() -> void:
 	assert_str(Quests.state("a1_the_circle_wakes")).is_equal("none")
 	SaveGame.set_flag("shard_home:frostline")
 	SaveGame.set_flag("shard_home:brackens")
+	# ... and once its trial is in the build: without it the lantern does not offer a quest that could only wait
+	Zones.table.erase("circle_trial")
+	Quests.notify("talk:shard_lantern")
+	assert_str(Quests.state("a1_the_circle_wakes")).is_equal("none")
+	Zones.table["circle_trial"] = "res://test/fixtures/zone_a.tscn"
 	Quests.notify("talk:shard_lantern")
 	assert_str(_step("a1_the_circle_wakes")).is_equal("stones")
 	Quests.notify("talk:circle_stones")

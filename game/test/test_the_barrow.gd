@@ -149,11 +149,109 @@ func test_the_moor_arrives_just_inside_the_mouth_and_the_door_leads_back() -> vo
 	var shape := door.get_node("Shape") as CollisionShape2D
 	var trigger: Rect2 = shape.global_transform * shape.shape.get_rect()
 	assert_bool(trigger.grow(PLAYER_R + 6.0).has_point(_player.global_position)).is_false()
-	# on a branch without the moor the way out is shut; with the moor in the table it opens
-	assert_bool(Zones.has_zone("brackens")).is_false()
-	assert_bool(door.is_open()).is_false()
-	Zones.table["brackens"] = "res://test/fixtures/zone_a.tscn"
+	# in a build without the moor the way out is shut; with the moor in the table, as in the test build, it is open
+	assert_bool(Zones.has_zone("brackens")).is_true()
 	assert_bool(door.is_open()).is_true()
+	var moor_scene := String(Zones.table["brackens"])
+	Zones.table.erase("brackens")
+	assert_bool(door.is_open()).is_false()
+	Zones.table["brackens"] = moor_scene
+	assert_bool(door.is_open()).is_true()
+
+func test_the_moors_mouth_leads_in_and_the_barrows_door_leads_back_with_both_built() -> void:
+	# both zones of the strand in one build (the test build's own table): the well looked at, the moor's mouth is
+	# open and says so, its door brings the player to the barrow's mouth, and the barrow's door back to the moor
+	assert_bool(Zones.has_zone("brackens")).is_true()
+	assert_bool(Zones.has_zone("the_barrow")).is_true()
+	_finish(SLICE + ["a1_the_scattered_flock"])
+	SaveGame.set_flag("first_night_won")
+	SaveGame.data.quests[ROPE] = {"state": "active", "step": 1}
+	assert_bool(Zones.go_to("brackens", "the_barrow")).is_true()
+	var moor := Zones.current
+	await _ticks(2)
+	var mouth := moor.get_node("Doors/ToTheBarrow") as Door
+	assert_bool(mouth.is_open()).is_true()
+	assert_bool(moor.get_node("Props/If_barrow_unbuilt").visible).is_false()
+	assert_bool(moor.get_node("Props/If_barrow_unasked").visible).is_false()
+	# the mouth's "still shut" lines do not show in a build that has the barrow
+	var said := " ".join(Dialogue.lines_for("barrow_mouth"))
+	assert_str(said).contains("The way in is open")
+	assert_str(said).not_contains("still shut")
+	assert_str(said).not_contains("goes on when it opens")
+	var seen := _reach(moor, moor.spawn_position("the_barrow"))
+	assert_bool(_reached(seen, mouth.global_position, 18.0)).override_failure_message("the mouth cannot be walked into").is_true()
+	# in
+	assert_bool(Zones.go_to(mouth.target_zone, mouth.target_spawn)).is_true()
+	var barrow := Zones.current
+	assert_str(barrow.zone_id).is_equal("the_barrow")
+	assert_vector(_player.global_position).is_equal(barrow.spawn_position("brackens"))
+	assert_str(Quests.current_step(ROPE).get("id", "")).is_equal("rooms")
+	assert_str(String(SaveGame.data.zone)).is_equal("the_barrow")
+	await _ticks(2)
+	var back := barrow.get_node("Doors/ToBrackens") as Door
+	assert_bool(back.is_open()).is_true()
+	seen = _reach(barrow, barrow.spawn_position("brackens"))
+	assert_bool(_reached(seen, back.global_position, 18.0)).override_failure_message("the door back cannot be walked into").is_true()
+	# and out again, beside the mouth, clear of its trigger (no ping-pong)
+	assert_bool(Zones.go_to(back.target_zone, back.target_spawn)).is_true()
+	moor = Zones.current
+	assert_str(moor.zone_id).is_equal("brackens")
+	assert_vector(_player.global_position).is_equal(moor.spawn_position("the_barrow"))
+	var shape := (moor.get_node("Doors/ToTheBarrow") as Door).get_node("Shape") as CollisionShape2D
+	var trigger: Rect2 = shape.global_transform * shape.shape.get_rect()
+	assert_bool(trigger.grow(PLAYER_R + 6.0).has_point(_player.global_position)).is_false()
+	# the strand done, the mouth stands open and says so
+	SaveGame.data.quests[ROPE] = {"state": "done", "step": Quests.defs[ROPE].steps.size()}
+	assert_str(" ".join(Dialogue.lines_for("barrow_mouth"))).contains("stands open")
+	assert_bool((moor.get_node("Doors/ToTheBarrow") as Door).is_open()).is_true()
+
+func test_the_strands_leads_and_cards_with_both_zones_built() -> void:
+	# through the strand no moment is left without a line on the tracker, and Old Fang's freeing has its card
+	# (the Frostline's strand runs beside this one and its leads come first in the list: it is taken as far as
+	# the ice caves' door here, with Under the snout under way, so what the Brackens' leads say can be read)
+	_finish(SLICE + ["a1_the_torn_roof", "a1_bread_for_the_bothy", "a1_the_ring_is_shut", "a1_the_training_yard", "a1_the_choked_well"])
+	SaveGame.set_flag("first_night_won")
+	SaveGame.set_flag("shard_home:woodland")
+	assert_str(Quests.lead().get("text", "")).contains("A drover is stuck at the Brackens gap")
+	Quests.notify("talk:drover")
+	assert_str(Quests.tracked_text()).contains("Free the drover's flock")
+	SaveGame.set_flag("camp_cleared:gap_flock")
+	Quests.notify("camp:gap_flock")
+	Quests.notify("talk:drover")
+	assert_str(Quests.tracked_text()).contains("Look at the drove well")
+	Quests.notify("talk:drove_well")
+	assert_str(Quests.tracked_text()).contains("Go into the barrow on the Fold spur")
+	Quests.notify("enter:the_barrow")
+	assert_str(Quests.tracked_text()).contains("Free the shardstruck in the barrow")
+	SaveGame.set_flag("camp_cleared:barrow_rooms")
+	Quests.notify("camp:barrow_rooms")
+	assert_str(Quests.tracked_text()).contains("Free Old Fang")
+	var beats: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/leads.json")).beats
+	assert_str(String(beats.get("camp:old_fang", {}).get("title", ""))).is_equal("Old Fang is free")
+	SaveGame.set_flag("camp_cleared:old_fang")
+	Quests.notify("camp:old_fang")
+	assert_str(Quests.tracked_text()).contains("Take the great shard")
+	Quests.notify("talk:barrow_shard")
+	assert_str(Quests.tracked_text()).contains("Set the shard in the lantern")
+	Quests.notify("talk:shard_lantern")
+	assert_str(Quests.state(ROPE)).is_equal("done")
+	assert_str(Quests.lead().get("text", "")).contains("Tell the drover at the gap")
+	Quests.notify("talk:drover")
+	assert_str(Quests.tracked_text()).contains("ram")
+	SaveGame.set_flag("camp_cleared:spur_tor")
+	Quests.notify("camp:spur_tor")
+	Quests.notify("talk:iona")
+	assert_str(Quests.state("a1_the_road_west")).is_equal("done")
+	assert_bool(SaveGame.has_flag("folk:iona")).is_true()
+	# two shards home: the Frostline's lead or quest takes the tracker; with all three, the circle is still asleep
+	# and the lantern does not start a quest that could only wait (the circle's trial is not built)
+	SaveGame.set_flag("shard_home:frostline")
+	_finish(["a1_under_the_snout", "a1_a_cup_by_the_stove"])
+	assert_bool(Zones.has_zone("circle_trial")).is_false()
+	Quests.notify("talk:shard_lantern")
+	assert_str(Quests.state("a1_the_circle_wakes")).is_equal("none")
+	assert_str(Quests.lead().get("text", "")).contains("The stone circle is still asleep")
+	assert_str(" ".join(Dialogue.lines_for("shard_lantern"))).contains("Three great shards hum together")
 
 # --- the place --------------------------------------------------------------------------------------
 func test_every_place_can_be_walked_to_and_the_seals_hold_until_they_open() -> void:

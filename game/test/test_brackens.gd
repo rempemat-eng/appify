@@ -39,6 +39,8 @@ func before_test() -> void:
 	Zones.current = null
 	Zones.attach(_holder, _player)
 	Zones.add_test_zones()
+	# these tests ask what the moor does without the barrow, then with it (_build_the_barrow): each starts without
+	Zones.table.erase("the_barrow")
 
 func after_test() -> void:
 	TestBuild.forced = null
@@ -69,9 +71,9 @@ func _step(q: String) -> String:
 func _lines(speaker: String) -> String:
 	return " ".join(Dialogue.lines_for(speaker))
 
-## A build with the barrow in it: a fixture stands in for the other builder's zone.
+## A build with the barrow in it: the test build's own (data/test_build.json).
 func _build_the_barrow() -> void:
-	Zones.table["the_barrow"] = FIXTURE
+	Zones.table["the_barrow"] = String(TestBuild.zones().the_barrow)
 	Village.changed.emit("zone_built:the_barrow")     # the Conditionals look again, as on any change
 
 func _creatures(camp: Node) -> Array:
@@ -785,9 +787,15 @@ func test_the_leads_after_iona_joins() -> void:
 	SaveGame.set_flag("shard_home:frostline")
 	SaveGame.data.quests.erase(WEST)
 	assert_str(Quests.lead().get("text", "")).contains("Tell the drover at the gap")
-	# once the circle's quest has started it is on the tracker and the lead is gone
+	# the lantern does not start the circle's quest while its trial is not built (it could only wait at its first
+	# step), so the lead stays true; once the trial is in the build the quest starts, is tracked, and the lead is gone
 	_finish([WEST])
 	Quests.notify("talk:shard_lantern")
+	assert_str(Quests.state("a1_the_circle_wakes")).is_equal("none")
+	assert_str(Quests.lead().get("text", "")).contains("The stone circle is still asleep")
+	Zones.table["circle_trial"] = FIXTURE
+	Quests.notify("talk:shard_lantern")
+	Zones.table.erase("circle_trial")
 	assert_str(Quests.state("a1_the_circle_wakes")).is_equal("active")
 	assert_str(Quests.tracked_text()).contains("The circle wakes")
 

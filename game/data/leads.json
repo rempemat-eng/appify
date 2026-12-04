@@ -15,6 +15,11 @@
       "title": "The Rime Wyrm is free",
       "subtitle": "It lies on the ice, and the chamber's wall is melting",
       "seconds": 4
+    },
+    "camp:old_fang": {
+      "title": "Old Fang is free",
+      "subtitle": "He goes to lie down by the hearth, and the hall's braziers burn steady",
+      "seconds": 4
     }
   },
   "cards": [
