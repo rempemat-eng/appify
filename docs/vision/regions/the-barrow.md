@@ -5,6 +5,7 @@ The Brackens' one dungeon and act 1's second (`pillars.md`, pillar 4: each regio
 **Whose design this is.** Two kinds of line are on this page, as on the decisions pages. A line headed "Matt" quotes his words. Everything else is **Claude A's reading (4 Dec)**: the idea, the rooms, the fight and every number below were drafted by Claude A and its builder and have not been seen by Matt. They bind nobody until he has played them; the list at the foot says what waits for him.
 
 - Matt, 1 Dec: "the game needs to feel like a proper game. think about what that means" (`decisions-2026-12-01.md`).
+- Matt, 4 Dec, on what comes after the Frostline: "Brackens strand" (`decisions-2026-12-01.md`, "Added 4 December").
 - Matt, 1 Dec, of the ice caves: "think what's best from a gameplay perspective" (`ice-caves.md`).
 - Claude A's reading (4 Dec): the same brief holds for the barrow, and the ice caves (#555) are its model in size and structure: three rooms, each asking one thing, a shortcut back, a boss with clear tells, freed not killed. Matt has said nothing about the barrow itself.
 - The story's own words (`game/data/dialogue/brackens.json`, written before this page): the drover's "Old Fang. Biggest wolf on the moor. He used to follow the flock at a polite distance. Now he's not polite", and afterwards "Old Fang's lying quiet in the barrow?"; the great shard "sits in the barrow's old hearth like a coal".
