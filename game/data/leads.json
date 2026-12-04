@@ -270,12 +270,32 @@
           "a1_the_scattered_flock"
         ],
         "flags": [
-          "zone_built:brackens"
+          "zone_built:brackens",
+          "first_night_won"
         ]
       },
       "title": "The Drover's Road",
       "text": "A drover is stuck at the Brackens gap. Take the halt road west out of Crossroads",
-      "why": "The Brackens strand (4 Dec, the test build's moor): The scattered flock starts with the drover at the gap, and nothing in Crossroads sends the player there. It stands after every Frostline and valley lead, so it shows when none of them has anything to say, and only while the moor is in the build"
+      "why": "The Brackens strand (4 Dec, the test build's moor): The scattered flock starts with the drover at the gap, and nothing in Crossroads sends the player there. It stands after every Frostline and valley lead, so it shows when none of them has anything to say, and only while the moor is in the build. Its conditions are the door's own (data/plans/crossroads.json to_brackens: Home again done and the first night won), so it never sends the player to a shut door"
+    },
+    {
+      "if": {
+        "done": [
+          "home_again"
+        ],
+        "not_started": [
+          "a1_the_scattered_flock"
+        ],
+        "flags": [
+          "zone_built:brackens"
+        ],
+        "not_flags": [
+          "first_night_won"
+        ]
+      },
+      "title": "The Drover's Road",
+      "text": "The shardstruck are camped on the halt road. The road west to the Brackens opens once Crossroads has held a night",
+      "why": "What the player is told while the door to the moor is shut for the first night (the audit of #563, 3): the door stands on the first night's lane, so it waits for first_night_won. In the first night's own leads' words (\"The shardstruck are camped on the halt road\"), which the test build does not show (they wait for the Frostline to be unbuilt)"
     },
     {
       "if": {
@@ -289,6 +309,34 @@
       "title": "The Brackens",
       "text": "Old Fang is free and the moor's shard is home. Tell the drover at the gap",
       "why": "The road west starts with the drover once The cut rope is done, and The cut rope ends at the lantern in Crossroads: without this lead the tracker said nothing on the way back to the moor"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_road_west"
+        ],
+        "not_flags": [
+          "shard_home:brackens"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "Iona has joined. Set the Brackens' shard in the lantern on the square",
+      "why": "After the strand the tracker never goes blank (the audit of #563, 10). By the quest files this state is not reached in play (The road west needs The cut rope done, and its last step sets the shard in the lantern); the lead is the guard for a save where it is"
+    },
+    {
+      "if": {
+        "flags": [
+          "shard_home:woodland",
+          "shard_home:frostline",
+          "shard_home:brackens"
+        ],
+        "not_started": [
+          "a1_the_circle_wakes"
+        ]
+      },
+      "title": "The stone circle",
+      "text": "Three great shards are home in the lantern. The stone circle is still asleep. The story goes on when it wakes",
+      "why": "After the strand the tracker never goes blank (the audit of #563, 10): with the three shards home and nothing else to say, the story waits for the circle's waking (The circle wakes: its stones, its trial and Cairn are not placed yet), in the words of the sealed ice caves' lead. It stands last, after the lead back to the drover, so Iona is found first"
     }
   ]
 }

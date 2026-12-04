@@ -2222,7 +2222,7 @@ position = Vector2(36, 900)
 script = ExtResource("door")
 target_zone = "brackens"
 target_spawn = "crossroads"
-only_if = "{\"flags\":[\"zone_built:brackens\"]}"
+only_if = "{\"flags\":[\"zone_built:brackens\",\"first_night_won\"],\"done\":[\"home_again\"]}"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToBrackens"]
 shape = SubResource("s47")

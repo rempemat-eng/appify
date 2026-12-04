@@ -11,7 +11,7 @@
 # replace it with the save a played run through the barrow leaves.
 # Under the snout is still active in that save, so the tracker shows it until the drover speaks (the lead back
 # to the drover is held by game/test/test_brackens.gd). West to the moor, the drover asks for the old ram, across
-# the moor to the Heather spur, the ram among the standing stones (one elite), back to the gap, and Iona joins.
+# the moor to the Heather spur, the ram among the standing stones (one elite; the spur's mouth is out of his leash, so the fight is on the spur), back to the gap, and Iona joins.
 # Commands: tools/play_driver.gd.
 
 step in Crossroads with The cut rope done: the road west has not started
@@ -38,13 +38,15 @@ expect enemies 1
 step through the gap and across the moor to the Heather spur's mouth
 goto 1920 888 12
 goto 1680 888 12
-goto 1560 780 12
-goto 620 640 14
-goto 420 600 10
+goto 1380 800 12
+goto 700 744 14
+goto 420 720 10
 shot 10_spur_mouth
 
-step the old ram under the tor: a short tell and two hearts, on a spur 88 px wide with three stones to put between
-goto 420 500 10
+step the old ram under the tor: a short tell and two hearts. The spur's mouth is out of his leash, so he is woken and fought on the spur, 88 px wide, among its three stones
+expect enemies 1
+goto 420 640 10
+goto 420 520 10
 ?fight 5
 shot 11_ram_fight
 fight 240
@@ -59,9 +61,9 @@ talk TorStones
 expect said gone down to the flock
 
 step back across the moor to the gap: Iona joins
-goto 420 600 12
-goto 620 640 14
-goto 1560 780 12
+goto 420 720 12
+goto 700 744 14
+goto 1380 800 12
 goto 1680 888 12
 goto 1920 888 12
 goto 2124 846 10

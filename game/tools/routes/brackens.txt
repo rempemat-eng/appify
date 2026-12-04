@@ -4,9 +4,10 @@
 # real input. It starts from ice_caves.save.json, the test build's save that game/tools/routes/col_path.txt
 # leaves behind (the slice done, the ring shut, Under the snout started; it resumes in Crossroads), not a save
 # made for this route: the Brackens strand runs beside the Frostline's, so the snout stays active throughout.
-# West along the halt road through the test build's door to the moor, the drover at his fire, Iona at the gap,
-# the flock in the thicket (four rushers among the gorse), back to the drover, through the gap to the shepherd,
-# her dog on the open road (one rusher), the news home and a rest at her hearth, the drove well (the rope bitten
+# West along the halt road through the test build's door to the moor (open: Home again is done and the first
+# night is won in that save), the drover at his fire, Iona at the gap, the flock in the thicket (four rushers
+# among the gorse), back to the drover, through the gap to the shepherd, her dog running the road to and fro
+# (enemies/road_runner.gd: it darts in, strikes and runs on), the news home and a rest at her hearth, the drove well (the rope bitten
 # through, paw prints towards the Fold spur), the barrow's mouth: shut, and it says why (the barrow is another
 # zone; when it is in the build, replace the step "the barrow's mouth" with a walk in through its door). Then
 # the waymark, the Heather spur before the ram is asked for, the hermit, a restart on the moor, and home.
@@ -17,6 +18,8 @@ step in Crossroads: the door to the moor is open in the test build, so the corne
 wait 1.0
 expect zone crossroads
 expect tag test build: unfinished art
+expect quest home_again done
+expect flag first_night_won
 expect quest a1_the_scattered_flock none
 expect glint 119
 
@@ -74,10 +77,13 @@ expect quest a1_the_shepherds_dog active dog
 expect enemies 1
 shot 04_moor_and_hut
 
-step the dog on the open road: nothing to stand behind
+step the dog runs the road to and fro: it darts in at whoever comes near, strikes and runs on
 goto 1290 804 12
+?fight 3
 shot 05_dog
-fight 120
+?fight 4
+shot 05b_dog_mid_run
+fight 150
 expect flag camp_cleared:stray_dog
 expect quest a1_the_shepherds_dog active home
 

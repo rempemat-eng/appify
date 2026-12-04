@@ -7,12 +7,13 @@
 Reads game/data/plans/brackens.json (world px) and writes the zone in texels (3 to the px) with the blockout
 generator's pieces (tools/gen_blockout.py: its Scene, polygons, solids and Conditionals) and the ice caves'
 wall merger (tools/gen_ice_caves.py wall_rects): stand-in polygons for the heather bank, the moor, the road and
-the two bluffs; solids for every cell that is no ground, for the gorse, the standing stones, the hut and the
-barrow's mound; low solids for the well and the fold's walls; the hurdle over the barrow's mouth in
-Conditionals; the drover, the shepherd and the hermit as stand-in figures and Iona from the cast
-(world/villager.gd); the things to look at; the shepherd's hearth (world/rest_spot.gd); the three camps of
-Codex's creatures in the woodland looks (enemies/creature_dresser.gd), the dog's and the ram's in
-Conditionals; spawns and the doors to Crossroads and the barrow. No art: the test build tags the zone
+the two bluffs; solids for every cell that is no ground, for the gorse (tall gorse: it stops arrows), the
+standing stones, the hut, the well and the barrow's mound; low solids for the fold's walls; the hurdle over
+the barrow's mouth in Conditionals; the drover, the shepherd and the hermit as stand-in figures and Iona from
+the cast (world/villager.gd); the things to look at; the shepherd's hearth (world/rest_spot.gd); the three
+camps of Codex's creatures in the woodland looks (enemies/creature_dresser.gd), the dog's (a road runner,
+enemies/road_runner.gd) and the ram's in Conditionals; a CampNews (world/camp_news.gd); spawns and the doors
+to Crossroads and the barrow. No art: the test build tags the zone
 "unfinished art" (core/test_build.gd).
 """
 import json
@@ -32,6 +33,8 @@ EXT = B.EXT + [
     ('villager', 'Script', 'res://world/villager.gd'),
     ('slice', 'Script', 'res://enemies/slice_enemy.gd'),
     ('dresser', 'Script', 'res://enemies/creature_dresser.gd'),
+    ('runner', 'Script', 'res://enemies/road_runner.gd'),
+    ('news', 'Script', 'res://world/camp_news.gd'),
 ]
 
 
@@ -129,17 +132,21 @@ def build(plan):
     for g in plan.get('gorse', []):
         name = B.pascal(g['id'])
         x, y, w, h = g['rect']
-        s.polygon(name, 'Props', block_points(g['rect'], 24), B.colour(col['gorse']))
+        tall = plan['gorse_height']      # texels: tall gorse, over LOW_RISE, so its solid is full and stops arrows
+        s.polygon(name, 'Props', block_points(g['rect'], tall), B.colour(col['gorse']))
         for k in range(max(1, w // 8)):
-            s.polygon('%sFlower%d' % (name, k), 'Props', blob(x + 4 + k * 8, y - 4 + (k % 2) * 3, 1.5, 1.5), B.colour(col['gorse_flower']))
-        s.solid(name + 'Body', 'Props', g['rect'], face=(24, 'earth'))
+            for row in range(3):
+                s.polygon('%sFlower%d_%d' % (name, k, row), 'Props',
+                          blob(x + 4 + k * 8, y - tall / B.DENSITY + 4 + row * 9 + (k % 2) * 3, 1.5, 1.5), B.colour(col['gorse_flower']))
+        s.solid(name + 'Body', 'Props', g['rect'], face=(tall, 'earth'))
     for st in plan.get('stones', []):
         name = B.pascal(st['id'])
         if st.get('building'):
             x, y, w, h = st['rect']
             s.polygon(name, 'Props', block_points(st['rect'], 42), B.colour(col['timber']))
             s.polygon(name + 'Roof', 'Props', B.rect_points([x - 2, y - 14, w + 4, 22]), B.colour('#5c5046'))
-            s.polygon(name + 'Door', 'Props', B.rect_points([x + w / 2 - 5, y + h - 12, 10, 12]), B.colour(col['void']))
+            dw, dh = st.get('door', [16, 26])
+            s.polygon(name + 'Door', 'Props', B.rect_points([x + w / 2 - dw / 2, y + h - dh, dw, dh]), B.colour(col['void']))
             s.solid(name + 'Body', 'Props', st['rect'], face=(42, 'timber'))
         elif st.get('mound'):
             s.polygon(name, 'Props', B.rect_points(st['rect']), B.colour('#5e6a4a'))
@@ -147,14 +154,14 @@ def build(plan):
         else:
             s.polygon(name, 'Props', block_points(st['rect'], 42), B.colour(col['stone']))
             s.polygon(name + 'Shade', 'Props', B.rect_points(st['rect']), B.colour(col['stone_shade']))
+            if st.get('shaft'):
+                x, y, w, h = st['rect']
+                s.polygon(name + 'Shaft', 'Props', blob(x + w / 2, y - 14 + h / 2, w / 2 - 3, h / 2 - 2), B.colour(col['void']))
             s.solid(name + 'Body', 'Props', st['rect'], face=(42, 'stone'))
     for lw in plan.get('low', []):
         name = B.pascal(lw['id'])
         s.polygon(name, 'Props', block_points(lw['rect'], 15), B.colour(col['stone']))
         s.polygon(name + 'Shade', 'Props', B.rect_points(lw['rect']), B.colour(col['stone_shade']))
-        if lw.get('shaft'):
-            x, y, w, h = lw['rect']
-            s.polygon(name + 'Shaft', 'Props', blob(x + w / 2, y - 5 + h / 2, w / 2 - 3, h / 2 - 2), B.colour(col['void']))
         s.solid(name + 'Body', 'Props', lw['rect'], low=True)
     for pic in plan.get('pictures', []):
         picture(s, s.wrap('Props', pic, 'If_' + pic['id']), pic, col)
@@ -208,9 +215,15 @@ def build(plan):
         s.node(name, 'Node2D', parent, {'y_sort_enabled': 'true', 'script': 'ExtResource("camp")', 'camp_id': '"%s"' % camp['id']})
         s.node('Dresser', 'Node', path, {'script': 'ExtResource("dresser")', 'with_den': 'false'})
         for i, (x, y, role) in enumerate(camp['enemies']):
-            s.node('%s%d' % (role.capitalize(), i + 1), 'CharacterBody2D', path, {
-                'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("slice")', 'role': '"%s"' % role})
+            props = {'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("slice")', 'role': '"%s"' % role}
+            if 'run' in camp:
+                # it runs a road to and fro (enemies/road_runner.gd): the road's points, in texels
+                props['script'] = 'ExtResource("runner")'
+                props['road'] = 'PackedVector2Array(%s)' % ', '.join('%g, %g' % (B.t(px), B.t(py)) for px, py in camp['run'])
+            s.node('%s%d' % (role.capitalize(), i + 1), 'CharacterBody2D', path, props)
 
+    # a camp cleared is told to the zone, so the pictures that wait on it show at once (world/camp_news.gd)
+    s.node('CampNews', 'Node', '.', {'script': 'ExtResource("news")'})
     s.node('Spawns', 'Node2D', '.')
     for sp in plan.get('spawns', []):
         s.node(sp['id'], 'Marker2D', 'Spawns', {'position': B.vec(B.t(sp['at'][0]), B.t(sp['at'][1]))})

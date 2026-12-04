@@ -1,10 +1,11 @@
 {
-  "_about": "The Brackens moor (Claude A's reading, 4 Dec 2026; docs/vision/regions/brackens.md): the overworld half of act 1's Brackens strand, from docs/vision/regions/home-valley-frostline-brackens.md (a low heather ridge, two bluffs either side of the gap where the Drover's Road leaves the valley, the drove well, a shepherd's hut, the Heather spur and the Fold spur). Played in the test build only (data/test_build.json) in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_brackens.py writes zones/brackens/brackens.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left; the scene is in texels (3 to the px). `ground` lists the walkable rectangles on the 8 px grid; every other cell of the box is heather bank or bluff, solid. `bluffs` are pictures over the bank at the gap (the landmark). `gorse` and `stones` are full solids on the ground (feet and arrows stop); `low` are low solids (feet stop, arrows fly over). `seals` are solids that stand while their `if` holds. `camps` are Codex's slice enemies in the woodland creatures' looks (enemies/creature_dresser.gd, no den); a camp with `if` stands in a Conditional and is not there until it holds. `pictures` are stand-in drawings, some shown on a condition. Smallest complete: the gap's screen (the drover, Iona, the thicket), the open moor west of it (the hut and its hearth, the road, the well, the hermit) and the two spurs. No rule, price or reward here: the quests are a1_the_scattered_flock, a1_the_shepherds_dog, a1_the_cut_rope and a1_the_road_west as written.",
+  "_about": "The Brackens moor (Claude A's reading, 4 Dec 2026; docs/vision/regions/brackens.md): the overworld half of act 1's Brackens strand, from docs/vision/regions/home-valley-frostline-brackens.md (a low heather ridge, two bluffs either side of the gap where the Drover's Road leaves the valley, the drove well, a shepherd's hut, the Heather spur and the Fold spur). Played in the test build only (data/test_build.json) in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_brackens.py writes zones/brackens/brackens.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left; the scene is in texels (3 to the px). `ground` lists the walkable rectangles on the 8 px grid; every other cell of the box is heather bank or bluff, solid. `bluffs` are pictures over the bank at the gap (the landmark). `gorse` and `stones` are full solids on the ground (feet and arrows stop); `low` are low solids (feet stop, arrows fly over). `seals` are solids that stand while their `if` holds. `camps` are Codex's slice enemies in the woodland creatures' looks (enemies/creature_dresser.gd, no den); a camp with `if` stands in a Conditional and is not there until it holds; a camp with `run` holds a road runner (enemies/road_runner.gd) that runs those points to and fro. `pictures` are stand-in drawings, some shown on a condition. Smallest complete: the gap's screen (the drover, Iona, the thicket), the open moor west of it (the hut and its hearth, the road, the well, the hermit) and the two spurs. No rule, price or reward here: the quests are a1_the_scattered_flock, a1_the_shepherds_dog, a1_the_cut_rope and a1_the_road_west as written.",
   "id": "brackens",
   "owner": "claude-a",
   "tool": "game/tools/gen_brackens.py",
   "stand_in": true,
   "box": [0, 0, 864, 480],
+  "gorse_height": 66,
   "colours": {
     "bank": "#4b4553",
     "bank_lip": "#5f586b",
@@ -25,8 +26,8 @@
     { "id": "valley_side", "rect": [696, 208, 168, 272], "why": "the valley side of the gap: in from Crossroads at the east edge, the drover's fire by the road, the thicket south of it" },
     { "id": "gap", "rect": [592, 256, 104, 80], "why": "the Brackens gap: 80 px between the two bluffs, the road through its middle" },
     { "id": "moor", "rect": [208, 56, 384, 392], "why": "the open moor west of the gap: more than a screen each way, nothing tall on it but the hut" },
-    { "id": "west_reach", "rect": [0, 176, 208, 144], "why": "the road running on to the west edge, between the mouths of the two spurs" },
-    { "id": "heather_spur", "rect": [96, 24, 88, 152], "why": "the Heather spur: a tongue 88 px wide and 152 long, the tor at its end" },
+    { "id": "west_reach", "rect": [0, 232, 208, 88], "why": "the road running on to the west edge, between the mouths of the two spurs" },
+    { "id": "heather_spur", "rect": [96, 24, 88, 208], "why": "the Heather spur: a tongue 88 px wide and 208 long, the tor at its end. Its mouth on the road is 160 px from the ram's home, outside his leash (140), so he is woken and fought on the spur, among the stones (the audit of #563)" },
     { "id": "fold_spur", "rect": [24, 320, 184, 120], "why": "the Fold spur: the broken sheepfold, the barrow at its west end" }
   ],
   "road": {
@@ -40,7 +41,7 @@
     { "id": "tor", "rect": [112, 24, 56, 24], "face": 24, "solid": true, "why": "the tor at the Heather spur's end: the old ram's back wall" }
   ],
   "gorse": [
-    { "id": "gorse_edge_a", "rect": [704, 352, 32, 16], "why": "the thicket's edge along the road: four clumps with 16 px gaps, so arrows from the road mostly stop in gorse and the way in is on foot" },
+    { "id": "gorse_edge_a", "rect": [704, 352, 32, 16], "why": "the thicket's edge along the road: four clumps with 16 px gaps. Gorse here is tall gorse, over a head high (`gorse_height` texels, above tools/gen_physics.py's LOW_RISE of 64), so it is a full solid and stops arrows: a rule the art pass must draw to. Arrows from the road mostly stop in it, and the flock comes out through the gaps" },
     { "id": "gorse_edge_b", "rect": [752, 360, 24, 16] },
     { "id": "gorse_edge_c", "rect": [792, 352, 32, 16] },
     { "id": "gorse_edge_d", "rect": [840, 360, 24, 16] },
@@ -55,15 +56,15 @@
     { "id": "barrow_n", "rect": [24, 352, 56, 24], "mound": true, "why": "the barrow's mound, in three solids round its mouth (a notch 16 px square in its east face)" },
     { "id": "barrow_s", "rect": [24, 392, 56, 24], "mound": true },
     { "id": "barrow_back", "rect": [24, 376, 40, 16], "mound": true },
-    { "id": "hut", "rect": [504, 176, 56, 40], "building": true, "name": "Shepherd's hut", "why": "the shepherd's hut beside the road, just through the gap: its door on the south, her hearth beside it" },
-    { "id": "hermit_rock", "rect": [352, 60, 40, 12], "why": "an outcrop at the hermit's back, out of the wind" }
+    { "id": "hut", "rect": [504, 176, 56, 40], "building": true, "door": [16, 26], "name": "Shepherd's hut", "why": "the shepherd's hut beside the road, just through the gap: its door on the south (16 px wide and 26 high, for a 25 px adult), her hearth beside it" },
+    { "id": "hermit_rock", "rect": [352, 60, 40, 12], "why": "an outcrop at the hermit's back, out of the wind" },
+    { "id": "well", "rect": [416, 344, 16, 12], "shaft": true, "why": "the drove well, a short way south of the road: a full solid, as every well is (docs/physics.md, never low)" }
   ],
   "low": [
-    { "id": "well", "rect": [416, 344, 16, 12], "shaft": true, "why": "the drove well, a short way south of the road" },
     { "id": "fold_wall_n", "rect": [128, 344, 56, 6], "why": "the broken sheepfold on the Fold spur: three lengths of dry-stone wall, its east side fallen" },
-    { "id": "fold_wall_w", "rect": [128, 350, 6, 40] },
+    { "id": "fold_wall_w", "rect": [128, 350, 6, 46], "why": "down to the south wall: no gap a body's width that looks like a way through" },
     { "id": "fold_wall_s", "rect": [128, 396, 36, 6] },
-    { "id": "marker_stone", "rect": [14, 226, 8, 6], "why": "the drovers' waymark where the road leaves the zone" }
+    { "id": "marker_stone", "rect": [12, 266, 8, 6], "why": "the drovers' waymark on the road's south verge, where it leaves the zone" }
   ],
   "seals": [
     { "id": "barrow_unbuilt", "rect": [74, 376, 6, 16], "height": 30, "if": { "not_flags": ["zone_built:the_barrow"] }, "why": "the hurdle across the barrow's mouth, standing while the barrow is not in this build" },
@@ -74,10 +75,10 @@
     { "id": "hermits_fire", "kind": "fire", "at": [360, 88], "why": "the hermit's fire" },
     { "id": "barrow_mouth_dark", "kind": "mouth", "rect": [64, 376, 16, 16], "why": "the barrow's mouth" },
     { "id": "kerb", "kind": "dots", "colour": "stone", "points": [[84, 356], [88, 368], [88, 400], [84, 412]], "size": 4, "why": "the barrow's kerb stones" },
-    { "id": "paw_prints", "kind": "dots", "colour": "void", "size": 2, "points": [[404, 366], [380, 370], [356, 368], [332, 372], [308, 370], [284, 374], [260, 372], [236, 376], [212, 374], [188, 378], [164, 376], [140, 382], [116, 380]], "if": { "past": ["a1_the_cut_rope", "well"] }, "why": "the big paw prints from the well across the heather to the barrow, seen once the well has been looked at" },
+    { "id": "paw_prints", "kind": "dots", "colour": "void", "size": 2, "points": [[404, 366], [380, 370], [356, 372], [332, 376], [308, 378], [284, 382], [260, 386], [236, 392], [212, 398], [188, 406], [164, 412], [140, 412], [118, 404], [102, 394]], "if": { "past": ["a1_the_cut_rope", "well"] }, "why": "the big paw prints from the well across the heather to the barrow, seen once the well has been looked at. They pass south of the fold, round its walls" },
     { "id": "flock_calm", "kind": "sheep", "points": [[800, 252], [816, 244], [832, 256], [846, 246], [808, 236]], "if": { "flags": ["camp_cleared:gap_flock"] }, "why": "the freed flock, grazing by the drover (five stand for forty-two)" },
     { "id": "ram_calm", "kind": "sheep", "points": [[848, 268]], "big": true, "if": { "flags": ["camp_cleared:spur_tor"] }, "why": "the old ram, freed, down with the flock" },
-    { "id": "dog_home", "kind": "dog", "at": [496, 228], "if": { "done": ["a1_the_shepherds_dog"] }, "why": "the shepherd: 'asleep in front of the hut with his paws in the air'" }
+    { "id": "dog_home", "kind": "dog", "at": [538, 238], "if": { "done": ["a1_the_shepherds_dog"] }, "why": "the shepherd: 'asleep in front of the hut with his paws in the air'; and by her fire, 14 px from the hearth, where the hearth's line has him shift over" }
   ],
   "people": [
     { "id": "Drover", "speaker": "drover", "name": "Drover", "colour": "#7b5a3a", "at": [776, 262], "why": "the flock, the cut rope and the road west all start and report here, at his fire on the valley side of the gap. A stand-in: no cast art yet" },
@@ -89,14 +90,14 @@
     { "id": "drove_well", "speaker": "drove_well", "verb": "Look", "at": [424, 362], "why": "The cut rope, step well" },
     { "id": "barrow_mouth", "speaker": "barrow_mouth", "verb": "Look", "at": [92, 384], "why": "the reason the barrow is shut, spoken: before the well it is a shepherd's hurdle; after it, while the barrow is not built, the story waits here" },
     { "id": "tor_stones", "speaker": "tor_stones", "verb": "Look", "at": [136, 156], "why": "pillar 2 on the Heather spur before the ram is asked for: wool on the stones" },
-    { "id": "drove_marker", "speaker": "drove_marker", "verb": "Look", "at": [18, 240], "why": "the road's west end: says where it goes and why the walk stops here" }
+    { "id": "drove_marker", "speaker": "drove_marker", "verb": "Look", "at": [16, 258], "why": "the road's west end: says where it goes and why the walk stops here" }
   ],
   "rests": [
     { "id": "ShepherdsHearth", "speaker": "shepherds_hearth", "at": [552, 232], "why": "the shepherd's hearth by her hut's door: a rest like the bothy stove (world/rest_spot.gd: full hearts and a save, for nothing, never in a fight). In the middle of the moor, more than its fight range (160 px) from every camp's home. Open for Matt" }
   ],
   "camps": [
-    { "id": "gap_flock", "enemies": [[724, 424, "rusher"], [776, 412, "rusher"], [828, 428, "rusher"], [796, 456, "rusher"]], "why": "The scattered flock, step flock: four rushers scattered in the thicket's pockets, each more than 100 px (their notice) from the road, the drover and Iona, so the fight starts when the player goes in. They wake together (all within 100 px of a neighbour), two strike at once (the shared cap)" },
-    { "id": "stray_dog", "enemies": [[312, 250, "rusher"]], "if": { "started": ["a1_the_shepherds_dog"] }, "why": "The shepherd's dog, step dog: one rusher on the road in the open, no solid within 100 px. There once the shepherd has asked (as the shard crows wait for Moss's loaf), so the road is quiet on the first walk" },
+    { "id": "gap_flock", "enemies": [[724, 432, "rusher"], [776, 432, "rusher"], [828, 436, "rusher"], [796, 464, "rusher"]], "why": "The scattered flock, step flock: four rushers scattered in the thicket's pockets, each at least 120 px from the road's south edge (y 310), the drover, Iona and the arrival: 20 px past their notice (100), so the fight starts when the player leaves the road for the thicket. They wake together (all within 100 px of a neighbour), two strike at once (the shared cap)" },
+    { "id": "stray_dog", "enemies": [[384, 256, "rusher"]], "run": [[384, 256], [336, 248], [128, 248]], "if": { "started": ["a1_the_shepherds_dog"] }, "why": "The shepherd's dog, step dog: one creature that runs the Drover's Road to and fro (enemies/road_runner.gd; Claude A's reading, 4 Dec): 257 px of road from just west of the hut to the spurs' mouths, at the run-in pace, darting in at whoever comes within its notice and going back to its run. Its east end is 170 px from the shepherd's hearth, past the rest's fight range (160). There once the shepherd has asked (as the shard crows wait for Moss's loaf), so the road is quiet on the first walk" },
     { "id": "spur_tor", "enemies": [[140, 72, "elite"]], "if": { "started": ["a1_the_road_west"] }, "why": "The road west, step ram: one elite (12 strength, a 0.65 s tell, two hearts) under the tor, among the standing stones. There once the drover has asked" }
   ],
   "spawns": [
@@ -104,7 +105,7 @@
     { "id": "crossroads", "at": [832, 296], "why": "in from Crossroads on the Drover's Road: the gap and its two bluffs ahead" },
     { "id": "the_barrow", "at": [104, 384], "why": "out of the barrow, beside its mouth (the barrow's door back leads here)" },
     { "id": "moor", "at": [560, 296], "why": "screenshots and tests: through the gap" },
-    { "id": "heather_spur", "at": [140, 196], "why": "screenshots and tests: the spur's mouth" }
+    { "id": "heather_spur", "at": [140, 220], "why": "screenshots and tests: just inside the spur's mouth" }
   ],
   "doors": [
     { "id": "ToCrossroads", "rect": [856, 272, 8, 48], "to": "crossroads", "spawn": "brackens", "why": "back down the Drover's Road to the halt road's west end in Crossroads" },

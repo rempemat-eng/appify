@@ -83,6 +83,23 @@
         ]
       },
       {
+        "if": {
+          "done": [
+            "home_again"
+          ],
+          "not_started": [
+            "a1_the_scattered_flock"
+          ],
+          "flags": [
+            "camp_cleared:gap_flock"
+          ]
+        },
+        "lines": [
+          "That was you in the thicket? The night of the starfall my whole flock went wild and ran in there, and now here they come out of the gorse, meek as milk.",
+          "Stand there a moment while I count them."
+        ]
+      },
+      {
         "lines": [
           "The night of the starfall the whole flock went wild and ran into the thicket by the gap.",
           "I can't take the road west without them. Free them for me? I'll owe you a fleece."
@@ -141,7 +158,8 @@
           ]
         },
         "lines": [
-          "Point me at the next storm. I've had my fill of this one."
+          "Point me at the next storm. I've had my fill of this one.",
+          "I'll see the drover's flock onto the road first. Then I'll follow you down to Crossroads."
         ]
       },
       {
@@ -350,7 +368,7 @@
           ]
         },
         "lines": [
-          "A ram's head cut in the stone, pointing west. The drover's flock has been by: the road is all hoof marks."
+          "A ram's head cut in the stone, pointing west. The drover means to take his flock past it when the grass says so."
         ]
       },
       {
