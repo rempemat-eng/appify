@@ -1,0 +1,54 @@
+{
+  "barrow_prints": {
+    "name": "Paw prints",
+    "entries": [
+      {
+        "if": { "flags": ["camp_cleared:old_fang"] },
+        "lines": ["Big paw prints in the dust, going in. None of them come out, and for now that is all right."]
+      },
+      {
+        "lines": ["Big paw prints in the dust, and beside them the scrape of something dragged. They go on past the daylight, into the dark."]
+      }
+    ]
+  },
+  "barrow_carving": {
+    "name": "A carving",
+    "entries": [
+      {
+        "lines": ["Cut into the wall beside the brazier: small figures crowded inside a ring of flame. Outside the ring the carver cut nothing but pairs of eyes."]
+      }
+    ]
+  },
+  "barrow_dig": {
+    "name": "An old pick",
+    "entries": [
+      {
+        "lines": ["A pick with a rotten haft, left where it fell. Somebody dug their own way into the barrow long ago, and went out by it faster than they came."]
+      }
+    ]
+  },
+  "barrow_slab": {
+    "name": "The slab",
+    "entries": [
+      {
+        "if": { "flags": ["the_barrow_shortcut_open"] },
+        "lines": ["The slab lies flat across the dig's foot. The mouth of the barrow is just the other side."]
+      },
+      {
+        "lines": ["A slab stands on edge across the foot of the dig, wedged from this side with an oak bar. You knock the bar out and lean. The slab goes over, and daylight from the mouth comes in round it."]
+      }
+    ]
+  },
+  "old_fang": {
+    "name": "Old Fang",
+    "entries": [
+      {
+        "if": { "flags": ["shard_taken:brackens"] },
+        "lines": ["Old Fang lies by the cold hearth with his nose on his paws. He watches you the way he used to watch the flock: from a polite distance."]
+      },
+      {
+        "lines": ["Old Fang lies by the hearth with his nose on his paws. The splinter is gone from his shoulder. One ear turns your way, and he lets you pass."]
+      }
+    ]
+  }
+}

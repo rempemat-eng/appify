@@ -62,7 +62,7 @@ func room_cleared(room_id: String) -> bool:
 	return is_cleared() or SaveGame.has_flag("camp_cleared:" + room_id)
 
 static func kind_of(creature: Node) -> String:
-	return "boss" if creature is Thornback or creature is RimeWyrm else ("creature" if creature is SliceEnemy else "mossling")
+	return "boss" if creature is Thornback or creature is RimeWyrm or creature is OldFang else ("creature" if creature is SliceEnemy else "mossling")
 
 func _on_died(who: Node) -> void:
 	GlintCache.pay_once("%s/%s" % [camp_id, who.name], kind_of(who))

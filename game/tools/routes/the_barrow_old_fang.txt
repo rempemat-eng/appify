@@ -1,0 +1,217 @@
+#! args: --test-build
+#! save: the_barrow_old_fang.save.json
+# Old Fang, the shard and the shortcut in the test build (docs/vision/regions/the-barrow.md; Claude A's reading of
+# 4 Dec), played with real input from the hall's threshold. The first half of the barrow is routes/the_barrow.txt.
+#
+# the_barrow_old_fang.save.json is NOT a save a route left behind: the_barrow.txt cannot free the chamber's three
+# (the driver's `fight` knows nothing of light; see that route's header), so nothing on this branch walks to the
+# threshold. It is the_barrow.save.json with the passage and the chamber freed as their camps write it
+# (camp_cleared:barrow_passage, camp_cleared:barrow_rooms, the four creatures' 12 Glint and their paid marks,
+# visited:the_barrow), The cut rope at its step "fang", standing at the spawn "threshold". When the driver can
+# fight in the light, drop this save and append this route to the_barrow.txt.
+#
+# Old Fang is fought by hand, with the driver's own commands (talk to strike a brazier, hold to step out of his
+# ring, aim and click to shoot), timed on what the player sees: `waitfor ... shown` on his Tell (the crouch's
+# line and ring), Howl and Dazzle drawings, children of his node that are shown only while he does each. `fight`
+# has no pilot for him. The fight as the page tells it: stand in a burning circle; when he crouches the spot is
+# locked, step out of the ring; he lands in the light and is dazzled; shoot. He howls the burning brazier out
+# before every second lunge (every lunge in phase 2), so the next brazier is struck while he howls. At half
+# strength he roars the hall dark, and the lunge that follows can only be dodged.
+# Stations (texels): A 447 384 by the south-west brazier, B 561 384 by the south-east, D 561 180 by the
+# north-east, C 447 180 by the north-west. (The mouse is aimed again before every arrow: the camera's look-ahead
+# moves the world under a still pointer.)
+# Commands: tools/play_driver.gd.
+
+step the threshold: the chamber is free and the gate is gone. The hall beyond is dark, two eyes by the hearth, and nothing wakes while the player stands outside
+wait 1.0
+expect zone the_barrow
+expect tag test build: unfinished art
+expect quest a1_the_cut_rope active fang
+expect hud Free Old Fang
+expect shown Props/If_hall_gate no
+expect enemies 0
+goto 504 552 8
+goto 504 474 6
+aim 504 150
+wait 0.5
+expect enemies 0
+shot 09_threshold
+
+step into the hall: Old Fang gets up. The south-west brazier, and wait in its circle
+goto 447 384 6
+expect enemies 1
+talk HallBrazierSw
+waitfor 8 shown Actors/OldFangCamp/OldFang/Tell yes
+expect shown Actors/HallBrazierSw/Flame yes
+shot 10_old_fang_crouches
+hold right 0.75
+waitfor 3 shown Actors/OldFangCamp/OldFang/Dazzle yes
+
+step he landed in the light: dazzled, and arrows count
+aim 447 366
+aim 447 366
+click
+shot 11_old_fang_dazzled
+wait 0.15
+aim 447 366
+click
+wait 0.3
+aim 447 366
+click
+wait 0.3
+aim 447 366
+click
+wait 0.45
+expect hp 5
+
+step before his second lunge he howls the burning brazier out: the south-east one is struck while he howls
+goto 561 384 6
+waitfor 12 shown Actors/OldFangCamp/OldFang/Howl yes
+shot 12_old_fang_howls
+talk HallBrazierSe
+waitfor 6 shown Actors/OldFangCamp/OldFang/Tell yes
+expect shown Actors/HallBrazierSw/Flame no
+expect shown Actors/HallBrazierSe/Flame yes
+hold left 0.75
+waitfor 3 shown Actors/OldFangCamp/OldFang/Dazzle yes
+aim 561 366
+aim 561 366
+click
+wait 0.3
+aim 561 366
+click
+wait 0.3
+aim 561 366
+click
+wait 0.3
+aim 561 366
+click
+wait 0.45
+
+step at half strength he roars and the hall goes dark: no brazier can be struck yet, so this lunge is only dodged
+waitfor 4 shown Actors/HallBrazierSe/Flame no
+shot 13_roar_dark
+waitfor 8 shown Actors/OldFangCamp/OldFang/Tell yes
+hold left 0.8
+
+step phase 2: he howls before every lunge now. A brazier for him to howl out, and the next struck while he howls
+talk HallBrazierSw
+goto 561 384 6
+waitfor 8 shown Actors/OldFangCamp/OldFang/Howl yes
+talk HallBrazierSe
+waitfor 6 shown Actors/OldFangCamp/OldFang/Tell yes
+expect shown Actors/HallBrazierSw/Flame no
+expect shown Actors/HallBrazierSe/Flame yes
+hold up 0.8
+waitfor 3 shown Actors/OldFangCamp/OldFang/Dazzle yes
+aim 561 366
+aim 561 366
+click
+wait 0.3
+aim 561 366
+click
+wait 0.3
+aim 561 366
+click
+wait 0.45
+
+step and again: the north-east brazier while he howls the south-east one out
+goto 561 180 6
+waitfor 8 shown Actors/OldFangCamp/OldFang/Howl yes
+talk HallBrazierNe
+waitfor 6 shown Actors/OldFangCamp/OldFang/Tell yes
+hold left 0.8
+waitfor 3 shown Actors/OldFangCamp/OldFang/Dazzle yes
+aim 561 162
+aim 561 162
+click
+wait 0.3
+aim 561 162
+click
+wait 0.3
+aim 561 162
+click
+wait 0.45
+
+step a third window, if he still stands: the north-west brazier, struck while he howls
+?goto 447 180 6
+?waitfor 4 shown Actors/OldFangCamp/OldFang/Howl yes
+?talk HallBrazierNw
+?waitfor 4 shown Actors/OldFangCamp/OldFang/Tell yes
+?hold right 0.8
+?waitfor 2 shown Actors/OldFangCamp/OldFang/Dazzle yes
+?aim 447 162
+?aim 447 162
+?click
+wait 0.3
+?aim 447 162
+?click
+wait 0.3
+?aim 447 162
+?click
+wait 0.45
+
+step Old Fang is freed: he lies down by the hearth and the hall's braziers burn steady
+expect flag camp_cleared:old_fang
+expect enemies 0
+expect quest a1_the_cut_rope active shard
+expect hud Take the great shard
+expect shown Actors/HallBrazierNw/Flame yes
+expect shown Actors/HallBrazierSe/Flame yes
+expect shown Props/If_freed_fang yes
+expect glint 171
+shot 14_old_fang_freed
+
+step the great shard in the barrow's hearth, like a coal
+goto 504 138 6
+expect prompt Take
+shot 15_the_shard
+talk BarrowShard
+expect said like a coal
+expect flag shard_taken:brackens
+expect quest a1_the_cut_rope active lantern
+expect hud Set the shard in the lantern
+expect shown Props/If_shard no
+
+step Old Fang, quiet by the hearth
+goto 444 108 6
+expect prompt Look
+talk OldFangAtRest
+expect said nose on his paws
+shot 16_old_fang_at_rest
+
+step out by the dig: east from the threshold, down the mound's side, and the bar that wedges the slab
+goto 504 474 8
+goto 504 540 8
+goto 984 540 10
+goto 984 1080 10
+expect prompt Look
+talk BarrowDig
+expect said dug their own way
+goto 984 1700 10
+goto 780 1690 8
+expect prompt Push
+expect shown Props/If_slab_shut yes
+talk SlabBar
+expect said The slab goes over
+expect flag the_barrow_shortcut_open
+expect shown Props/If_slab_shut no
+shot 17_shortcut_open
+
+step through the slab's gap to the mouth, where the moor's door is
+goto 600 1704 8
+goto 504 1716 8
+expect zone the_barrow
+expect at 504 1716 10
+expect quest a1_the_cut_rope active lantern
+shot 18_back_at_the_mouth
+
+step quit and load: the shard is taken, Old Fang lies quiet, the slab is open
+restart
+expect zone the_barrow
+expect quest a1_the_cut_rope active lantern
+expect flag camp_cleared:old_fang
+expect shown Props/If_slab_shut no
+expect shown Props/If_freed_fang yes
+expect enemies 0
+end

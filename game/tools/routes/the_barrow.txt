@@ -1,0 +1,143 @@
+#! args: --test-build
+#! save: the_barrow.save.json
+# The barrow on the Fold spur in the test build (docs/vision/regions/the-barrow.md; Claude A's reading of 4 Dec:
+# light and dark, Old Fang), played with real input from its mouth, as far as the driver's commands go: the mouth,
+# the passage and its creature, and into the chamber. Old Fang, the shard and the shortcut are
+# routes/the_barrow_old_fang.txt.
+#
+# the_barrow.save.json is NOT a save a route left behind: the moor (zones/brackens) is built on another branch,
+# so no route on this one can walk to the barrow's mouth. It is ice_caves.save.json (the test build's save after
+# col_path.txt) with the Brackens strand up to the mouth written in as its quest files write it: The scattered
+# flock done (its 30 Glint, met_drover, camp_cleared:gap_flock), The cut rope at its step "barrow", standing at the
+# spawn "brackens" just inside the mouth. When the moor is in the build, replace it with the save the moor's route
+# leaves at the barrow's door (or walk in from the moor here).
+#
+# WHERE THIS ROUTE STOPS, AND WHY. The chamber's three are not freed here. The driver's `fight` knows nothing of
+# light: it shoots whatever is nearest wherever it stands and rolls a body's length aside at every wind-up, so the
+# fight drifts out of the brazier's circle and every arrow glances (tried: 150 shots in the chamber, none of the
+# three freed). The rule and the room are proved in game/test/test_the_barrow.gd instead, and the command the
+# driver needs is in the PR. The passage's one creature is freed by hand with the driver's own commands, timed on
+# its wind-up's drawing (`waitfor ... shown` on its Tell child): one arrow as it winds up, then a roll through it as
+# it strikes, up and down a lane beside the brazier where it is in the light at each end.
+# (The mouse is aimed more than once before a long shot: the camera's look-ahead moves the world under a still pointer.)
+# Commands: tools/play_driver.gd.
+
+step the mouth of the barrow: daylight on the floor, the quest moves on as the player comes in
+wait 1.0
+expect zone the_barrow
+expect tag test build: unfinished art
+expect quest a1_the_cut_rope active rooms
+expect hud Free the shardstruck in the barrow
+expect enemies 4
+expect hp 5
+goto 432 1668 8
+expect prompt Look
+talk BarrowPrints
+expect said go on past the daylight
+shot 00_mouth
+
+step the passage: dark. The first brazier, a few steps in: strike it, and it catches
+goto 504 1620 8
+goto 504 1530 6
+shot 01_dark_passage
+expect prompt Light
+expect shown Actors/PassageBrazier/Flame no
+talk PassageBrazier
+expect shown Actors/PassageBrazier/Embers yes
+wait 1.3
+expect shown Actors/PassageBrazier/Flame yes
+expect prompt none
+shot 02_brazier_lit
+
+step the carving beside it: figures inside a ring of flame, eyes outside
+goto 546 1500 6
+expect prompt Look
+talk BarrowCarving
+expect said ring of flame
+
+step further in, at the edge of the light: a pair of eyes in the dark. An arrow glances off them, and they come
+goto 504 1440 6
+aim 504 1110
+wait 0.5
+aim 504 1110
+wait 0.3
+aim 504 1110
+shot 03_eyes_in_the_dark
+click
+wait 1.0
+shot 04_arrow_glances
+expect enemies 4
+
+step back beside the brazier: it has to cross the light to reach the player. An arrow as it winds up, a roll through it as it strikes
+goto 546 1530 6
+aim 546 1300
+aim 546 1300
+waitfor 8 shown Actors/BarrowPassageCamp/Rusher1/Tell yes
+click
+wait 0.45
+roll
+wait 0.5
+aim 546 1800
+aim 546 1800
+waitfor 8 shown Actors/BarrowPassageCamp/Rusher1/Tell yes
+click
+wait 0.45
+roll
+wait 0.5
+shot 05_passage_fight
+aim 546 1300
+aim 546 1300
+waitfor 8 shown Actors/BarrowPassageCamp/Rusher1/Tell yes
+click
+wait 0.45
+roll
+wait 0.5
+aim 546 1800
+aim 546 1800
+waitfor 8 shown Actors/BarrowPassageCamp/Rusher1/Tell yes
+click
+wait 0.45
+roll
+wait 0.5
+?aim 546 1300
+?aim 546 1300
+?waitfor 3 shown Actors/BarrowPassageCamp/Rusher1/Tell yes
+?click
+wait 0.45
+?roll
+wait 0.5
+?aim 546 1800
+?aim 546 1800
+?waitfor 3 shown Actors/BarrowPassageCamp/Rusher1/Tell yes
+?click
+wait 0.45
+?roll
+wait 0.5
+expect flag camp_cleared:barrow_passage
+expect enemies 3
+expect hp 5
+expect glint 152
+
+step the chamber: three shardstruck at its far end. The brazier inside the door first, and a stand behind it
+goto 504 1062 8
+goto 366 1014 6
+expect prompt Light
+talk ChamberBrazierS
+wait 1.3
+expect shown Actors/ChamberBrazierS/Flame yes
+expect shown Props/If_hall_gate yes
+shot 06_chamber_lit
+
+step an arrow at the nearest pair of eyes: it glances, and two of the three come for the player, through the light
+aim 336 678
+wait 0.5
+aim 336 678
+wait 0.3
+aim 336 678
+click
+wait 2.6
+shot 07_chamber_they_come
+?fight 5
+shot 08_chamber_fight
+expect quest a1_the_cut_rope active rooms
+end
