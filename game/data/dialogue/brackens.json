@@ -244,5 +244,120 @@
         ]
       }
     ]
+  },
+  "shepherds_hearth": {
+    "name": "The shepherd's hearth",
+    "entries": [
+      {
+        "if": {
+          "done": [
+            "a1_the_shepherds_dog"
+          ]
+        },
+        "lines": [
+          "The dog shifts over to make room by the shepherd's fire. You sit until the wind is only a sound, and go on rested."
+        ]
+      },
+      {
+        "lines": [
+          "The shepherd keeps a peat fire by her door, banked low against the wind. You sit by it until the wind is only a sound, and go on rested."
+        ]
+      }
+    ]
+  },
+  "barrow_mouth": {
+    "name": "The barrow's mouth",
+    "entries": [
+      {
+        "if": {
+          "done": [
+            "a1_the_cut_rope"
+          ]
+        },
+        "lines": [
+          "The barrow's mouth stands open under its lintel. The air that comes out of it is cool and still."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a1_the_cut_rope",
+            "well"
+          ]
+        },
+        "lines": [
+          "A long barrow under the heather, its kerb stones leaning. A shepherd's hurdle is tied across the mouth to keep the sheep out."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a1_the_cut_rope"
+          ],
+          "flags": [
+            "zone_built:the_barrow"
+          ]
+        },
+        "lines": [
+          "The paw prints go in under the lintel. The hurdle lies flat in the heather, its ties bitten through. The way in is open."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a1_the_cut_rope"
+          ]
+        },
+        "lines": [
+          "The paw prints go in under the hurdle, and something has wedged it fast from the inside. It will not shift today.",
+          "The barrow is still shut. The story goes on when it opens."
+        ]
+      },
+      {
+        "lines": [
+          "A long barrow under the heather, its kerb stones leaning. A shepherd's hurdle is tied across the mouth to keep the sheep out."
+        ]
+      }
+    ]
+  },
+  "tor_stones": {
+    "name": "Standing stones",
+    "entries": [
+      {
+        "if": {
+          "flags": [
+            "camp_cleared:spur_tor"
+          ]
+        },
+        "lines": [
+          "The stones are scored white where the old ram struck them. He has gone down to the flock."
+        ]
+      },
+      {
+        "lines": [
+          "Three standing stones below the tor. Grey wool is caught on the nearest, shoulder high to a very big ram."
+        ]
+      }
+    ]
+  },
+  "drove_marker": {
+    "name": "Waymark",
+    "entries": [
+      {
+        "if": {
+          "done": [
+            "a1_the_road_west"
+          ]
+        },
+        "lines": [
+          "A ram's head cut in the stone, pointing west. The drover's flock has been by: the road is all hoof marks."
+        ]
+      },
+      {
+        "lines": [
+          "A ram's head cut in the stone, pointing west. Past it the Drover's Road runs down to the steppe, days of it. That road is the drover's to take, not yours today."
+        ]
+      }
+    ]
   }
 }

@@ -32,6 +32,7 @@ func after_test() -> void:
 	TestBuild.forced = null
 	Zones.table.erase("frostline")
 	Zones.table.erase("ice_caves")
+	Zones.table.erase("brackens")
 	SaveGame.path = SaveGame.DEFAULT_PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	Zones.current = null

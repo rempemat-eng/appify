@@ -18,7 +18,7 @@
 step in Crossroads after the well: Under the snout is tracked, the ice-cutter first
 wait 1.0
 expect zone crossroads
-expect tag test build
+expect tag test build: unfinished art
 expect quest a1_under_the_snout active cutter
 expect hud Ask the ice-cutter
 expect gear bow 0

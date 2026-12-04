@@ -6,6 +6,11 @@
       "subtitle": "The mosslings have run back into the trees",
       "seconds": 4
     },
+    "camp:gap_flock": {
+      "title": "The flock is calm",
+      "subtitle": "The sheep come out of the gorse and drift up to the drover's fire",
+      "seconds": 4
+    },
     "camp:rime_wyrm": {
       "title": "The Rime Wyrm is free",
       "subtitle": "It lies on the ice, and the chamber's wall is melting",
@@ -255,6 +260,35 @@
       "title": "The Frostline",
       "text": "Tam is warming up by the Col hut's stove. Talk to the warden",
       "why": "A cup by the stove starts with the warden once the shard is home (the ice caves, 1 Dec): without this lead the tracker said nothing after the lantern"
+    },
+    {
+      "if": {
+        "done": [
+          "home_again"
+        ],
+        "not_started": [
+          "a1_the_scattered_flock"
+        ],
+        "flags": [
+          "zone_built:brackens"
+        ]
+      },
+      "title": "The Drover's Road",
+      "text": "A drover is stuck at the Brackens gap. Take the halt road west out of Crossroads",
+      "why": "The Brackens strand (4 Dec, the test build's moor): The scattered flock starts with the drover at the gap, and nothing in Crossroads sends the player there. It stands after every Frostline and valley lead, so it shows when none of them has anything to say, and only while the moor is in the build"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_cut_rope"
+        ],
+        "not_started": [
+          "a1_the_road_west"
+        ]
+      },
+      "title": "The Brackens",
+      "text": "Old Fang is free and the moor's shard is home. Tell the drover at the gap",
+      "why": "The road west starts with the drover once The cut rope is done, and The cut rope ends at the lantern in Crossroads: without this lead the tracker said nothing on the way back to the moor"
     }
   ]
 }

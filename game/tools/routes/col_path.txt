@@ -19,10 +19,10 @@
 # leaves behind (ice_caves.save.json).
 # Commands: tools/play_driver.gd.
 
-step in Crossroads at the end of the slice: the test build says so, and Moss's loaf is the lead
+step in Crossroads at the end of the slice: the test build says so (unfinished art too, since the halt road's door to the Brackens moor is open there: core/test_build.gd shows_piece), and Moss's loaf is the lead
 wait 1.0
 expect zone crossroads
-expect tag test build
+expect tag test build: unfinished art
 expect quest a1_the_torn_roof done
 expect flag first_night_won
 expect quest a1_bread_for_the_bothy none

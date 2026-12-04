@@ -1,0 +1,154 @@
+#! args: --test-build
+#! save: ice_caves.save.json
+# The Brackens moor in the test build (docs/vision/regions/brackens.md; Claude A's reading, 4 Dec), played with
+# real input. It starts from ice_caves.save.json, the test build's save that game/tools/routes/col_path.txt
+# leaves behind (the slice done, the ring shut, Under the snout started; it resumes in Crossroads), not a save
+# made for this route: the Brackens strand runs beside the Frostline's, so the snout stays active throughout.
+# West along the halt road through the test build's door to the moor, the drover at his fire, Iona at the gap,
+# the flock in the thicket (four rushers among the gorse), back to the drover, through the gap to the shepherd,
+# her dog on the open road (one rusher), the news home and a rest at her hearth, the drove well (the rope bitten
+# through, paw prints towards the Fold spur), the barrow's mouth: shut, and it says why (the barrow is another
+# zone; when it is in the build, replace the step "the barrow's mouth" with a walk in through its door). Then
+# the waymark, the Heather spur before the ram is asked for, the hermit, a restart on the moor, and home.
+# The ram and Iona are routes/brackens_west.txt.
+# Commands: tools/play_driver.gd.
+
+step in Crossroads: the door to the moor is open in the test build, so the corner tag says unfinished art
+wait 1.0
+expect zone crossroads
+expect tag test build: unfinished art
+expect quest a1_the_scattered_flock none
+expect glint 119
+
+step west along the halt road, the Drover's Road to the Brackens gap
+goto 600 888 12
+goto 120 888 10
+door 36 900 brackens
+expect zone brackens
+expect tag test build: unfinished art
+expect at 2496 888 24
+expect enemies 4
+shot 01_gap_arrival
+
+step the drover at his fire: his flock ran into the thicket by the gap
+goto 2328 828 10
+expect prompt Talk
+talk Drover
+expect said whole flock went wild
+expect quest a1_the_scattered_flock active flock
+expect hud Free the drover's flock
+
+step Iona holds the gap
+goto 2124 846 10
+talk Iona
+expect said I'm holding the gap
+
+step into the thicket through a gap in the gorse: four rushers in its pockets
+goto 2352 1020 10
+?fight 6
+shot 02_flock_fight
+fight 180
+expect flag camp_cleared:gap_flock
+expect quest a1_the_scattered_flock active drover
+expect shown Props/If_flock_calm yes
+
+step the drover counts forty-two, and the drove well's rope is cut
+goto 2352 1020 12
+goto 2328 828 10
+talk Drover
+expect said Forty-two
+expect quest a1_the_scattered_flock done
+expect quest a1_the_cut_rope active well
+expect hud Look at the drove well
+shot 03_flock_calm
+
+step through the gap onto the open moor: the shepherd at her hut, her dog gone wild on the road
+goto 1920 888 12
+goto 1680 888 12
+expect enemies 0
+goto 1560 732 10
+expect prompt Talk
+talk Shepherd
+expect said My dog went with the light
+expect quest a1_the_shepherds_dog active dog
+expect enemies 1
+shot 04_moor_and_hut
+
+step the dog on the open road: nothing to stand behind
+goto 1290 804 12
+shot 05_dog
+fight 120
+expect flag camp_cleared:stray_dog
+expect quest a1_the_shepherds_dog active home
+
+step the news to the shepherd, and a rest at her hearth: full hearts and a save, for nothing
+goto 1560 732 10
+talk Shepherd
+expect said Is he all right
+expect quest a1_the_shepherds_dog done
+expect flag dog_home
+expect shown Props/If_dog_home yes
+goto 1656 738 8
+expect prompt Rest
+talk ShepherdsHearth
+expect said The dog shifts over
+expect hp 5
+shot 06_hearth
+
+step the drove well: the rope bitten through, and paw prints off towards the Fold spur
+expect shown Props/If_paw_prints no
+goto 1272 1128 10
+expect prompt Look
+talk DroveWell
+expect said bitten through
+expect quest a1_the_cut_rope active barrow
+expect hud Go into the barrow on the Fold spur
+expect shown Props/If_paw_prints yes
+shot 07_well
+
+step the barrow's mouth: the hurdle stands across it, and the mouth says the story waits here
+goto 900 1116 12
+goto 330 1152 8
+expect shown Props/If_barrow_unbuilt yes
+expect shown Props/If_barrow_unasked no
+expect prompt Look
+talk BarrowMouth
+expect said The story goes on when it opens
+shot 08_barrow_mouth
+hold left 1.5
+expect zone brackens
+expect quest a1_the_cut_rope active barrow
+
+step the waymark where the road leaves, and the Heather spur's stones before the ram is asked for
+goto 72 756 10
+talk DroveMarker
+expect said ram's head
+goto 420 588 12
+goto 408 504 8
+expect prompt Look
+talk TorStones
+expect said Grey wool
+expect enemies 0
+shot 09_spur_quiet
+
+step the hermit at his fire, off every path
+goto 420 588 12
+goto 1116 306 10
+talk Hermit
+expect said Busiest week
+
+step quit and load on the moor: the freed stay freed, the rope waits at the barrow
+restart
+expect zone brackens
+expect tag test build: unfinished art
+expect quest a1_the_cut_rope active barrow
+expect flag camp_cleared:gap_flock
+expect enemies 0
+
+step home through the gap and down the Drover's Road
+goto 1680 888 12
+goto 1920 888 12
+door 2580 888 crossroads
+expect zone crossroads
+expect at 120 900 24
+end
