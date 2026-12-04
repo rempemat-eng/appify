@@ -1,14 +1,14 @@
 {
  "id": "crossroads/square_puddles",
  "file": "game/zones/crossroads/art/square_puddles.png",
- "sha256": "060b0015dce7c8d6fc7be1f46914550fd2bd1a8a6c781f18c8f8cd82b1ccc422",
+ "sha256": "69eda111ab5f8d68ab5babb8f89b59436eba80745159958e084277c3359cfa04",
  "kind": "square_puddles",
  "biome": "valley",
  "H": 74.0,
  "density": 3.0,
  "size": [
-  445,
-  273
+  475,
+  224
  ],
  "status": "pass",
  "counts": {
@@ -18,14 +18,11 @@
  },
  "detail_bar": null,
  "findings": [],
- "reviewed": "2026-11-10",
+ "reviewed": "2026-12-01",
  "reviewer": {
   "agent": "detail-auditor",
   "verdict": "pass",
-  "date": "2026-11-10",
-  "note": "Round 7 review at d767e817 (PR #458, round 1 of the Crossroads remainder), docs/reviews/2026-11-08-crossroads-placed.md, round 7. Pass for these bytes (060b0015...). Two puddles on open setts, edges along sett sides, water flat slate 3 with a dark north rim and a short sky streak, the south and east lip lit as for a hollow lit from the north-west, a damp ring, no checker dither; noise 13.6 %.",
-  "fix_list": [
-   "XR7-P1 (polish): stamp-like: every south and east edge texel is lit and every north one dark, round one flat body (puddle 2: 663 texels of #6e7890). Break the lit lip where a sett face is flush (about one in three), let one or two drowned joints show faintly in the shallow margin, and vary the streak between the puddles."
-  ]
+  "date": "2026-12-01",
+  "note": "Matt's by-eye decision of 1 Dec 2026, not a second independent audit. PR #553 had its single independent audit round (r1 at b552abe8, audit_detail_r1_553.md and audit_logic_r1_553.md), then the builder's one fix pass (87f1dda4). Asked in chat whether the thirteen redrawn pictures could pass by eye and merge after the final checks, Matt answered \"Pass by eye, merge\" (rule: one audit round, then Matt decides by eye; decisions-2026-11-11.md). Recorded by detail-auditor after a sanity look only: file sha256 and size match this record, picture not blank or wrong. Polish leads: none from the detectors; puddles re-fitted to the re-laid setts in the fix pass (879 and 1025 water texels)."
  }
 }

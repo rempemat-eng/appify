@@ -43,6 +43,7 @@ func _ready() -> void:
 	# The save was read when the process started (core/save_game.gd); this scene plays what is in memory.
 	player = preload("res://actors/player.tscn").instantiate()
 	player.add_child(PlayerSounds.new())      # its cues, read from its signals and its clip (actors/player_sounds.gd)
+	Gear.apply(player)                        # the gear bought with Glint: hearts, rolls, the bow (core/gear.gd)
 	# The player sets full health when it first enters the tree, and the first zone change autosaves:
 	# put the saved hearts back between the two, or loading a save would heal (and then save the heal).
 	var saved_hp := int(SaveGame.data.player.hp)

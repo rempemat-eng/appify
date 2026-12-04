@@ -1,0 +1,94 @@
+{
+ "id": "crossroads/garden_gate",
+ "file": "game/zones/crossroads/art/garden_gate.png",
+ "sha256": "c29e62fd20c608ba7a49cf64cff29bdc23ecab6b9617e88d3fab286d414612c7",
+ "kind": "garden_gate",
+ "biome": "valley",
+ "H": 74.0,
+ "density": 3.0,
+ "size": [
+  108,
+  66
+ ],
+ "status": "fail",
+ "counts": {
+  "blocker": 0,
+  "fault": 2,
+  "polish": 2
+ },
+ "detail_bar": {
+  "ours": {
+   "patches": 12,
+   "tones": 19.166666666666668,
+   "shapes": 35.25
+  },
+  "band": {
+   "tones": 27.0,
+   "shapes": 50.36,
+   "boxes": 10,
+   "patches": 83
+  },
+  "ratio": 0.7,
+  "tones_ratio": 0.71,
+  "shapes_ratio": 0.7,
+  "passed": false,
+  "group": "prop"
+ },
+ "findings": [
+  {
+   "detector": "detail.volume",
+   "severity": "fault",
+   "box": [
+    6,
+    14,
+    15,
+    61
+   ],
+   "message": "crossroads/garden_gate: the wood reads 2D: 2 light planes, luminance spread 25",
+   "fix": "give it volume: a lit top plane, a mid front and a dark side (or a cylinder: a highlight band left of centre and a core shadow right), occlusion where parts meet, and thickness on thin parts"
+  },
+  {
+   "detector": "detail.bar",
+   "severity": "polish",
+   "box": [
+    5,
+    13,
+    103,
+    63
+   ],
+   "message": "crossroads/garden_gate: detail bar 0.70 of Eastward's prop band (19.2 tones, 35.2 shapes a patch against 27.0, 50.36)",
+   "fix": "add drawn structure in clusters of two or more pixels: parts, joints, wear, texture of the material, small story details (art-style.md, Eastward's level of detail is required)"
+  },
+  {
+   "detector": "detail.flat",
+   "severity": "fault",
+   "box": [
+    6,
+    14,
+    15,
+    61
+   ],
+   "message": "crossroads/garden_gate: a flat wood area: one smooth patch covers 41% (0.022 H^2), 3 tones",
+   "fix": "draw the wood as its material: break the fill with its own structure (staves and hoops, grain and nail heads, courses, bevels, leaf clusters) in 4 to 5 tones of its ramp"
+  },
+  {
+   "detector": "detail.cluster_noise",
+   "severity": "polish",
+   "box": [
+    5,
+    13,
+    103,
+    63
+   ],
+   "message": "crossroads/garden_gate: 40% of its 2 x 2 blocks step more than 10 L off their neighbourhood (Eastward's props median 29 %, the style anchors 28 to 30 %): random value grain, not material (the grid's four phases give 38% to 50%, for information: the verdict is on this grid)",
+   "fix": "drop the grain to sibling swaps at the same tone; step a tone on at most 10 % of cells, tied to the form (+1 only on lit planes, -1 only in shade); earn the detail with parts, joints, wear and story details (house-style.md 4)"
+  }
+ ],
+ "reviewed": "2026-12-01",
+ "reviewer": {
+  "agent": "detail-auditor",
+  "verdict": "pass",
+  "date": "2026-12-01",
+  "note": "Matt's by-eye decision of 1 Dec 2026, not a second independent audit. PR #553 had its single independent audit round (r1 at b552abe8, audit_detail_r1_553.md and audit_logic_r1_553.md), then the builder's one fix pass (87f1dda4). Asked in chat whether the thirteen redrawn pictures could pass by eye and merge after the final checks, Matt answered \"Pass by eye, merge\" (rule: one audit round, then Matt decides by eye; decisions-2026-11-11.md). Recorded by detail-auditor after a sanity look only: file sha256 and size match this record, picture not blank or wrong. Polish leads (detector status fail left as written): wood reads 2D (2 light planes, luminance spread 25); one smooth flat wood patch 41% of the leaf, 3 tones; detail bar 0.70 of Eastward's prop band; 40% of 2x2 blocks step >10 L (random). Fix later: lit top edge on each ledge and brace, darker core on the posts' east faces, grain clusters in the leaf."
+ }
+}

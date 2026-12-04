@@ -81,10 +81,17 @@ func test_the_frostline() -> void:
 	Quests.notify("talk:hut_warden")
 	assert_str(Quests.state("a1_bread_for_the_bothy")).is_equal("done")
 	assert_str(_step("a1_the_ring_is_shut")).is_equal("fells")
+	assert_str(Quests.state("a1_the_training_yard")).is_equal("none")  # not before the ring is open
 	Quests.notify("camp:fells_ibex")
+	assert_str("\n".join(Dialogue.lines_for("hut_warden"))).contains("a ring of its own")
 	Quests.notify("talk:hut_warden")
 	assert_str(Quests.state("a1_the_ring_is_shut")).is_equal("done")
+	# The warden asks for the town's ring at the talk that opens hers (Matt, 1 Dec: "Yes, offer it after
+	# the ring"); it no longer waits for Tam's cup, and Tam still joins later.
+	assert_str(_step("a1_the_training_yard")).is_equal("yard")
 	assert_str(_step("a1_under_the_snout")).is_equal("cutter")
+	# the yard's own lines never hide the way to the ice caves
+	assert_str(_first_line("hut_warden")).starts_with("The ice-cutter's by the tarn")
 	Quests.notify("talk:ice_cutter")
 	Quests.notify("enter:ice_caves")
 	Quests.notify("camp:ice_caves_rooms")
@@ -98,16 +105,19 @@ func test_the_frostline() -> void:
 	Quests.notify("talk:shard_lantern")
 	assert_bool(SaveGame.has_flag("shard_home:frostline")).is_true()
 	assert_str(Quests.state("a1_under_the_snout")).is_equal("done")
-	# Tam joins at the bothy, then the warden sends the town a ring
+	# Tam joins at the bothy; the ring on the green has waited for the player meanwhile
+	assert_str(_first_line("hut_warden")).starts_with("Tam's sitting by my stove")
 	Quests.notify("talk:hut_warden")
 	assert_str(_step("a1_a_cup_by_the_stove")).is_equal("tam")
 	Quests.notify("talk:tam")
 	assert_bool(SaveGame.has_flag("folk:tam")).is_true()
-	Quests.notify("talk:hut_warden")
 	assert_str(_step("a1_the_training_yard")).is_equal("yard")
+	assert_str(_first_line("hut_warden")).starts_with("The old ring's on your green")
 	_restore("training_yard")
+	assert_str(_first_line("hut_warden")).starts_with("Built? Then go and show Hale")
 	Quests.notify("talk:hale")
 	assert_bool(SaveGame.has_flag("training_yard_open")).is_true()
+	assert_str(_first_line("hut_warden")).starts_with("Training yard on the green")
 
 func test_the_brackens() -> void:
 	_finish_slice()
@@ -200,6 +210,11 @@ func test_the_lantern_clears_the_well_without_a_restore_payment() -> void:
 	_finish_slice()
 	SaveGame.data.quests["a1_bread_for_the_bothy"] = {"state": "done", "step": 3}
 	SaveGame.data.glint = 0
+	# Moss's words follow the cut restore (Matt, 22 Nov): the lantern cleared it, no mark to pay at.
+	var offer := "\n".join(Dialogue.lines_for("moss"))
+	assert_str(offer).contains("The lantern's light got down into it")
+	assert_str(offer).not_contains("mark")
+	assert_bool(Dialogue.speakers.has("restore_well")).is_false()
 	Quests.notify("talk:moss")
 	# The shard was brought home before Moss asked: the existing flag settles the step.
 	assert_str(_step("a1_the_choked_well")).is_equal("moss")
@@ -211,6 +226,56 @@ func test_the_lantern_clears_the_well_without_a_restore_payment() -> void:
 	assert_bool(SaveGame.has_flag("well_clear")).is_true()
 	# Keep the authored quest reward; clearing the water itself charges nothing.
 	assert_int(int(SaveGame.data.glint)).is_equal(15)
+
+## Once the ring is open and nothing is active, the tracker points at Moss's well before it says the
+## story waits on the sealed ice caves (the act 1 playthrough, 1 Dec: the well had no lead at all).
+func test_the_well_has_a_lead_before_the_sealed_ice_caves() -> void:
+	Zones.table.erase("ice_caves")
+	_finish_slice()
+	for q: String in ["a1_the_torn_roof", "a1_bread_for_the_bothy", "a1_the_ring_is_shut"]:
+		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
+	assert_str(Quests.tracked_id()).is_equal("")
+	assert_str(Quests.lead().get("text", "")).contains("Moss has news of the well")
+	Quests.notify("talk:moss")
+	Quests.notify("talk:moss")
+	assert_str(Quests.state("a1_the_choked_well")).is_equal("done")
+	# a save that closed the ring before the warden asked for the yard there is pointed back to her
+	assert_str(Quests.lead().get("text", "")).contains("ring of its own. Ask her at the Col hut")
+	SaveGame.data.quests["a1_the_training_yard"] = {"state": "done", "step": 2}
+	assert_str(Quests.lead().get("text", "")).contains("ice caves under the glacier's snout are sealed")
+
+## In the test build (no ice caves) the warden offers the yard as the ring opens, the HUD tracks it, and
+## once Hale has seen it the lead goes back to Moss's well, then to the sealed caves. A save that closed
+## the ring before the yard moved there gets a lead to the warden and her offer on the next talk.
+func test_the_warden_offers_the_yard_after_the_ring_without_the_ice_caves() -> void:
+	Zones.table.erase("ice_caves")
+	_finish_slice()
+	for q: String in ["a1_the_torn_roof", "a1_bread_for_the_bothy"]:
+		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
+	SaveGame.data.quests["a1_the_ring_is_shut"] = {"state": "active", "step": 1}
+	var report := "\n".join(Dialogue.lines_for("hut_warden"))
+	assert_str(report).contains("before the new ice closed the snout")
+	assert_str(report).contains("a ring of its own")
+	Quests.notify("talk:hut_warden")
+	assert_str(Quests.state("a1_the_ring_is_shut")).is_equal("done")
+	assert_str(Quests.state("a1_under_the_snout")).is_equal("none")
+	assert_str(Quests.tracked_id()).is_equal("a1_the_training_yard")
+	assert_str(Quests.tracked_text()).contains("Restore the ring on the green")
+	assert_bool(Village.can_restore("training_yard")).is_true()
+	_restore("training_yard")
+	Quests.notify("talk:hale")
+	assert_str(Quests.state("a1_the_training_yard")).is_equal("done")
+	assert_str(Quests.tracked_id()).is_equal("")
+	assert_str(Quests.lead().get("text", "")).contains("Moss has news of the well")
+	assert_str(_first_line("hut_warden")).starts_with("The ring's open, and the kettle's on")
+	# an older save: the ring done, the yard never offered
+	SaveGame.data.quests.erase("a1_the_training_yard")
+	SaveGame.data.village.restored.erase("training_yard")
+	SaveGame.data.quests["a1_the_choked_well"] = {"state": "done", "step": 2}
+	assert_str(Quests.lead().get("text", "")).contains("ring of its own. Ask her at the Col hut")
+	assert_str(_first_line("hut_warden")).starts_with("You'll want a ring in Crossroads too")
+	Quests.notify("talk:hut_warden")
+	assert_str(_step("a1_the_training_yard")).is_equal("yard")
 
 func test_training_yard_uses_its_authored_price_after_the_warden_asks() -> void:
 	SaveGame.data.glint = 40
@@ -226,7 +291,7 @@ func test_training_yard_uses_its_authored_price_after_the_warden_asks() -> void:
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/plans/crossroads.json"))
 	var marks: Array = plan.restore_sites.filter(func(site: Dictionary) -> bool: return site.restore == "training_yard")
 	assert_int(marks.size()).is_equal(1)
-	assert_array(marks[0].at).is_equal([184.0, 472.0])
+	assert_array(marks[0].at).is_equal([320.0, 488.0])
 
 func test_closing_card_names_the_lantern_but_does_not_require_the_optional_bell() -> void:
 	Zones.table.erase("frostline")

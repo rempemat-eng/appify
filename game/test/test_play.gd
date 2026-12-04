@@ -57,3 +57,84 @@ func test_space_rolls() -> void:
 	await _ticks(2)
 	assert_bool(player.is_rolling()).is_true()
 	assert_int(player.roll_charges).is_equal(Player.ROLL_CHARGES - 1)
+
+## Pure threat selection: the fixture never enters the tree or runs the input driver.
+class ThreatDriver extends "res://tools/play_driver.gd":
+	var fixture_enemies: Array = []
+
+	func enemies() -> Array:
+		return fixture_enemies
+
+
+func test_raid_blocker_windup_and_attack_are_not_player_threats() -> void:
+	var driver := ThreatDriver.new()
+	var player := Node2D.new()
+	var raider := RaidCreature.new()
+	var night := RaidNight.new()
+	var blocker := Node2D.new()
+	player.position = Vector2(80, 0)
+	raider.facing = Vector2.RIGHT
+	raider.night = night
+	raider.blocker = blocker
+	driver.fixture_enemies = [raider]
+	for state: String in ["windup", "attack"]:
+		raider.state = state
+		assert_object(driver._threat(player)).is_null()
+	driver.free()
+	player.free()
+	raider.free()
+	night.free()
+	blocker.free()
+
+
+func test_player_directed_raider_remains_a_threat() -> void:
+	var driver := ThreatDriver.new()
+	var player := Node2D.new()
+	var raider := RaidCreature.new()
+	var night := RaidNight.new()
+	var blocker := Node2D.new()
+	player.position = Vector2(80, 0)
+	raider.facing = Vector2.RIGHT
+	driver.fixture_enemies = [raider]
+	# During a night, no blocker means SliceEnemy attacks the player.
+	raider.night = night
+	for state: String in ["windup", "attack"]:
+		raider.state = state
+		assert_bool(driver._threat(player) == raider).is_true()
+	# Outside a valid night RaidCreature delegates to SliceEnemy even with a blocker.
+	raider.night = null
+	raider.blocker = blocker
+	for state: String in ["windup", "attack"]:
+		raider.state = state
+		assert_bool(driver._threat(player) == raider).is_true()
+	driver.free()
+	player.free()
+	raider.free()
+	night.free()
+	blocker.free()
+
+
+func test_blocker_raider_does_not_hide_an_ordinary_enemy_threat() -> void:
+	var driver := ThreatDriver.new()
+	var player := Node2D.new()
+	var raider := RaidCreature.new()
+	var enemy := SliceEnemy.new()
+	var night := RaidNight.new()
+	var blocker := Node2D.new()
+	player.position = Vector2(80, 0)
+	raider.position = Vector2(60, 0)  # closer than the ordinary enemy, but battering a defence
+	raider.facing = Vector2.RIGHT
+	raider.state = "windup"
+	raider.night = night
+	raider.blocker = blocker
+	enemy.facing = Vector2.RIGHT
+	driver.fixture_enemies = [raider, enemy]
+	for state: String in ["windup", "attack"]:
+		enemy.state = state
+		assert_bool(driver._threat(player) == enemy).is_true()
+	driver.free()
+	player.free()
+	raider.free()
+	enemy.free()
+	night.free()
+	blocker.free()

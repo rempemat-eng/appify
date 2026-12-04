@@ -5,6 +5,11 @@
       "title": "The meadow is quiet",
       "subtitle": "The mosslings have run back into the trees",
       "seconds": 4
+    },
+    "camp:rime_wyrm": {
+      "title": "The Rime Wyrm is free",
+      "subtitle": "It lies on the ice, and the chamber's wall is melting",
+      "seconds": 4
     }
   },
   "cards": [
@@ -200,6 +205,32 @@
     {
       "if": {
         "done": [
+          "a1_bread_for_the_bothy"
+        ],
+        "not_started": [
+          "a1_the_choked_well"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "Moss has news of the well on the square. Talk to her at the stall",
+      "why": "The choked well starts on talking to Moss once the loaf is delivered. Without this lead the tracker went from The ring is shut straight to the sealed ice caves, so nothing pointed at Moss (act 1 playthrough, 1 Dec)"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_ring_is_shut"
+        ],
+        "not_started": [
+          "a1_the_training_yard"
+        ]
+      },
+      "title": "The Frostline",
+      "text": "The hut warden wants Crossroads to have a ring of its own. Ask her at the Col hut",
+      "why": "A ring of our own starts on the warden once The ring is shut is done (Matt, 1 Dec: \"Yes, offer it after the ring\"). It normally starts at the same talk that closes the ring; this lead covers a save that closed the ring before that change, so the tracker names the warden before the sealed ice caves"
+    },
+    {
+      "if": {
+        "done": [
           "a1_the_ring_is_shut"
         ],
         "not_started": [
@@ -211,6 +242,19 @@
       },
       "title": "The Frostline",
       "text": "The ice caves under the glacier's snout are sealed. The story goes on when they open"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_under_the_snout"
+        ],
+        "not_started": [
+          "a1_a_cup_by_the_stove"
+        ]
+      },
+      "title": "The Frostline",
+      "text": "Tam is warming up by the Col hut's stove. Talk to the warden",
+      "why": "A cup by the stove starts with the warden once the shard is home (the ice caves, 1 Dec): without this lead the tracker said nothing after the lantern"
     }
   ]
 }

@@ -44,18 +44,20 @@ fight 180
 expect flag camp_cleared:fells_ibex
 expect quest a1_the_ring_is_shut active report
 
-step back down to the warden: the ring opens, the caves stay sealed
+step back down to the warden: the ring opens and he offers the training yard
 goto 600 204 10
 goto 600 312 10
 goto 600 948 10
 goto 190 948 10
 talk HutWarden
-expect said before the new ice closed the snout
+expect said The light that fell up here slid under the glacier. Tam went in after it
 expect quest a1_the_ring_is_shut done
 expect flag ring_open:frostline
+expect said a ring of its own
+expect quest a1_the_training_yard active yard
 expect quest a1_under_the_snout none
 talk HutWarden
-expect said sealed with new ice
+expect said ring's gate
 shot 06_ring_open
 
 step down the Col Path and out through the door

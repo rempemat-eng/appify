@@ -47,6 +47,12 @@ var use_mouse_aim := true
 var focus: Node = null               ## the Interactable the player stands at, if any
 var combo := 0                       ## swings so far in the current chain (1..3 while swinging)
 var roll_charges := ROLL_CHARGES
+## Gear bought with Glint (core/gear.gd sets these from the save): the boots' charges and recharge, the bow's
+## draw speed (its primary clip plays this many times faster) and each arrow's damage.
+var max_rolls := ROLL_CHARGES
+var roll_recharge := ROLL_RECHARGE
+var draw_speed := 1.0
+var arrow_damage := 1
 
 var _roll_t := 0.0
 var _iframe_t := 0.0
@@ -122,7 +128,7 @@ func start_roll(dir: Vector2) -> bool:
 		return false
 	roll_charges -= 1
 	if _recharge_t <= 0.0:
-		_recharge_t = ROLL_RECHARGE
+		_recharge_t = roll_recharge
 	_roll_dir = dir.normalized() if dir.length() > 0.1 else aim
 	_roll_t = ROLL_TIME
 	_iframe_t = maxf(_iframe_t, ROLL_IFRAMES)
@@ -171,11 +177,11 @@ func _physics_process(delta: float) -> void:
 	_since_swing += delta
 	if _since_swing > COMBO_RESET and not is_swinging():
 		combo = 0
-	if roll_charges < ROLL_CHARGES:
+	if roll_charges < max_rolls:
 		_recharge_t -= delta
 		if _recharge_t <= 0.0:
 			roll_charges += 1
-			_recharge_t = ROLL_RECHARGE if roll_charges < ROLL_CHARGES else 0.0
+			_recharge_t = roll_recharge if roll_charges < max_rolls else 0.0
 
 	var move := Vector2.ZERO
 	if input_enabled and not Dialogue.busy and not is_defeated():
@@ -282,7 +288,7 @@ func _animate(move: Vector2, delta: float) -> void:
 
 func _advance_action(delta: float) -> void:
 	var rel := sprite.release_frame()
-	for i in sprite.advance(delta):
+	for i in sprite.advance(delta * draw_speed):
 		if i == rel:
 			_release(i)
 
@@ -297,6 +303,7 @@ func _release(frame: int) -> void:
 	var arrow := Arrow.new()
 	var host := get_parent() if get_parent() != null else self
 	host.add_child(arrow)
+	arrow.damage = arrow_damage
 	arrow.setup(global_position + Vector2(a.x, 0.0), -a.y, _shot_dir)
 	arrow.struck.connect(func(t: Node) -> void: hit_landed.emit(t, false))
 	shot_released.emit(arrow, frame)
