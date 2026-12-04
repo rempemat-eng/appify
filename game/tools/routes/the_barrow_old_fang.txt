@@ -1,14 +1,17 @@
 #! args: --test-build
 #! save: the_barrow_old_fang.save.json
-# Old Fang, the shard and the shortcut in the test build (docs/vision/regions/the-barrow.md; Claude A's reading of
-# 4 Dec), played with real input from the hall's threshold. The first half of the barrow is routes/the_barrow.txt.
+# Old Fang, the shard and the way home to the lantern in the test build (docs/vision/regions/the-barrow.md; Claude
+# A's reading of 4 Dec), played with real input from the hall's threshold. The first half of the barrow is
+# routes/the_barrow.txt; the moor before it is routes/brackens.txt and after it routes/brackens_west.txt, which
+# starts from the save this route leaves.
 #
-# the_barrow_old_fang.save.json is NOT a save a route left behind: the_barrow.txt cannot free the chamber's three
-# (the driver's `fight` knows nothing of light; see that route's header), so nothing on this branch walks to the
-# threshold. It is the_barrow.save.json with the passage and the chamber freed as their camps write it
-# (camp_cleared:barrow_passage, camp_cleared:barrow_rooms, the four creatures' 12 Glint and their paid marks,
-# visited:the_barrow), The cut rope at its step "fang", standing at the spawn "threshold". When the driver can
-# fight in the light, drop this save and append this route to the_barrow.txt.
+# the_barrow_old_fang.save.json is the test build's save that routes/the_barrow.txt leaves behind (the passage's
+# creature freed by play, the chamber's three not), FINISHED BY HAND, because the driver's `fight` knows nothing
+# of light and cannot free the chamber (see that route's header; game/test/test_the_barrow_played.gd plays it).
+# Written in, as the chamber's camp writes it: the flag camp_cleared:barrow_rooms, the three paid marks
+# (barrow_rooms/Rusher1, Rusher2, Shield3) and their 9 Glint (187 to 196), The cut rope moved from its step
+# "rooms" to "fang", and the spawn "threshold" in place of "brackens". Nothing else differs from the played save.
+# When the driver can fight in the light, drop this save and append this route to the_barrow.txt.
 #
 # Old Fang is fought by hand, with the driver's own commands (talk to strike a brazier, hold to step out of his
 # ring, aim and click to shoot), timed on what the player sees: `waitfor ... shown` on his Tell (the crouch's
@@ -28,6 +31,7 @@ expect zone the_barrow
 expect tag test build: unfinished art
 expect quest a1_the_cut_rope active fang
 expect hud Free Old Fang
+expect glint 196
 expect shown Props/If_hall_gate no
 expect enemies 0
 goto 504 552 8
@@ -159,7 +163,7 @@ expect hud Take the great shard
 expect shown Actors/HallBrazierNw/Flame yes
 expect shown Actors/HallBrazierSe/Flame yes
 expect shown Props/If_freed_fang yes
-expect glint 171
+expect glint 206
 shot 14_old_fang_freed
 
 step the great shard in the barrow's hearth, like a coal
@@ -180,38 +184,55 @@ talk OldFangAtRest
 expect said nose on his paws
 shot 16_old_fang_at_rest
 
-step out by the dig: east from the threshold, down the mound's side, and the bar that wedges the slab
+step out the way in: the freed chamber, the passage, the mouth (no shortcut: the rooms are one straight line)
+goto 504 300 10
 goto 504 474 8
-goto 504 540 8
-goto 984 540 10
-goto 984 1080 10
-expect prompt Look
-talk BarrowDig
-expect said dug their own way
-goto 984 1700 10
-goto 780 1690 8
-expect prompt Push
-expect shown Props/If_slab_shut yes
-talk SlabBar
-expect said The slab goes over
-expect flag the_barrow_shortcut_open
-expect shown Props/If_slab_shut no
-shot 17_shortcut_open
-
-step through the slab's gap to the mouth, where the moor's door is
-goto 600 1704 8
+goto 504 552 8
+goto 504 640 8
+goto 504 1000 10
+goto 504 1062 8
+goto 546 1440 8
+goto 546 1530 8
+goto 504 1620 8
 goto 504 1716 8
-expect zone the_barrow
-expect at 504 1716 10
 expect quest a1_the_cut_rope active lantern
 shot 18_back_at_the_mouth
 
-step quit and load: the shard is taken, Old Fang lies quiet, the slab is open
+step out by the mouth onto the Fold spur, beside the barrow
+door 504 1788 brackens
+expect zone brackens
+expect at 312 1152 24
+expect tag test build: unfinished art
+goto 330 1152 8
+talk BarrowMouth
+expect said The way in is open
+
+step home across the moor, through the gap and down the Drover's Road to Crossroads
+goto 900 1116 12
+goto 1272 1128 12
+goto 1680 888 12
+goto 1920 888 12
+door 2580 888 crossroads
+expect zone crossroads
+expect at 120 900 24
+
+step the moor's shard into the lantern on the square: The cut rope is done
+goto 600 888 12
+goto 1056 1010 10
+expect focus ShardLantern
+shot 21_shard_in_lantern
+talk ShardLantern
+expect said You lift the moor's shard
+expect quest a1_the_cut_rope done
+expect flag shard_home:brackens
+expect flag old_fang_freed
+expect glint 266
+expect quest a1_the_circle_wakes none
+expect quest a1_the_road_west none
+
+step quit and load: the shard is home. routes/brackens_west.txt goes on from the save this leaves (the drover, the ram, Iona)
 restart
-expect zone the_barrow
-expect quest a1_the_cut_rope active lantern
-expect flag camp_cleared:old_fang
-expect shown Props/If_slab_shut no
-expect shown Props/If_freed_fang yes
-expect enemies 0
+expect zone crossroads
+expect quest a1_the_cut_rope done
+expect flag shard_home:brackens
 end

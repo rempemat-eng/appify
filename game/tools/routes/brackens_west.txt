@@ -2,13 +2,10 @@
 #! save: brackens_west.save.json
 # The road west on the Brackens moor in the test build (docs/vision/regions/brackens.md), played with real input:
 # the last chapter of the Brackens strand, after The cut rope. brackens_west.save.json is the test build's save
-# that game/tools/routes/brackens.txt leaves behind (copied from its profile after a passing run on this
-# branch: the flock and the dog freed, the well looked at; it resumes in Crossroads at the halt road's west
-# end), with The cut rope then set done BY HAND as the quest file leaves it, because the barrow is another
-# zone and is not in this branch: the quest done at its last step, the flags its steps and rewards set
-# (camp_cleared:barrow_rooms, camp_cleared:old_fang, shard_taken:brackens, shard_home:brackens,
-# old_fang_freed) and its 60 Glint. Nothing else in the save was touched. When the barrow is in the build,
-# replace it with the save a played run through the barrow leaves.
+# that routes/the_barrow_old_fang.txt leaves behind, copied byte for byte from its profile after a passing run on
+# this branch (Old Fang freed, the shard taken, walked home across the moor and set in the lantern in Crossroads,
+# The cut rope done with its 60 Glint; a quit and a load there). Nothing in it was written by hand for this
+# route; the one hand-finished step earlier in the chain is the barrow's chamber (see that route's header).
 # Under the snout is still active in that save, so the tracker shows it until the drover speaks (the lead back
 # to the drover is held by game/test/test_brackens.gd). West to the moor, the drover asks for the old ram, across
 # the moor to the Heather spur, the ram among the standing stones (one elite; the spur's mouth is out of his leash, so the fight is on the spur), back to the gap, and Iona joins.
@@ -21,7 +18,7 @@ expect at 120 900 30
 expect quest a1_the_cut_rope done
 expect quest a1_the_road_west none
 expect flag shard_home:brackens
-expect glint 244
+expect glint 266
 
 step back up the Drover's Road to the gap: the drover is whole but for one ram
 door 36 900 brackens

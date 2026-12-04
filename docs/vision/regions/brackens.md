@@ -80,7 +80,7 @@ The hermit sits at a fire on the moor's north side, off every path: one line, no
 - It is open when both hold: the barrow is in the build (`zone_built:the_barrow`) and the well has been looked at (`past: [a1_the_cut_rope, well]`), as the Frostline's cave door waits for the caves and the ice-cutter.
 - **Shown.** While either is missing a hurdle stands across the mouth (a solid: the door cannot be walked into). It is two Conditionals over the same spot, one for each reason, so the mouth looks shut exactly while the door is.
 - **Spoken.** The mouth's Look says which: before the well, a shepherd's hurdle tied across it to keep the sheep out; after the well, with no barrow in the build, "The barrow is still shut. The story goes on when it opens."; with the barrow in the build, the hurdle lies flat, its ties bitten through.
-- **The tracker.** The cut rope starts without the barrow (its quest file does not ask for `zone_built:the_barrow`, and the file is unchanged). So in a build with the moor and without the barrow the tracker shows the quest's own step, "Go into the barrow on the Fold spur", and it is the mouth that says the barrow is not built. A lead cannot say it there, because a lead only shows while no quest is active. The moor is meant to land together with the barrow.
+- **The tracker.** The cut rope starts without the barrow (its quest file does not ask for `zone_built:the_barrow`, and the file is unchanged). So in a build with the moor and without the barrow the tracker shows the quest's own step, "Go into the barrow on the Fold spur", and it is the mouth that says the barrow is not built. A lead cannot say it there, because a lead only shows while no quest is active. The moor and the barrow are in the test build together since 4 Dec (`the-barrow.md`): there the mouth is open once the well has been looked at, the hurdle is gone, and the mouth says "The way in is open". `game/tools/routes/brackens.txt` walks in through it, out again and in; the strand then plays on through `the_barrow.txt`, `the_barrow_old_fang.txt` (Old Fang, the shard, home across the moor to the lantern) and `brackens_west.txt` (the ram, Iona), each from the save the one before leaves.
 
 ## The way there
 
@@ -101,7 +101,7 @@ Leads show only while no quest is active, the first whose condition holds. The s
 | The road west done, the moor's shard not in the lantern (not reached in play as the quests are written; a guard) | Crossroads: Iona has joined. Set the Brackens' shard in the lantern on the square |
 | Three shards home, The circle wakes not started | The stone circle: Three great shards are home in the lantern. The stone circle is still asleep. The story goes on when it wakes |
 
-The last is in the words of the sealed ice caves' lead. The circle's own quest still starts at the lantern (its file asks only for the three shards), and its stones, trial and Cairn are not placed: once started it will wait at its first step, as The cut rope waits at a barrow that is not built. That is the next strand's to settle.
+The last is in the words of the sealed ice caves' lead. The circle's own quest no longer starts at the lantern while its trial is not built: its start asks for `zone_built:circle_trial` beside the three shards (4 Dec, with the barrow; Claude A's reading), as Under the snout asks for the ice caves, so the lead stays true and no quest waits at a stone nobody can speak to. The stones, the trial and Cairn are still to be placed.
 
 ## The shepherd's hearth
 

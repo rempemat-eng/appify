@@ -8,10 +8,12 @@
 # night is won in that save), the drover at his fire, Iona at the gap, the flock in the thicket (four rushers
 # among the gorse), back to the drover, through the gap to the shepherd, her dog running the road to and fro
 # (enemies/road_runner.gd: it darts in, strikes and runs on), the news home and a rest at her hearth, the drove well (the rope bitten
-# through, paw prints towards the Fold spur), the barrow's mouth: shut, and it says why (the barrow is another
-# zone; when it is in the build, replace the step "the barrow's mouth" with a walk in through its door). Then
-# the waymark, the Heather spur before the ram is asked for, the hermit, a restart on the moor, and home.
-# The ram and Iona are routes/brackens_west.txt.
+# through, paw prints towards the Fold spur), the waymark, the Heather spur before the ram is asked for, the
+# hermit, a restart on the moor, then the barrow's mouth: open, and it says so. In through it to the barrow (the
+# zone the_barrow, docs/vision/regions/the-barrow.md), out again by its door, in once more, and a quit and a load
+# inside. The save this route leaves is routes/the_barrow.save.json, where routes/the_barrow.txt goes on.
+# The way home from the moor to Crossroads is walked in routes/the_barrow_old_fang.txt, the ram and Iona in
+# routes/brackens_west.txt.
 # Commands: tools/play_driver.gd.
 
 step in Crossroads: the door to the moor is open in the test build, so the corner tag says unfinished art
@@ -112,19 +114,6 @@ expect hud Go into the barrow on the Fold spur
 expect shown Props/If_paw_prints yes
 shot 07_well
 
-step the barrow's mouth: the hurdle stands across it, and the mouth says the story waits here
-goto 900 1116 12
-goto 330 1152 8
-expect shown Props/If_barrow_unbuilt yes
-expect shown Props/If_barrow_unasked no
-expect prompt Look
-talk BarrowMouth
-expect said The story goes on when it opens
-shot 08_barrow_mouth
-hold left 1.5
-expect zone brackens
-expect quest a1_the_cut_rope active barrow
-
 step the waymark where the road leaves, and the Heather spur's stones before the ram is asked for
 goto 72 756 10
 talk DroveMarker
@@ -151,10 +140,40 @@ expect quest a1_the_cut_rope active barrow
 expect flag camp_cleared:gap_flock
 expect enemies 0
 
-step home through the gap and down the Drover's Road
+step back across the moor to the Fold spur: the hurdle is gone from the barrow's mouth, and it says the way in is open
 goto 1680 888 12
-goto 1920 888 12
-door 2580 888 crossroads
-expect zone crossroads
-expect at 120 900 24
+goto 1272 1128 12
+goto 900 1116 12
+goto 330 1152 8
+expect shown Props/If_barrow_unbuilt no
+expect shown Props/If_barrow_unasked no
+expect prompt Look
+talk BarrowMouth
+expect said The way in is open
+shot 08_barrow_mouth
+
+step in under the lintel: the barrow, dark past the daylight at its mouth. The quest moves on
+door 204 1152 the_barrow
+expect zone the_barrow
+expect tag test build: unfinished art
+expect at 504 1716 24
+expect quest a1_the_cut_rope active rooms
+expect hud Free the shardstruck in the barrow
+expect enemies 4
+shot 20_moor_into_barrow
+
+step and out again by the same door: back on the Fold spur beside the mouth, not standing in it
+door 504 1788 brackens
+expect zone brackens
+expect at 312 1152 24
+wait 1.0
+expect zone brackens
+
+step in once more, and a quit and a load inside the barrow: the game resumes at its mouth. routes/the_barrow.txt goes on from the save this leaves
+door 204 1152 the_barrow
+expect zone the_barrow
+restart
+expect zone the_barrow
+expect at 504 1716 24
+expect quest a1_the_cut_rope active rooms
 end

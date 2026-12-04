@@ -2,6 +2,7 @@
 	"caches": [],
 	"flags": {
 		"apothecary_open": true,
+		"camp_cleared:barrow_passage": true,
 		"camp_cleared:barrow_rooms": true,
 		"camp_cleared:col_crows": true,
 		"camp_cleared:fells_ibex": true,
@@ -39,6 +40,7 @@
 		"visited:brackens": true,
 		"visited:crossroads": true,
 		"visited:frostline": true,
+		"visited:the_barrow": true,
 		"visited:undercroft": true,
 		"visited:woodland": true,
 		"way_open:W2": true,
@@ -49,7 +51,7 @@
 		"receipts": [],
 		"tiers": {}
 	},
-	"glint": 244,
+	"glint": 266,
 	"ledger": {
 		"opening": {
 			"from_version": 2,
@@ -65,6 +67,10 @@
 		"schema_version": 1
 	},
 	"paid": {
+		"barrow_passage/Rusher1": true,
+		"barrow_rooms/Rusher1": true,
+		"barrow_rooms/Rusher2": true,
+		"barrow_rooms/Shield3": true,
 		"col_crows/Rusher1": true,
 		"col_crows/Rusher2": true,
 		"col_crows/Shooter3": true,
@@ -75,6 +81,7 @@
 		"gap_flock/Rusher2": true,
 		"gap_flock/Rusher3": true,
 		"gap_flock/Rusher4": true,
+		"old_fang/OldFang": true,
 		"stray_dog/Rusher1": true
 	},
 	"player": {

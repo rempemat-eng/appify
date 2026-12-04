@@ -6,8 +6,10 @@
 		"camp_cleared:fells_ibex": true,
 		"camp_cleared:gap_flock": true,
 		"camp_cleared:meadow": true,
+		"camp_cleared:stray_dog": true,
 		"camp_cleared:thornback": true,
 		"camp_cleared:undercroft_rooms": true,
+		"dog_home": true,
 		"fern_home": true,
 		"first_night_announced": true,
 		"first_night_won": true,
@@ -32,13 +34,18 @@
 		"visited:brackens": true,
 		"visited:crossroads": true,
 		"visited:frostline": true,
+		"visited:the_barrow": true,
 		"visited:undercroft": true,
 		"visited:woodland": true,
 		"way_open:W2": true,
 		"well_clear": true,
 		"woodland_stones_done": true
 	},
-	"glint": 149,
+	"gear": {
+		"receipts": [],
+		"tiers": {}
+	},
+	"glint": 184,
 	"ledger": {
 		"opening": {
 			"from_version": 2,
@@ -59,7 +66,12 @@
 		"col_crows/Shooter3": true,
 		"fells_ibex/Rusher1": true,
 		"fells_ibex/Rusher2": true,
-		"fells_ibex/Shooter3": true
+		"fells_ibex/Shooter3": true,
+		"gap_flock/Rusher1": true,
+		"gap_flock/Rusher2": true,
+		"gap_flock/Rusher3": true,
+		"gap_flock/Rusher4": true,
+		"stray_dog/Rusher1": true
 	},
 	"player": {
 		"hp": 5,
@@ -76,13 +88,17 @@
 		},
 		"a1_the_cut_rope": {
 			"state": "active",
-			"step": 1
+			"step": 2
 		},
 		"a1_the_ring_is_shut": {
 			"state": "done",
 			"step": 2
 		},
 		"a1_the_scattered_flock": {
+			"state": "done",
+			"step": 2
+		},
+		"a1_the_shepherds_dog": {
 			"state": "done",
 			"step": 2
 		},
