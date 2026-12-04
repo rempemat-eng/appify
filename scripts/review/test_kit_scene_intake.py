@@ -108,6 +108,23 @@ class RealSource(unittest.TestCase):
         for name, digest in expected.items():
             self.assertEqual(hashlib.sha256(SN.composite(SN.load_zone(name)).tobytes()).hexdigest(), digest)
 
+    def test_actual_ice_caves_and_frostline_have_static_wiring_without_visual_acceptance(self):
+        zones = {**SN.test_build_zones(), **SN._json(str(Path(SN.GAME) / 'data/zones.json'))}
+        loaded = {zid: SN.load_wiring_zone(zid, zones) for zid in ('ice_caves', 'frostline')}
+        sources = SN.event_sources(zones, loaded, {}, {})
+        for ev in ('talk:tam_bead', 'talk:cutters_rope', 'talk:frost_shard', 'talk:tam',
+                   'camp:ice_caves_rooms', 'camp:rime_wyrm', 'camp:fells_ibex', 'talk:bothy_stove'):
+            self.assertTrue(sources.sends(ev), ev)
+        self.assertIn('ice_caves', loaded['frostline'].spawns)
+        self.assertIn('frostline', loaded['ice_caves'].spawns)
+        for zid, zone in loaded.items():
+            self.assertIsNone(zone.ground)
+            self.assertIsNotNone(zone.visual_error)
+            with self.assertRaises(SN.SceneIntakeError):
+                SN.load_zone(zid, zones=zones)
+            with self.assertRaisesRegex(SN.SceneIntakeError, 'missing ground'):
+                SN.composite(zone)
+
 
 class IntakeFixture(unittest.TestCase):
     def setUp(self):
@@ -195,6 +212,148 @@ position = Vector2(36, 24)
         with self.assertRaisesRegex(SN.SceneIntakeError, fragment):
             SN.load_zone('example')
 
+    def test_static_wiring_without_a_kit_plan_or_ground_does_not_supply_a_picture(self):
+        path = self.game / 'zones/example/example.tscn'
+        text = '''[gd_scene format=3]
+[node name="Example" type="Node2D"]
+[node name="Spawns" type="Node2D" parent="."]
+[node name="start" type="Marker2D" parent="Spawns"]
+position = Vector2(12, 24)
+[node name="Talker" type="Area2D" parent="."]
+speaker_id = "static_speaker"
+[node name="Camp" type="Node2D" parent="."]
+camp_id = "static_camp"
+'''
+        (self.game / 'kit/zones/example.json').unlink()
+        for ground in ('', '[node name="Ground" type="Node2D" parent="."]\nscript = ExtResource("ground")\n'):
+            with self.subTest(terrain_ground=bool(ground)):
+                path.write_text(text.replace('[node name="Example"',
+                                             '[ext_resource type="Script" path="res://world/terrain/terrain_ground.gd" id="ground"]\n'
+                                             '[node name="Example"') + ground)
+                with self.assertRaises(SN.SceneIntakeError):
+                    SN.load_zone('example')
+                z = SN.load_wiring_zone('example')
+                self.assertEqual(z.spawns, {'start': (12, 24)})
+                self.assertEqual([t['speaker'] for t in z.talkers], ['static_speaker'])
+                self.assertEqual(z.camps, ['static_camp'])
+                self.assertEqual(z.sprites, [])
+                self.assertIsNone(z.ground)
+                self.assertIsNotNone(z.visual_error)
+                with self.assertRaises(SN.SceneIntakeError):
+                    SN.composite(z)
+                coverage = [f for f in SN.check_wiring(['example']) if f.extra.get('visual_covered') is False]
+                self.assertEqual(len(coverage), 1)
+                self.assertIn('visual/bake checks not covered', coverage[0].message)
+
+    def test_static_wiring_retains_instance_root_and_descendant_overrides_and_gates(self):
+        (self.game / 'zones/example/actor.tscn').write_text('''[gd_scene format=3]
+[node name="Actor" type="Area2D"]
+speaker_id = "base_speaker"
+camp_id = "base_camp"
+target_zone = "base_zone"
+target_spawn = "base_spawn"
+[node name="Site" type="Node2D" parent="."]
+site_id = "base_site"
+''')
+        (self.game / 'zones/example/example.tscn').write_text('''[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://zones/example/actor.tscn" id="actor"]
+[node name="Example" type="Node2D"]
+[node name="Gate" type="Node2D" parent="."]
+only_if = "{\\"flags\\":[\\"zone_built:example\\"]}"
+[node name="Override" parent="Gate" instance=ExtResource("actor")]
+position = Vector2(24, 48)
+speaker_id = "placed_speaker"
+camp_id = "placed_camp"
+target_zone = "example"
+target_spawn = "start"
+[node name="Site" parent="Gate/Override"]
+site_id = "placed_site"
+[node name="Spawns" type="Node2D" parent="."]
+[node name="start" type="Marker2D" parent="Spawns"]
+''')
+        z = SN.load_wiring_zone('example')
+        self.assertEqual([t['speaker'] for t in z.talkers], ['placed_speaker'])
+        self.assertEqual(z.camps, ['placed_camp'])
+        self.assertEqual(z.restores, ['placed_site'])
+        self.assertEqual([(d['zone'], d['spawn'], d['pos']) for d in z.doors], [('example', 'start', (24, 48))])
+        self.assertEqual(z.doors[0]['gates'], [{'flags': ['zone_built:example']}])
+
+    def test_test_build_sources_are_explicit_and_do_not_make_release_quests_startable(self):
+        (self.game / 'zones/testing').mkdir()
+        (self.game / 'data/dialogue').mkdir()
+        (self.game / 'data/quests').mkdir()
+        (self.game / 'zones/testing/testing.tscn').write_text('''[gd_scene format=3]
+[node name="Testing" type="Node2D"]
+[node name="Spawns" type="Node2D" parent="."]
+[node name="start" type="Marker2D" parent="Spawns"]
+[node name="Talker" type="Area2D" parent="."]
+speaker_id = "test_only"
+[node name="Door" type="Area2D" parent="."]
+target_zone = "example"
+target_spawn = "start"
+''')
+        self.write('data/test_build.json', {'zones': {'testing': 'res://zones/testing/testing.tscn'}})
+        self.write('data/dialogue/testing.json', {'test_only': {}})
+        self.write('data/quests/testing.json', {'id': 'test_quest', 'start': {'on': 'talk:test_only'}})
+        registry = (self.game / 'data/zones.json').read_bytes()
+        release = [f for f in SN.check_wiring(['example']) if f.subject == 'test_quest']
+        self.assertEqual([f.severity for f in release], ['polish'])
+        self.assertIn('source only in the test build', release[0].message)
+        self.assertIn('dormant', release[0].extra)
+        self.assertNotIn('can never be sent', release[0].message)
+        testing = SN.check_wiring(['testing'], build='test')
+        self.assertFalse(any(f.subject == 'test_quest' for f in testing))
+        self.assertFalse(any(f.subject == 'Door' for f in testing))
+        self.assertTrue(any(f.subject == 'testing' and f.extra.get('visual_covered') is False for f in testing))
+        self.assertEqual((self.game / 'data/zones.json').read_bytes(), registry)
+        with self.assertRaisesRegex(ValueError, 'wiring build'):
+            SN.check_wiring(build='implicit')
+        # Test-build registrations cannot replace release paths, as in core/zones.gd.
+        self.write('data/test_build.json', {'zones': {'example': 'res://zones/missing.tscn'}})
+        self.assertFalse(any('cannot be read' in f.message for f in SN.check_wiring(['example'], build='test')))
+
+    def test_unreadable_test_build_wiring_is_not_credited_as_an_event_source(self):
+        (self.game / 'zones/testing').mkdir()
+        (self.game / 'data/dialogue').mkdir()
+        (self.game / 'data/quests').mkdir()
+        (self.game / 'zones/testing/testing.tscn').write_text('''[gd_scene format=3]
+[node name="Testing" type="Node2D"]
+modulate = Color(1, 0, 0, 1)
+speaker_id = "test_only"
+''')
+        self.write('data/test_build.json', {'zones': {'testing': 'res://zones/testing/testing.tscn'}})
+        self.write('data/dialogue/testing.json', {'test_only': {}})
+        self.write('data/quests/testing.json', {'id': 'test_quest', 'start': {'on': 'talk:test_only'}})
+        findings = SN.check_wiring(['example'])
+        self.assertTrue(any(f.subject == 'testing' and 'not covered' in f.message for f in findings))
+        event = [f for f in findings if f.subject == 'test_quest']
+        self.assertEqual(len(event), 1)
+        self.assertIn('could not be verified', event[0].message)
+        self.assertNotIn('can never be sent', event[0].message)
+        with self.assertRaises(SN.SceneIntakeError):
+            SN.check_wiring(build='test')
+        self.write('data/test_build.json', {'zones': []})
+        self.assertTrue(any('test-build wiring not covered' in f.message for f in SN.check_wiring(['example'])))
+        with self.assertRaisesRegex(SN.SceneIntakeError, 'wiring not covered'):
+            SN.check_wiring(build='test')
+        (self.game / 'data/test_build.json').unlink()
+        with self.assertRaisesRegex(SN.SceneIntakeError, 'registry is missing'):
+            SN.check_wiring(build='test')
+
+    def test_wiring_fallback_never_accepts_stale_bakes_or_unsupported_nodes(self):
+        self.write('zones/example/ground_baked.json', {'zone': 'example', 'hash': 'old'})
+        with self.assertRaisesRegex(SN.SceneIntakeError, 'stale baked-ground'):
+            SN.load_wiring_zone('example')
+        for source, message in (('[node name="Example" type="Node2D"]\nmodulate = Color(1, 0, 0, 1)\n', 'modulation'),
+                                ('[node name="Example" type="Node2D"]\nskew = 0.5\n', 'unsupported explicit transform'),
+                                ('[node name="Example" type="Node2D"]\nspeaker_id = StringName("dynamic")\n', 'unsupported wiring id'),
+                                ('[node name="Example" type="Node2D"]\nonly_if = "unknown"\n', 'unsupported wiring condition'),
+                                ('[node name="Example" type="Node2D"]\nonly_if = 0\n', 'unsupported wiring condition')):
+            with self.subTest(message=message):
+                (self.game / 'zones/example/example.tscn').write_text('[gd_scene format=3]\n' + source)
+                with self.assertRaisesRegex(SN.SceneIntakeError, message):
+                    SN.load_wiring_zone('example')
+
     def test_unregistered_kit_id_and_scene_path_reach_scene_review_without_registration(self):
         self.write('data/zones.json', {})
         registry = (self.game / 'data/zones.json').read_bytes()
@@ -239,7 +398,7 @@ position = Vector2(36, 24)
             captured['sources'] = event_sources(zones, loaded, unreadable, dialogue)
             return captured['sources']
 
-        with mock.patch.object(SN, 'load_zone', return_value=z), \
+        with mock.patch.object(SN, 'load_wiring_zone', return_value=z), \
                 mock.patch.object(SN, 'event_sources', side_effect=sources):
             findings = SN.check_wiring(['example'])
         self.assertTrue(any(f.subject == 'example' and 'no spawn' in f.message for f in findings))
@@ -534,7 +693,7 @@ flip_h = true
                                        'broken': 'res://zones/broken/broken.tscn'})
         z = SN.load_zone('example')
         z.doors.append(dict(name='gate', zone='broken', spawn='start', pos=(36, 24), key='Doors/gate'))
-        with mock.patch.object(SN, 'load_zone', side_effect=lambda zid: z if zid == 'example' else
+        with mock.patch.object(SN, 'load_wiring_zone', side_effect=lambda zid, zones=None: z if zid == 'example' else
                                (_ for _ in ()).throw(SN.SceneIntakeError(zid, 'unreadable'))):
             fs = SN.check_wiring(['example'])
         gate = [f for f in fs if f.subject == 'gate']
