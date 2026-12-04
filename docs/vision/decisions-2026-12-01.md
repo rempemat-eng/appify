@@ -42,13 +42,22 @@ Matt gave these on 1 Dec 2026, in chat: a direction for how the game and the wor
 - **What comes after the Frostline.** Matt, 4 Dec: "Brackens strand".
   Claude A's reading (4 Dec): the Brackens' four quests (the flock, the shepherd's dog, the cut rope with the barrow and Old Fang, the road west with Iona) are built next, in the test build with stand-in art, the way the ice caves were. This ends the Brackens' time as a lab only (11 Nov) for the test build; it ships after its art is approved, like the Frostline. The strand brings home the third great shard, which the circle's waking waits for.
 
+- **Merging the Brackens strand before its look is judged.** Matt, 4 Dec: "Merge, I'll judge in build".
+  Claude A's reading (4 Dec): #564 (the moor, the barrow and Old Fang, test build, stand-in art) merges once its full checks pass, and a new Mac test build follows. He judges the strand by playing it; nothing in it ships until its art is approved.
+- **Where the Brackens' door sits at the Crossroads.** Matt, 4 Dec: "OK for now".
+  Claude A's reading (4 Dec): the drafted place holds for the test build and is not final; it stays open below.
+- **How the barrow's braziers are lit.** Matt, 4 Dec: "Interact, as built".
+  Claude A's reading (4 Dec): the player lights a brazier with the interact button, as #564 builds it; no arrow or other way of lighting is added.
+- **The "unfinished art" label.** Matt, 4 Dec: "Fix the rule".
+  Claude A's reading (4 Dec): the label says "unfinished art" only while unfinished art is on screen. An open door to a test zone that shows nothing unfinished does not count, so the Crossroads goes back to the plain "test build"; the woodland's stand-in crows still count.
+
 ## Still open
 
 None of these is decided; each waits for Matt.
 
 - **The ice caves' art and sound**, the Rime Wyrm's included; all of #555's art is stand-in.
 - **Where the cave mouth sits** on the Frostline.
-- **The Brackens' and the barrow's art and sound**, Old Fang's included, and where the Brackens' door sits in the valley, once drafted.
+- **The Brackens' and the barrow's art and sound**, Old Fang's included, and where the Brackens' door finally sits at the Crossroads (the drafted place is "OK for now", 4 Dec).
 - **How the gear feels in play** (Matt judges it in the build).
 - **Tam**: what is canon.
 - The items still open on 22 Nov: act 1's extent, the crows' and ibex's roles, the warden's and cutter's designs, what `ring_open:frostline` does, the training yard's look, and the optional extras.
