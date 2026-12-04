@@ -433,7 +433,7 @@ class TestBuildDoors(unittest.TestCase):
         self.enterContext(patch.object(SN, 'REPO', str(self.game.parent)))
 
     def door_findings(self, gates, zone='north', spawn='south'):
-        home = SimpleNamespace(spawns={'start': (0, 0)}, camps=[], restores=[], plan={}, talkers=[],
+        home = SimpleNamespace(visual_error=None, spawns={'start': (0, 0)}, camps=[], restores=[], plan={}, talkers=[],
                                doors=[dict(name='ToNorth', zone=zone, spawn=spawn, pos=(50, 10), key='Doors/ToNorth',
                                            gates=gates)])
         with patch.object(SN, 'load_zone', side_effect=lambda zid, *, zones=None: home):
@@ -490,7 +490,7 @@ class DormantQuestWiring(unittest.TestCase):
         (self.game / 'data/dialogue/home.json').write_text(json.dumps(
             {k: {'entries': []} for k in ('elder', 'drover', 'hut_warden', 'tam')}))
         (self.game / 'data/plans/frostline.json').write_text(json.dumps({'id': 'frostline', 'camps': ['fold']}))
-        self.home = SimpleNamespace(spawns={'start': (0, 0)}, doors=[], camps=['den'], restores=[], plan={},
+        self.home = SimpleNamespace(visual_error=None, spawns={'start': (0, 0)}, doors=[], camps=['den'], restores=[], plan={},
                                     talkers=[dict(speaker='elder', pos=(10, 10), key='People/elder')])
         self.enterContext(patch.object(SN, 'GAME', str(self.game)))
         self.enterContext(patch.object(SN, 'load_zone', side_effect=lambda zid, *, zones=None: self.home))
@@ -536,7 +536,7 @@ class DormantQuestWiring(unittest.TestCase):
 
     def test_a_quest_whose_zone_built_zone_is_registered_stays_a_blocker(self):
         self.zones['frostline'] = 'res://zones/frostline/frostline.tscn'
-        frost = SimpleNamespace(spawns={'start': (0, 0)}, doors=[], camps=[], restores=[], plan={}, talkers=[])
+        frost = SimpleNamespace(visual_error=None, spawns={'start': (0, 0)}, doors=[], camps=[], restores=[], plan={}, talkers=[])
         SN.load_zone.side_effect = lambda zid, *, zones=None: self.home if zid == 'home' else frost
         self.quest('north', 'talk:elder', {'flags': ['zone_built:frostline']}, steps=['talk:hut_warden'])
         self.quest('after_north', 'talk:elder', {'done': ['north']}, steps=['talk:tam'])
