@@ -41,13 +41,13 @@
     { "id": "tor", "rect": [112, 24, 56, 24], "face": 24, "solid": true, "why": "the tor at the Heather spur's end: the old ram's back wall" }
   ],
   "gorse": [
-    { "id": "gorse_edge_a", "rect": [704, 352, 32, 16], "why": "the thicket's edge along the road: four clumps with 16 px gaps. Gorse here is tall gorse, over a head high (`gorse_height` texels, above tools/gen_physics.py's LOW_RISE of 64), so it is a full solid and stops arrows: a rule the art pass must draw to. Arrows from the road mostly stop in it, and the flock comes out through the gaps" },
+    { "id": "gorse_edge_a", "rect": [696, 352, 40, 16], "why": "the thicket's edge along the road: four clumps with 16 px gaps; the first grows out of the west bank (8 px short of it, it left a slit exactly a creature's body wide). Gorse here is tall gorse, over a head high (`gorse_height` texels, above tools/gen_physics.py's LOW_RISE of 64), so it is a full solid and stops arrows: a rule the art pass must draw to. Arrows from the road mostly stop in it, and the flock comes out through the gaps" },
     { "id": "gorse_edge_b", "rect": [752, 360, 24, 16] },
     { "id": "gorse_edge_c", "rect": [792, 352, 32, 16] },
     { "id": "gorse_edge_d", "rect": [840, 360, 24, 16] },
     { "id": "gorse_inner_a", "rect": [744, 416, 16, 24], "why": "inside the thicket: cover between the pockets the flock stands in" },
     { "id": "gorse_inner_b", "rect": [800, 424, 16, 16] },
-    { "id": "gorse_inner_c", "rect": [752, 448, 24, 16] }
+    { "id": "gorse_inner_c", "rect": [744, 440, 16, 40], "why": "gorse_inner_a carried on south to the bank, one hedge (the final chain, 4 Dec: 8 px apart they made a slot exactly a creature's body wide, a rusher wedged in it and every arrow stopped on a corner). Two clumps, or a clump and the bank, meet or leave 16 px: test_brackens.gd" }
   ],
   "stones": [
     { "id": "stone_a", "rect": [130, 140, 12, 8], "why": "the Heather spur's standing stones: three full solids on a narrow spur. The ram strikes only along a clear line and his charge locks at the start of his tell, so a stone between you and him makes him walk round or miss" },

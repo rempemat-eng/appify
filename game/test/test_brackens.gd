@@ -396,6 +396,76 @@ func _run_dog(dog: RoadRunner, seconds: float, until := "") -> float:
 			break
 	return t
 
+## No creature of the flock can hold a spot that cannot be shot (the final chain, 4 Dec: a rusher wedged in an
+## 8 px slot between two clumps, every arrow stopping on a corner, 193 shots in 180 s). On the real scene:
+## wherever in the thicket a creature's body fits (every 2 px, the pockets they stand in among them), an
+## archer's body fits 20 or 36 px off on three neighbouring sixteenths of the compass (an arc of 45 degrees,
+## not one exact line), inside the leash of a creature that can be there, each with a clear line for an
+## arrow's whole width. And by the plan: two clumps, or a clump and the bank, either meet
+## or leave 16 px, twice a creature's body.
+func test_nowhere_in_the_thicket_can_a_creature_stand_that_an_arrow_cannot_reach() -> void:
+	var zone := _moor()
+	await _ticks(2)
+	var space := zone.get_world_2d().direct_space_state
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/plans/brackens.json"))
+	var side: Dictionary = plan.ground.filter(func(g: Dictionary) -> bool: return g.id == "valley_side")[0]
+	var ground := Rect2(side.rect[0], side.rect[1], side.rect[2], side.rect[3])
+	var clumps: Array = plan.gorse
+	for i in clumps.size():
+		var a := Rect2(clumps[i].rect[0], clumps[i].rect[1], clumps[i].rect[2], clumps[i].rect[3])
+		assert_bool(ground.encloses(a)).override_failure_message("%s is not on the valley side" % clumps[i].id).is_true()
+		# the gap's own opening in the west bank (y 256 to 336) is north of every clump, so each side is bank
+		for edge: float in [a.position.x - ground.position.x, ground.end.x - a.end.x, ground.end.y - a.end.y]:
+			assert_bool(edge <= 0.0 or edge >= 16.0).override_failure_message("%s leaves a %s px slit at the bank" % [clumps[i].id, edge]).is_true()
+		for j in range(i + 1, clumps.size()):
+			var b := Rect2(clumps[j].rect[0], clumps[j].rect[1], clumps[j].rect[2], clumps[j].rect[3])
+			var gap := maxf(maxf(b.position.x - a.end.x, a.position.x - b.end.x), maxf(b.position.y - a.end.y, a.position.y - b.end.y))
+			assert_bool(gap <= 0.0 or gap >= 16.0).override_failure_message("%s and %s leave a %s px slit" % [clumps[i].id, clumps[j].id, gap]).is_true()
+	var homes: Array = _creatures(zone.get_node("Actors/GapFlockCamp")).map(func(e: SliceEnemy) -> Vector2: return e.home)
+	assert_int(homes.size()).is_equal(4)
+	var body := 11.5               # a creature's body is 12 texels; a hair under, so a slot of exactly its width counts as a place it can be
+	var spots := 0
+	var pockets := 0
+	var bad: Array = []
+	var places: Array[Vector2] = []
+	for home: Vector2 in homes:
+		places.append(home)
+	for y in range(int(ground.position.y) + 112, int(ground.end.y), 2):
+		for x in range(int(ground.position.x), int(ground.end.x), 2):
+			places.append(Vector2(x, y) * PX)
+	for n in places.size():
+		var at := places[n]
+		if not _fits(space, at, body):
+			continue
+		spots += 1
+		if n < homes.size():
+			pockets += 1
+		# the sixteen ways round it: which are open, at either distance
+		var ways: Array[bool] = []
+		for k in 16:
+			var way := false
+			for far: float in [20.0, 36.0]:
+				var from := at + Vector2.RIGHT.rotated(TAU * k / 16.0) * far * PX
+				if not ground.grow(-PLAYER_R / PX).has_point(from / PX) or not _fits(space, from, PLAYER_R):
+					continue
+				if Arrow.walled_off(space, from, at):
+					continue
+				if homes.any(func(h: Vector2) -> bool: return h.distance_to(at) <= SliceEnemy.LEASH and h.distance_to(from) <= SliceEnemy.LEASH):
+					way = true
+					break
+			ways.append(way)
+		# three ways side by side: an arc of 45 degrees to shoot from, so the archer need not find one exact line
+		var open := false
+		for k in 16:
+			if ways[k] and ways[(k + 1) % 16] and ways[(k + 2) % 16]:
+				open = true
+				break
+		if not open and bad.size() < 6:
+			bad.append((at / PX).round())
+	assert_int(pockets).override_failure_message("a pocket of the flock is on something solid").is_equal(4)
+	assert_int(spots).is_greater(2000)
+	assert_array(bad).override_failure_message("a creature fits where no arrow reaches it: %s" % str(bad)).is_empty()
+
 func test_the_dog_runs_the_road_to_and_fro() -> void:
 	_finish(SLICE)
 	var zone := _moor("moor")
