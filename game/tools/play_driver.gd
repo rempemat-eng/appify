@@ -1063,6 +1063,12 @@ func _threat(p: Node2D) -> Node2D:
 		var st := str(e.get("state"))
 		if st != "windup" and st != "lunge" and st != "attack" and st != "act":
 			continue
+		# RaidCreature routes windup/attack to _batter while a night and blocker are valid;
+		# that tell is aimed at the defence, not at the player standing in its lane.
+		if e is RaidCreature and (st == "windup" or st == "attack"):
+			var raider := e as RaidCreature
+			if is_instance_valid(raider.night) and is_instance_valid(raider.blocker):
+				continue
 		var boss := e.get("arena") != null
 		var rel := p.global_position - e.global_position
 		var dir := _attack_dir(e, p)
