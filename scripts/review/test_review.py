@@ -436,7 +436,7 @@ class TestBuildDoors(unittest.TestCase):
         home = SimpleNamespace(spawns={'start': (0, 0)}, camps=[], restores=[], plan={}, talkers=[],
                                doors=[dict(name='ToNorth', zone=zone, spawn=spawn, pos=(50, 10), key='Doors/ToNorth',
                                            gates=gates)])
-        with patch.object(SN, 'load_zone', side_effect=lambda zid: home):
+        with patch.object(SN, 'load_zone', side_effect=lambda zid, *, zones=None: home):
             return [f for f in SN.check_wiring(['home']) if f.subject == 'ToNorth']
 
     def test_the_gate_is_read_from_the_door_and_the_conditionals_round_it(self):
@@ -493,7 +493,7 @@ class DormantQuestWiring(unittest.TestCase):
         self.home = SimpleNamespace(spawns={'start': (0, 0)}, doors=[], camps=['den'], restores=[], plan={},
                                     talkers=[dict(speaker='elder', pos=(10, 10), key='People/elder')])
         self.enterContext(patch.object(SN, 'GAME', str(self.game)))
-        self.enterContext(patch.object(SN, 'load_zone', side_effect=lambda zid: self.home))
+        self.enterContext(patch.object(SN, 'load_zone', side_effect=lambda zid, *, zones=None: self.home))
 
     def write(self, rel, data):
         (self.game / rel).write_text(json.dumps(data))
@@ -537,7 +537,7 @@ class DormantQuestWiring(unittest.TestCase):
     def test_a_quest_whose_zone_built_zone_is_registered_stays_a_blocker(self):
         self.zones['frostline'] = 'res://zones/frostline/frostline.tscn'
         frost = SimpleNamespace(spawns={'start': (0, 0)}, doors=[], camps=[], restores=[], plan={}, talkers=[])
-        SN.load_zone.side_effect = lambda zid: self.home if zid == 'home' else frost
+        SN.load_zone.side_effect = lambda zid, *, zones=None: self.home if zid == 'home' else frost
         self.quest('north', 'talk:elder', {'flags': ['zone_built:frostline']}, steps=['talk:hut_warden'])
         self.quest('after_north', 'talk:elder', {'done': ['north']}, steps=['talk:tam'])
         fs = self.wiring()
@@ -564,7 +564,7 @@ class DormantQuestWiring(unittest.TestCase):
                                                       'speaker_id = "drover"\n')
         (self.game / 'kit').mkdir()
         (self.game / 'kit/hut.tscn').write_text('speaker_id = "hut_warden"\nrestore_id = "roof"\n')
-        SN.load_zone.side_effect = lambda zid: self.home if zid == 'home' else (_ for _ in ()).throw(
+        SN.load_zone.side_effect = lambda zid, *, zones=None: self.home if zid == 'home' else (_ for _ in ()).throw(
             SN.SceneIntakeError(zid, 'unreadable'))
         self.write('data/dialogue/more.json', {'restore_roof': {'entries': []}})
         self.quest('lost_flock', 'talk:drover', steps=['camp:fold'])
