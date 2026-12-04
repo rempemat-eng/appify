@@ -14,8 +14,9 @@
 #
 # WHERE THIS ROUTE STOPS, AND WHY. The chamber's three are not freed here. The driver's `fight` knows nothing of
 # light: it shoots whatever is nearest wherever it stands and rolls a body's length aside at every wind-up, so the
-# fight drifts out of the brazier's circle and every arrow glances (tried: 150 shots in the chamber, none of the
-# three freed). The rule and the room are proved in game/test/test_the_barrow.gd instead, and the command the
+# fight drifts out of the brazier's circle and every arrow glances (tried on this branch: about 160 shots in 160 s
+# in the chamber, a brazier alight for 40 s of them, none of the three freed; this route's last picture shows it).
+# The rule and the room are proved in game/test/test_the_barrow.gd instead, and the command the
 # driver needs is in the PR. The passage's one creature is freed by hand with the driver's own commands, timed on
 # its wind-up's drawing (`waitfor ... shown` on its Tell child): one arrow as it winds up, then a roll through it as
 # it strikes, up and down a lane beside the brazier where it is in the light at each end.

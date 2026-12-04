@@ -1008,13 +1008,14 @@ func test_going_down_in_the_barrow_costs_a_little_glint_never_progress() -> void
 ## The fight played by a simulated player on the real scene, real braziers and the real boss, stepped by hand
 ## at 60 a second. The player is moved as Bramble moves (his walk speed; a roll's distance, time and
 ## invulnerable frames; `rolls` charges back after `recharge` each), shoots as he shoots (a draw of SHOT_TIME
-## over `draw_speed`, the arrow loosed SHOT_LOOSE into it and flying at Arrow.SPEED, `arrow_damage` a hit) and
+## over `draw_speed`, the arrow loosed SHOT_LOOSE into it, as his manifest's primary clip has it, and flying at
+## Arrow.SPEED, `arrow_damage` a hit) and
 ## sees what a player sees REACT seconds late. `lights`: he keeps a light under his feet, as the page says to
 ## (stand in a burning circle; when it gutters or burns low, cross to another or strike one; a spare when
 ## there is time). Without it he never strikes a brazier. `dodges`: he leaves the ring. Returns what happened.
 const SIM_DT := 1.0 / 60.0
 const SHOT_TIME := 0.65
-const SHOT_LOOSE := 0.55
+const SHOT_LOOSE := 0.3333
 const REACT := 0.25
 const BASE := {"max_hp": 5, "arrow_damage": 1, "draw_speed": 1.0, "rolls": 2, "recharge": 1.2}
 const ALL_GEAR := {"max_hp": 7, "arrow_damage": 2, "draw_speed": 1.3, "rolls": 3, "recharge": 0.8}
@@ -1214,5 +1215,6 @@ func test_without_light_the_fight_cannot_be_won_whatever_the_gear() -> void:
 	# and standing still in the dark is going down: his lunges land
 	var w2 := _fang()
 	var still := _play(w2, BASE, false, false, 90.0)
+	print("the_barrow sim, no gear, standing still in the dark: ", still)
 	assert_bool(still.won).is_false()
 	assert_int(_player.hp).is_equal(0)
