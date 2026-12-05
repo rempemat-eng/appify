@@ -50,7 +50,7 @@ goto 600 312 10
 goto 600 948 10
 goto 190 948 10
 talk HutWarden
-expect said before the new ice closed the snout
+expect said The light that fell up here slid under the glacier. Tam went in after it
 expect quest a1_the_ring_is_shut done
 expect flag ring_open:frostline
 expect said a ring of its own
