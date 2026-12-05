@@ -158,9 +158,9 @@ func _setup_cast_label() -> void:
 	$UI.add_child(_cast_label)
 	_cast_label.text = "1-0, Shift+1-4: character"
 
-## The test build (core/test_build.gd) says so in the picture's lower right corner, in the HUD's own panel and
+## The test build (core/test_build.gd) says so in the picture's lower left corner, in the HUD's own panel and
 ## letters, and wherever art that is not approved shows says that too: "test build: unfinished art" (in the
-## Frostline, and in the woodland once its north door and stand-in crows are up). No other build makes it.
+## test build's zones, and in the woodland once its stand-in crows are up). No other build makes it.
 func _setup_test_tag() -> void:
 	if not TestBuild.on():
 		return

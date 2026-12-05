@@ -185,6 +185,9 @@ func test_the_halt_road_door_waits_for_the_moor_home_again_and_the_first_night()
 	assert_bool(door.is_open()).is_false()
 	_finish(["home_again"])
 	assert_bool(door.is_open()).is_true()
+	# an open door is no unfinished art (Matt, 4 Dec: "Fix the rule"): Crossroads keeps the plain tag
+	assert_bool(TestBuild.shows_piece(town)).is_false()
+	assert_str(TestBuild.tag(town)).is_equal(TestBuild.TAG)
 	# a shipped build: the moor is not built and the door stays shut
 	TestBuild.forced = false
 	Zones.table.erase("brackens")
