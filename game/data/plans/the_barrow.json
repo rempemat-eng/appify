@@ -1,0 +1,72 @@
+{
+  "_about": "The barrow on the Fold spur (Claude A's reading, 4 Dec 2026; docs/vision/regions/the-barrow.md). The Brackens' dungeon and act 1's second: light and dark. Played in the test build only (data/test_build.json) in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_the_barrow.py writes zones/the_barrow/the_barrow.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `floor` is every rectangle of `rooms` and `floor_extra`; every other cell of the box is the mound's stone. `dark` is the colour everything is multiplied by where no light falls (world/dark.gd), `glow` the little light Bramble carries (radius in world px; it shows him, it is not light for any rule). `lights` are steady pools (world/light_pool.gd: the daylight at the mouth). `braziers` (world/brazier.gd): `at` the bowl's foot, `radius` its lit circle in world px, `burn` seconds alight, `steady_if` a flag from which it burns without end. `seals` are solids over floor cells that stand while their `if` holds (the hall's gate). `camps`: the passage's one and the chamber's three shardstruck (world/dark_creature.gd: only hurt in light) in Codex's roles and the woodland creatures' looks, and Old Fang (bosses/old_fang.gd) with his `arena`. No rule, price or reward here: the quest is a1_the_cut_rope.json as written.",
+  "id": "the_barrow",
+  "owner": "claude-a",
+  "tool": "game/tools/gen_the_barrow.py",
+  "stand_in": true,
+  "box": [0, 0, 336, 616],
+  "colours": {
+    "wall": "#3a3630",
+    "wall_top": "#57503f",
+    "floor": "#8d8168",
+    "hall": "#978a6e",
+    "void": "#15130f"
+  },
+  "dark": "#2a2838",
+  "glow": { "radius": 22, "energy": 0.45, "why": "Bramble is always seen, and the floor at his feet: a little light of his own, cool and dim, that counts as light for no rule" },
+  "rooms": [
+    { "id": "hall", "rect": [56, 16, 224, 136], "hall": true, "why": "the hearth hall: Old Fang, four braziers in a ring, the hearth and the great shard in its north wall" },
+    { "id": "threshold", "rect": [120, 160, 96, 40], "why": "the threshold between the chamber and the hall, outside the arena: Old Fang does not wake while the player stands here" },
+    { "id": "chamber", "rect": [72, 208, 192, 136], "why": "the chamber: three shardstruck that can only be hurt in light, three braziers that burn down" },
+    { "id": "passage", "rect": [136, 352, 64, 168], "why": "the passage: the first brazier, the carving beside it, and one pair of eyes further in" },
+    { "id": "mouth", "rect": [112, 528, 112, 72], "why": "in from the Fold spur: daylight on the floor, the paw prints. No shortcut leads back here: the rooms lie in one straight line from the mouth to the hall (423 px from the mouth to the hall's doorway, 16 s at Bramble's walk, empty once the rooms are freed), and nothing dug round them could be shorter (the audit of #564)" }
+  ],
+  "floor_extra": [
+    { "id": "hall_to_threshold", "rect": [152, 152, 32, 8] },
+    { "id": "threshold_to_chamber", "rect": [152, 200, 32, 8] },
+    { "id": "chamber_to_passage", "rect": [152, 344, 32, 8] },
+    { "id": "passage_to_mouth", "rect": [152, 520, 32, 8] }
+  ],
+  "seals": [
+    { "id": "hall_gate", "rect": [152, 200, 32, 8], "height": 48, "if": { "not_flags": ["camp_cleared:barrow_rooms"] }, "why": "a hurdle of old roots across the way to the hall until the chamber's three are freed: the chamber cannot be run past to Old Fang" }
+  ],
+  "lights": [
+    { "id": "daylight", "at": [168, 584], "radius": 44, "colour": "#fff4dc", "why": "daylight through the mouth: the one place in the barrow that needs no fire" }
+  ],
+  "braziers": [
+    { "id": "passage_brazier", "at": [168, 496], "radius": 32, "burn": 20, "why": "the passage's question: the first brazier, a few steps into the dark, in the middle of the way so that its circle (32 px) fills the passage's width (64 px) from wall to wall: lit, it is a stretch of passage with no dark side to it" },
+    { "id": "chamber_brazier_s", "at": [136, 324], "radius": 32, "burn": 12, "why": "just inside the chamber's door: lit, it is where the three come to you. The chamber's braziers burn 12 s, not the 20 of the others (Claude A's reading, 4 Dec; open for Matt): played, 20 s carried the whole room on one light" },
+    { "id": "chamber_brazier_e", "at": [216, 268], "radius": 32, "burn": 12, "why": "the next light when the first burns low" },
+    { "id": "chamber_brazier_w", "at": [112, 256], "radius": 32, "burn": 12, "why": "the third, towards the hall's gate" },
+    { "id": "hall_brazier_nw", "at": [134, 50], "radius": 32, "burn": 20, "steady_if": "camp_cleared:old_fang", "why": "the hearth ring, four braziers 68 px apart, so their circles (32 px) leave 4 px of dark between them: Old Fang's fight is keeping one of them alight under you, and a howl is a step across that dark" },
+    { "id": "hall_brazier_ne", "at": [202, 50], "radius": 32, "burn": 20, "steady_if": "camp_cleared:old_fang" },
+    { "id": "hall_brazier_sw", "at": [134, 118], "radius": 32, "burn": 20, "steady_if": "camp_cleared:old_fang" },
+    { "id": "hall_brazier_se", "at": [202, 118], "radius": 32, "burn": 20, "steady_if": "camp_cleared:old_fang" }
+  ],
+  "things": [
+    { "id": "barrow_prints", "speaker": "barrow_prints", "verb": "Look", "at": [136, 552], "why": "pillar 2 in the mouth: the paw prints and the dragged bucket's scrape go on into the dark" },
+    { "id": "barrow_carving", "speaker": "barrow_carving", "verb": "Look", "at": [186, 488], "why": "pillar 2 in the passage, and the rule without a word of instruction: figures inside a ring of flame, eyes outside it" },
+    { "id": "barrow_shard", "speaker": "barrow_shard", "verb": "Take", "at": [168, 30], "if": { "flags": ["camp_cleared:old_fang"], "not_flags": ["shard_taken:brackens"] }, "why": "The cut rope, step shard: it can be taken once Old Fang is freed" },
+    { "id": "barrow_hearth", "speaker": "barrow_shard", "verb": "Look", "at": [168, 30], "if": { "flags": ["shard_taken:brackens"] }, "why": "the hearth after the shard is taken (data/dialogue/brackens.json has its lines)" },
+    { "id": "old_fang_at_rest", "speaker": "old_fang", "verb": "Look", "at": [132, 34], "if": { "flags": ["camp_cleared:old_fang"] }, "why": "Old Fang lying quiet by the hearth, on every visit after he is freed (the drover: 'Old Fang's lying quiet in the barrow')" }
+  ],
+  "shard": { "at": [168, 26], "if": { "not_flags": ["shard_taken:brackens"] }, "why": "the great shard in the hearth, like a coal (a stand-in drawing; it glows, it is not light for any rule)" },
+  "hearth": { "rect": [152, 16, 32, 10], "why": "the barrow's old hearth in the hall's north wall" },
+  "freed_fang": { "at": [132, 34], "if": { "flags": ["camp_cleared:old_fang"] }, "why": "the freed wolf lying by the hearth on every later visit (the camp frees its node on load; bosses/old_fang.gd lies down there too)" },
+  "camps": [
+    { "id": "barrow_passage", "enemies": [[168, 378, "rusher"]], "why": "the passage's one creature: eyes in the dark an arrow glances off, until it comes into the brazier's light" },
+    { "id": "barrow_rooms", "enemies": [[112, 232, "rusher"], [224, 232, "rusher"], [168, 228, "shield"]], "why": "The cut rope, step rooms: three shardstruck in the chamber, in the woodland creatures' looks (enemies/creature_dresser.gd) until the moor's are drawn" },
+    { "id": "old_fang", "boss": true, "at": [168, 40], "arena": [64, 24, 208, 120], "why": "The cut rope, step fang: Old Fang, freed not killed" }
+  ],
+  "spawns": [
+    { "id": "start", "at": [168, 572], "why": "the mouth: where the door from the moor brings the player, and where a downed player gets up" },
+    { "id": "brackens", "at": [168, 572], "why": "the moor's door (zones/brackens, built on another branch) arrives here" },
+    { "id": "passage", "at": [168, 508], "why": "screenshots and tests" },
+    { "id": "chamber", "at": [168, 336], "why": "screenshots and tests" },
+    { "id": "threshold", "at": [168, 184], "why": "the chamber's side of the hall's doorway, outside the arena: Old Fang still lies by the hearth" },
+    { "id": "hall", "at": [168, 136], "why": "screenshots and tests" }
+  ],
+  "doors": [
+    { "id": "ToBrackens", "rect": [152, 592, 32, 8], "to": "brackens", "spawn": "the_barrow", "if": { "flags": ["zone_built:brackens"] }, "why": "out to the Fold spur; shut while the moor is not built (on a branch without zones/brackens the way out is not there to walk into)" }
+  ]
+}

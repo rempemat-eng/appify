@@ -141,9 +141,11 @@ func step(delta: float) -> void:
 		return
 	# out of the den the heal clock runs; back in it runs down again, not to nothing at once, so a step in and out
 	# of the doorway never keeps it from healing
-	if is_instance_valid(target) and not player_in_arena():
+	if state == "asleep":
+		_away_t = 0.0                # asleep there is nothing to walk away from: the clock starts when it wakes (the audit of #564)
+	elif is_instance_valid(target) and not player_in_arena():
 		_away_t += delta
-		if _away_t >= HOME_HEAL_TIME and state != "asleep":
+		if _away_t >= HOME_HEAL_TIME:
 			_go_home()
 	else:
 		_away_t = maxf(_away_t - delta, 0.0)

@@ -1,0 +1,81 @@
+#! args: --test-build
+#! save: brackens_west.save.json
+# The road west on the Brackens moor in the test build (docs/vision/regions/brackens.md), played with real input:
+# the last chapter of the Brackens strand, after The cut rope. brackens_west.save.json is the test build's save
+# that routes/the_barrow_old_fang.txt leaves behind, copied byte for byte from its profile after a passing run on
+# this branch (Old Fang freed, the shard taken, walked home across the moor and set in the lantern in Crossroads,
+# The cut rope done with its 60 Glint; a quit and a load there). Nothing in it was written by hand for this
+# route; the one hand-finished step earlier in the chain is the barrow's chamber (see that route's header).
+# Under the snout is still active in that save, so the tracker shows it until the drover speaks (the lead back
+# to the drover is held by game/test/test_brackens.gd). West to the moor, the drover asks for the old ram, across
+# the moor to the Heather spur, the ram among the standing stones (one elite; the spur's mouth is out of his leash, so the fight is on the spur), back to the gap, and Iona joins.
+# Commands: tools/play_driver.gd.
+
+step in Crossroads with The cut rope done: the road west has not started
+wait 1.0
+expect zone crossroads
+expect at 120 900 30
+expect quest a1_the_cut_rope done
+expect quest a1_the_road_west none
+expect flag shard_home:brackens
+expect glint 266
+
+step back up the Drover's Road to the gap: the drover is whole but for one ram
+door 36 900 brackens
+expect zone brackens
+expect enemies 0
+goto 2328 828 10
+expect prompt Talk
+talk Drover
+expect said Only the old ram's still out
+expect quest a1_the_road_west active ram
+expect hud Free the old ram on the Heather spur
+expect enemies 1
+
+step through the gap and across the moor to the Heather spur's mouth
+goto 1920 888 12
+goto 1680 888 12
+goto 1380 800 12
+goto 700 744 14
+goto 420 720 10
+shot 10_spur_mouth
+
+step the old ram under the tor: a short tell and two hearts. The spur's mouth is out of his leash, so he is woken and fought on the spur, 88 px wide, among its three stones
+expect enemies 1
+goto 420 640 10
+goto 420 520 10
+?fight 5
+shot 11_ram_fight
+fight 240
+expect flag camp_cleared:spur_tor
+expect quest a1_the_road_west active iona
+expect hud Find Iona at the gap
+shot 12_ram_freed
+
+step the stones after him
+goto 408 504 10
+talk TorStones
+expect said gone down to the flock
+
+step back across the moor to the gap: Iona joins
+goto 420 720 12
+goto 700 744 14
+goto 1380 800 12
+goto 1680 888 12
+goto 1920 888 12
+goto 2124 846 10
+expect prompt Talk
+talk Iona
+expect said Let me come
+expect quest a1_the_road_west done
+expect flag folk:iona
+expect flag mover:drover_niece
+expect flag region_free:brackens
+expect shown Props/If_ram_calm yes
+shot 13_iona_joins
+
+step the drover can take the road west
+goto 2328 828 10
+talk Drover
+expect said West again when the grass says so
+end
