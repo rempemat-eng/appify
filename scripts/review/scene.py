@@ -158,6 +158,7 @@ class Zone:
     walk: np.ndarray | None = None
     walk_cell: int = 12
     plan: dict | None = None
+    visual_error: str | None = None  # wiring-only intake; never a usable picture/composite
 
 
 class SceneIntakeError(ValueError):
@@ -571,8 +572,8 @@ def zone_scene_path(zone_id: str, zones: dict | None = None) -> str:
         raise SceneIntakeError(zone_id, str(err)) from err
 
 
-def load_zone(zone_id: str, stage: str | None = None) -> Zone:
-    path = zone_scene_path(zone_id)
+def load_zone(zone_id: str, stage: str | None = None, *, zones: dict | None = None) -> Zone:
+    path = zone_scene_path(zone_id, zones)
     try:
         tscn = parse_tscn(path)
         nodes = _walk_nodes(tscn, '')
@@ -645,6 +646,62 @@ def load_zone(zone_id: str, stage: str | None = None) -> Zone:
     if not z.size[0] or not z.size[1] or z.ground is None:
         raise SceneIntakeError(zone_id, 'no supported ground picture; no empty composite is produced')
     return z
+
+
+def load_wiring_zone(zone_id: str, zones: dict | None = None) -> Zone:
+    """Keep visual intake strict; only missing ground/plan may fall back to static wiring.
+
+    Instance roots and descendant overrides use the existing strict expanded node reader, not
+    _walk_nodes (which does not retain instance-root property overrides). This does not read a
+    picture or establish visual/bake coverage. Every other visual intake error is still refused.
+    """
+    try:
+        return load_zone(zone_id, zones=zones)
+    except SceneIntakeError as err:
+        cause = err.__cause__
+        missing_plan = (isinstance(cause, FileNotFoundError) and
+                        os.path.normpath(cause.filename or '') ==
+                        os.path.normpath(os.path.join(GAME, 'kit', 'zones', zone_id + '.json')))
+        if not missing_plan and err.reason not in (
+                'zone has no authored baked-ground plan',
+                'no supported ground picture; no empty composite is produced'):
+            raise
+        visual_error = str(err)
+    try:
+        tscn = parse_tscn(zone_scene_path(zone_id, zones))
+        roots = [n for n in tscn['nodes'] if n.get('parent') is None]
+        if (len(roots) != 1 or tscn['nodes'][0] is not roots[0] or
+                not isinstance(roots[0].get('name'), str) or not roots[0]['name'] or
+                roots[0]['name'] in ('.', '..') or '/' in roots[0]['name'] or
+                not (isinstance(roots[0].get('type'), str) and
+                     re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', roots[0]['type']) or roots[0].get('instance'))):
+            raise ValueError('missing or invalid scene root')
+        nodes = _kit_nodes(tscn)
+        if (not nodes or nodes[0]['key'] != '.' or
+                not isinstance(nodes[0]['node'].get('type'), str) or
+                not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', nodes[0]['node']['type'])):
+            raise ValueError('no valid expanded scene root')
+        z = Zone(zone_id, (0, 0), None, visual_error=visual_error)
+        for e in nodes:
+            n, props = e['node'], e['node']['props']
+            for k in ('target_zone', 'target_spawn', 'speaker_id', 'camp_id', 'restore_id', 'site_id'):
+                if k in props and (not isinstance(props[k], str) or not re.fullmatch(r'[A-Za-z0-9_-]+', props[k])):
+                    raise ValueError('unsupported wiring id ' + k + ' at ' + e['key'])
+            if 'only_if' in props and props['only_if'] != '' and _condition(props['only_if']) is None:
+                raise ValueError('unsupported wiring condition at ' + e['key'])
+            if n.get('type') == 'Marker2D' and '/Spawns/' in '/' + e['key'] + '/':
+                z.spawns[n['name']] = e['pos']
+            if 'target_zone' in props:
+                z.doors.append(dict(name=n['name'], zone=props['target_zone'], spawn=props.get('target_spawn', 'start'),
+                                    pos=e['pos'], key=e['key'], gates=_gates(nodes, e)))
+            if 'speaker_id' in props:
+                z.talkers.append(dict(speaker=props['speaker_id'], pos=e['pos'], key=e['key']))
+            if 'camp_id' in props:
+                z.camps.append(props['camp_id'])
+            z.restores += [props[k] for k in ('restore_id', 'site_id') if k in props]
+        return z
+    except (ValueError, KeyError, TypeError, OSError, IndexError, RecursionError) as err:
+        raise SceneIntakeError(zone_id, 'wiring not covered: ' + str(err)) from err
 
 
 def composite(z: Zone, actors: bool = False) -> np.ndarray:
@@ -1337,31 +1394,88 @@ def event_sources(zones: dict, loaded: dict, unreadable: dict, dialogue: dict) -
     return EventSources(zones, speakers, camps, restores, set(dialogue), None if blind else texts)
 
 
-def check_wiring(zone_ids=None) -> list[Finding]:
-    """Doors, spawns, quests, dialogue and restore sites across every zone."""
+def check_wiring(zone_ids=None, *, build: str = 'release') -> list[Finding]:
+    """Static wiring in an explicit build: release by default, test adds test_build.json.
+
+    Release diagnostics may identify test-only sources, but those never satisfy release events
+    or make a release quest startable. This API does not select a CLI build or supply pictures.
+    """
+    if build not in ('release', 'test'):
+        raise ValueError('wiring build must be release or test')
     zones = json.load(open(os.path.join(GAME, 'data', 'zones.json')))
+    if not isinstance(zones, dict):
+        raise SceneIntakeError(build, 'wiring not covered: zone registry must be an object')
+    test_error = None
+    try:
+        path = os.path.join(GAME, 'data', 'test_build.json')
+        if build == 'test' and not os.path.isfile(path):
+            raise ValueError('test-build zone registry is missing')
+        doc = _json(path) if os.path.isfile(path) else {}
+        testing = doc.get('zones', {}) if isinstance(doc, dict) else None
+        if not isinstance(testing, dict):
+            raise ValueError('test-build zone registry must be an object')
+    except (ValueError, TypeError, OSError) as err:
+        if build == 'test':
+            raise SceneIntakeError(build, 'wiring not covered: ' + str(err)) from err
+        testing, test_error = {}, str(err)
+    # A conservative source-only counterpart of add_test_zones: release entries win, and
+    # only native-valid ASCII ids with existing, statically readable scene resources qualify.
+    # Other registrations remain NOT COVERED, never members of the event-source registry.
+    listed, testing, rejected_testing = testing, {}, {}
+    for zid, resource in listed.items():
+        if zid in zones:
+            continue
+        if not isinstance(zid, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', zid):
+            rejected_testing[zid] = 'unsupported test-build zone identifier'
+        elif (not isinstance(resource, str) or not resource.startswith('res://') or
+              not resource.endswith('.tscn') or not os.path.isfile(res_path(resource))):
+            rejected_testing[zid] = 'no existing static scene resource'
+        else:
+            testing[zid] = resource
+    test_zones = {**testing, **zones}
+    if build == 'test':
+        zones = test_zones
     # One unreadable zone must not abort the review of another. A zone under review is still refused
     # (its intake error is raised); any other zone that cannot be read is left out of the cross-zone
     # data, named in a finding, and a door into it is a blocker because its spawn cannot be verified.
     loaded, unreadable = {}, {}
     for zid in zones:
         try:
-            loaded[zid] = load_zone(zid)
+            loaded[zid] = load_wiring_zone(zid, zones)
         except SceneIntakeError as err:
             if zone_ids is None or zid in zone_ids:
                 raise
             unreadable[zid] = err
+    # Read test-only sources for truthful release diagnostics, not release event satisfaction.
+    test_loaded, test_unreadable = {}, {}
+    if build == 'release':
+        for zid in testing:
+            if zid in zones:
+                continue
+            try:
+                test_loaded[zid] = load_wiring_zone(zid, test_zones)
+            except SceneIntakeError as err:
+                test_unreadable[zid] = err
     # Review an explicitly requested kit candidate's own doors/spawns/speakers, but keep it out
     # of runtime event sources: being reviewable does not make an unregistered zone reachable.
     reviewed = dict(loaded)
     for zid in zone_ids or ():
         if zid not in zones:
-            reviewed[zid] = load_zone(zid)
+            if zid in test_unreadable:
+                raise test_unreadable[zid]
+            reviewed[zid] = test_loaded[zid] if zid in test_loaded else load_wiring_zone(zid)
     dialogue = {}
     for p in glob.glob(os.path.join(GAME, 'data', 'dialogue', '*.json')):
         dialogue.update(json.load(open(p)))
     fs = []
-    testing = test_build_zones()
+    if test_error is not None:
+        fs.append(Finding('logic.wiring', 'polish', PLACEHOLDER_BOX,
+                          'test-build wiring not covered: ' + test_error,
+                          'fix data/test_build.json before reviewing that build', subject='test-build'))
+    for zid, reason in sorted(rejected_testing.items()):
+        fs.append(Finding('logic.wiring', 'polish', PLACEHOLDER_BOX,
+                          f'test-build registration {zid}: wiring not covered ({reason}); no zone or event source is credited',
+                          'supply a native-valid zone id and an existing supported scene resource', subject=zid))
     for zid, z in reviewed.items():
         if zone_ids and zid not in zone_ids:
             continue
@@ -1413,7 +1527,19 @@ def check_wiring(zone_ids=None) -> list[Finding]:
         q = _json_or(p, None)
         if isinstance(q, dict):
             quests[q.get('id', os.path.basename(p)[:-5])] = q
-    src = event_sources(zones, loaded, unreadable, dialogue)
+    # Even an existing test scene can fail intake: do not verify enter:<id> or zone_built:<id>
+    # from registry membership when that test registration has no readable wiring source.
+    def sources_for(registry, readable, failures):
+        src = event_sources(registry, readable, {zid: err for zid, err in failures.items() if zid in registry}, dialogue)
+        if any(zid not in registry for zid in failures):
+            src.unreadable_texts = None  # excluded registrations cannot establish dormancy from absent text
+        return src
+
+    source_zones = {zid: path for zid, path in zones.items() if zid not in testing or zid in loaded}
+    src = sources_for(source_zones, loaded, unreadable)
+    verified_test_zones = {**{zid: path for zid, path in testing.items() if zid in test_loaded}, **source_zones}
+    test_src = (sources_for(verified_test_zones, {**test_loaded, **loaded}, {**test_unreadable, **unreadable})
+                if build == 'release' and testing else None)
     # Quests this build can never start (core/quests.gd): their unsendable events cannot leave a player
     # stuck, so they are advice; in a quest that can start they stay blockers.
     dormant = dormant_quests(quests, src)
@@ -1434,9 +1560,18 @@ def check_wiring(zone_ids=None) -> list[Finding]:
             if src.sends(ev):
                 continue
             kind, _, arg = ev.partition(':')
-            msg = (f'quest {qid}: event "{ev}" can never be sent (no {kind} "{arg}" in any zone'
-                   + (f' that can be read; unreadable: {", ".join(sorted(unreadable))}' if unreadable else '')
-                   + ')')
+            if test_src is not None and test_src.sends(ev):
+                msg = (f'quest {qid}: event "{ev}" has a source only in the test build; no {kind} "{arg}" '
+                       'is available in this release build')
+            elif (kind in ('talk', 'camp', 'restore') and
+                  (unreadable or test_unreadable or rejected_testing or test_error) or
+                  kind == 'enter' and (arg in rejected_testing or arg in test_unreadable or
+                                       arg in testing and arg in unreadable)):
+                msg = (f'quest {qid}: source of event "{ev}" could not be verified; wiring not covered in '
+                       + ', '.join(sorted(set(unreadable) | set(test_unreadable) | set(rejected_testing)))
+                       + (' (test-build registry unreadable)' if test_error else ''))
+            else:
+                msg = f'quest {qid}: event "{ev}" can never be sent (no {kind} "{arg}" in any zone in this {build} build)'
             if qid in dormant:
                 fs.append(Finding('logic.wiring', 'polish', PLACEHOLDER_BOX,
                                   msg + f'; the quest cannot start in this build, so no player meets it: '
@@ -1449,9 +1584,20 @@ def check_wiring(zone_ids=None) -> list[Finding]:
                                   subject=qid))
     for zid, err in sorted(unreadable.items()):
         fs.append(Finding('logic.wiring', 'polish', PLACEHOLDER_BOX,
-                          f'cross-zone wiring left out {zid}, which cannot be read ({err}); its doors, speakers, camps '
+                          f'cross-zone wiring not covered: left out {zid}, which cannot be read ({err}); its doors, speakers, camps '
                           'and restore sites were not counted', f'review {zid} on its own: it is refused until its '
                           'scene intake passes', subject=zid))
+    for zid, err in sorted(test_unreadable.items()):
+        fs.append(Finding('logic.wiring', 'polish', PLACEHOLDER_BOX,
+                          f'test-build wiring not covered for {zid} ({err}); no event source is credited',
+                          f'fix {zid} before reviewing the test build', subject=zid))
+    for zid, z in sorted({**test_loaded, **reviewed}.items()):
+        if z.visual_error is not None:
+            scope = 'test-only' if build == 'release' and zid in test_loaded else build
+            fs.append(Finding('logic.wiring', 'polish', PLACEHOLDER_BOX,
+                              f'{zid}: {scope} static wiring only; visual/bake checks not covered ({z.visual_error})',
+                              'supply supported ground and pass ordinary visual scene intake separately', subject=zid,
+                              extra=dict(build=scope, coverage='static-wiring-only', visual_covered=False)))
     return fs
 
 
