@@ -46,31 +46,30 @@ static func candidate(zone_id: String) -> bool:
 	return on() and zones().has(zone_id)
 
 ## The corner tag in `zone`: "" with the switch off; "test build: unfinished art" in a zone of the test
-## build, and in any other zone while it shows a piece that waits for one (shows_piece: the woodland's north
-## door and its stand-in shard crows, once Moss's loaf starts); "test build" everywhere else.
+## build, and in any other zone while unfinished art of the test build is on screen there (shows_piece: the
+## woodland's stand-in shard crows, once Moss's loaf starts); "test build" everywhere else. An open door to a
+## test zone is not art (Matt, 4 Dec 2026: "Fix the rule"): Crossroads, whose only piece is the halt road's
+## door to the Brackens moor, says "test build".
 static func tag(zone: Node) -> String:
 	if not on():
 		return ""
 	var zone_id := String(zone.get("zone_id")) if zone != null else ""
 	return TAG_UNFINISHED if zones().has(zone_id) or shows_piece(zone) else TAG
 
-## True while `zone` shows a piece that only the test build can open: a Conditional whose condition holds,
-## or a door that is open, and that waits for "zone_built:<a zone of the test build>". Read from the
+## True while `zone` shows unfinished art that only the test build puts there: a Conditional whose condition
+## holds and that waits for "zone_built:<a zone of the test build>" (the woodland's stand-in crow camp). A
+## door draws nothing, so an open one does not count (Matt, 4 Dec 2026: "Fix the rule"). Read from the
 ## conditions themselves, not from visibility, so the answer is right in the same frame a quest moves.
 static func shows_piece(zone: Node) -> bool:
 	if zone == null:
 		return false
 	for node in zone.find_children("*", "Node2D", true, false):
-		var cond_text := ""
-		if node is Conditional:
-			cond_text = (node as Conditional).only_if
-		elif node is Door:
-			cond_text = (node as Door).only_if
+		if not node is Conditional:
+			continue
+		var cond_text := (node as Conditional).only_if
 		if cond_text == "" or not _waits_for_a_test_zone(cond_text):
 			continue
-		if node is Door and (node as Door).is_open():
-			return true
-		if node is Conditional and Quests.check(JSON.parse_string(cond_text)):
+		if Quests.check(JSON.parse_string(cond_text)):
 			return true
 	return false
 

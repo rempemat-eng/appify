@@ -181,7 +181,7 @@ func test_on_the_door_and_the_crows_wait_for_the_loaf() -> void:
 	assert_str(TestBuild.tag(zone)).is_equal("test build")
 	# Moss gives the loaf: the camp wakes where the woodland already is, and the door opens
 	Quests.notify("talk:moss")
-	# from that moment the woodland shows test-build pieces (the undrawn door, the stand-in crows): marked
+	# from that moment the woodland shows test-build pieces (the stand-in crows; the door alone would not count): marked
 	assert_bool(TestBuild.shows_piece(zone)).is_true()
 	assert_str(TestBuild.tag(zone)).is_equal("test build: unfinished art")
 	assert_str(Quests.state(BREAD)).is_equal("active")

@@ -16,10 +16,10 @@
 # routes/brackens_west.txt.
 # Commands: tools/play_driver.gd.
 
-step in Crossroads: the door to the moor is open in the test build, so the corner tag says unfinished art
+step in Crossroads: the door to the moor is open in the test build; a door is no art, so the corner tag says only test build
 wait 1.0
 expect zone crossroads
-expect tag test build: unfinished art
+expect tag test build
 expect quest home_again done
 expect flag first_night_won
 expect quest a1_the_scattered_flock none
