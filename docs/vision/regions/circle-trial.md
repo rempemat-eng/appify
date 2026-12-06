@@ -28,11 +28,11 @@ Claude A's reading (6 Dec). The trial asks for what each region taught, in the o
 
 | Thing | Where (world px) | Why there |
 | --- | --- | --- |
-| The glade | 224 x 192, the ring 80 px round its middle | one screen and a little more (the screen is 320 x 180), with room to walk round outside the stones |
+| The glade | 224 x 192, the ring 82 px round its middle | one screen and a little more (the screen is 320 x 180), with room to walk round outside the stones |
 | The path | east side, 48 x 32 | the woodland's own ring opens to the east, between its two eastern stones; the player comes in that way and a downed player gets up here, outside the ring |
-| The stone at the edge | by the path, 104 px from the middle | where the light is carried to (`circle_stones`, "Touch"). Its prompt cannot be had from inside the ring, so the talk begins no round by itself |
+| The stone at the edge | by the path, 107 px from the middle | where the light is carried to (`circle_stones`, "Touch"). Its prompt cannot be had from inside the ring (the nearest a player can stand with it is 84 px out), so the talk begins no round by itself |
 | The three great stones | 72 px out: south, north and west | one for each shard, by where its region lies (the woodland's towards the valley, the Frostline's north, the Brackens' west). Each shows a mark once its round is cleared: the beat between rounds. A mark is a picture and lights nothing |
-| The four cup stones | 56 px out, 80 px from each other | the lights of the dark round. Their circles (32 px) leave 16 px of dark between them, as the chamber's braziers leave dark between theirs. The ring takes in the whole reach of every cup stone's prompt, so nobody stands at one outside a round |
+| The four cup stones | 56 px out, 80 px from each other | the lights of the dark round. Their circles (32 px) leave 16 px of dark between them, as the chamber's braziers leave dark between theirs. The ring takes in everywhere a player can stand with a cup stone's prompt (80.5 px out at the most, with the player's body counted), so nobody stands at one outside a round |
 | The stone in the middle | the middle | Cairn asleep: "One in the ring is not a stone at all". A solid: cover from the shooters of the first two rounds, and a lee in the draught's lane |
 | The draught's lane | 48 px wide, down the middle from the Frostline's stone | the cold comes from the north; the north stone is its first lee and the middle stone its second, and either side of the lane is out of it |
 | The creatures' homes | the west side | the far side of the ring from the path, so every round comes at the player from the front |
@@ -42,10 +42,10 @@ Claude A's reading (6 Dec). The trial asks for what each region taught, in the o
 ## How a round runs
 
 - **Nothing wakes before the light is carried.** Until the quest is past its step `stones`, every creature is hidden and switched off, no draught blows, it is daylight and no cup stone has a prompt.
-- **A round begins when the player stands in the ring** (80 px from the middle) with the round before it cleared. Its condition is set at once (the draught starts its rhythm from a calm; the dark falls and the cup stones take a light) and its three creatures are seen standing where they will wake, faint and brightening, for the round's **prelude**: 3 s, 5 s for the dark round. Nothing can be hurt and nothing hurts during it. In the dark round those 5 s are for the first light: the played pilot has its first stone alight 1.5 s after the dark falls and 3.5 s before the three wake.
+- **A round begins when the player stands in the ring** (82 px from the middle) with the round before it cleared. Its condition is set at once (the draught starts its rhythm from a calm; the dark falls and the cup stones take a light) and its three creatures are seen standing where they will wake, faint and brightening, for the round's **prelude**: 3 s, 5 s for the dark round. Nothing can be hurt and nothing hurts during it. Its clock, and the rest's, stop while a talk is open, as the draught does. In the dark round those 5 s are for the first light: the played pilot has its first stone alight 2 s after the dark falls and 3 s before the three wake.
 - **Then they wake and come** for the player, as a camp mate's hit wakes them.
 - **Cleared**, the round's condition is lifted (the draught stops; the dark lifts and what burnt goes out), a card says which stone has lit and what is coming ("The south stone lights. The woodland's shard knows you. A cold wind is getting up in the north"), and the game saves. After **4 s** the next round's prelude begins, if the player is in the ring.
-- **The third round cleared is the trial stood**: the camp is cleared, which is the quest's step; the cup stones burn steady from then on; the stone in the middle is gone and Cairn stands there ("The circle is awake").
+- **The third round cleared is the trial stood**: the camp is cleared, which is the quest's step; the cup stones burn steady from then on; the stone in the middle is gone and Cairn stands there ("The circle is awake. The ring's stones are lit, and the one in the middle is turning its head").
 - **Losing** is the game's own rule and no more (`game.gd`: up again at the zone's start with full hearts, a share of the carried Glint left as a cache where you fell). The start is the path, outside the ring. A cleared round stays cleared, as a cleared room of the Undercroft does; the round that was lost is whole again and asleep, and begins again when the player steps back in. No chore and nothing to redo but that round.
 - Hearts are not given back between rounds. Without gear the player has five for nine creatures; going down in the third round costs only that round.
 
@@ -57,7 +57,7 @@ Claude A's reading (6 Dec). The trial asks for what each region taught, in the o
 
 | Number | Value | Where |
 | --- | --- | --- |
-| The ring | 80 px | `data/plans/circle_trial.json` `ring` |
+| The ring | 82 px | `data/plans/circle_trial.json` `ring` |
 | Rounds, their creatures and where they stand | 3 x 3 | the plan's `camp.rounds`; which creature is in which round, `data/camps.json` `circle_trial` |
 | Prelude | 3 s, 3 s, 5 s | `data/camps.json` (`prelude`) |
 | Rest between rounds | 4 s | `data/camps.json` (`rest`) |
@@ -71,14 +71,14 @@ No rule of any other zone, no creature, no price and no reward was changed. `wor
 
 ## The dark round, played
 
-`game/test/test_circle_trial_played.gd` plays the third round with the barrow chamber's pilot (the independent auditor's of #564, taken from `test_the_barrow_played.gd` as it stands: the real Player moved by pressed input, real arrows that can miss, a stone struck only when the game's own focus is on it), from the path: he walks into the ring, the dark falls, he strikes the nearest cup stone and frees the three in its light and the next one's. Careful: 0.25 s of reaction, every tell answered. Clumsy: 0.4 s, three tells in ten not answered at all, aim off by 8 degrees, a quarter of a second between arrows. 8 runs a row, 6 Dec, half of them making first for the north-east stone and half for the south-east:
+`game/test/test_circle_trial_played.gd` plays the third round with the barrow chamber's pilot (the independent auditor's of #564, taken from `test_the_barrow_played.gd` as it stands: the real Player moved by pressed input, real arrows that can miss, a stone struck only when the game's own focus is on it), from the path: he walks into the ring, the dark falls, he strikes the nearest cup stone and frees the three in its light and the next one's. Careful: 0.25 s of reaction, every tell answered. Clumsy: 0.4 s, three tells in ten not answered at all, aim off by 8 degrees, a quarter of a second between arrows. 8 runs a row, 6 Dec (run again after the audit's fixes), half of them making first for the north-east stone and half for the south-east:
 
 | Player | Gear | Stood | Time | Hearts lost | Stones lit |
 | --- | --- | --- | --- | --- | --- |
-| careful | none | 8 of 8 | 37 or 46 s | 0 | 4 or 5 |
-| clumsy | none | 8 of 8 | 34 to 56 s | 0 to 4 of 5 | 4 to 6 |
-| careful | all six tiers | 8 of 8 | 26 s | 0 | 3 |
-| clumsy | all six tiers | 8 of 8 | 20 to 37 s | 0 or 1 of 7 | 2 to 4 |
+| careful | none | 8 of 8 | 35 or 41 s | 0 | 4 |
+| clumsy | none | 8 of 8 | 35 to 56 s | 2 to 4 of 5 | 4 to 6 |
+| careful | all six tiers | 8 of 8 | 20 or 25 s | 0 | 2 or 3 |
+| clumsy | all six tiers | 8 of 8 | 20 to 29 s | 0 to 2 of 7 | 2 or 3 |
 
 (The careful pilot takes no chances, so its runs differ only by which stone it makes for.) These are machines, and they start the round whole. A person reaches it after two rounds with whatever hearts are left: a clumsy first try that goes down here gets up at the path with full hearts and only this round to stand.
 
@@ -108,7 +108,7 @@ None of this is decided. All of it is Claude A's reading (6 Dec).
 - **Which stone is Cairn.** The story's line is "One in the ring is not a stone at all"; here it is the stone in the middle of the ring.
 - **The rounds' contents**: the crows, the draught hall and the barrow's chamber, in that order; whether the Frostline's round should have the burrowing instead; whether the last round should be harder than the fight it repeats.
 - **Hearts between rounds**: none are given back, and a lost round costs only that round. A rest between rounds, or the whole trial again after a loss, are the two other ways.
-- **The numbers**: the preludes (3, 3 and 5 s), the rest (4 s), the ring (80 px), and everything borrowed (the draught's rhythm, the stones' 12 s).
+- **The numbers**: the preludes (3, 3 and 5 s), the rest (4 s), the ring (82 px), and everything borrowed (the draught's rhythm, the stones' 12 s).
 - **Which great stone is whose** (south the woodland's, north the Frostline's, west the Brackens'), and that a mark is all that lights between rounds.
 - **The words**: "Touch" at the stone at the edge, the three cards, the lead, "cup stones" (a working name).
 - **Touch.** The prompt is E or the pad's Y, as everywhere; nothing in the game takes a prompt by touch yet (`the-barrow.md`), so on a touch screen the light cannot be carried and no stone can be lit.

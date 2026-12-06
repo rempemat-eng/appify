@@ -23,7 +23,8 @@ extends Node2D
 ## Going down is the game's own (game.gd: up again at the zone's start, a cache of Glint where you fell): the
 ## zone loads again, so every round not yet cleared is whole and asleep, and the cleared ones are gone.
 ##
-## Finite and quiet: no timer runs outside the tree or while the game is paused, nothing loops, and under
+## Finite and quiet: no timer runs outside the tree, while the game is paused or while a talk is open (the
+## player has no input then: a prelude that ran out under a talk woke the round on him), nothing loops, and under
 ## reduced motion the creatures of a prelude stand at one brightness instead of brightening.
 
 signal round_began(round_id: String)
@@ -101,11 +102,13 @@ func step(delta: float) -> void:
 		return
 	if not armed():
 		return
+	if Dialogue.busy:
+		return                 # a talk is open: no clock runs, as no draught blows (world/draught.gd)
 	match state:
 		"asleep", "waiting":
 			state = "waiting"
 			var p := _player()
-			if p != null and in_ring(p.global_position) and not Dialogue.busy:
+			if p != null and in_ring(p.global_position):
 				_begin(next_round())
 		"prelude":
 			left -= maxf(delta, 0.0)

@@ -332,24 +332,41 @@ func test_every_place_can_be_walked_to() -> void:
 	for id: String in STONES:
 		assert_bool(_reached(seen, _stone(zone, id).global_position, Interactable.REACH * 0.6)).override_failure_message(id).is_true()
 	assert_bool(_reached(seen, _trial(zone).global_position, Interactable.REACH * 0.6)).is_true()
-	# and every creature's home is on walked ground
+	# and every creature's home is on walked ground, with room for its own body (a circle of its own radius round
+	# its feet, enemies/slice_enemy.gd) and a texel to spare: none stands against a stone
+	var space := zone.get_world_2d().direct_space_state
 	for c in _camp(zone).get_children():
 		if c is SliceEnemy:
 			assert_bool(_reached(seen, (c as Node2D).global_position, 9.0)).override_failure_message(String(c.name)).is_true()
+			var own := 0.0
+			for shape in c.get_children():
+				if shape is CollisionShape2D and (shape as CollisionShape2D).shape is CircleShape2D:
+					own = ((shape as CollisionShape2D).shape as CircleShape2D).radius
+			assert_float(own).override_failure_message("%s has no body" % c.name).is_greater(0.0)
+			assert_bool(_fits(space, (c as Node2D).global_position, own + 1.0)).override_failure_message("%s stands against a solid" % c.name).is_true()
 
 func test_the_ring_takes_in_every_cup_stones_prompt_and_stops_short_of_the_stone_at_the_edge() -> void:
 	_at_step(0)
 	var zone := _circle()
 	await _ticks(2)
 	var trial := _trial(zone)
+	# The prompt is had where the player's body touches the prompt's area, and the ring asks where his feet are.
+	# His body is a circle of PLAYER_R whose middle is PLAYER_UP above his feet (actors/player.tscn), so the feet
+	# of whoever has a thing's prompt are within its reach + PLAYER_R of the point PLAYER_UP below it.
+	var body: CollisionShape2D = _player.get_node("Shape")
+	assert_float((body.shape as CircleShape2D).radius).is_equal(PLAYER_R)
+	assert_vector(body.position).is_equal(Vector2(0, -PLAYER_UP))
+	var margin := 3.0                   # a world px to spare, either way
 	# whoever has a cup stone's prompt stands in the ring: nobody waits at one in daylight with no prompt (the
-	# played pilot did, at the south-east stone, with the ring 8 px smaller)
+	# played pilot did, at the south-east stone, with a ring of 72 px)
 	for id: String in STONES:
 		var stone := _stone(zone, id)
-		assert_float(stone.global_position.distance_to(trial.global_position) + stone.reach()).override_failure_message(id).is_less_equal(trial.ring)
+		var furthest := (stone.global_position + Vector2(0, PLAYER_UP)).distance_to(trial.global_position) + stone.reach() + PLAYER_R
+		assert_float(furthest).override_failure_message("%s: its prompt reaches %.1f texels from the middle, the ring %.1f" % [id, furthest, trial.ring]).is_less_equal(trial.ring - margin)
 	# whoever has the prompt of the stone at the edge stands outside it: the talk begins no round by itself
 	var edge := zone.get_node("Actors/CircleStones") as Interactable
-	assert_float(edge.global_position.distance_to(trial.global_position) - edge.reach() - PLAYER_R).is_greater(trial.ring)
+	var nearest := (edge.global_position + Vector2(0, PLAYER_UP)).distance_to(trial.global_position) - edge.reach() - PLAYER_R
+	assert_float(nearest).override_failure_message("the edge stone's prompt comes within %.1f texels of the middle, the ring is %.1f" % [nearest, trial.ring]).is_greater_equal(trial.ring + margin)
 	# and so do the path's spawns
 	for spawn: String in ["start", "woodland", "edge"]:
 		assert_bool(trial.in_ring(zone.spawn_position(spawn))).override_failure_message(spawn).is_false()
@@ -959,6 +976,34 @@ func test_the_trial_does_not_run_while_a_talk_is_open_or_out_of_the_tree() -> vo
 	Dialogue.busy = false
 	trial.step(0.1)
 	assert_str(trial.state).is_equal("prelude")
+	# a talk opened during a prelude holds its clock: the round does not wake on a player who has no input
+	_run(trial, 1.0)
+	var held := trial.left
+	assert_float(held).is_between(1.5, 2.5)
+	Dialogue.busy = true
+	_run(trial, 6.0)
+	assert_float(trial.left).is_equal(held)
+	assert_str(trial.state).is_equal("prelude")
+	for c in trial.creatures(0):
+		assert_bool(c.can_process()).is_false()
+	Dialogue.busy = false
+	_run(trial, held + 0.2)
+	assert_str(trial.state).is_equal("fight")
+	# and so does a talk opened during the rest between rounds
+	_free_round(zone, trial)
+	assert_str(trial.state).is_equal("rest")
+	_run(trial, 1.0)
+	held = trial.left
+	assert_float(held).is_between(2.5, 3.5)
+	Dialogue.busy = true
+	_run(trial, 6.0)
+	assert_float(trial.left).is_equal(held)
+	assert_str(trial.state).is_equal("rest")
+	Dialogue.busy = false
+	_player.global_position = zone.spawn_position("ring")
+	_run(trial, held + 0.2)
+	assert_str(trial.state).is_equal("prelude")
+	assert_int(trial.index).is_equal(1)
 	# its clock is the physics step's: out of the tree (another zone on screen) nothing advances
 	var left := trial.left
 	_holder.remove_child(zone)

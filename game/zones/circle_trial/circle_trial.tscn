@@ -76,7 +76,7 @@ polygon = PackedVector2Array(816, 336, 960, 336, 960, 432, 816, 432)
 
 [node name="Ring" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.659, 0.416, 1.000)
-polygon = PackedVector2Array(720, 384, 711.81, 446.13, 687.84, 504, 649.71, 553.71, 600, 591.84, 542.13, 615.81, 480, 624, 417.87, 615.81, 360, 591.84, 310.29, 553.71, 272.16, 504, 248.19, 446.13, 240, 384, 248.19, 321.87, 272.16, 264, 310.29, 214.29, 360, 176.16, 417.87, 152.19, 480, 144, 542.13, 152.19, 600, 176.16, 649.71, 214.29, 687.84, 264, 711.81, 321.87)
+polygon = PackedVector2Array(726, 384, 717.63, 447.66, 693.03, 507, 653.94, 557.94, 603, 597.03, 543.66, 621.63, 480, 630, 416.34, 621.63, 357, 597.03, 306.06, 557.94, 266.97, 507, 242.37, 447.66, 234, 384, 242.37, 320.34, 266.97, 261, 306.06, 210.06, 357, 170.97, 416.34, 146.37, 480, 138, 543.66, 146.37, 603, 170.97, 653.94, 210.06, 693.03, 261, 717.63, 320.34)
 
 [node name="Face_glade" type="Polygon2D" parent="Ground"]
 color = Color(0.275, 0.408, 0.247, 1.000)
@@ -274,11 +274,11 @@ polygon = PackedVector2Array(462, 321, 498, 321, 498, 330, 462, 330)
 
 [node name="EdgeStone" type="Polygon2D" parent="Props"]
 color = Color(0.545, 0.561, 0.525, 1.000)
-polygon = PackedVector2Array(768, 270, 804, 270, 804, 330, 768, 330)
+polygon = PackedVector2Array(780, 270, 816, 270, 816, 330, 780, 330)
 
 [node name="EdgeStoneFoot" type="Polygon2D" parent="Props"]
 color = Color(0.365, 0.384, 0.361, 1.000)
-polygon = PackedVector2Array(768, 312, 804, 312, 804, 330, 768, 330)
+polygon = PackedVector2Array(780, 312, 816, 312, 816, 330, 780, 330)
 
 [node name="EdgeStoneBody" type="StaticBody2D" parent="Props"]
 collision_mask = 0
@@ -286,7 +286,7 @@ metadata/impact_face = 42
 metadata/impact_material = "stone"
 
 [node name="Shape" type="CollisionShape2D" parent="Props/EdgeStoneBody"]
-position = Vector2(786, 321)
+position = Vector2(798, 321)
 shape = SubResource("s5")
 
 [node name="Draughts" type="Node2D" parent="."]
@@ -337,7 +337,7 @@ burn = 12.0
 steady_flag = "camp_cleared:circle_trial"
 
 [node name="CircleStones" type="Area2D" parent="Actors"]
-position = Vector2(786, 336)
+position = Vector2(798, 336)
 script = ExtResource("talk")
 speaker_id = "circle_stones"
 verb = "Touch"
@@ -423,7 +423,7 @@ script = ExtResource("creature")
 role = "rusher"
 
 [node name="Shield9" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
-position = Vector2(300, 384)
+position = Vector2(312, 384)
 script = ExtResource("creature")
 role = "shield"
 
@@ -440,7 +440,7 @@ position = Vector2(480, 384)
 script = ExtResource("trial")
 camp_path = NodePath("../Actors/CircleTrialCamp")
 dark_path = NodePath("../Dark")
-ring = 240.0
+ring = 246.0
 
 [node name="Spawns" type="Node2D" parent="."]
 

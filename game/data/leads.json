@@ -33,7 +33,7 @@
     },
     "camp:circle_trial": {
       "title": "The circle is awake",
-      "subtitle": "Every stone is lit, and the one in the middle is turning its head",
+      "subtitle": "The ring's stones are lit, and the one in the middle is turning its head",
       "seconds": 4
     }
   },
@@ -388,7 +388,7 @@
       },
       "title": "The stone circle",
       "text": "The circle is awake and Cairn has joined. The moor has noticed the lantern's light. The story goes on when the wolf moon rises",
-      "why": "After the circle the tracker never goes blank (the audit of #563, 10). The wolf moon is next (Hale offers it once the circle is done) and its siege is not built, so the lead says where the story stands, in the words of the sealed ice caves' lead, and does not send the player to a quest that cannot be finished yet. Change it with the wolf moon"
+      "why": "After the circle the tracker never goes blank (the audit of #563, 10). The wolf moon is next, and it cannot start yet: its siege is not built, so its start waits for zone_built:wolf_moon (data/quests/a1_the_wolf_moon.json, 6 Dec) and Hale's talk offers nothing. So the lead says where the story stands, in the words of the sealed ice caves' lead, and sends the player nowhere. It holds only while The wolf moon is not started. Change it with the wolf moon"
     }
   ]
 }
