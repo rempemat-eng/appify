@@ -15,11 +15,13 @@ func before_test() -> void:
 	Zones.table["frostline"] = "res://test/fixtures/zone_a.tscn"
 	Zones.table["ice_caves"] = "res://test/fixtures/zone_a.tscn"
 	Zones.table["circle_trial"] = "res://test/fixtures/zone_a.tscn"   # the circle's trial, for The circle wakes
+	Zones.table["wolf_moon"] = "res://test/fixtures/zone_a.tscn"      # the wolf moon's siege, for The wolf moon
 
 func after_test() -> void:
 	Zones.table.erase("frostline")
 	Zones.table.erase("ice_caves")
 	Zones.table.erase("circle_trial")
+	Zones.table.erase("wolf_moon")
 	SaveGame.reset()
 
 func _step(q: String) -> String:
@@ -192,6 +194,36 @@ func test_the_valley_and_the_end_of_act1() -> void:
 	assert_bool(SaveGame.has_flag("act1_done")).is_true()
 	for f in ["folk:morel", "folk:velvet", "folk:cairn"]:
 		assert_bool(SaveGame.has_flag(f)).is_true()
+
+## The wolf moon's siege is not built (6 Dec): its start waits for zone_built:wolf_moon, a stopgap name, as The
+## circle wakes waits for its trial. Without it Hale's talk after the circle starts nothing, so no quest waits at
+## a siege nobody can hold; and a save that already holds the quest active, made before the gate, is put back to
+## not started when it loads (core/quests.gd shelve_unbuilt), with what was paid for the bell kept.
+func test_the_wolf_moon_does_not_start_while_its_siege_is_not_built() -> void:
+	for q: String in SLICE + ["a1_the_circle_wakes"]:
+		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
+	Zones.table.erase("wolf_moon")
+	assert_bool(Quests.has_flag("zone_built:wolf_moon")).is_false()
+	assert_bool(Quests.notify("talk:hale")).is_false()
+	assert_str(Quests.state("a1_the_wolf_moon")).is_equal("none")
+	# Hale still says what the moor has noticed; her talk offers nothing
+	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("the moor's noticed")
+	# no zone of that name ships or is in the test build: the quest starts in no build yet
+	var shipped: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Zones.TABLE))
+	assert_bool(shipped.has("wolf_moon")).is_false()
+	assert_bool(TestBuild.zones().has("wolf_moon")).is_false()
+	# a save from before the gate, with the quest under way and the cupola paid for
+	_restore("bell_tower")
+	SaveGame.data.quests["a1_the_wolf_moon"] = {"state": "active", "step": 2}
+	SaveGame.data.tracked = "a1_the_wolf_moon"
+	Quests.shelve_unbuilt()
+	assert_str(Quests.state("a1_the_wolf_moon")).is_equal("none")
+	assert_str(String(SaveGame.data.tracked)).is_equal("")
+	assert_int(int(SaveGame.data.village.restored.get("bell_tower", 0))).is_equal(1)
+	# built, Hale offers it again, and the cupola already paid for still counts
+	Zones.table["wolf_moon"] = "res://test/fixtures/zone_a.tscn"
+	assert_bool(Quests.notify("talk:hale")).is_true()
+	assert_str(_step("a1_the_wolf_moon")).is_equal("ring")
 
 func test_priority_orders_entries_across_files() -> void:
 	var d: Node = Dialogue
