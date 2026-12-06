@@ -1,0 +1,63 @@
+{
+  "_about": "The circle's trial (Claude A's reading, 6 Dec 2026; docs/vision/regions/circle-trial.md). The woodland's stone circle at the size of a fight: The circle wakes (data/quests/a1_the_circle_wakes.json) is played here. In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_circle_trial.py writes zones/circle_trial/circle_trial.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `floor` is every rectangle of `rooms`; every other cell of the box is the thicket round the glade. `ring` is the trial's ground (world/circle_trial.gd): `at` its middle, `radius` how near the middle a round begins. `great_stones` are the three stones of the great shards, each with a mark that shows once its round is cleared (a picture: it lights nothing). `stones` are the four cup stones (world/circle_stone.gd, a Brazier): `at` the stone's foot, `radius` its lit circle in world px, `burn` seconds alight; they take a light only in the dark round and burn without end from `steady_if`. `draughts` (world/draught.gd) blow only in the round that names them (data/camps.json). `dark` and `glow` are the barrow's (world/dark.gd), switched on for the dark round only. `camp`: the one camp of the trial, a round a room (data/camps.json holds which creature is in which round, and each round's timings); `dark` rounds are creatures of the dark (world/dark_creature.gd: only hurt in light). No rule, price or reward here: the quest is a1_the_circle_wakes.json as written.",
+  "id": "circle_trial",
+  "owner": "claude-a",
+  "tool": "game/tools/gen_circle_trial.py",
+  "stand_in": true,
+  "box": [0, 0, 320, 256],
+  "colours": {
+    "wall": "#2f4a36",
+    "wall_top": "#46683f",
+    "floor": "#7c9a5e",
+    "ring": "#8aa86a",
+    "void": "#1c2a20",
+    "stone": "#8b8f86",
+    "stone_dark": "#5d625c"
+  },
+  "dark": "#2a2838",
+  "glow": { "radius": 22, "energy": 0.45, "why": "the barrow's own numbers: Bramble is always seen in the dark round, and the glow counts as light for no rule" },
+  "rooms": [
+    { "id": "glade", "rect": [48, 32, 224, 192], "why": "the glade the ring stands in: one screen and a little more, with room to walk round the outside of the stones" },
+    { "id": "path", "rect": [272, 112, 48, 32], "why": "in from the woodland, on the east side, as the woodland's own ring opens to the east (stone-1 and stone-7 stand either side of its gap). Outside the ring: nothing begins while the player stands here, and a downed player gets up here" }
+  ],
+  "ring": { "at": [160, 128], "radius": 80, "why": "the trial's ground. A round begins when the player is this near the middle. It takes in every cup stone and the whole reach of its prompt (56 px out and 20 px of reach), so nobody stands at a cup stone outside the round, in daylight, with no prompt; and it stops short of the stone at the edge (its talk is 104 px out and reaches 20 px), so the talk that wakes the ring never starts a round by itself" },
+  "great_stones": [
+    { "id": "stone_woodland", "round": "circle_round_woodland", "rect": [154, 198, 12, 6], "height": 60, "mark": "#bfe08a", "why": "the woodland's shard: the south stone, towards the valley. Its mark shows once the first round is cleared" },
+    { "id": "stone_frostline", "round": "circle_round_frostline", "rect": [154, 54, 12, 6], "height": 60, "mark": "#bfe6ff", "why": "the Frostline's shard: the north stone, where the Frostline lies. The second round's draught pours down from it, and it is that draught's first lee" },
+    { "id": "stone_brackens", "round": "circle_round_brackens", "rect": [84, 125, 12, 6], "height": 60, "mark": "#e9b8ff", "why": "the Brackens' shard: the west stone, where the road west goes" }
+  ],
+  "centre_stone": { "rect": [154, 125, 12, 6], "height": 54, "if": { "not_flags": ["camp_cleared:circle_trial"] }, "why": "the stone in the middle that is not a stone (data/dialogue/a1_valley.json: 'One in the ring is not a stone at all'): Cairn, asleep until the trial is stood. A solid: cover from the first two rounds' shooters, and the second lee in the draught's lane" },
+  "edge_stone": { "rect": [256, 104, 12, 6], "height": 42, "why": "the stone at the circle's edge, by the path: where the lantern's light is carried to (the talk circle_stones)" },
+  "stones": [
+    { "id": "cup_stone_ne", "at": [200, 88], "radius": 32, "burn": 12, "steady_if": "camp_cleared:circle_trial", "why": "the four cup stones, 56 px from the middle and 80 px from each other, so their circles (32 px) leave 16 px of dark between them: the dark round is the barrow's chamber again (three shardstruck, lights of 12 s that do not last the fight; the-barrow.md), in the open. Nearest the path: the first light" },
+    { "id": "cup_stone_se", "at": [200, 168], "radius": 32, "burn": 12, "steady_if": "camp_cleared:circle_trial" },
+    { "id": "cup_stone_nw", "at": [120, 88], "radius": 32, "burn": 12, "steady_if": "camp_cleared:circle_trial" },
+    { "id": "cup_stone_sw", "at": [120, 168], "radius": 32, "burn": 12, "steady_if": "camp_cleared:circle_trial" }
+  ],
+  "draughts": [
+    { "id": "ring_draught", "rect": [136, 32, 48, 192], "wind": [0, 1], "calm": 2.0, "tell": 1.0, "gust": 1.0, "phase": 0.0, "push": 180, "why": "the ice caves' hall draught with its own numbers (a lane 48 px wide, calm 2 s, tell 1 s, gust 1 s, 60 px of ground a gust), down the middle of the ring from the Frostline's stone. It blows only in the Frostline's round. The lee is behind the north stone and behind the middle stone, or either side of the lane" }
+  ],
+  "things": [
+    { "id": "circle_stones", "speaker": "circle_stones", "verb": "Touch", "at": [262, 112], "why": "The circle wakes, step stones: the lantern's light is carried to the stone at the circle's edge. Its lines are Claude K's (data/dialogue/a1_valley.json)" }
+  ],
+  "people": [
+    { "id": "Cairn", "speaker": "cairn", "character": "cairn", "facing": "E", "at": [160, 131], "if": { "flags": ["camp_cleared:circle_trial"] }, "why": "The circle wakes, step cairn: the stone in the middle, awake once the trial is stood, facing the way the player came. He stands here afterwards too (where he goes is open for Matt)" }
+  ],
+  "camp": {
+    "id": "circle_trial",
+    "rounds": [
+      { "id": "circle_round_woodland", "enemies": [[124, 112, "rusher"], [124, 144, "rusher"], [108, 128, "shooter"]], "why": "the woodland's round: the shard crows of the upper lawn (zones/woodland/col_crows_camp.tscn: two rushers and a shooter), on the far side of the ring from the path" },
+      { "id": "circle_round_frostline", "enemies": [[124, 112, "rusher"], [108, 128, "shooter"], [124, 144, "shield"]], "why": "the Frostline's round: the draught hall's three (data/plans/ice_caves.json ice_caves_rooms: a rusher, a shooter and a shield bearer) with the draught down the middle of the ring" },
+      { "id": "circle_round_brackens", "dark": true, "enemies": [[112, 104, "rusher"], [112, 152, "rusher"], [100, 128, "shield"]], "why": "the Brackens' round: the barrow chamber's three (data/plans/the_barrow.json barrow_rooms: two rushers and a shield bearer) as creatures of the dark. Every cup stone is inside each one's leash with room (110 px at the most, of 140)" }
+    ]
+  },
+  "spawns": [
+    { "id": "start", "at": [292, 128], "why": "the path, outside the ring: where the woodland's door brings the player and where a downed player gets up, so a lost round is tried again from the circle's edge" },
+    { "id": "woodland", "at": [292, 128], "why": "the woodland's door (zones/woodland ToCircleTrial) arrives here" },
+    { "id": "edge", "at": [256, 128], "why": "screenshots and tests: on the path's last steps, in reach of the stone at the edge and outside the ring" },
+    { "id": "ring", "at": [208, 128], "why": "screenshots and tests: inside the ring" }
+  ],
+  "doors": [
+    { "id": "ToWoodland", "rect": [312, 112, 8, 32], "to": "woodland", "spawn": "circle_trial", "why": "out to the woodland, beside its stone circle" }
+  ]
+}

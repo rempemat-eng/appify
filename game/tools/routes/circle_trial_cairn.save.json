@@ -1,0 +1,230 @@
+{
+	"caches": [
+		{
+			"glint": 83,
+			"x": 588,
+			"y": 330,
+			"zone": "circle_trial"
+		}
+	],
+	"flags": {
+		"apothecary_open": true,
+		"camp_cleared:barrow_passage": true,
+		"camp_cleared:barrow_rooms": true,
+		"camp_cleared:circle_round_brackens": true,
+		"camp_cleared:circle_round_frostline": true,
+		"camp_cleared:circle_round_woodland": true,
+		"camp_cleared:circle_trial": true,
+		"camp_cleared:col_crows": true,
+		"camp_cleared:fells_ibex": true,
+		"camp_cleared:gap_flock": true,
+		"camp_cleared:ice_caves_rooms": true,
+		"camp_cleared:meadow": true,
+		"camp_cleared:old_fang": true,
+		"camp_cleared:rime_wyrm": true,
+		"camp_cleared:spur_tor": true,
+		"camp_cleared:stray_dog": true,
+		"camp_cleared:thornback": true,
+		"camp_cleared:undercroft_rooms": true,
+		"dog_home": true,
+		"fern_home": true,
+		"first_night_announced": true,
+		"first_night_won": true,
+		"folk:iona": true,
+		"folk:morel": true,
+		"folk:tam": true,
+		"forge_open": true,
+		"hale_walked_home": true,
+		"ice_caves_icicle_gallery": true,
+		"ice_caves_icicle_hall": true,
+		"ice_caves_shortcut_open": true,
+		"met_drover": true,
+		"met_hut_warden": true,
+		"met_moss": true,
+		"mover:bothy_keeper": true,
+		"mover:drover_niece": true,
+		"old_fang_freed": true,
+		"region_free:brackens": true,
+		"region_free:frostline": true,
+		"rime_wyrm_freed": true,
+		"ring_open:frostline": true,
+		"seeds:valley": true,
+		"seen:closing": true,
+		"seen:opening": true,
+		"shard_home:brackens": true,
+		"shard_home:frostline": true,
+		"shard_home:woodland": true,
+		"shard_taken:brackens": true,
+		"shard_taken:frostline": true,
+		"shard_taken:woodland": true,
+		"thornback_freed": true,
+		"training_yard_open": true,
+		"undercroft_open": true,
+		"undercroft_plate": true,
+		"undercroft_seal_open": true,
+		"visited:brackens": true,
+		"visited:circle_trial": true,
+		"visited:crossroads": true,
+		"visited:frostline": true,
+		"visited:ice_caves": true,
+		"visited:the_barrow": true,
+		"visited:undercroft": true,
+		"visited:woodland": true,
+		"way_open:W2": true,
+		"well_clear": true,
+		"woodland_stones_done": true
+	},
+	"gear": {
+		"receipts": [],
+		"tiers": {}
+	},
+	"glint": 342,
+	"ledger": {
+		"opening": {
+			"from_version": 2,
+			"glint": 56,
+			"restored": {
+				"apothecary": 1,
+				"bell_tower": 1,
+				"fern_cottage": 1,
+				"forge": 1
+			}
+		},
+		"receipts": [],
+		"schema_version": 1
+	},
+	"paid": {
+		"barrow_passage/Rusher1": true,
+		"barrow_rooms/Rusher1": true,
+		"barrow_rooms/Rusher2": true,
+		"barrow_rooms/Shield3": true,
+		"circle_trial/Rusher1": true,
+		"circle_trial/Rusher2": true,
+		"circle_trial/Rusher4": true,
+		"circle_trial/Rusher7": true,
+		"circle_trial/Rusher8": true,
+		"circle_trial/Shield6": true,
+		"circle_trial/Shield9": true,
+		"circle_trial/Shooter3": true,
+		"circle_trial/Shooter5": true,
+		"col_crows/Rusher1": true,
+		"col_crows/Rusher2": true,
+		"col_crows/Shooter3": true,
+		"fells_ibex/Rusher1": true,
+		"fells_ibex/Rusher2": true,
+		"fells_ibex/Shooter3": true,
+		"gap_flock/Rusher1": true,
+		"gap_flock/Rusher2": true,
+		"gap_flock/Rusher3": true,
+		"gap_flock/Rusher4": true,
+		"ice_caves_rooms/Rusher1": true,
+		"ice_caves_rooms/Shield3": true,
+		"ice_caves_rooms/Shooter2": true,
+		"old_fang/OldFang": true,
+		"rime_wyrm/Wyrm": true,
+		"spur_tor/Elite1": true,
+		"stray_dog/Rusher1": true
+	},
+	"player": {
+		"hp": 5,
+		"max_hp": 5
+	},
+	"quests": {
+		"a1_a_cup_by_the_stove": {
+			"state": "done",
+			"step": 1
+		},
+		"a1_bread_for_the_bothy": {
+			"state": "done",
+			"step": 3
+		},
+		"a1_the_choked_well": {
+			"state": "done",
+			"step": 2
+		},
+		"a1_the_circle_wakes": {
+			"state": "active",
+			"step": 2
+		},
+		"a1_the_cut_rope": {
+			"state": "done",
+			"step": 6
+		},
+		"a1_the_ring_is_shut": {
+			"state": "done",
+			"step": 2
+		},
+		"a1_the_road_west": {
+			"state": "done",
+			"step": 2
+		},
+		"a1_the_scattered_flock": {
+			"state": "done",
+			"step": 2
+		},
+		"a1_the_shepherds_dog": {
+			"state": "done",
+			"step": 2
+		},
+		"a1_the_torn_roof": {
+			"state": "done",
+			"step": 2
+		},
+		"a1_the_training_yard": {
+			"state": "done",
+			"step": 2
+		},
+		"a1_under_the_snout": {
+			"state": "done",
+			"step": 7
+		},
+		"cold_forge": {
+			"state": "done",
+			"step": 2
+		},
+		"home_again": {
+			"state": "done",
+			"step": 2
+		},
+		"road_to_crossroads": {
+			"state": "done",
+			"step": 2
+		},
+		"under_the_stones": {
+			"state": "done",
+			"step": 5
+		},
+		"woodland_stones": {
+			"state": "done",
+			"step": 2
+		}
+	},
+	"raid": {
+		"id": "first_night",
+		"layout": {},
+		"postponed": 2,
+		"repairs": false,
+		"state": "won",
+		"wave": 2
+	},
+	"settings": {
+		"ambience": true,
+		"gentle_sound": false,
+		"pixel_scale": "fill",
+		"reduced_motion": false,
+		"sound_effects": true
+	},
+	"spawn": "start",
+	"tracked": "a1_the_circle_wakes",
+	"version": 3,
+	"village": {
+		"restored": {
+			"apothecary": 1,
+			"bell_tower": 1,
+			"fern_cottage": 1,
+			"forge": 1,
+			"training_yard": 1
+		}
+	},
+	"zone": "circle_trial"
+}

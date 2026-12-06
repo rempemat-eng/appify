@@ -26,6 +26,13 @@ const RIM_LEVEL := 0.62
 @export var glow_radius := 66.0                 ## texels: the player's own glow (0: none)
 @export var glow_energy := 0.42
 @export var glow_colour := Color("#b8c4e0")
+## False: no dark here for now. Nothing is dimmed and the glow is off, until it is set again (the circle's
+## trial is dark for one round only: world/circle_trial.gd). The barrow leaves it true.
+@export var on := true:
+	set(value):
+		on = value
+		visible = value
+		_follow()
 
 var _glow: PointLight2D
 
@@ -86,6 +93,7 @@ static func lamp(radius: float, colour: Color, energy := 1.0) -> PointLight2D:
 	return l
 
 func _ready() -> void:
+	visible = on
 	if glow_radius > 0.0:
 		_glow = lamp(glow_radius, glow_colour, glow_energy)
 		_glow.name = "Glow"
@@ -97,9 +105,9 @@ func _process(_delta: float) -> void:
 	_follow()
 
 func _follow() -> void:
-	if _glow == null:
+	if _glow == null or not is_inside_tree():
 		return
 	var p := get_tree().get_first_node_in_group("player") as Node2D
-	_glow.visible = p != null and p.is_inside_tree()
+	_glow.visible = on and p != null and p.is_inside_tree()
 	if _glow.visible:
 		_glow.global_position = (p.global_position + Vector2(0, -8.0 * DENSITY)).round()

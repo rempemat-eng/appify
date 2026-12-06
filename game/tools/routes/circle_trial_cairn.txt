@@ -1,0 +1,94 @@
+#! args: --test-build
+#! save: circle_trial_cairn.save.json
+# Cairn, at the end of The circle wakes in the test build (docs/vision/regions/circle-trial.md; Claude A's
+# reading of 6 Dec), played with real input from the path at the circle's edge. The first half is
+# routes/circle_trial.txt.
+#
+# circle_trial_cairn.save.json is the test build's save that routes/circle_trial.txt leaves behind (the first
+# two rounds freed by play, a round lost in the dark and its cache of 83 Glint lying in the ring, a quit and a
+# load), FINISHED BY HAND, because the driver's `fight` knows nothing of light and cannot stand the dark round
+# (see that route's header; game/test/test_circle_trial_played.gd plays it). Written in, as the trial's camp
+# writes it: the flags camp_cleared:circle_round_brackens and camp_cleared:circle_trial, the three paid marks
+# (circle_trial/Rusher7, Rusher8, Shield9) and their 9 Glint (333 to 342), and The circle wakes moved from its
+# step "trial" to "cairn". Nothing else differs from the played save. When the driver can fight in the light,
+# drop this save and append this route to circle_trial.txt.
+# Commands: tools/play_driver.gd.
+
+step on the path with the trial stood: daylight, every great stone's mark lit, the cup stones burning steady with no lit circle, and the stone in the middle gone
+wait 1.0
+expect zone circle_trial
+expect tag test build: unfinished art
+expect quest a1_the_circle_wakes active cairn
+expect hud Speak to the stone that woke
+expect glint 342
+expect enemies 0
+expect shown Dark no
+expect shown Props/If_centre_stone no
+expect shown Props/If_stone_woodland_lit yes
+expect shown Props/If_stone_frostline_lit yes
+expect shown Props/If_stone_brackens_lit yes
+expect shown Actors/CupStoneNe/Flame yes
+expect shown Actors/CupStoneNe/Light no
+shot 01_awake
+
+step the stone at the edge
+goto 786 390 8
+talk CircleStones
+expect said it is turning its head
+
+step the Glint left where the dark round was lost is picked up again, and walking the ring begins nothing
+caches
+expect glint 425
+expect enemies 0
+expect shown Dark no
+
+step Cairn stands where the stone in the middle stood: his talk ends the quest, and he joins
+goto 540 399 8
+expect prompt Talk
+expect marker Actors/If_Cairn/Cairn yes
+shot 02_cairn
+talk Cairn
+expect said You stood well
+expect said Slowly, if you don't mind
+expect quest a1_the_circle_wakes done
+expect flag folk:cairn
+expect flag circle_awake
+expect glint 475
+expect hud The circle is awake and Cairn has joined
+expect marker Actors/If_Cairn/Cairn no
+shot 03_cairn_joined
+
+step afterwards he stands in the ring still, and counts
+talk Cairn
+expect said Fourteen stones
+
+step a cup stone has no prompt now: it burns by itself
+goto 642 294 8
+expect prompt none
+expect shown Actors/CupStoneNe/Flame yes
+
+step every stone is warm, and the path leads out beside the woodland's own ring
+goto 786 390 8
+talk CircleStones
+expect said warm to the touch
+door 950 384 woodland
+expect zone woodland
+expect at 372 1248 30
+shot 04_beside_the_woodland_ring
+
+step the ring stays the way in
+door 228 1248 circle_trial
+expect zone circle_trial
+expect at 876 384 24
+expect enemies 0
+
+step quit and load: the circle is awake and Cairn is in it
+restart
+expect zone circle_trial
+expect quest a1_the_circle_wakes done
+expect flag folk:cairn
+expect flag circle_awake
+expect shown Actors/If_Cairn/Cairn yes
+expect shown Dark no
+expect hud The circle is awake and Cairn has joined
+end

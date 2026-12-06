@@ -14,7 +14,7 @@
         "zone_built:circle_trial"
       ]
     },
-    "why_if": "the circle's trial is not built (docs/story/act1.md: the circle_stones interactable, cairn and the circle_trial arena are Claude A's to build). Without the last flag the lantern offered this quest the moment the third shard came home, and it then waited at its first step for a stone nobody can speak to (4 Dec, with the Brackens strand playable). zone_built:circle_trial holds once a zone with that id is in the build, as Under the snout waits for zone_built:ice_caves. If the trial is built into the woodland instead of as a zone of its own, change this condition with it"
+    "why_if": "zone_built:circle_trial holds once a zone with that id is in the build, as Under the snout waits for zone_built:ice_caves. The circle's trial is built as a zone of its own in the test build (data/test_build.json, zones/circle_trial; docs/vision/regions/circle-trial.md, Claude A's reading of 6 Dec), so there the lantern offers this quest once the third shard is home. A shipped build has no such zone until its art is approved: without this flag the lantern offered the quest the moment the third shard came home, and it then waited at its first step for a stone nobody can speak to (4 Dec)"
   },
   "steps": [
     {

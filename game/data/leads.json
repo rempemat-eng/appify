@@ -20,6 +20,21 @@
       "title": "Old Fang is free",
       "subtitle": "He goes to lie down by the hearth, and the hall's braziers burn steady",
       "seconds": 4
+    },
+    "camp:circle_round_woodland": {
+      "title": "The south stone lights",
+      "subtitle": "The woodland's shard knows you. A cold wind is getting up in the north",
+      "seconds": 4
+    },
+    "camp:circle_round_frostline": {
+      "title": "The north stone lights",
+      "subtitle": "The Frostline's shard knows you. The daylight is going, and the low stones will hold a flame",
+      "seconds": 4
+    },
+    "camp:circle_trial": {
+      "title": "The circle is awake",
+      "subtitle": "Every stone is lit, and the one in the middle is turning its head",
+      "seconds": 4
     }
   },
   "cards": [
@@ -333,7 +348,26 @@
         "flags": [
           "shard_home:woodland",
           "shard_home:frostline",
+          "shard_home:brackens",
+          "zone_built:circle_trial"
+        ],
+        "not_started": [
+          "a1_the_circle_wakes"
+        ]
+      },
+      "title": "The stone circle",
+      "text": "Three great shards are home in the lantern. Look at the lantern on the square: its light wants to go up to the stone circle",
+      "why": "With the circle's trial in the build (the test build: docs/vision/regions/circle-trial.md) The circle wakes starts at the lantern (talk:shard_lantern), so the lead sends the player there; once it has started the tracker shows the quest's own steps. Before the entry below, which holds only while the trial is not built"
+    },
+    {
+      "if": {
+        "flags": [
+          "shard_home:woodland",
+          "shard_home:frostline",
           "shard_home:brackens"
+        ],
+        "not_flags": [
+          "zone_built:circle_trial"
         ],
         "not_started": [
           "a1_the_circle_wakes"
@@ -341,7 +375,20 @@
       },
       "title": "The stone circle",
       "text": "Three great shards are home in the lantern. The stone circle is still asleep. The story goes on when it wakes",
-      "why": "After the strand the tracker never goes blank (the audit of #563, 10): with the three shards home and nothing else to say, the story waits for the circle's waking (The circle wakes: its stones, its trial and Cairn are not placed yet), in the words of the sealed ice caves' lead. It stands last, after the lead back to the drover, so Iona is found first"
+      "why": "After the strand the tracker never goes blank (the audit of #563, 10): with the three shards home and nothing else to say, the story waits for the circle's waking, in the words of the sealed ice caves' lead. It holds only in a build without the circle's trial (zone_built:circle_trial: a shipped build, until the trial's art is approved); in the test build the entry above takes its place. It stands last, after the lead back to the drover, so Iona is found first"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_circle_wakes"
+        ],
+        "not_started": [
+          "a1_the_wolf_moon"
+        ]
+      },
+      "title": "The stone circle",
+      "text": "The circle is awake and Cairn has joined. The moor has noticed the lantern's light. The story goes on when the wolf moon rises",
+      "why": "After the circle the tracker never goes blank (the audit of #563, 10). The wolf moon is next (Hale offers it once the circle is done) and its siege is not built, so the lead says where the story stands, in the words of the sealed ice caves' lead, and does not send the player to a quest that cannot be finished yet. Change it with the wolf moon"
     }
   ]
 }

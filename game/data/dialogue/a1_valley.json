@@ -391,6 +391,17 @@
         ]
       },
       {
+        "if": {
+          "step": [
+            "a1_the_circle_wakes",
+            "trial"
+          ]
+        },
+        "lines": [
+          "The stones are awake and waiting. Step in among them when you're ready."
+        ]
+      },
+      {
         "lines": [
           "Old standing stones, moss to the knee. They feel like they're listening."
         ]
