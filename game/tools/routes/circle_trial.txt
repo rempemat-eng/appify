@@ -1,0 +1,178 @@
+#! args: --test-build
+#! save: circle_trial.save.json
+# The circle wakes in the test build (docs/vision/regions/circle-trial.md; Claude A's reading of 6 Dec), played
+# with real input: from the moor where the Brackens strand ends, home to the lantern, up through the woodland
+# into its stone circle, the light carried to the stones, the woodland's round and the Frostline's round fought
+# by the driver's own pilot, and into the dark of the Brackens' round. routes/circle_trial_cairn.txt goes on
+# from the save this route leaves.
+#
+# circle_trial.save.json is the test build's save that routes/brackens_west.txt leaves behind (Iona joined, the
+# moor's shard home; one heart left after the ram), WITH THE FROSTLINE'S STRAND WRITTEN IN BY HAND. The Brackens'
+# routes start from a save in which Under the snout has only just been offered, and the Frostline's strand is
+# played by another chain (routes/ice_caves.txt, from ice_caves.save.json), so no route leaves a save with all
+# three shards home. Written in, as routes/ice_caves.txt leaves them in its own save (taken from a passing run
+# of both routes on this branch): Under the snout done (step 7) and A cup by the stove done (step 1); the flags
+# camp_cleared:ice_caves_rooms, camp_cleared:rime_wyrm, rime_wyrm_freed, ice_caves_icicle_gallery,
+# ice_caves_icicle_hall, ice_caves_shortcut_open, visited:ice_caves, shard_taken:frostline,
+# shard_home:frostline, region_free:frostline and folk:tam; the paid marks ice_caves_rooms/Rusher1, Shooter2,
+# Shield3 and rime_wyrm/Wyrm; and the 99 Glint that strand pays (299 to 398). The gear that route buys is not
+# written in: this route is played with none. Nothing else differs from the played save.
+#
+# THE DARK ROUND IS NOT FOUGHT HERE. The driver's `fight` knows nothing of light (routes/the_barrow.txt's header:
+# it shoots what is nearest from wherever it stands and rolls out of the light, so every arrow glances). The
+# route lights a cup stone, shoots at a pair of eyes, goes down in the dark and gets up at the circle's edge with
+# the first two rounds kept, which is what a lost round costs. game/test/test_circle_trial_played.gd plays the
+# round with a pilot that keeps to the light. When the driver can fight in the light, fight it here and drop
+# circle_trial_cairn.save.json.
+# Commands: tools/play_driver.gd.
+
+step on the moor where the Brackens strand ended: three great shards are home, and the lead points at the lantern
+wait 1.0
+expect zone brackens
+expect quest a1_the_circle_wakes none
+expect flag shard_home:woodland
+expect flag shard_home:frostline
+expect flag shard_home:brackens
+expect hud Look at the lantern on the square
+expect glint 398
+
+step down the Drover's Road to Crossroads, and a rest on the hut's doorstep before the climb (one heart was left after the ram)
+goto 1920 888 12
+door 2580 888 crossroads
+expect zone crossroads
+expect tag test build
+goto 600 888 12
+goto 960 250 10
+expect prompt Rest
+talk HutBed
+expect hp 5
+
+step the lantern on the square: three shards hum together, and The circle wakes starts
+goto 1056 1010 10
+expect focus ShardLantern
+expect marker Actors/ShardLantern yes
+talk ShardLantern
+expect said Three great shards hum together
+expect quest a1_the_circle_wakes active stones
+expect hud Carry the lantern's light to the stone circle
+shot 01_lantern
+
+step up the stair to the woodland and west along the path to its stone circle
+goto 960 1128 12
+door 12 210 woodland
+expect zone woodland
+goto 372 1248 12
+shot 02_woodland_ring
+
+step in among the woodland's stones: the ring is the way in, and it leads to the path at the circle's edge
+door 228 1248 circle_trial
+expect zone circle_trial
+expect at 876 384 24
+expect tag test build: unfinished art
+expect enemies 0
+expect shown Dark no
+expect shown Draughts/RingDraught no
+expect shown Props/If_centre_stone yes
+shot 03_the_path
+
+step the stone at the edge takes the light: the ring is awake, and nothing has begun on the path
+goto 786 390 8
+expect prompt Touch
+expect marker Actors/CircleStones yes
+talk CircleStones
+expect said The light comes up the stair behind you
+expect quest a1_the_circle_wakes active trial
+expect hud Stand the circle's trial
+expect enemies 0
+talk CircleStones
+expect said Step in among them
+expect enemies 0
+shot 04_light_carried
+
+step into the ring: the woodland's round. Its three stand for a moment, then wake: the shard crows' fight again
+goto 690 384 8
+waitfor 3 enemies 3
+shot 05_round_one_stands
+fight 150
+expect flag camp_cleared:circle_round_woodland
+expect noflag camp_cleared:circle_round_frostline
+expect noflag camp_cleared:circle_trial
+expect shown Props/If_stone_woodland_lit yes
+expect shown Props/If_stone_frostline_lit no
+expect banner The south stone lights
+expect quest a1_the_circle_wakes active trial
+expect glint 407
+shot 06_south_stone_lit
+
+step the Frostline's round: the draught hall's three, and the draught down the middle of the ring
+goto 690 384 10
+waitfor 12 enemies 3
+expect shown Draughts/RingDraught yes
+shot 07_round_two_stands
+fight 180
+expect flag camp_cleared:circle_round_frostline
+expect shown Props/If_stone_frostline_lit yes
+expect shown Draughts/RingDraught no
+expect banner The north stone lights
+expect glint 416
+shot 08_north_stone_lit
+
+step the Brackens' round: the ring goes dark, three pairs of eyes stand in it, and a cup stone takes a light at its prompt
+goto 690 384 10
+waitfor 12 shown Dark yes
+expect enemies 3
+expect shown Draughts/RingDraught no
+goto 642 294 8
+expect prompt Light
+shot 09_dark
+talk CupStoneNe
+waitfor 3 shown Actors/CupStoneNe/Flame yes
+expect shown Actors/CupStoneNe/Light yes
+shot 10_first_light
+
+step an arrow at a pair of eyes out in the dark frees nothing (the driver cannot see a glance: game/test/test_circle_trial.gd holds that it glances)
+aim 336 312
+click
+wait 0.8
+expect enemies 3
+expect noflag camp_cleared:circle_round_brackens
+
+step go down in the dark: up again on the path at the circle's edge, in daylight and whole, the two rounds kept and their stones lit, a cache of Glint left in the ring, and nothing to redo but this round
+down 90
+expect zone circle_trial
+expect at 876 384 30
+expect hp 5
+expect glint 333
+expect shown Dark no
+expect enemies 0
+expect flag camp_cleared:circle_round_woodland
+expect flag camp_cleared:circle_round_frostline
+expect noflag camp_cleared:circle_round_brackens
+expect quest a1_the_circle_wakes active trial
+expect shown Props/If_stone_woodland_lit yes
+expect shown Props/If_stone_frostline_lit yes
+expect shown Props/If_stone_brackens_lit no
+shot 11_up_at_the_edge
+
+step the stone at the edge says where the trial is, and stepping in begins the dark round again, not the first
+goto 786 390 8
+talk CircleStones
+expect said Step in among them
+goto 690 384 10
+waitfor 3 shown Dark yes
+expect enemies 3
+expect shown Draughts/RingDraught no
+shot 12_dark_again
+
+step quit and load in the middle of the trial: on the path, in daylight, the quest and the two rounds as they were. routes/circle_trial_cairn.txt goes on from the save this leaves, with the dark round written in
+restart
+expect zone circle_trial
+expect at 876 384 30
+expect quest a1_the_circle_wakes active trial
+expect flag camp_cleared:circle_round_woodland
+expect flag camp_cleared:circle_round_frostline
+expect noflag camp_cleared:circle_round_brackens
+expect shown Dark no
+expect enemies 0
+expect glint 333
+end

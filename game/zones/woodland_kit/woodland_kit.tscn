@@ -72,6 +72,9 @@ size = Vector2(18, 72)
 [sub_resource type="RectangleShape2D" id="north_edge"]
 size = Vector2(72, 36)
 
+[sub_resource type="RectangleShape2D" id="ring"]
+size = Vector2(48, 48)
+
 [node name="WoodlandKit" type="Node2D" unique_id=994513246]
 y_sort_enabled = true
 script = ExtResource("1_12ls7")
@@ -978,8 +981,8 @@ metadata/kit_zone_plan = {
 "zone": "woodland_kit"
 }
 metadata/kit_zone_gameplay_ids = {
-"Doors": ["ToUndercroft", "ToCrossroads", "ToFrostline"],
-"Spawns": ["start", "crossroads", "undercroft", "frostline"]
+"Doors": ["ToUndercroft", "ToCrossroads", "ToFrostline", "ToCircleTrial"],
+"Spawns": ["start", "crossroads", "undercroft", "frostline", "circle_trial"]
 }
 
 [node name="Ground" type="Node2D" parent="." unique_id=811269146]
@@ -2243,6 +2246,11 @@ position = Vector2(312, 168)
 metadata/kit_zone_explicit = false
 metadata/kit_zone_inherited = Vector2(312, 168)
 
+[node name="circle_trial" type="Marker2D" parent="Spawns" unique_id=1470268153]
+position = Vector2(372, 1248)
+metadata/kit_zone_explicit = false
+metadata/kit_zone_inherited = Vector2(372, 1248)
+
 [node name="clearing" type="Marker2D" parent="Spawns" unique_id=2089128311]
 position = Vector2(330, 480)
 metadata/kit_zone_id = "clearing"
@@ -2319,3 +2327,24 @@ metadata/kit_zone_inherited = {
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToFrostline" unique_id=1539912476]
 shape = SubResource("north_edge")
+
+[node name="ToCircleTrial" type="Area2D" parent="Doors" unique_id=1836204417]
+position = Vector2(228, 1248)
+script = ExtResource("43_rqdb3")
+target_zone = "circle_trial"
+target_spawn = "woodland"
+only_if = "{\"flags\":[\"zone_built:circle_trial\"],\"started\":[\"a1_the_circle_wakes\"]}"
+metadata/kit_zone_explicit = false
+metadata/kit_zone_inherited = {
+"id": "ToCircleTrial",
+"if": {
+"flags": ["zone_built:circle_trial"],
+"started": ["a1_the_circle_wakes"]
+},
+"rect": [8.5, 51.0, 2.0, 2.0],
+"spawn": "woodland",
+"to": "circle_trial"
+}
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToCircleTrial" unique_id=1203957741]
+shape = SubResource("ring")

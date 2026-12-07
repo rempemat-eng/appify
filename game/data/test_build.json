@@ -4,6 +4,7 @@
     "frostline": "res://zones/frostline/frostline.tscn",
     "ice_caves": "res://zones/ice_caves/ice_caves.tscn",
     "brackens": "res://zones/brackens/brackens.tscn",
-    "the_barrow": "res://zones/the_barrow/the_barrow.tscn"
+    "the_barrow": "res://zones/the_barrow/the_barrow.tscn",
+    "circle_trial": "res://zones/circle_trial/circle_trial.tscn"
   }
 }

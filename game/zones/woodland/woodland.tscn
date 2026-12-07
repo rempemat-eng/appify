@@ -28,6 +28,9 @@ size = Vector2(30, 24)
 [sub_resource type="RectangleShape2D" id="north_edge"]
 size = Vector2(72, 36)
 
+[sub_resource type="RectangleShape2D" id="ring"]
+size = Vector2(48, 48)
+
 [node name="Woodland" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1")
@@ -141,6 +144,9 @@ position = Vector2(330, 1080)
 [node name="frostline" type="Marker2D" parent="Spawns"]
 position = Vector2(312, 168)
 
+[node name="circle_trial" type="Marker2D" parent="Spawns"]
+position = Vector2(372, 1248)
+
 [node name="Doors" type="Node2D" parent="."]
 
 [node name="ToUndercroft" type="Area2D" parent="Doors"]
@@ -171,3 +177,13 @@ only_if = "{\"flags\":[\"zone_built:frostline\"],\"started\":[\"a1_bread_for_the
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToFrostline"]
 shape = SubResource("north_edge")
+
+[node name="ToCircleTrial" type="Area2D" parent="Doors"]
+position = Vector2(228, 1248)
+script = ExtResource("7")
+target_zone = "circle_trial"
+target_spawn = "woodland"
+only_if = "{\"flags\":[\"zone_built:circle_trial\"],\"started\":[\"a1_the_circle_wakes\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToCircleTrial"]
+shape = SubResource("ring")

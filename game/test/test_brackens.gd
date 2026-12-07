@@ -847,7 +847,10 @@ func test_the_leads_after_iona_joins() -> void:
 	var lead := Quests.lead()
 	assert_str(lead.get("title", "")).is_equal("Crossroads")
 	assert_str(lead.get("text", "")).contains("Set the Brackens' shard in the lantern")
-	# three shards home and the circle not yet woken: the story waits for it, said as the sealed caves were
+	# three shards home and the circle not yet woken, in a build without the circle's trial: the story waits for it,
+	# said as the sealed caves were
+	var trial := String(Zones.table.get("circle_trial", ""))
+	Zones.table.erase("circle_trial")
 	SaveGame.set_flag("shard_home:brackens")
 	lead = Quests.lead()
 	assert_str(lead.get("title", "")).is_equal("The stone circle")
@@ -861,14 +864,22 @@ func test_the_leads_after_iona_joins() -> void:
 	SaveGame.data.quests.erase(WEST)
 	assert_str(Quests.lead().get("text", "")).contains("Tell the drover at the gap")
 	# the lantern does not start the circle's quest while its trial is not built (it could only wait at its first
-	# step), so the lead stays true; once the trial is in the build the quest starts, is tracked, and the lead is gone
+	# step), so the lead stays true
 	_finish([WEST])
 	Quests.notify("talk:shard_lantern")
 	assert_str(Quests.state("a1_the_circle_wakes")).is_equal("none")
 	assert_str(Quests.lead().get("text", "")).contains("The stone circle is still asleep")
-	Zones.table["circle_trial"] = FIXTURE
+	# with the trial in the build, as the test build has it since 6 Dec (docs/vision/regions/circle-trial.md), the
+	# lead sends the player to the lantern, the quest starts there, is tracked, and the lead is gone
+	assert_str(trial).is_equal("res://zones/circle_trial/circle_trial.tscn")
+	Zones.table["circle_trial"] = trial
+	assert_str(Quests.lead().get("title", "")).is_equal("The stone circle")
+	assert_str(Quests.lead().get("text", "")).contains("Look at the lantern on the square")
+	# ... and still never before Iona is found
+	SaveGame.data.quests.erase(WEST)
+	assert_str(Quests.lead().get("text", "")).contains("Tell the drover at the gap")
+	_finish([WEST])
 	Quests.notify("talk:shard_lantern")
-	Zones.table.erase("circle_trial")
 	assert_str(Quests.state("a1_the_circle_wakes")).is_equal("active")
 	assert_str(Quests.tracked_text()).contains("The circle wakes")
 

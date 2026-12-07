@@ -243,15 +243,23 @@ func test_the_strands_leads_and_cards_with_both_zones_built() -> void:
 	Quests.notify("talk:iona")
 	assert_str(Quests.state("a1_the_road_west")).is_equal("done")
 	assert_bool(SaveGame.has_flag("folk:iona")).is_true()
-	# two shards home: the Frostline's lead or quest takes the tracker; with all three, the circle is still asleep
-	# and the lantern does not start a quest that could only wait (the circle's trial is not built)
+	# two shards home: the Frostline's lead or quest takes the tracker; with all three, in a build without the
+	# circle's trial, the circle is still asleep and the lantern does not start a quest that could only wait
 	SaveGame.set_flag("shard_home:frostline")
 	_finish(["a1_under_the_snout", "a1_a_cup_by_the_stove"])
-	assert_bool(Zones.has_zone("circle_trial")).is_false()
+	var trial := String(Zones.table["circle_trial"])
+	Zones.table.erase("circle_trial")
 	Quests.notify("talk:shard_lantern")
 	assert_str(Quests.state("a1_the_circle_wakes")).is_equal("none")
 	assert_str(Quests.lead().get("text", "")).contains("The stone circle is still asleep")
 	assert_str(" ".join(Dialogue.lines_for("shard_lantern"))).contains("Three great shards hum together")
+	# the test build has the trial (6 Dec, docs/vision/regions/circle-trial.md): the lead sends the player to the
+	# lantern, and The circle wakes starts there
+	Zones.table["circle_trial"] = trial
+	assert_str(Quests.lead().get("text", "")).contains("Look at the lantern on the square")
+	Quests.notify("talk:shard_lantern")
+	assert_str(Quests.state("a1_the_circle_wakes")).is_equal("active")
+	assert_str(Quests.tracked_text()).contains("Carry the lantern's light to the stone circle")
 
 # --- the place --------------------------------------------------------------------------------------
 func test_every_place_can_be_walked_to_and_the_seals_hold_until_they_open() -> void:

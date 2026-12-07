@@ -266,6 +266,9 @@ func test_a_tower_paid_in_the_slice_still_counts_for_the_wolf_moon() -> void:
 	_night_won()
 	assert_bool(Village.restore("bell_tower")).is_true()
 	SaveGame.data.quests.a1_the_circle_wakes = {"state": "done", "step": Quests.defs.a1_the_circle_wakes.steps.size()}
+	# the wolf moon's siege is not built: its start waits for zone_built:wolf_moon (6 Dec), so a fixture stands in
+	Zones.table["wolf_moon"] = "res://test/fixtures/zone_a.tscn"
 	Quests.notify("talk:hale")
+	Zones.table.erase("wolf_moon")
 	assert_str(Quests.state("a1_the_wolf_moon")).is_equal("active")
 	assert_str(String(Quests.current_step("a1_the_wolf_moon").get("id", ""))).is_equal("ring")

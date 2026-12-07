@@ -99,9 +99,10 @@ Leads show only while no quest is active, the first whose condition holds. The s
 | The same, the first night not yet won (the door is shut) | The Drover's Road: The shardstruck are camped on the halt road. The road west to the Brackens opens once Crossroads has held a night |
 | The cut rope done, The road west not started | The Brackens: Old Fang is free and the moor's shard is home. Tell the drover at the gap |
 | The road west done, the moor's shard not in the lantern (not reached in play as the quests are written; a guard) | Crossroads: Iona has joined. Set the Brackens' shard in the lantern on the square |
-| Three shards home, The circle wakes not started | The stone circle: Three great shards are home in the lantern. The stone circle is still asleep. The story goes on when it wakes |
+| Three shards home, The circle wakes not started, the circle's trial in the build (the test build since 6 Dec, `circle-trial.md`) | The stone circle: Three great shards are home in the lantern. Look at the lantern on the square: its light wants to go up to the stone circle |
+| Three shards home, The circle wakes not started, in a build without the trial | The stone circle: Three great shards are home in the lantern. The stone circle is still asleep. The story goes on when it wakes |
 
-The last is in the words of the sealed ice caves' lead. The circle's own quest no longer starts at the lantern while its trial is not built: its start asks for `zone_built:circle_trial` beside the three shards (4 Dec, with the barrow; Claude A's reading), as Under the snout asks for the ice caves, so the lead stays true and no quest waits at a stone nobody can speak to. The stones, the trial and Cairn are still to be placed.
+The last is in the words of the sealed ice caves' lead. The circle's own quest no longer starts at the lantern while its trial is not built: its start asks for `zone_built:circle_trial` beside the three shards (4 Dec, with the barrow; Claude A's reading), as Under the snout asks for the ice caves, so the lead stays true and no quest waits at a stone nobody can speak to. The stones, the trial and Cairn are placed since 6 Dec, in the test build's zone `circle_trial` (`circle-trial.md`; Claude A's reading), where the line before the last takes over and the lantern starts the quest.
 
 ## The shepherd's hearth
 

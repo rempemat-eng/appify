@@ -1,0 +1,468 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://world/conditional.gd" id="cond"]
+[ext_resource type="Script" path="res://world/interactable.gd" id="talk"]
+[ext_resource type="Script" path="res://world/restore_site.gd" id="site"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="Script" path="res://world/camp.gd" id="camp"]
+[ext_resource type="PackedScene" path="res://actors/enemy.tscn" id="enemy"]
+[ext_resource type="Script" path="res://world/dark.gd" id="dark"]
+[ext_resource type="Script" path="res://world/circle_stone.gd" id="stone"]
+[ext_resource type="Script" path="res://world/draught.gd" id="draught"]
+[ext_resource type="Script" path="res://enemies/slice_enemy.gd" id="slice"]
+[ext_resource type="Script" path="res://world/dark_creature.gd" id="creature"]
+[ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
+[ext_resource type="Script" path="res://world/villager.gd" id="villager"]
+[ext_resource type="Script" path="res://world/circle_trial.gd" id="trial"]
+
+[sub_resource type="RectangleShape2D" id="s0"]
+size = Vector2(960, 24)
+
+[sub_resource type="RectangleShape2D" id="s1"]
+size = Vector2(24, 768)
+
+[sub_resource type="RectangleShape2D" id="s2"]
+size = Vector2(960, 96)
+
+[sub_resource type="RectangleShape2D" id="s3"]
+size = Vector2(144, 576)
+
+[sub_resource type="RectangleShape2D" id="s4"]
+size = Vector2(144, 240)
+
+[sub_resource type="CanvasItemMaterial" id="unshaded"]
+light_mode = 1
+
+[sub_resource type="RectangleShape2D" id="s5"]
+size = Vector2(36, 18)
+
+[sub_resource type="CircleShape2D" id="s6"]
+radius = 30
+
+[sub_resource type="CircleShape2D" id="s7"]
+radius = 40
+
+[sub_resource type="CircleShape2D" id="s8"]
+radius = 5
+
+[sub_resource type="RectangleShape2D" id="s9"]
+size = Vector2(24, 96)
+
+[node name="CircleTrial" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("zone")
+zone_id = "circle_trial"
+bounds = Rect2(0, 0, 960, 768)
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = -10
+
+[node name="Void" type="Polygon2D" parent="Ground"]
+color = Color(0.110, 0.165, 0.125, 1.000)
+polygon = PackedVector2Array(-48, -48, 1008, -48, 1008, 816, -48, 816)
+
+[node name="Thicket" type="Polygon2D" parent="Ground"]
+color = Color(0.184, 0.290, 0.212, 1.000)
+polygon = PackedVector2Array(0, 0, 960, 0, 960, 768, 0, 768)
+
+[node name="Floor_glade" type="Polygon2D" parent="Ground"]
+color = Color(0.486, 0.604, 0.369, 1.000)
+polygon = PackedVector2Array(144, 96, 816, 96, 816, 672, 144, 672)
+
+[node name="Floor_path" type="Polygon2D" parent="Ground"]
+color = Color(0.486, 0.604, 0.369, 1.000)
+polygon = PackedVector2Array(816, 336, 960, 336, 960, 432, 816, 432)
+
+[node name="Ring" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.659, 0.416, 1.000)
+polygon = PackedVector2Array(726, 384, 717.63, 447.66, 693.03, 507, 653.94, 557.94, 603, 597.03, 543.66, 621.63, 480, 630, 416.34, 621.63, 357, 597.03, 306.06, 557.94, 266.97, 507, 242.37, 447.66, 234, 384, 242.37, 320.34, 266.97, 261, 306.06, 210.06, 357, 170.97, 416.34, 146.37, 480, 138, 543.66, 146.37, 603, 170.97, 653.94, 210.06, 693.03, 261, 717.63, 320.34)
+
+[node name="Face_glade" type="Polygon2D" parent="Ground"]
+color = Color(0.275, 0.408, 0.247, 1.000)
+polygon = PackedVector2Array(144, 96, 816, 96, 816, 114, 144, 114)
+
+[node name="Face_path" type="Polygon2D" parent="Ground"]
+color = Color(0.275, 0.408, 0.247, 1.000)
+polygon = PackedVector2Array(816, 336, 960, 336, 960, 354, 816, 354)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="EdgeN" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeN"]
+position = Vector2(480, -12)
+shape = SubResource("s0")
+
+[node name="EdgeS" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeS"]
+position = Vector2(480, 780)
+shape = SubResource("s0")
+
+[node name="EdgeW" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeW"]
+position = Vector2(-12, 384)
+shape = SubResource("s1")
+
+[node name="EdgeE" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeE"]
+position = Vector2(972, 384)
+shape = SubResource("s1")
+
+[node name="Thicket0" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Thicket0"]
+position = Vector2(480, 48)
+shape = SubResource("s2")
+
+[node name="Thicket1" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Thicket1"]
+position = Vector2(72, 384)
+shape = SubResource("s3")
+
+[node name="Thicket2" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Thicket2"]
+position = Vector2(888, 216)
+shape = SubResource("s4")
+
+[node name="Thicket3" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Thicket3"]
+position = Vector2(888, 552)
+shape = SubResource("s4")
+
+[node name="Thicket4" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Thicket4"]
+position = Vector2(480, 720)
+shape = SubResource("s2")
+
+[node name="Props" type="Node2D" parent="."]
+z_index = -5
+
+[node name="StoneWoodland" type="Polygon2D" parent="Props"]
+color = Color(0.545, 0.561, 0.525, 1.000)
+polygon = PackedVector2Array(462, 534, 498, 534, 498, 612, 462, 612)
+
+[node name="StoneWoodlandFoot" type="Polygon2D" parent="Props"]
+color = Color(0.365, 0.384, 0.361, 1.000)
+polygon = PackedVector2Array(462, 594, 498, 594, 498, 612, 462, 612)
+
+[node name="StoneWoodlandBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 60
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/StoneWoodlandBody"]
+position = Vector2(480, 603)
+shape = SubResource("s5")
+
+[node name="If_stone_woodland_lit" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"camp_cleared:circle_round_woodland\"]}"
+
+[node name="StoneWoodlandMark" type="Polygon2D" parent="Props/If_stone_woodland_lit"]
+material = SubResource("unshaded")
+color = Color(0.749, 0.878, 0.541, 1.000)
+polygon = PackedVector2Array(471, 546, 489, 546, 489, 594, 471, 594)
+
+[node name="StoneWoodlandMarkCore" type="Polygon2D" parent="Props/If_stone_woodland_lit"]
+material = SubResource("unshaded")
+color = Color(1.000, 0.984, 0.910, 1.000)
+polygon = PackedVector2Array(477, 555, 483, 555, 483, 585, 477, 585)
+
+[node name="StoneFrostline" type="Polygon2D" parent="Props"]
+color = Color(0.545, 0.561, 0.525, 1.000)
+polygon = PackedVector2Array(462, 102, 498, 102, 498, 180, 462, 180)
+
+[node name="StoneFrostlineFoot" type="Polygon2D" parent="Props"]
+color = Color(0.365, 0.384, 0.361, 1.000)
+polygon = PackedVector2Array(462, 162, 498, 162, 498, 180, 462, 180)
+
+[node name="StoneFrostlineBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 60
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/StoneFrostlineBody"]
+position = Vector2(480, 171)
+shape = SubResource("s5")
+
+[node name="If_stone_frostline_lit" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"camp_cleared:circle_round_frostline\"]}"
+
+[node name="StoneFrostlineMark" type="Polygon2D" parent="Props/If_stone_frostline_lit"]
+material = SubResource("unshaded")
+color = Color(0.749, 0.902, 1.000, 1.000)
+polygon = PackedVector2Array(471, 114, 489, 114, 489, 162, 471, 162)
+
+[node name="StoneFrostlineMarkCore" type="Polygon2D" parent="Props/If_stone_frostline_lit"]
+material = SubResource("unshaded")
+color = Color(1.000, 0.984, 0.910, 1.000)
+polygon = PackedVector2Array(477, 123, 483, 123, 483, 153, 477, 153)
+
+[node name="StoneBrackens" type="Polygon2D" parent="Props"]
+color = Color(0.545, 0.561, 0.525, 1.000)
+polygon = PackedVector2Array(252, 315, 288, 315, 288, 393, 252, 393)
+
+[node name="StoneBrackensFoot" type="Polygon2D" parent="Props"]
+color = Color(0.365, 0.384, 0.361, 1.000)
+polygon = PackedVector2Array(252, 375, 288, 375, 288, 393, 252, 393)
+
+[node name="StoneBrackensBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 60
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/StoneBrackensBody"]
+position = Vector2(270, 384)
+shape = SubResource("s5")
+
+[node name="If_stone_brackens_lit" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"camp_cleared:circle_round_brackens\"]}"
+
+[node name="StoneBrackensMark" type="Polygon2D" parent="Props/If_stone_brackens_lit"]
+material = SubResource("unshaded")
+color = Color(0.914, 0.722, 1.000, 1.000)
+polygon = PackedVector2Array(261, 327, 279, 327, 279, 375, 261, 375)
+
+[node name="StoneBrackensMarkCore" type="Polygon2D" parent="Props/If_stone_brackens_lit"]
+material = SubResource("unshaded")
+color = Color(1.000, 0.984, 0.910, 1.000)
+polygon = PackedVector2Array(267, 336, 273, 336, 273, 366, 267, 366)
+
+[node name="If_centre_stone" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"camp_cleared:circle_trial\"]}"
+
+[node name="CentreStone" type="Polygon2D" parent="Props/If_centre_stone"]
+color = Color(0.545, 0.561, 0.525, 1.000)
+polygon = PackedVector2Array(462, 321, 498, 321, 498, 393, 462, 393)
+
+[node name="CentreStoneFoot" type="Polygon2D" parent="Props/If_centre_stone"]
+color = Color(0.365, 0.384, 0.361, 1.000)
+polygon = PackedVector2Array(462, 375, 498, 375, 498, 393, 462, 393)
+
+[node name="CentreStoneBody" type="StaticBody2D" parent="Props/If_centre_stone"]
+collision_mask = 0
+metadata/impact_face = 54
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/If_centre_stone/CentreStoneBody"]
+position = Vector2(480, 384)
+shape = SubResource("s5")
+
+[node name="CentreStoneMoss" type="Polygon2D" parent="Props/If_centre_stone"]
+color = Color(0.373, 0.541, 0.290, 1.000)
+polygon = PackedVector2Array(462, 321, 498, 321, 498, 330, 462, 330)
+
+[node name="EdgeStone" type="Polygon2D" parent="Props"]
+color = Color(0.545, 0.561, 0.525, 1.000)
+polygon = PackedVector2Array(780, 270, 816, 270, 816, 330, 780, 330)
+
+[node name="EdgeStoneFoot" type="Polygon2D" parent="Props"]
+color = Color(0.365, 0.384, 0.361, 1.000)
+polygon = PackedVector2Array(780, 312, 816, 312, 816, 330, 780, 330)
+
+[node name="EdgeStoneBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 42
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/EdgeStoneBody"]
+position = Vector2(798, 321)
+shape = SubResource("s5")
+
+[node name="Draughts" type="Node2D" parent="."]
+
+[node name="RingDraught" type="Node2D" parent="Draughts"]
+visible = false
+process_mode = 4
+position = Vector2(408, 96)
+script = ExtResource("draught")
+lane = Vector2(144, 576)
+wind = Vector2(0, 1)
+calm = 2.0
+tell = 1.0
+gust = 1.0
+phase = 0.0
+push = 180
+lee = 96
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="CupStoneNe" type="Area2D" parent="Actors"]
+position = Vector2(600, 264)
+script = ExtResource("stone")
+radius = 96.0
+burn = 12.0
+steady_flag = "camp_cleared:circle_trial"
+
+[node name="CupStoneSe" type="Area2D" parent="Actors"]
+position = Vector2(600, 504)
+script = ExtResource("stone")
+radius = 96.0
+burn = 12.0
+steady_flag = "camp_cleared:circle_trial"
+
+[node name="CupStoneNw" type="Area2D" parent="Actors"]
+position = Vector2(360, 264)
+script = ExtResource("stone")
+radius = 96.0
+burn = 12.0
+steady_flag = "camp_cleared:circle_trial"
+
+[node name="CupStoneSw" type="Area2D" parent="Actors"]
+position = Vector2(360, 504)
+script = ExtResource("stone")
+radius = 96.0
+burn = 12.0
+steady_flag = "camp_cleared:circle_trial"
+
+[node name="CircleStones" type="Area2D" parent="Actors"]
+position = Vector2(798, 336)
+script = ExtResource("talk")
+speaker_id = "circle_stones"
+verb = "Touch"
+marker_height = 60.0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/CircleStones"]
+shape = SubResource("s6")
+
+[node name="If_Cairn" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"camp_cleared:circle_trial\"]}"
+
+[node name="Cairn" type="Area2D" parent="Actors/If_Cairn"]
+position = Vector2(480, 393)
+script = ExtResource("talk")
+speaker_id = "cairn"
+marker_height = 96.0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_Cairn/Cairn"]
+shape = SubResource("s7")
+
+[node name="Body" type="AnimatedSprite2D" parent="Actors/If_Cairn/Cairn"]
+script = ExtResource("villager")
+character = "cairn"
+facing_at_rest = "E"
+work = false
+centered = false
+offset = Vector2(-80, -136)
+
+[node name="Post" type="StaticBody2D" parent="Actors/If_Cairn/Cairn"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_Cairn/Cairn/Post"]
+shape = SubResource("s8")
+
+[node name="CircleTrialCamp" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+script = ExtResource("camp")
+camp_id = "circle_trial"
+
+[node name="Dresser" type="Node" parent="Actors/CircleTrialCamp"]
+script = ExtResource("dresser")
+with_den = false
+
+[node name="Rusher1" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
+position = Vector2(372, 336)
+script = ExtResource("slice")
+role = "rusher"
+
+[node name="Rusher2" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
+position = Vector2(372, 432)
+script = ExtResource("slice")
+role = "rusher"
+
+[node name="Shooter3" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
+position = Vector2(324, 384)
+script = ExtResource("slice")
+role = "shooter"
+
+[node name="Rusher4" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
+position = Vector2(372, 336)
+script = ExtResource("slice")
+role = "rusher"
+
+[node name="Shooter5" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
+position = Vector2(324, 384)
+script = ExtResource("slice")
+role = "shooter"
+
+[node name="Shield6" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
+position = Vector2(372, 432)
+script = ExtResource("slice")
+role = "shield"
+
+[node name="Rusher7" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
+position = Vector2(336, 312)
+script = ExtResource("creature")
+role = "rusher"
+
+[node name="Rusher8" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
+position = Vector2(336, 456)
+script = ExtResource("creature")
+role = "rusher"
+
+[node name="Shield9" type="CharacterBody2D" parent="Actors/CircleTrialCamp"]
+position = Vector2(312, 384)
+script = ExtResource("creature")
+role = "shield"
+
+[node name="Dark" type="CanvasModulate" parent="."]
+visible = false
+color = Color(0.165, 0.157, 0.220, 1.000)
+script = ExtResource("dark")
+glow_radius = 66.0
+glow_energy = 0.45
+on = false
+
+[node name="Trial" type="Node2D" parent="."]
+position = Vector2(480, 384)
+script = ExtResource("trial")
+camp_path = NodePath("../Actors/CircleTrialCamp")
+dark_path = NodePath("../Dark")
+ring = 246.0
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Spawns"]
+position = Vector2(876, 384)
+
+[node name="woodland" type="Marker2D" parent="Spawns"]
+position = Vector2(876, 384)
+
+[node name="edge" type="Marker2D" parent="Spawns"]
+position = Vector2(768, 384)
+
+[node name="ring" type="Marker2D" parent="Spawns"]
+position = Vector2(624, 384)
+
+[node name="Doors" type="Node2D" parent="."]
+
+[node name="ToWoodland" type="Area2D" parent="Doors"]
+position = Vector2(948, 384)
+script = ExtResource("door")
+target_zone = "woodland"
+target_spawn = "circle_trial"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToWoodland"]
+shape = SubResource("s9")
