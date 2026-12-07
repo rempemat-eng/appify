@@ -27,12 +27,13 @@
     "why_hp": "three great shards are home in it now, where the first night's lantern held one: half as much health again (12 to 18, nine lights over its roof for the first night's six). Everything else about the lantern, its plinth, its reach and its stake, is the first night's. With 12 the driver's pilot lost the night in its last wave, unhurt itself (7 Dec)" },
   "wave_gap": 4.0,
   "waves": [
-    { "creatures": ["rusher", "rusher", "shooter"], "from": "out of the woodland, down the halt road", "why": "the woodland's: two boarlets and a toad, as the first night taught" },
-    { "creatures": ["rusher", "shooter", "shield"], "from": "down from the Frostline", "why": "the Frostline's: the draught hall's three (zones/ice_caves, ice_caves_rooms)" },
+    { "creatures": ["rusher", "rusher", "shield"], "from": "out of the woodland, down the halt road", "why": "the woodland's: two boarlets and a mossback" },
+    { "creatures": ["rusher", "shooter", "rusher"], "from": "down from the Frostline", "why": "the Frostline's: the fells' three, two rushers and a shooter (zones/frostline/fells_ibex_camp.tscn)" },
     { "creatures": ["rusher", "rusher", "rusher", "rusher"], "from": "off the Brackens moor", "why": "the Brackens': the flock at the gap, four rushers (zones/brackens, gap_flock)" },
-    { "creatures": ["shield", "rusher", "shooter"], "from": "from all three at once", "why": "one of each region's fights mixed" },
+    { "creatures": ["rusher", "shield", "rusher"], "from": "from all three at once", "why": "a mixed wave behind a shield bearer" },
     { "creatures": ["elite", "rusher", "elite"], "from": "and the last of them", "why": "two horned elites, where the first night ended on one" }
   ],
+  "why_no_shield_with_a_shooter": "no wave has a shield bearer and a shooter together. With waves 2 and 4 as a rusher, a shooter and a shield bearer, the driver's pilot won one counted run unhurt and went down in wave 2 of the next, spat at five times from the street while its arrows went elsewhere (7 Dec). Whether that pairing is a fair step up for a person is open (docs/vision/regions/wolf-moon.md)",
   "waves_placeholder": true,
   "why_waves": "a clear step up from the first night (3 waves, 8 creatures): 5 waves, 16 creatures, in the roles the player has met in the three regions freed. Every region's creatures are the four roles in the woodland's looks until their own are drawn, so a wave's `from` (its card) is what says where it comes from",
   "win": "Not one of them reached its light. Find Hale on the square.",

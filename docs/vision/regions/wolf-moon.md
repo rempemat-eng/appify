@@ -29,10 +29,10 @@ The waves, each with what its card says after "Wave n of 5":
 
 | Wave | Creatures | Card | The fight it comes from |
 | --- | --- | --- | --- |
-| 1 | two rushers, a shooter | "out of the woodland, down the halt road" | the woodland's: the shard crows' three |
-| 2 | a rusher, a shooter, a shield bearer | "down from the Frostline" | the ice caves' draught hall (`ice_caves_rooms`) |
+| 1 | two rushers, a shield bearer | "out of the woodland, down the halt road" | the woodland's camps |
+| 2 | a rusher, a shooter, a rusher | "down from the Frostline" | the fells' three (`fells_ibex`) |
 | 3 | four rushers | "off the Brackens moor" | the flock at the gap (`gap_flock`) |
-| 4 | a shield bearer, a rusher, a shooter | "from all three at once" | one of each, mixed |
+| 4 | a rusher, a shield bearer, a rusher | "from all three at once" | a mixed wave behind a shield bearer |
 | 5 | an elite, a rusher, an elite | "and the last of them" | the horned elite the first night ended on, twice |
 
 Every region's creatures are the four roles in the woodland's looks until their own are drawn, so the card is what says where a wave comes from. No role's number is changed, and every number here is a placeholder to tune in play-tests.
@@ -80,7 +80,7 @@ None of this is decided. All of it is Claude A's reading (7 Dec).
 - **The folk who have joined do not help yet.** Hale's line says "Stand by the lantern with me. We'll see them off together", and Morel, Velvet, Tam, Iona and Cairn have joined by now, but nobody fights or stands at the hurdles: the game has no villager who fights, and the raid's only helpers are Hale's hurdles. The cheapest honest ways would be a hurdle or a ward for each who has joined (the pads and defence kinds exist) or folk standing at the lantern as pictures. Which, if any, is his call.
 - **No prepare screen.** "Ring the bell when you're ready" is the whole preparation: both pads always hold Hale's hurdles. The first night's screen (choose what stands on each pad) could come up at the bell instead.
 - **No purse.** The first night pays the village's purse; this one pays only the quest's 60 Glint, because no new reward was to be added.
-- **The waves and the lantern**: five waves, sixteen creatures, two elites last, against a lantern of 18 health (with the first night's 12 the driver's pilot lost in the last wave, unhurt itself); which region each stands for; whether one lane is enough for a siege (the Drover's Road door and the north door are other ways in).
+- **The waves and the lantern**: five waves, sixteen creatures, two elites last, against a lantern of 18 health (with the first night's 12 the driver's pilot lost in the last wave, unhurt itself); which region each stands for; whether one lane is enough for a siege (the Drover's Road door and the north door are other ways in). No wave has a shield bearer and a shooter together: with two such waves the pilot won one run unhurt and went down in the next, spat at from the street. Whether that pairing belongs in the siege is his call.
 - **Wolves.** Whether the wolf moon needs a creature of its own.
 - **Losing**: the first night's stake, tried again by the bell with no wait. Whether hearts should be given back before a second try (none are; the hut's bed is a walk away).
 - **The night**: the colour, and that it lasts only while the raid runs. Hale's "Howling all night" says a night passes; nothing else in the game has a time of day.
