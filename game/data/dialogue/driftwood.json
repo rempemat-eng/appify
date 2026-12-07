@@ -1,0 +1,77 @@
+{
+  "velvet": {
+    "name": "Velvet",
+    "entries": [
+      {
+        "if": {
+          "not_flags": [
+            "zone_built:driftwood"
+          ],
+          "not_started": [
+            "a1_the_dark_lighthouse"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "Velvet. I keep the Driftwood light, down the harbour road. Since the storm the quay is overrun and the lamp is out.",
+          "The road down to the coast is closed for now. When it opens, I'll need a hand on the quay."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a1_the_dark_lighthouse",
+            "gulls"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "That's my quay down there. Whatever came out of the bay took it, and it bites.",
+          "The lighthouse is on the rock at the far end. Clear the way to it and I'll watch from up here."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a1_the_dark_lighthouse",
+            "lamp"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "The quay's quiet. Go out along it to the rock. The lamp only wants a light."
+        ]
+      }
+    ]
+  },
+  "jetty_ladder": {
+    "name": "The jetty's end",
+    "entries": [
+      {
+        "lines": [
+          "A ladder goes down from the end of the jetty to the keeper's boat, tied up below and half full of rain."
+        ]
+      }
+    ]
+  },
+  "keepers_door": {
+    "name": "The keeper's cottage",
+    "entries": [
+      {
+        "if": {
+          "flags": [
+            "lighthouse_lit"
+          ]
+        },
+        "lines": [
+          "Velvet's door. The shutters are open again, and the light from the rock falls across the step."
+        ]
+      },
+      {
+        "lines": [
+          "Velvet's door, shut. The shutters are closed, and a storm lantern hangs cold beside the step."
+        ]
+      }
+    ]
+  }
+}

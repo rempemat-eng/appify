@@ -1,0 +1,144 @@
+#! args: --test-build
+#! save: driftwood.save.json
+# The dark lighthouse in the test build (docs/vision/regions/driftwood.md; Claude A's reading of 7 Dec), played
+# with real input: Velvet where Crossroads' harbour road leaves town, the harbour road's door down to Driftwood,
+# Velvet again at the head of the quay steps, the quay's five shardstruck with the driver's own pilot, the
+# jetty's ladder, the lamp on the lighthouse's rock, Velvet once more (she joins), a quit and a load, and the
+# road back up to Crossroads, where she no longer waits.
+#
+# driftwood.save.json is the test build's save that routes/millrace_slip.txt leaves behind, unchanged (act 1
+# done, standing on the halt road at Valley Halt's east end, 581 Glint, The dark lighthouse never offered).
+# Nothing in it is written by hand for this route. It inherits what millrace_slip.save.json says of itself:
+# THE WOLF MOON WAS WRITTEN INTO THAT SAVE BY HAND (its header lists every field), because its siege was built
+# on another branch; everything since was played.
+# In that save act 1 is done, so the tracker's lead is act 1's end, not Velvet (data/leads.json: her lead is
+# the last entry and yields to every other); game/test/test_driftwood.gd holds where her lead shows.
+# Commands: tools/play_driver.gd.
+
+step at Valley Halt after act 1: east along the halt road to Crossroads
+wait 1.0
+expect zone millrace_slip
+expect tag test build: unfinished art
+expect quest a1_the_landslip done
+expect quest a1_the_dark_lighthouse none
+expect glint 581
+goto 1650 132 12
+door 1812 132 crossroads
+expect zone crossroads
+expect tag test build
+
+step Velvet waits where the harbour road leaves town, with her "!" (drawn from the cast: Crossroads keeps the plain tag)
+goto 600 888 12
+goto 1300 930 12
+goto 1768 1016 8
+expect prompt Talk
+expect marker Actors/If_velvet/Velvet yes
+expect tag test build
+shot 01_velvet_in_town
+
+step Velvet offers The dark lighthouse
+talk Velvet
+expect said I keep the Driftwood light
+expect quest a1_the_dark_lighthouse active quay
+expect hud Go down to Driftwood
+talk Velvet
+expect said Driftwood's down the harbour road
+
+step down the harbour road: its door at the road's east end is open now
+door 1908 936 driftwood
+expect zone driftwood
+expect tag test build: unfinished art
+expect at 348 120 24
+expect quest a1_the_dark_lighthouse active gulls
+expect hud Free the shardstruck on Driftwood's quay
+expect enemies 5
+expect shown Props/If_lamp_dark yes
+expect shown Props/If_lamp_lit no
+shot 02_driftwood
+
+step Velvet has come down to the head of the quay steps; her door on the way, shut
+goto 576 300 10
+expect prompt Look
+talk KeepersDoor
+expect said Velvet's door, shut
+goto 430 400 8
+expect prompt Talk
+talk Velvet
+expect said That's my quay down there
+shot 03_velvet_at_the_steps
+
+step down the steps onto the quay, and the quay's shardstruck freed with the driver's own pilot
+goto 348 500 10
+?fight 4
+shot 04_quay_fight
+fight 300
+expect flag camp_cleared:driftwood_quay
+waitfor 4 banner The quay is clear
+expect enemies 0
+expect glint 596
+expect quest a1_the_dark_lighthouse active lamp
+expect hud Light the lighthouse lamp
+shot 05_quay_clear
+
+step out along the jetty to its end: a ladder down to the keeper's boat
+goto 552 620 12
+goto 552 850 8
+expect prompt Look
+talk JettyLadder
+expect said A ladder goes down from the end of the jetty
+shot 06_jetty_end
+
+step east along the quay onto the lighthouse's rock: the lamp's prompt, with its "!"
+goto 552 620 12
+goto 1000 620 12
+goto 1176 624 8
+expect prompt Light
+expect marker Actors/If_lamp_ready/LampReady yes
+shot 07_dark_lighthouse
+
+step light the lamp: the lamp room lit and its beam over the bay
+talk LampReady
+expect said You trim the wick and light the lamp
+expect flag lighthouse_lit
+expect shown Props/If_lamp_lit yes
+expect shown Props/If_lamp_dark no
+expect quest a1_the_dark_lighthouse active velvet
+expect hud Tell Velvet her light is burning
+expect prompt Look
+talk LampAfter
+expect said throwing its beam across the bay
+shot 08_lit_lighthouse
+
+step back along the quay and up the steps to Velvet: 30 Glint, and she joins
+goto 1000 620 12
+goto 348 620 12
+goto 348 460 10
+goto 430 400 8
+expect marker Actors/If_velvet/Velvet yes
+talk Velvet
+expect said You lit it
+expect quest a1_the_dark_lighthouse done
+expect flag folk:velvet
+expect glint 626
+expect hud Act 1 is done
+talk Velvet
+expect said The light's burning
+shot 09_velvet_joins
+
+step quit and load: the quay stays clear and the light stays lit
+restart
+expect zone driftwood
+expect quest a1_the_dark_lighthouse done
+expect enemies 0
+expect shown Props/If_lamp_lit yes
+expect glint 626
+
+step up the harbour road to Crossroads, where Velvet no longer waits
+goto 348 200 10
+door 348 12 crossroads
+expect zone crossroads
+expect at 1812 936 24
+expect shown Actors/If_velvet no
+expect tag test build
+shot 10_back_in_town
+end

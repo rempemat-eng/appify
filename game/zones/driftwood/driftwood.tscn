@@ -1,0 +1,659 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://world/conditional.gd" id="cond"]
+[ext_resource type="Script" path="res://world/interactable.gd" id="talk"]
+[ext_resource type="Script" path="res://world/restore_site.gd" id="site"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="Script" path="res://world/camp.gd" id="camp"]
+[ext_resource type="PackedScene" path="res://actors/enemy.tscn" id="enemy"]
+[ext_resource type="Script" path="res://enemies/slice_enemy.gd" id="slice"]
+[ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
+[ext_resource type="Script" path="res://world/camp_news.gd" id="news"]
+[ext_resource type="Script" path="res://world/villager.gd" id="villager"]
+
+[sub_resource type="RectangleShape2D" id="s0"]
+size = Vector2(1344, 24)
+
+[sub_resource type="RectangleShape2D" id="s1"]
+size = Vector2(24, 960)
+
+[sub_resource type="RectangleShape2D" id="s2"]
+size = Vector2(288, 432)
+
+[sub_resource type="RectangleShape2D" id="s3"]
+size = Vector2(288, 96)
+
+[sub_resource type="RectangleShape2D" id="s4"]
+size = Vector2(936, 24)
+
+[sub_resource type="RectangleShape2D" id="s5"]
+size = Vector2(648, 72)
+
+[sub_resource type="RectangleShape2D" id="s6"]
+size = Vector2(48, 192)
+
+[sub_resource type="RectangleShape2D" id="s7"]
+size = Vector2(72, 240)
+
+[sub_resource type="RectangleShape2D" id="s8"]
+size = Vector2(288, 24)
+
+[sub_resource type="RectangleShape2D" id="s9"]
+size = Vector2(528, 168)
+
+[sub_resource type="RectangleShape2D" id="s10"]
+size = Vector2(768, 168)
+
+[sub_resource type="RectangleShape2D" id="s11"]
+size = Vector2(1344, 72)
+
+[sub_resource type="RectangleShape2D" id="s12"]
+size = Vector2(192, 120)
+
+[sub_resource type="RectangleShape2D" id="s13"]
+size = Vector2(168, 120)
+
+[sub_resource type="RectangleShape2D" id="s14"]
+size = Vector2(96, 72)
+
+[sub_resource type="CircleShape2D" id="s15"]
+radius = 30
+
+[sub_resource type="CircleShape2D" id="s16"]
+radius = 40
+
+[sub_resource type="CircleShape2D" id="s17"]
+radius = 5
+
+[sub_resource type="RectangleShape2D" id="s18"]
+size = Vector2(120, 24)
+
+[node name="Driftwood" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("zone")
+zone_id = "driftwood"
+bounds = Rect2(0, 0, 1344, 960)
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = -10
+
+[node name="Sea" type="Polygon2D" parent="Ground"]
+color = Color(0.184, 0.329, 0.439, 1.000)
+polygon = PackedVector2Array(-192, -192, 1536, -192, 1536, 1152, -192, 1152)
+
+[node name="Deep0" type="Polygon2D" parent="Ground"]
+color = Color(0.141, 0.263, 0.361, 1.000)
+polygon = PackedVector2Array(-192, 768, 1536, 768, 1536, 840, -192, 840)
+
+[node name="Deep1" type="Polygon2D" parent="Ground"]
+color = Color(0.141, 0.263, 0.361, 1.000)
+polygon = PackedVector2Array(-192, 840, 1536, 840, 1536, 912, -192, 912)
+
+[node name="Deep2" type="Polygon2D" parent="Ground"]
+color = Color(0.141, 0.263, 0.361, 1.000)
+polygon = PackedVector2Array(-192, 912, 1536, 912, 1536, 984, -192, 984)
+
+[node name="Deep3" type="Polygon2D" parent="Ground"]
+color = Color(0.141, 0.263, 0.361, 1.000)
+polygon = PackedVector2Array(-192, 984, 1536, 984, 1536, 1056, -192, 1056)
+
+[node name="Deep4" type="Polygon2D" parent="Ground"]
+color = Color(0.141, 0.263, 0.361, 1.000)
+polygon = PackedVector2Array(-192, 1056, 1536, 1056, 1536, 1128, -192, 1128)
+
+[node name="Deep5" type="Polygon2D" parent="Ground"]
+color = Color(0.141, 0.263, 0.361, 1.000)
+polygon = PackedVector2Array(-192, 1128, 1536, 1128, 1536, 1200, -192, 1200)
+
+[node name="Headland" type="Polygon2D" parent="Ground"]
+color = Color(0.435, 0.561, 0.322, 1.000)
+polygon = PackedVector2Array(1056, -192, 1536, -192, 1536, 456, 1056, 456)
+
+[node name="HeadlandCliff" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(1056, 384, 1536, 384, 1536, 456, 1056, 456)
+
+[node name="Hamlet" type="Polygon2D" parent="Ground"]
+color = Color(0.435, 0.561, 0.322, 1.000)
+polygon = PackedVector2Array(-192, -192, 1056, -192, 1056, 432, -192, 432)
+
+[node name="CoveRock" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(-192, 432, 48, 432, 48, 744, -192, 744)
+
+[node name="Road" type="Polygon2D" parent="Ground"]
+color = Color(0.639, 0.580, 0.455, 1.000)
+polygon = PackedVector2Array(288, -192, 408, -192, 408, 432, 288, 432)
+
+[node name="Path_cottage_path" type="Polygon2D" parent="Ground"]
+color = Color(0.612, 0.549, 0.424, 1.000)
+polygon = PackedVector2Array(408, 240, 600, 240, 600, 288, 408, 288)
+
+[node name="Path_loft_path" type="Polygon2D" parent="Ground"]
+color = Color(0.612, 0.549, 0.424, 1.000)
+polygon = PackedVector2Array(168, 264, 288, 264, 288, 312, 168, 312)
+
+[node name="Face" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(-192, 432, 1056, 432, 1056, 528, -192, 528)
+
+[node name="FaceTop" type="Polygon2D" parent="Ground"]
+color = Color(0.490, 0.451, 0.373, 1.000)
+polygon = PackedVector2Array(-192, 420, 1056, 420, 1056, 432, -192, 432)
+
+[node name="Steps" type="Polygon2D" parent="Ground"]
+color = Color(0.659, 0.635, 0.580, 1.000)
+polygon = PackedVector2Array(288, 432, 408, 432, 408, 528, 288, 528)
+
+[node name="StepEdge1" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(288, 444, 408, 444, 408, 447, 288, 447)
+
+[node name="StepEdge2" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(288, 456, 408, 456, 408, 459, 288, 459)
+
+[node name="StepEdge3" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(288, 468, 408, 468, 408, 471, 288, 471)
+
+[node name="StepEdge4" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(288, 480, 408, 480, 408, 483, 288, 483)
+
+[node name="StepEdge5" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(288, 492, 408, 492, 408, 495, 288, 495)
+
+[node name="StepEdge6" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(288, 504, 408, 504, 408, 507, 288, 507)
+
+[node name="StepEdge7" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(288, 516, 408, 516, 408, 519, 288, 519)
+
+[node name="Quay" type="Polygon2D" parent="Ground"]
+color = Color(0.549, 0.541, 0.502, 1.000)
+polygon = PackedVector2Array(48, 528, 1056, 528, 1056, 720, 48, 720)
+
+[node name="QuayEdge" type="Polygon2D" parent="Ground"]
+color = Color(0.722, 0.706, 0.659, 1.000)
+polygon = PackedVector2Array(48, 711, 1056, 711, 1056, 720, 48, 720)
+
+[node name="QuayFoam" type="Polygon2D" parent="Ground"]
+color = Color(0.784, 0.863, 0.894, 1.000)
+polygon = PackedVector2Array(48, 720, 1056, 720, 1056, 726, 48, 726)
+
+[node name="RockFoot" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.400, 0.376, 1.000)
+polygon = PackedVector2Array(1032, 480, 1296, 456, 1320, 720, 1080, 732)
+
+[node name="Rock" type="Polygon2D" parent="Ground"]
+color = Color(0.467, 0.451, 0.373, 1.000)
+polygon = PackedVector2Array(1056, 456, 1272, 456, 1272, 696, 1056, 696)
+
+[node name="QuayEnd" type="Polygon2D" parent="Ground"]
+color = Color(0.722, 0.706, 0.659, 1.000)
+polygon = PackedVector2Array(1056, 528, 1062, 528, 1062, 720, 1056, 720)
+
+[node name="Boulder0" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.400, 0.376, 1.000)
+polygon = PackedVector2Array(1293, 528, 1308, 513, 1323, 528, 1308, 540)
+
+[node name="Boulder1" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.400, 0.376, 1.000)
+polygon = PackedVector2Array(1272, 726, 1284, 714, 1296, 726, 1284, 735)
+
+[node name="Boulder2" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.400, 0.376, 1.000)
+polygon = PackedVector2Array(1119, 738, 1128, 729, 1137, 738, 1128, 744)
+
+[node name="Jetty" type="Polygon2D" parent="Ground"]
+color = Color(0.604, 0.478, 0.314, 1.000)
+polygon = PackedVector2Array(528, 720, 576, 720, 576, 888, 528, 888)
+
+[node name="JettyBoard1" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(528, 738, 576, 738, 576, 741, 528, 741)
+
+[node name="JettyBoard2" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(528, 756, 576, 756, 576, 759, 528, 759)
+
+[node name="JettyBoard3" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(528, 774, 576, 774, 576, 777, 528, 777)
+
+[node name="JettyBoard4" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(528, 792, 576, 792, 576, 795, 528, 795)
+
+[node name="JettyBoard5" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(528, 810, 576, 810, 576, 813, 528, 813)
+
+[node name="JettyBoard6" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(528, 828, 576, 828, 576, 831, 528, 831)
+
+[node name="JettyBoard7" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(528, 846, 576, 846, 576, 849, 528, 849)
+
+[node name="JettyBoard8" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(528, 864, 576, 864, 576, 867, 528, 867)
+
+[node name="Pile00" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(522, 750, 528, 750, 528, 762, 522, 762)
+
+[node name="Pile01" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(576, 750, 582, 750, 582, 762, 576, 762)
+
+[node name="Pile10" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(522, 876, 528, 876, 528, 888, 522, 888)
+
+[node name="Pile11" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(576, 876, 582, 876, 582, 888, 576, 888)
+
+[node name="Ladder" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(558, 885, 570, 885, 570, 909, 558, 909)
+
+[node name="LadderRung0" type="Polygon2D" parent="Ground"]
+color = Color(0.604, 0.478, 0.314, 1.000)
+polygon = PackedVector2Array(558, 891, 570, 891, 570, 894, 558, 894)
+
+[node name="LadderRung1" type="Polygon2D" parent="Ground"]
+color = Color(0.604, 0.478, 0.314, 1.000)
+polygon = PackedVector2Array(558, 897, 570, 897, 570, 900, 558, 900)
+
+[node name="LadderRung2" type="Polygon2D" parent="Ground"]
+color = Color(0.604, 0.478, 0.314, 1.000)
+polygon = PackedVector2Array(558, 903, 570, 903, 570, 906, 558, 906)
+
+[node name="Boat" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(582, 846, 636, 840, 648, 858, 636, 876, 582, 870)
+
+[node name="BoatInside" type="Polygon2D" parent="Ground"]
+color = Color(0.604, 0.478, 0.314, 1.000)
+polygon = PackedVector2Array(591, 849, 630, 849, 630, 867, 591, 867)
+
+[node name="BoatLine" type="Polygon2D" parent="Ground"]
+color = Color(0.722, 0.706, 0.659, 1.000)
+polygon = PackedVector2Array(576, 852, 582, 852, 582, 855, 576, 855)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="EdgeN" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeN"]
+position = Vector2(672, -12)
+shape = SubResource("s0")
+
+[node name="EdgeS" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeS"]
+position = Vector2(672, 972)
+shape = SubResource("s0")
+
+[node name="EdgeW" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeW"]
+position = Vector2(-12, 480)
+shape = SubResource("s1")
+
+[node name="EdgeE" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeE"]
+position = Vector2(1356, 480)
+shape = SubResource("s1")
+
+[node name="Cliff0" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Cliff0"]
+position = Vector2(1200, 216)
+shape = SubResource("s2")
+
+[node name="Cliff1" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Cliff1"]
+position = Vector2(144, 480)
+shape = SubResource("s3")
+
+[node name="Cliff2" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Cliff2"]
+position = Vector2(876, 444)
+shape = SubResource("s4")
+
+[node name="Cliff3" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Cliff3"]
+position = Vector2(732, 492)
+shape = SubResource("s5")
+
+[node name="Cliff4" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Cliff4"]
+position = Vector2(24, 624)
+shape = SubResource("s6")
+
+[node name="Water0" type="StaticBody2D" parent="Walls"]
+collision_layer = 17
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Water0"]
+position = Vector2(1308, 576)
+shape = SubResource("s7")
+
+[node name="Water1" type="StaticBody2D" parent="Walls"]
+collision_layer = 17
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Water1"]
+position = Vector2(1200, 708)
+shape = SubResource("s8")
+
+[node name="Water2" type="StaticBody2D" parent="Walls"]
+collision_layer = 17
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Water2"]
+position = Vector2(264, 804)
+shape = SubResource("s9")
+
+[node name="Water3" type="StaticBody2D" parent="Walls"]
+collision_layer = 17
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Water3"]
+position = Vector2(960, 804)
+shape = SubResource("s10")
+
+[node name="Water4" type="StaticBody2D" parent="Walls"]
+collision_layer = 17
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Water4"]
+position = Vector2(672, 924)
+shape = SubResource("s11")
+
+[node name="Props" type="Node2D" parent="."]
+z_index = -5
+
+[node name="KeepersCottage" type="Polygon2D" parent="Props"]
+color = Color(0.847, 0.816, 0.737, 1.000)
+polygon = PackedVector2Array(480, 42, 672, 42, 672, 240, 480, 240)
+
+[node name="KeepersCottageRoof" type="Polygon2D" parent="Props"]
+color = Color(0.478, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(474, 42, 678, 42, 654, 6, 498, 6)
+
+[node name="KeepersCottageDoor" type="Polygon2D" parent="Props"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(561, 204, 591, 204, 591, 240, 561, 240)
+
+[node name="KeepersCottageWindow0" type="Polygon2D" parent="Props"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(510, 186, 534, 186, 534, 207, 510, 207)
+
+[node name="KeepersCottageWindow1" type="Polygon2D" parent="Props"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(618, 186, 642, 186, 642, 207, 618, 207)
+
+[node name="KeepersCottageBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 78
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/KeepersCottageBody"]
+position = Vector2(576, 180)
+shape = SubResource("s12")
+
+[node name="NetLoft" type="Polygon2D" parent="Props"]
+color = Color(0.847, 0.816, 0.737, 1.000)
+polygon = PackedVector2Array(72, 54, 240, 54, 240, 264, 72, 264)
+
+[node name="NetLoftRoof" type="Polygon2D" parent="Props"]
+color = Color(0.478, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(66, 54, 246, 54, 222, 18, 90, 18)
+
+[node name="NetLoftDoor" type="Polygon2D" parent="Props"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(177, 228, 207, 228, 207, 264, 177, 264)
+
+[node name="NetLoftWindow0" type="Polygon2D" parent="Props"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(102, 210, 126, 210, 126, 231, 102, 231)
+
+[node name="NetLoftWindow1" type="Polygon2D" parent="Props"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(186, 210, 210, 210, 210, 231, 186, 231)
+
+[node name="NetLoftBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 90
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/NetLoftBody"]
+position = Vector2(156, 204)
+shape = SubResource("s13")
+
+[node name="Tower" type="Polygon2D" parent="Props"]
+color = Color(0.894, 0.867, 0.800, 1.000)
+polygon = PackedVector2Array(1128, 348, 1224, 348, 1224, 552, 1128, 552)
+
+[node name="TowerBand0" type="Polygon2D" parent="Props"]
+color = Color(0.659, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(1128, 450, 1224, 450, 1224, 465, 1128, 465)
+
+[node name="TowerBand1" type="Polygon2D" parent="Props"]
+color = Color(0.659, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(1128, 402, 1224, 402, 1224, 417, 1128, 417)
+
+[node name="TowerDoor" type="Polygon2D" parent="Props"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(1161, 516, 1191, 516, 1191, 552, 1161, 552)
+
+[node name="Gallery" type="Polygon2D" parent="Props"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(1119, 342, 1233, 342, 1233, 351, 1119, 351)
+
+[node name="If_lamp_dark" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"lighthouse_lit\"]}"
+
+[node name="LampRoom" type="Polygon2D" parent="Props/If_lamp_dark"]
+color = Color(0.290, 0.314, 0.345, 1.000)
+polygon = PackedVector2Array(1146, 312, 1206, 312, 1206, 342, 1146, 342)
+
+[node name="If_lamp_lit" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"lighthouse_lit\"]}"
+
+[node name="LampRoom" type="Polygon2D" parent="Props/If_lamp_lit"]
+color = Color(0.973, 0.863, 0.549, 1.000)
+polygon = PackedVector2Array(1146, 312, 1206, 312, 1206, 342, 1146, 342)
+
+[node name="Beam" type="Polygon2D" parent="Props/If_lamp_lit"]
+color = Color(0.973, 0.910, 0.690, 0.400)
+polygon = PackedVector2Array(1176, 321, 576, 657, 726, 777, 1176, 333)
+
+[node name="Cap" type="Polygon2D" parent="Props"]
+color = Color(0.659, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(1140, 312, 1212, 312, 1176, 288)
+
+[node name="TowerBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 132
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/TowerBody"]
+position = Vector2(1176, 516)
+shape = SubResource("s14")
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="If_lamp_before" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"not_past\":[\"a1_the_dark_lighthouse\",\"gulls\"]}"
+
+[node name="LampBefore" type="Area2D" parent="Actors/If_lamp_before"]
+position = Vector2(1176, 588)
+script = ExtResource("talk")
+speaker_id = "lighthouse_lamp"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_lamp_before/LampBefore"]
+shape = SubResource("s15")
+
+[node name="If_lamp_ready" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"step\":[\"a1_the_dark_lighthouse\",\"lamp\"]}"
+
+[node name="LampReady" type="Area2D" parent="Actors/If_lamp_ready"]
+position = Vector2(1176, 588)
+script = ExtResource("talk")
+speaker_id = "lighthouse_lamp"
+verb = "Light"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_lamp_ready/LampReady"]
+shape = SubResource("s15")
+
+[node name="If_lamp_after" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"past\":[\"a1_the_dark_lighthouse\",\"lamp\"]}"
+
+[node name="LampAfter" type="Area2D" parent="Actors/If_lamp_after"]
+position = Vector2(1176, 588)
+script = ExtResource("talk")
+speaker_id = "lighthouse_lamp"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_lamp_after/LampAfter"]
+shape = SubResource("s15")
+
+[node name="JettyLadder" type="Area2D" parent="Actors"]
+position = Vector2(552, 864)
+script = ExtResource("talk")
+speaker_id = "jetty_ladder"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/JettyLadder"]
+shape = SubResource("s15")
+
+[node name="KeepersDoor" type="Area2D" parent="Actors"]
+position = Vector2(576, 276)
+script = ExtResource("talk")
+speaker_id = "keepers_door"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/KeepersDoor"]
+shape = SubResource("s15")
+
+[node name="If_velvet" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"past\":[\"a1_the_dark_lighthouse\",\"quay\"]}"
+
+[node name="Velvet" type="Area2D" parent="Actors/If_velvet"]
+position = Vector2(456, 384)
+script = ExtResource("talk")
+speaker_id = "velvet"
+marker_height = 82.0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_velvet/Velvet"]
+shape = SubResource("s16")
+
+[node name="Body" type="AnimatedSprite2D" parent="Actors/If_velvet/Velvet"]
+script = ExtResource("villager")
+character = "velvet"
+facing_at_rest = "S"
+work = false
+centered = false
+offset = Vector2(-80, -136)
+
+[node name="Post" type="StaticBody2D" parent="Actors/If_velvet/Velvet"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_velvet/Velvet/Post"]
+shape = SubResource("s17")
+
+[node name="DriftwoodQuayCamp" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+script = ExtResource("camp")
+camp_id = "driftwood_quay"
+
+[node name="Dresser" type="Node" parent="Actors/DriftwoodQuayCamp"]
+script = ExtResource("dresser")
+with_den = false
+
+[node name="Rusher1" type="CharacterBody2D" parent="Actors/DriftwoodQuayCamp"]
+position = Vector2(192, 624)
+script = ExtResource("slice")
+role = "rusher"
+
+[node name="Rusher2" type="CharacterBody2D" parent="Actors/DriftwoodQuayCamp"]
+position = Vector2(456, 672)
+script = ExtResource("slice")
+role = "rusher"
+
+[node name="Shooter3" type="CharacterBody2D" parent="Actors/DriftwoodQuayCamp"]
+position = Vector2(552, 852)
+script = ExtResource("slice")
+role = "shooter"
+
+[node name="Rusher4" type="CharacterBody2D" parent="Actors/DriftwoodQuayCamp"]
+position = Vector2(864, 624)
+script = ExtResource("slice")
+role = "rusher"
+
+[node name="Shield5" type="CharacterBody2D" parent="Actors/DriftwoodQuayCamp"]
+position = Vector2(984, 648)
+script = ExtResource("slice")
+role = "shield"
+
+[node name="CampNews" type="Node" parent="."]
+script = ExtResource("news")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Spawns"]
+position = Vector2(348, 120)
+
+[node name="crossroads" type="Marker2D" parent="Spawns"]
+position = Vector2(348, 120)
+
+[node name="quay" type="Marker2D" parent="Spawns"]
+position = Vector2(348, 576)
+
+[node name="rock" type="Marker2D" parent="Spawns"]
+position = Vector2(1116, 636)
+
+[node name="Doors" type="Node2D" parent="."]
+
+[node name="ToCrossroads" type="Area2D" parent="Doors"]
+position = Vector2(348, 12)
+script = ExtResource("door")
+target_zone = "crossroads"
+target_spawn = "driftwood"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToCrossroads"]
+shape = SubResource("s18")
