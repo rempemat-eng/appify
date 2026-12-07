@@ -17,5 +17,14 @@
       { "id": "circle_round_frostline", "room": "glade", "creatures": ["Rusher4", "Shooter5", "Shield6"], "prelude": 3.0, "rest": 4.0, "draught": "Draughts/RingDraught" },
       { "id": "circle_round_brackens", "room": "glade", "creatures": ["Rusher7", "Rusher8", "Shield9"], "prelude": 5.0, "rest": 4.0, "dark": true }
     ]
+  },
+  "millrace_slip": {
+    "zone": "millrace_slip",
+    "why": "the Millrace landslip is three rooms of one cutting, each behind a heap of the slip (docs/vision/regions/millrace-slip.md; Claude A's reading, 7 Dec 2026): going down in the third room does not bring back the first two, and the camp is cleared, which is The Millrace landslip's step, when the last room is. world/millrace_slip.gd keeps a room's creatures dug in (seen, still, switched off) until its `wake_if` holds (a quest condition: the halt's platform rebuilt, then the room before it cleared) and for `rest` seconds after, counted again on every load of the zone",
+    "rooms": [
+      { "id": "millrace_slip_mouth", "room": "mouth", "creatures": ["Runner1", "Rusher2"], "wake_if": { "restored": ["halt"] }, "rest": 2.0 },
+      { "id": "millrace_slip_cut", "room": "cut", "creatures": ["Runner3", "Runner4"], "wake_if": { "flags": ["camp_cleared:millrace_slip_mouth"] }, "rest": 2.0 },
+      { "id": "millrace_slip_head", "room": "head", "creatures": ["Runner5", "Rusher6", "Rusher7"], "wake_if": { "flags": ["camp_cleared:millrace_slip_cut"] }, "rest": 2.0 }
+    ]
   }
 }

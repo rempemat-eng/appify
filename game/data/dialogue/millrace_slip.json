@@ -1,0 +1,45 @@
+{
+  "halt_board": {
+    "name": "Valley Halt",
+    "entries": [
+      {
+        "if": {
+          "done": [
+            "a1_the_landslip"
+          ]
+        },
+        "lines": [
+          "VALLEY HALT. One line is chalked on the timetable: Cogsworth, mornings.",
+          "No train has come yet. The rails are clear for one."
+        ]
+      },
+      {
+        "if": {
+          "restored": [
+            "halt"
+          ]
+        },
+        "lines": [
+          "VALLEY HALT. The board is back on its posts, and the timetable under it is blank.",
+          "The line runs east from the platform into the Millrace cutting."
+        ]
+      },
+      {
+        "lines": [
+          "VALLEY HALT, says a board lying in the grass. The platform is a heap of matchwood across the way down to the line."
+        ]
+      }
+    ]
+  },
+  "millrace_line": {
+    "name": "The line to Cogsworth",
+    "entries": [
+      {
+        "lines": [
+          "Where the slip lay the rails run on east, bright where the earth scoured them.",
+          "The line to Cogsworth is open. No train has come down it yet."
+        ]
+      }
+    ]
+  }
+}

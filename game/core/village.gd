@@ -17,6 +17,8 @@ var sites: Dictionary = {}  ## restore id -> its entry, with "plan" added
 
 func _ready() -> void:
 	load_dir(DIR)
+	if TestBuild.on():
+		add_test_restores()
 
 func load_dir(dir: String) -> void:
 	for f in DirAccess.get_files_at(dir):
@@ -26,10 +28,32 @@ func load_dir(dir: String) -> void:
 				push_error("Village: %s is not a plan" % f)
 				continue
 			plans[doc.id] = doc
-			for r in doc.get("restores", []):
-				var site: Dictionary = r.duplicate()
-				site.plan = doc.id
-				sites[r.id] = site
+			if TestBuild.zones().has(doc.id):
+				continue               # a zone only the test build has: its restores join there (add_test_restores)
+			_add_restores(doc)
+
+func _add_restores(doc: Dictionary) -> void:
+	for r in doc.get("restores", []):
+		var site: Dictionary = r.duplicate()
+		site.plan = doc.id
+		sites[r.id] = site
+
+## The test build (core/test_build.gd): the restores of its zones' plans (Valley Halt's platform,
+## data/plans/millrace_slip.json) join the sites for this run, as its zones join the zone table
+## (core/zones.gd add_test_zones). A shipped build never calls this, so a restore whose mark stands in a
+## zone it does not have is not one of its sites: nothing there can be offered and never paid. Returns the
+## ids added.
+func add_test_restores() -> PackedStringArray:
+	var added := PackedStringArray()
+	for id: String in TestBuild.zones():
+		var doc: Variant = plans.get(id)
+		if typeof(doc) != TYPE_DICTIONARY:
+			continue
+		for r in doc.get("restores", []):
+			if not sites.has(r.id):
+				added.append(String(r.id))
+		_add_restores(doc)
+	return added
 
 func tier(id: String) -> int:
 	return int(SaveGame.data.village.restored.get(id, 0))

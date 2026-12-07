@@ -1,0 +1,167 @@
+#! args: --test-build
+#! save: millrace_slip.save.json
+# The Millrace landslip, act 1's last quest, in the test build (docs/vision/regions/millrace-slip.md; Claude A's
+# reading of 7 Dec), played with real input: Moss at her stall, west along the halt road to Valley Halt, the
+# platform's 60 Glint, down onto the line and through the cutting's three rooms, back to Moss, and the end of
+# act 1.
+#
+# millrace_slip.save.json is the test build's save that routes/circle_trial_cairn.txt leaves behind (Cairn
+# joined, standing on the path at the circle's edge, 475 Glint), with THE WOLF MOON WRITTEN IN BY HAND, because
+# its siege is being built on another branch and cannot be played here. Written in, as that quest's own end
+# writes it (data/quests/a1_the_wolf_moon.json as it stands on this branch):
+#   quests.a1_the_wolf_moon = {"state": "done", "step": 4}     the quest done, past its four steps
+#   flags.camp_cleared:wolf_moon = true                         its step `siege`'s flag
+#   flags.wolf_moon_held = true                                 its reward's flag
+#   glint 475 -> 535                                            its reward's 60 Glint
+# Nothing else differs from the played save (the bell cupola was already paid in it). When the wolf moon can be
+# played, replace this save with the one its last route leaves and drop this paragraph.
+# Commands: tools/play_driver.gd.
+
+step on the path at the circle's edge after the wolf moon: the lead sends the player to Moss
+wait 1.0
+expect zone circle_trial
+expect tag test build: unfinished art
+expect quest a1_the_wolf_moon done
+expect quest a1_the_landslip none
+expect glint 535
+expect hud Moss at the stall is talking about the train
+shot 01_lead
+
+step out through the woodland and down to Crossroads
+door 950 384 woodland
+expect zone woodland
+goto 892 1352 12
+door 951 1356 crossroads
+expect zone crossroads
+expect tag test build
+
+step before Moss has asked, the halt road still leads to the moor: the door to the halt is shut
+expect notrestored halt
+goto 600 888 12
+
+step Moss offers The Millrace landslip
+goto 1152 830 10
+expect prompt Talk
+talk Moss
+expect said Valley Halt's platform is matchwood
+expect quest a1_the_landslip active halt
+expect hud Rebuild Valley Halt's platform
+talk Moss
+expect said The halt's platform first
+shot 02_moss
+
+step west along the halt road: now it leads to Valley Halt
+goto 600 888 12
+goto 120 888 10
+door 54 900 millrace_slip
+expect zone millrace_slip
+expect tag test build: unfinished art
+expect at 1728 132 24
+expect shown Props/If_platform_wreck yes
+expect shown Props/If_platform_mended no
+expect enemies 7
+shot 03_halt_road
+
+step the halt's yard: the name board, and the platform a heap of matchwood across the way down to the line
+goto 372 250 10
+talk HaltBoard
+expect said The platform is a heap of matchwood
+goto 264 300 10
+expect prompt Restore
+expect marker Actors/If_halt_site/HaltSite yes
+shot 04_matchwood
+
+step the platform's mark: 60 Glint, and the platform stands, lamp, board and all
+talk HaltSite
+expect said You pay 60 Glint
+expect restored halt
+expect glint 475
+expect quest a1_the_landslip active slip
+expect hud Free the shardstruck boars
+expect shown Props/If_platform_wreck no
+expect shown Props/If_platform_mended yes
+expect shown Props/If_rubble_mouth yes
+shot 05_platform
+
+step down onto the line: the first room, one boar running the rail and one by the heap
+goto 264 396 10
+wait 2.5
+?fight 4
+shot 06_mouth
+fight 200
+expect flag camp_cleared:millrace_slip_mouth
+waitfor 6 shown Props/If_rubble_mouth no
+expect banner The first heap slides
+expect shown Props/If_rubble_cut yes
+shot 07_first_heap_gone
+
+step the second room: two boars, a rail each
+wait 2.5
+?fight 4
+shot 08_cut
+fight 240
+expect flag camp_cleared:millrace_slip_cut
+waitfor 6 shown Props/If_rubble_cut no
+expect banner The cutting opens
+expect shown Props/If_the_slip yes
+shot 09_second_heap_gone
+
+step the slip's head: one on the rail and two dug into the slip
+wait 2.5
+?fight 4
+shot 10_head
+fight 240
+expect flag camp_cleared:millrace_slip_head
+expect flag camp_cleared:millrace_slip
+expect flag way_open:W3
+waitfor 6 shown Props/If_the_slip no
+expect banner The landslip is clear
+expect enemies 0
+expect quest a1_the_landslip active moss
+expect hud Tell Moss the line to Cogsworth is open
+shot 11_slip_clear
+
+step where the slip lay the rails run on east, and the line says no train has come
+caches
+goto 1680 540 12
+talk MillraceLine
+expect said No train has come down it yet
+shot 12_the_line
+
+step back along the line, up over the platform and east along the halt road to Crossroads
+goto 264 396 12
+goto 264 300 12
+goto 1650 132 12
+door 1812 132 crossroads
+expect zone crossroads
+expect at 168 900 24
+
+step Moss: the quest's 40 Glint, act 1 done, and the card that says so and promises no train
+goto 600 888 12
+goto 1152 830 10
+talk Moss
+expect said Then the line to Cogsworth runs
+expect quest a1_the_landslip done
+expect flag act1_done
+waitfor 4 banner The line is open
+expect hud Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet
+shot 13_act1_done
+talk Moss
+expect said A train to Cogsworth
+
+step quit and load: act 1 is done, the halt stands and the cutting is quiet
+restart
+expect zone crossroads
+expect quest a1_the_landslip done
+expect flag act1_done
+expect restored halt
+expect hud Act 1 is done
+door 54 900 millrace_slip
+expect zone millrace_slip
+expect enemies 0
+expect shown Props/If_platform_mended yes
+expect shown Props/If_the_slip no
+goto 372 250 10
+talk HaltBoard
+expect said No train has come yet
+end

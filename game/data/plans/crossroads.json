@@ -1341,6 +1341,14 @@
         300
       ],
       "why": "arriving from the Brackens moor along the halt road (the test build's door to_brackens)"
+    },
+    {
+      "id": "millrace_slip",
+      "at": [
+        56,
+        300
+      ],
+      "why": "arriving from Valley Halt along the halt road (the test build's door to_millrace_slip): 36 px inside that door"
     }
   ],
   "doors": [
@@ -1387,6 +1395,26 @@
         ]
       },
       "why": "the Drover's Road to the Brackens gap (Claude A's reading, 4 Dec; where it leaves the valley is open for Matt): one cell inside the halt door on the same road, open only while the Brackens moor is in the build (the test build, data/test_build.json), so a shipped build still meets the refused halt door and nothing else changes. On the world plan the Drover's Road runs on west past Valley Halt to the gap; until the halt is built the moor is reached from here. It waits for Home again, as the flock's quest and its lead do (the audit of #563, 2). And it waits for the first night to be won (first_night_won, the flag core/raids.gd sets with the night's reward): the door and its arrival stand on the first night's lane (raid_lanes halt_road, from (0, 300); the raiders appear 20 px along it), and the west edge has no other way out that is drawn (the garden walk is the woodland's; everything else there is lawn, bank or wall), so the place is kept and made safe instead (the audit of #563, 3): a raid not yet won is announced on every walk into town, and once the first night is won there is none to announce, so walking in from the moor cannot start or restart one. Shut, the player walks through to the halt door and is refused as before: nothing visible; the tracker says why (data/leads.json)"
+    },
+    {
+      "id": "to_millrace_slip",
+      "rect": [
+        16,
+        280,
+        4,
+        40
+      ],
+      "to": "millrace_slip",
+      "spawn": "crossroads",
+      "if": {
+        "flags": [
+          "zone_built:millrace_slip"
+        ],
+        "started": [
+          "a1_the_landslip"
+        ]
+      },
+      "why": "the halt road to Valley Halt (Claude A's reading, 7 Dec; docs/vision/regions/millrace-slip.md): the half cell inside the Brackens door on the same road (4 px wide, so the arrival from the moor at x 40 keeps 20 px clear of every door, as it had), open only once The Millrace landslip has started in a build with the halt (the test build, data/test_build.json), so until then the road leads to the moor as it did and a shipped build still meets the refused halt door. On the world plan the halt is the next place west of Crossroads and the Drover's Road runs on past it to the gap: from then on the moor is reached through the halt (its door ToBrackens), and the moor's door back still leads here. The door draws nothing"
     }
   ],
   "raid_pads": [

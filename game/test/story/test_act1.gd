@@ -16,12 +16,14 @@ func before_test() -> void:
 	Zones.table["ice_caves"] = "res://test/fixtures/zone_a.tscn"
 	Zones.table["circle_trial"] = "res://test/fixtures/zone_a.tscn"   # the circle's trial, for The circle wakes
 	Zones.table["wolf_moon"] = "res://test/fixtures/zone_a.tscn"      # the wolf moon's siege, for The wolf moon
+	Zones.table["millrace_slip"] = "res://test/fixtures/zone_a.tscn"  # the halt and the cutting, for The Millrace landslip
 
 func after_test() -> void:
 	Zones.table.erase("frostline")
 	Zones.table.erase("ice_caves")
 	Zones.table.erase("circle_trial")
 	Zones.table.erase("wolf_moon")
+	Zones.table.erase("millrace_slip")
 	SaveGame.reset()
 
 func _step(q: String) -> String:
