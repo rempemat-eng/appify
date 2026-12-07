@@ -35,6 +35,21 @@
       "title": "The circle is awake",
       "subtitle": "The ring's stones are lit, and the one in the middle is turning its head",
       "seconds": 4
+    },
+    "camp:millrace_slip_mouth": {
+      "title": "The first heap slides",
+      "subtitle": "With its boars out of it the earth lets go of the rails. More are dug in further up the cutting",
+      "seconds": 4
+    },
+    "camp:millrace_slip_cut": {
+      "title": "The cutting opens",
+      "subtitle": "The second heap goes. The slip itself is ahead, and something is still dug into it",
+      "seconds": 4
+    },
+    "camp:millrace_slip": {
+      "title": "The landslip is clear",
+      "subtitle": "The boars trot off up the bank, and the rails run on east. Moss will want to hear",
+      "seconds": 4
     }
   },
   "cards": [
@@ -72,6 +87,19 @@
       "subtitle": "Here the story rests, for now",
       "text": "The shard lantern has cleared the well, and the Ferns are home. The Col Path to the Frostline is still buried by the storm. The story goes on when it opens.",
       "seconds": 14
+    },
+    {
+      "id": "act1_end",
+      "if": {
+        "done": [
+          "a1_the_landslip"
+        ]
+      },
+      "title": "The line is open",
+      "subtitle": "Here act 1 ends",
+      "text": "Valley Halt has a platform again and the Millrace cutting is clear, so the line to Cogsworth is open. The journey there is not built yet. The story goes on when it is.",
+      "seconds": 14,
+      "why": "Act 1's end, said honestly (docs/vision/regions/millrace-slip.md; Claude A's reading, 7 Dec): the quest's reward sets act1_done, and nothing beyond the cutting exists, so the card says the line is open and that the journey is not built, in the closing card's words (\"The story goes on when it opens\")"
     }
   ],
   "leads": [
@@ -132,6 +160,38 @@
       },
       "title": "Crossroads",
       "text": "Talk to Moss at the stall"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_wolf_moon"
+        ],
+        "not_started": [
+          "a1_the_landslip"
+        ],
+        "flags": [
+          "zone_built:millrace_slip"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "The square held through the wolf moon. Moss at the stall is talking about the train",
+      "why": "The Millrace landslip starts on talking to Moss once the wolf moon is held and the halt is in the build (the test build: docs/vision/regions/millrace-slip.md). It stands this early because it is the main story's next step: a side quest left over does not hide it"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_wolf_moon"
+        ],
+        "not_started": [
+          "a1_the_landslip"
+        ],
+        "not_flags": [
+          "zone_built:millrace_slip"
+        ]
+      },
+      "title": "The valley holds",
+      "text": "The square held through the wolf moon. Valley Halt and the Millrace cutting are still down. The story goes on when the line is mended",
+      "why": "In a build without the halt Moss cannot offer The Millrace landslip (its start waits for zone_built:millrace_slip), so the lead says where the story stands, in the words of the sealed ice caves' lead"
     },
     {
       "if": {
@@ -345,6 +405,16 @@
     },
     {
       "if": {
+        "done": [
+          "a1_the_landslip"
+        ]
+      },
+      "title": "The line is open",
+      "text": "Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet",
+      "why": "After act 1 the tracker is not blank and promises nothing (docs/vision/regions/millrace-slip.md): the story has no next step in this build. It stands after the leads of every strand, so a side quest left over still has its say first"
+    },
+    {
+      "if": {
         "flags": [
           "shard_home:woodland",
           "shard_home:frostline",
@@ -391,7 +461,7 @@
       },
       "title": "Crossroads",
       "text": "The circle is awake and Cairn has joined. The moor has noticed the lantern's light. Hale wants a word on the square",
-      "why": "With the wolf moon's siege in the build (the test build: docs/vision/regions/wolf-moon.md, raid_built:wolf_moon) The wolf moon starts at Hale (talk:hale), so the lead sends the player to her; once it has started the tracker shows the quest's own steps. Before the entry below, which holds in a build without the siege (a shipped build): there Hale offers nothing and the story waits. That entry's own note still names the stopgap zone_built:wolf_moon; the quest waits for raid_built:wolf_moon since 7 Dec"
+      "why": "With the wolf moon's siege in the build (the test build: docs/vision/regions/wolf-moon.md, raid_built:wolf_moon) The wolf moon starts at Hale (talk:hale), so the lead sends the player to her; once it has started the tracker shows the quest's own steps. Before the entry below, which holds in a build without the siege (a shipped build): there Hale offers nothing and the story waits."
     },
     {
       "if": {
@@ -417,7 +487,7 @@
       },
       "title": "The stone circle",
       "text": "The circle is awake and Cairn has joined. The moor has noticed the lantern's light. The story goes on when the wolf moon rises",
-      "why": "After the circle the tracker never goes blank (the audit of #563, 10). The wolf moon is next, and it cannot start yet: its siege is not built, so its start waits for zone_built:wolf_moon (data/quests/a1_the_wolf_moon.json, 6 Dec) and Hale's talk offers nothing. So the lead says where the story stands, in the words of the sealed ice caves' lead, and sends the player nowhere. It holds only while The wolf moon is not started. Change it with the wolf moon"
+      "why": "After the circle the tracker never goes blank (the audit of #563, 10). The wolf moon is next, and it cannot start yet: in a build without its siege (a shipped build) its start waits for raid_built:wolf_moon (data/quests/a1_the_wolf_moon.json, 7 Dec) and Hale's talk offers nothing. So the lead says where the story stands, in the words of the sealed ice caves' lead, and sends the player nowhere. It holds only while The wolf moon is not started. Change it with the wolf moon"
     }
   ]
 }

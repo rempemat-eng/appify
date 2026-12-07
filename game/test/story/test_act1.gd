@@ -16,12 +16,14 @@ func before_test() -> void:
 	Zones.table["ice_caves"] = "res://test/fixtures/zone_a.tscn"
 	Zones.table["circle_trial"] = "res://test/fixtures/zone_a.tscn"   # the circle's trial, for The circle wakes
 	Raids.add_test_raids()                                            # the wolf moon's siege (a raid of the test build), for The wolf moon
+	Zones.table["millrace_slip"] = "res://test/fixtures/zone_a.tscn"  # the halt and the cutting, for The Millrace landslip
 
 func after_test() -> void:
 	Zones.table.erase("frostline")
 	Zones.table.erase("ice_caves")
 	Zones.table.erase("circle_trial")
 	Raids.reload()                                                    # the build's own raids again
+	Zones.table.erase("millrace_slip")
 	SaveGame.reset()
 
 func _step(q: String) -> String:

@@ -9,8 +9,12 @@
     "if": {
       "done": [
         "a1_the_wolf_moon"
+      ],
+      "flags": [
+        "zone_built:millrace_slip"
       ]
-    }
+    },
+    "why_if": "zone_built:millrace_slip holds once a zone with that id is in the build, as The circle wakes waits for zone_built:circle_trial. Valley Halt and the Millrace cutting are built as one zone in the test build (data/test_build.json, zones/millrace_slip; docs/vision/regions/millrace-slip.md, Claude A's reading of 7 Dec), so there Moss offers this quest once the wolf moon is held. A shipped build has no such zone until its art is approved: without this flag Moss offered the quest and it waited at its first step for a platform nobody can reach"
   },
   "steps": [
     {

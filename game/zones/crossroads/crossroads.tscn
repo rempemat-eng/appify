@@ -271,6 +271,9 @@ size = Vector2(24, 144)
 [sub_resource type="RectangleShape2D" id="s47"]
 size = Vector2(24, 120)
 
+[sub_resource type="RectangleShape2D" id="s48"]
+size = Vector2(12, 120)
+
 [node name="Crossroads" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("zone")
@@ -2165,6 +2168,9 @@ position = Vector2(1212, 888)
 [node name="brackens" type="Marker2D" parent="Spawns"]
 position = Vector2(120, 900)
 
+[node name="millrace_slip" type="Marker2D" parent="Spawns"]
+position = Vector2(168, 900)
+
 [node name="RaidPads" type="Node2D" parent="."]
 
 [node name="pad_halt_gate" type="Marker2D" parent="RaidPads"]
@@ -2226,3 +2232,13 @@ only_if = "{\"flags\":[\"zone_built:brackens\",\"first_night_won\"],\"done\":[\"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToBrackens"]
 shape = SubResource("s47")
+
+[node name="ToMillraceSlip" type="Area2D" parent="Doors"]
+position = Vector2(54, 900)
+script = ExtResource("door")
+target_zone = "millrace_slip"
+target_spawn = "crossroads"
+only_if = "{\"flags\":[\"zone_built:millrace_slip\"],\"started\":[\"a1_the_landslip\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToMillraceSlip"]
+shape = SubResource("s48")
