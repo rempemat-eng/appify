@@ -481,6 +481,14 @@ metadata/impact_material = "timber"
 position = Vector2(264, 396)
 shape = SubResource("s10")
 
+[node name="BoardFallen" type="Polygon2D" parent="Props/If_platform_wreck"]
+color = Color(0.910, 0.886, 0.784, 1.000)
+polygon = PackedVector2Array(348, 318, 402, 312, 405, 324, 351, 330)
+
+[node name="BoardFallenPost" type="Polygon2D" parent="Props/If_platform_wreck"]
+color = Color(0.478, 0.361, 0.227, 1.000)
+polygon = PackedVector2Array(330, 321, 348, 321, 348, 327, 330, 327)
+
 [node name="If_platform_mended" type="Node2D" parent="Props"]
 script = ExtResource("cond")
 only_if = "{\"restored\":[\"halt\"]}"
@@ -656,7 +664,7 @@ shape = SubResource("s12")
 y_sort_enabled = true
 
 [node name="HaltBoard" type="Area2D" parent="Actors"]
-position = Vector2(372, 222)
+position = Vector2(396, 324)
 script = ExtResource("talk")
 speaker_id = "halt_board"
 verb = "Look"

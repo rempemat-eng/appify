@@ -47,14 +47,14 @@
     { "id": "refuge_head", "rect": [496, 128, 24, 16] }
   ],
   "rails": { "from": 44, "to": 608, "ys": [166, 178], "sleeper_every": 12, "why": "the line to Cogsworth: two rails 12 px apart from the buffer by the platform to the east edge, where the zone ends and the line runs on. The boars' runs lie on them" },
-  "platform": { "rect": [40, 120, 96, 24], "restore": "halt", "lamp": [142, 140], "board": [150, 118], "why": "the visible change when the 60 Glint is paid: before, a heap of matchwood that cannot be crossed (the only way down to the line); after, planks, a lamp and a name board on the bank beside it. Stand-in polygons" },
+  "platform": { "rect": [40, 120, 96, 24], "restore": "halt", "lamp": [142, 140], "board": [150, 118], "board_fallen": [116, 104, 18, 6], "why": "the visible change when the 60 Glint is paid: before, a heap of matchwood that cannot be crossed (the only way down to the line); after, planks, a lamp and a name board on the bank beside it. Stand-in polygons" },
   "seals": [
     { "id": "rubble_mouth", "rect": [280, 144, 8, 56], "height": 36, "if": { "not_flags": ["camp_cleared:millrace_slip_mouth"] }, "why": "the first heap across the line: gone once the mouth's boars are freed" },
     { "id": "rubble_cut", "rect": [432, 144, 8, 56], "height": 36, "if": { "not_flags": ["camp_cleared:millrace_slip_cut"] }, "why": "the second heap: gone once the cutting's two are freed" },
     { "id": "the_slip", "rect": [576, 144, 32, 56], "height": 48, "if": { "not_flags": ["camp_cleared:millrace_slip"] }, "why": "the landslip itself, across the line to the zone's east edge: gone once the whole camp is freed, which opens way W3 (the quest's step slip sets way_open:W3). Beyond it the rails run to the edge and stop there: the journey to Cogsworth is not built" }
   ],
   "things": [
-    { "id": "halt_board", "speaker": "halt_board", "verb": "Look", "at": [124, 74], "why": "the halt's name board, by the road: what the place is, before and after the restore (data/dialogue/millrace_slip.json)" },
+    { "id": "halt_board", "speaker": "halt_board", "verb": "Look", "at": [132, 108], "why": "the halt's name board: what the place is, before and after the restore (data/dialogue/millrace_slip.json). The prompt is at the yard's east edge beside the board as it is drawn: 16 px from the board on its posts on the bank (the platform's `board`), and at the board lying in the grass before the restore (`board_fallen`). It was by the road, 27 px from the drawn board, on empty ground (the audit of 7 Dec, 5)" },
     { "id": "millrace_line", "speaker": "millrace_line", "verb": "Look", "at": [566, 172], "if": { "flags": ["camp_cleared:millrace_slip"] }, "why": "where the slip lay: the rails run on east, and the line says honestly that no train has come yet" }
   ],
   "restore_sites": [

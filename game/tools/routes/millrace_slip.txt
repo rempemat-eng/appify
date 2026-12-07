@@ -35,7 +35,7 @@ door 951 1356 crossroads
 expect zone crossroads
 expect tag test build
 
-step before Moss has asked, the halt road still leads to the moor: the door to the halt is shut
+step in Crossroads before Moss has asked: the platform is not rebuilt (that the halt's door is shut until she has is held by game/test/test_millrace_slip.gd, not here: the driver cannot ask a door)
 expect notrestored halt
 goto 600 888 12
 
@@ -62,10 +62,12 @@ expect shown Props/If_platform_mended no
 expect enemies 7
 shot 03_halt_road
 
-step the halt's yard: the name board, and the platform a heap of matchwood across the way down to the line
-goto 372 250 10
+step the halt's yard: the name board lying in the grass, and the platform a heap of matchwood across the way down to the line
+goto 378 318 10
+expect prompt Look
 talk HaltBoard
-expect said The platform is a heap of matchwood
+expect said a board lying in the grass
+shot 04a_board_in_the_grass
 goto 264 300 10
 expect prompt Restore
 expect marker Actors/If_halt_site/HaltSite yes
@@ -82,6 +84,12 @@ expect shown Props/If_platform_wreck no
 expect shown Props/If_platform_mended yes
 expect shown Props/If_rubble_mouth yes
 shot 05_platform
+
+step the board is back on its posts on the bank, and is looked at from beside it
+goto 378 318 10
+talk HaltBoard
+expect said The board is back on its posts
+shot 05a_board_on_its_posts
 
 step down onto the line: the first room, one boar running the rail and one by the heap
 goto 264 396 10
@@ -161,7 +169,7 @@ expect zone millrace_slip
 expect enemies 0
 expect shown Props/If_platform_mended yes
 expect shown Props/If_the_slip no
-goto 372 250 10
+goto 378 318 10
 talk HaltBoard
 expect said No train has come yet
 end

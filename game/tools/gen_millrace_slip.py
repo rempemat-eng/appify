@@ -97,6 +97,10 @@ def build(plan):
         s.polygon('WreckPlank%d' % i, broken, [[px, py], [px + 9, py - 3 + (i % 3) * 3], [px + 10, py + (i % 3) * 3], [px + 1, py + 3]],
                   B.colour(col['plank'] if i % 2 else col['plank_dark']))
     s.solid('WreckBody', broken, plat['rect'], face=(18, 'timber'))
+    # the name board lying in the grass of the yard until the restore (flat: walked over)
+    fx, fy, fw, fh = plat['board_fallen']
+    s.polygon('BoardFallen', broken, [[fx, fy + 2], [fx + fw, fy], [fx + fw + 1, fy + fh - 2], [fx + 1, fy + fh]], B.colour('#e8e2c8'))
+    s.polygon('BoardFallenPost', broken, B.rect_points([fx - 6, fy + 3, 6, 2]), B.colour(col['plank_dark']))
     mended = s.wrap('Props', {'if': {'restored': [plat['restore']]}}, 'If_platform_mended')
     s.polygon('Planks', mended, B.rect_points(plat['rect']), B.colour(col['plank']))
     for i in range(1, w // 8):

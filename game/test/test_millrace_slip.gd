@@ -420,6 +420,95 @@ func test_the_platform_costs_what_its_lines_quote_and_is_the_way_down_to_the_lin
 	for spawn: String in ["cut", "head"]:
 		assert_bool(_reached(seen, zone.spawn_position(spawn), 9.0)).override_failure_message(spawn).is_false()
 
+func _to_rect(at: Vector2, poly: Polygon2D) -> float:
+	var box := Rect2(poly.to_global(poly.polygon[0]), Vector2.ZERO)
+	for p in poly.polygon:
+		box = box.expand(poly.to_global(p))
+	return at.distance_to(at.clamp(box.position, box.end))
+
+## The name board's prompt is at the board as it is drawn, before the restore (lying in the grass) and after
+## (on its posts on the bank), and can be had from ground the player walks (the audit of 7 Dec, 5).
+func test_the_name_boards_prompt_is_at_the_board_as_drawn_before_and_after_the_restore() -> void:
+	_at_step(0)
+	SaveGame.data.glint = 60
+	var zone := _halt()
+	await _ticks(2)
+	var board := zone.get_node("Actors/HaltBoard") as Interactable
+	assert_str(board.verb).is_equal("Look")
+	var seen := _reach(zone, zone.spawn_position("start"))
+	assert_bool(_reached(seen, board.global_position, Interactable.REACH * 0.6)).is_true()
+	var fallen := zone.get_node("Props/If_platform_wreck/BoardFallen") as Polygon2D
+	assert_bool(fallen.is_visible_in_tree()).is_true()
+	assert_float(_to_rect(board.global_position, fallen)).is_less(Interactable.REACH)
+	assert_str(" ".join(Dialogue.lines_for("halt_board"))).contains("a board lying in the grass")
+	# it is the yard's own thing, clear of the platform's mark: two prompts never share a spot
+	var mark := zone.get_node("Actors/If_halt_site/HaltSite") as Node2D
+	assert_float(mark.global_position.distance_to(board.global_position)).is_greater(2.0 * Interactable.REACH)
+	assert_bool(Village.restore("halt")).is_true()
+	await _ticks(2)
+	var standing := zone.get_node("Props/If_platform_mended/Board") as Polygon2D
+	assert_bool(fallen.is_visible_in_tree()).is_false()
+	assert_bool(standing.is_visible_in_tree()).is_true()
+	assert_float(_to_rect(board.global_position, standing)).is_less(Interactable.REACH)
+	assert_str(" ".join(Dialogue.lines_for("halt_board"))).contains("The board is back on its posts")
+
+## The real bound on the platform's 60 Glint, with the test build's sites (the audit of 7 Dec, 2).
+## test/story/test_story_model.gd holds "every restore can be paid from every state" for the shipped build only:
+## `halt` is a site in the test build alone (core/village.gd add_test_restores), so that guard does not see it.
+## What is true here, stated and not mended (a floor or a price is Matt's):
+##   - the wolf moon's purse, paid just before, is exactly the platform's price: a player who spends nothing
+##     after it has the Glint;
+##   - nothing of this quest pays before the platform (its 40 and its seven creatures lie behind it);
+##   - no defeat floor keeps 60 (data/balance/glint.json never_below 0), and gear is on sale for less than the
+##     purse at Hale, where the wolf moon ends;
+##   - so a player who buys one tier then cannot pay, and with every other quest done nothing is left to earn:
+##     act 1 cannot be finished from that save;
+##   - a player who lost it to a defeat instead can: the cache gives all of it back.
+func test_the_platforms_60_glint_is_the_wolf_moons_purse_and_is_not_certain_after_it() -> void:
+	assert_bool(Village.sites.has("halt")).is_true()
+	var price := Village.cost("halt")
+	assert_int(price).is_equal(60)
+	assert_int(int(Quests.defs["a1_the_wolf_moon"].rewards.glint)).is_equal(price)
+	# nothing of the quest before the platform: no reward on its start or its steps, and the only one at its end
+	var def: Dictionary = Quests.defs[QUEST]
+	assert_bool((def.start as Dictionary).has("rewards")).is_false()
+	for step: Dictionary in def.steps:
+		assert_bool(step.has("rewards")).override_failure_message(String(step.id)).is_false()
+	assert_str(String(def.steps[0].on)).is_equal("restore:halt")
+	# no floor that would keep it
+	assert_int(GlintCache.floor_glint()).is_less(price)
+	# the player as the wolf moon leaves him if he had nothing else: its purse, every other quest done, Moss asked
+	_after_the_wolf_moon()
+	SaveGame.data.glint = price
+	Quests.notify("talk:moss")
+	assert_bool(Village.can_restore("halt")).is_true()
+	# Hale, where the wolf moon ended, has a tier on offer for less than the purse
+	var offer := Gear.offer("hale")
+	assert_bool(offer.is_empty()).override_failure_message("Hale offers nothing after the wolf moon: the bound below has changed, write it again").is_false()
+	assert_int(int(offer.price)).is_less_equal(price)
+	assert_bool(bool(offer.enabled[0])).is_true()
+	assert_bool(bool(Gear.buy(String(offer.line)).applied)).is_true()
+	assert_int(int(SaveGame.data.glint)).is_equal(price - int(offer.price))
+	# now the platform cannot be paid, and the mark says only what it needs
+	assert_bool(Village.can_restore("halt")).is_false()
+	assert_str(" ".join(Dialogue.lines_for("restore_halt"))).contains("needs 60 Glint")
+	# and nothing is left to earn outside the cutting: no quest but this one is open, and no cache lies anywhere
+	var open := Quests.defs.keys().filter(func(id: String) -> bool: return id != QUEST and Quests.state(id) != "done")
+	assert_array(open).is_empty()
+	assert_array(SaveGame.data.caches).is_empty()
+	var behind := 7 * GlintCache.fight_glint("creature") + int(def.rewards.glint)
+	assert_int(behind).is_equal(61)                         # what would pay it lies behind it
+	assert_int(int(SaveGame.data.glint) + behind).is_greater_equal(price)
+	# THE FINDING: this save cannot finish act 1. It is on the page's list for Matt; nothing here mends it
+	assert_bool(int(SaveGame.data.glint) < price and open.is_empty() and (SaveGame.data.caches as Array).is_empty()).is_true()
+	# a defeat instead of a purchase is not the same: the cache holds what was taken, and fetching it pays
+	SaveGame.data.glint = price
+	var left := GlintCache.drop("crossroads", Vector2(600, 888))
+	assert_int(left).is_greater(0)
+	assert_bool(Village.can_restore("halt")).is_false()
+	assert_int(GlintCache.collect(GlintCache.in_zone("crossroads")[0])).is_equal(left)
+	assert_bool(Village.can_restore("halt")).is_true()
+
 # --- the place ---------------------------------------------------------------------------------------
 ## The cutting is closed room by room: with each heap standing the player reaches no room behind it, the
 ## zone's edges have no hole at any stage, and the line's east end is shut by the bounds once the slip is gone.
@@ -461,7 +550,11 @@ func test_every_home_and_run_can_be_stood_on_with_the_creatures_own_body() -> vo
 	var plan := _plan()
 	var zone := _halt()
 	# the two heaps between the rooms taken away by hand (no room cleared: a cleared room's creatures are gone on
-	# load), so one flood sees all three rooms with every creature at home
+	# load), so one flood sees all three rooms with every creature at home; and the dug-in creatures' own
+	# bodies, which are walls while they stand, so each home is measured against the place and not against itself
+	for c in _camp(zone).get_children():
+		if c is SliceEnemy and _slip(zone).body_of(c) != null:
+			_slip(zone).body_of(c).free()
 	for heap: String in ["Props/If_rubble_mouth", "Props/If_rubble_cut"]:
 		var c := zone.get_node(heap) as Conditional
 		c.visible = false
@@ -538,25 +631,148 @@ func test_every_room_is_dug_in_until_the_platform_is_rebuilt() -> void:
 		for c in slip.creatures(i):
 			assert_int(c.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
 
-func test_a_boar_on_its_run_keeps_to_its_rail_and_its_room() -> void:
+## All four runners, each in its own room with the rooms before it cleared, on the game's own physics: with the
+## player standing in the room's refuge (inside its notice, so it darts in and strikes) it never leaves its room;
+## with nobody near (the player back in the yard) it is on its rail again, running it to and fro.
+func test_every_boar_keeps_to_its_room_with_the_player_near_and_runs_its_rail_with_nobody_near() -> void:
+	var plan := _plan()
+	var rooms := Camp.rooms_of(ZONE)
+	var seen_runners := 0
+	for i in rooms.size():
+		for creature_name: String in rooms[i].creatures:
+			if not creature_name.begins_with("Runner"):
+				continue
+			seen_runners += 1
+			SaveGame.reset()
+			SaveGame.path = SAVE
+			_at_step(1)
+			for k in i:
+				SaveGame.set_flag("camp_cleared:" + ROOMS[k])
+			var zone := _halt()
+			await _ticks(2)
+			var slip := _slip(zone)
+			_run(slip, 2.2)
+			assert_bool(slip.awake[i]).override_failure_message(creature_name).is_true()
+			var runner := _camp(zone).get_node(creature_name) as RoadRunner
+			var room := _room_rect(plan, String(rooms[i].room))
+			var refuge := Rect2()
+			for item: Dictionary in plan.floor_extra:
+				if String(item.id) == "refuge_" + String(rooms[i].room):
+					refuge = Rect2(item.rect[0] * PX, item.rect[1] * PX, item.rect[2] * PX, item.rect[3] * PX)
+			assert_bool(refuge.has_area()).is_true()
+			# the player in the refuge: inside its notice of the rail, so it comes off its run for him
+			_player.global_position = refuge.get_center()
+			assert_float(runner.distance_to_road(_player.global_position)).is_less(SliceEnemy.NOTICE)
+			var ground := room.merge(refuge).grow(1.0)
+			var darted := false
+			for f in 360:
+				await get_tree().physics_frame
+				if not is_instance_valid(runner) or runner.dead:
+					break
+				darted = darted or runner.state != "leash"
+				assert_bool(ground.has_point(runner.global_position)).override_failure_message("%s left its room at %s (%s)" % [creature_name, runner.global_position, runner.state]).is_true()
+			assert_bool(darted).override_failure_message("%s never came off its run for a player in its notice" % creature_name).is_true()
+			# nobody near: back on its rail within its give-up time, and it runs it end to end
+			_player.global_position = zone.spawn_position("start")
+			var back := -1
+			for f in 600:
+				await get_tree().physics_frame
+				assert_bool(ground.has_point(runner.global_position)).override_failure_message("%s left its room at %s on its way back" % [creature_name, runner.global_position]).is_true()
+				if runner.state == "leash" and absf(runner.global_position.y - runner.road[0].y) < 2.0 * PX:
+					back = f
+					break
+			assert_int(back).override_failure_message("%s was not back on its rail after 10 s (%s at %s)" % [creature_name, runner.state, runner.global_position]).is_greater(-1)
+			var xs: Array[float] = []
+			for f in 300:
+				await get_tree().physics_frame
+				xs.append(runner.global_position.x)
+				assert_float(absf(runner.global_position.y - runner.road[0].y)).override_failure_message("%s off its rail at %s" % [creature_name, runner.global_position]).is_less(4.0 * PX)
+				assert_bool(room.has_point(runner.global_position)).is_true()
+			assert_float(xs.max() - xs.min()).override_failure_message("%s did not run its rail" % creature_name).is_greater(40.0 * PX)
+	assert_int(seen_runners).is_equal(4)
+
+## A hit in one room alerts the camp mates within 100 px (enemies/slice_enemy.gd), and a dug-in mate behind the
+## heap hears it though it is switched off. It must not wake already coming (the audit of 7 Dec, 3): every room
+## wakes from idle, the runner onto its rail.
+func test_a_hit_in_one_room_does_not_wake_the_next_room_already_coming() -> void:
 	_at_step(1)
 	var zone := _halt()
 	await _ticks(2)
 	var slip := _slip(zone)
 	_run(slip, 2.2)
-	assert_bool(slip.awake[0]).is_true()
-	var runner := _camp(zone).get_node("Runner1") as RoadRunner
-	var rect := _room_rect(_plan(), "mouth")
-	# nobody near (the player stands in the yard, out of its notice): it runs the rail to and fro
+	var hit := _camp(zone).get_node("Rusher2") as SliceEnemy
+	var next := _camp(zone).get_node("Runner3") as RoadRunner
+	assert_float(hit.global_position.distance_to(next.global_position)).is_less(SliceEnemy.ALERT)
+	var at := next.global_position
+	_player.global_position = hit.global_position + Vector2(-60, 0)
+	hit.set("target", _player)
+	assert_bool(hit.take_hit(1, Vector2.RIGHT, 0.0)).is_true()
+	# the alert reaches it, dug in as it is. If this ever stops being so this test proves nothing: say so
+	assert_str(next.state).override_failure_message("the alert no longer reaches a dug-in camp mate: this test and the reset in MillraceSlip._wake have nothing to guard").is_equal("approach")
+	# and it does nothing with it: switched off, where it stood, for as long as its room is dug in
+	await _ticks(30)
+	assert_int(next.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
+	assert_vector(next.global_position).is_equal(at)
+	# the mouth cleared, the cutting wakes: both of its boars from idle
+	var states := {}
+	slip.room_woke.connect(func(id: String) -> void:
+		for c in slip.creatures(ROOMS.find(id)):
+			states[String(c.name)] = str(c.get("state")))
+	_free_room(slip, 0)
 	_player.global_position = zone.spawn_position("start")
-	var xs: Array[float] = []
-	for i in 420:
-		await get_tree().physics_frame
-		xs.append(runner.global_position.x)
-		assert_bool(rect.has_point(runner.global_position)).override_failure_message("left its room at %s" % runner.global_position).is_true()
+	_run(slip, 2.2)
+	assert_dict(states).is_equal({"Runner3": "idle", "Runner4": "idle"})
+	# and with nobody near both are on their runs, not coming for anyone
+	await _ticks(20)
+	for runner_name: String in ["Runner3", "Runner4"]:
+		var runner := _camp(zone).get_node(runner_name) as RoadRunner
+		assert_str(runner.state).override_failure_message(runner_name).is_equal("leash")
 		assert_float(absf(runner.global_position.y - runner.road[0].y)).is_less(4.0 * PX)
-	assert_str(runner.state).is_equal("leash")
-	assert_float(xs.max() - xs.min()).is_greater(60.0 * PX)
+
+## For the rest between a heap going and its room waking the room's boars stand in the open (the audit of
+## 7 Dec, 4): each is solid, as a stone is, and cannot be hurt; nobody stands in one, and none wakes on top of
+## the player.
+func test_a_dug_in_boar_in_the_open_is_solid_and_cannot_be_reached_until_it_wakes() -> void:
+	_at_step(1)
+	var zone := _halt()
+	await _ticks(2)
+	var slip := _slip(zone)
+	_run(slip, 2.2)
+	_free_room(slip, 0)
+	await _ticks(2)
+	assert_bool((zone.get_node(HEAPS[0]) as Conditional).visible).is_false()
+	assert_bool(slip.awake[1]).is_false()
+	var space := zone.get_world_2d().direct_space_state
+	var homes := {}
+	for c in slip.creatures(1):
+		homes[c] = c.global_position
+		var body := slip.body_of(c)
+		assert_object(body).override_failure_message("%s has no body while dug in" % c.name).is_not_null()
+		assert_int(body.collision_layer).is_equal(1)
+		assert_vector(body.global_position).is_equal(c.global_position)
+		assert_float(_own_radius(body)).is_equal(_own_radius(c))
+		# the creature itself is out of the physics; what is there is the wall's body
+		assert_bool(PhysicsServer2D.body_get_space((c as CollisionObject2D).get_rid()).is_valid()).is_false()
+		# the player cannot stand in it, nor anywhere his body would overlap it
+		assert_bool(_stands(space, c.global_position)).override_failure_message("the player can stand in %s" % c.name).is_false()
+		assert_bool(_stands(space, c.global_position + Vector2(-(PLAYER_R + MillraceSlip.BODY - 3.0), PLAYER_UP))).is_false()
+		# an arrow's line to it, from the room before, ends on the wall's body: on layers 1 (walls) and 4 (creatures)
+		var ray := PhysicsRayQueryParameters2D.create(c.global_position + Vector2(-150, 0), c.global_position, 1 | 4)
+		var met := space.intersect_ray(ray)
+		assert_object(met.get("collider")).override_failure_message("a shot at %s meets %s" % [c.name, met.get("collider")]).is_same(body)
+	assert_int(homes.size()).is_equal(2)
+	# the player right beside one as the room wakes: the body goes, and the boar is where it stood, not in him
+	var first := slip.creatures(1)[0]
+	_player.global_position = first.global_position + Vector2(-(PLAYER_R + MillraceSlip.BODY + 2.0), PLAYER_UP)
+	assert_bool(_stands(space, _player.global_position)).is_true()
+	_run(slip, 2.2)
+	assert_bool(slip.awake[1]).is_true()
+	for c: Node2D in homes:
+		assert_object(slip.body_of(c)).is_null()
+		assert_vector(c.global_position).is_equal(homes[c])
+	assert_float(_player.global_position.distance_to(first.global_position)).is_greater_equal(PLAYER_R + MillraceSlip.BODY)
+	await _ticks(2)
+	assert_int(slip.get_children().filter(func(n: Node) -> bool: return n is StaticBody2D and not n.is_queued_for_deletion()).size()).is_equal(3)   # the head's three, still dug in
 
 func test_the_rooms_one_after_another_each_takes_its_heap_away() -> void:
 	_at_step(1)
@@ -614,28 +830,45 @@ func test_the_rooms_one_after_another_each_takes_its_heap_away() -> void:
 	var seen := _reach(zone, zone.spawn_position("start"))
 	assert_bool(_reached(seen, (line.get_node("MillraceLine") as Node2D).global_position, Interactable.REACH * 0.6)).is_true()
 
-func test_going_down_keeps_the_cleared_rooms_and_is_tried_again_from_the_halt() -> void:
+func test_going_down_in_the_game_itself_keeps_the_cleared_rooms_and_is_tried_again_from_the_halt() -> void:
+	# the whole game scene, and the game's own answer to the player's `downed` (game.gd _on_downed): a cache of
+	# Glint where he fell, full hearts, and the zone again from its start
 	_at_step(1)
+	SaveGame.set_flag("seen:opening")
 	SaveGame.data.glint = 100
-	var zone := _halt()
+	var game: Node2D = auto_free(load("res://game.tscn").instantiate())
+	add_child(game)
 	await _ticks(2)
+	assert_bool(Zones.go_to(ZONE, "start")).is_true()
+	await _ticks(2)
+	_player = game.player
+	var zone: Zone = Zones.current
 	var slip := _slip(zone)
 	_run(slip, 2.2)
 	_free_room(slip, 0)
 	_run(slip, 2.2)
 	assert_bool(slip.awake[1]).is_true()
-	# hurt one of the second room's, then go down: what the game does (game.gd) is a cache of Glint where the
-	# player fell and the zone's start again, whole
+	# hurt one of the second room's, then go down among them
 	var hurt := slip.creatures(1)[0]
 	hurt.set("target", _player)
 	hurt.take_hit(1, Vector2.RIGHT, 0.0)
+	var fell := zone.spawn_position("cut")
+	_player.global_position = fell
 	var glint := int(SaveGame.data.glint)
-	var left := GlintCache.drop(ZONE, _player.global_position)
-	assert_int(left).is_greater(0)
-	assert_int(int(SaveGame.data.glint)).is_equal(glint - left)
-	zone = _halt("start")
-	await _ticks(2)
+	_player.downed.emit()
+	await _ticks(4)
+	assert_object(Zones.current).is_not_same(zone)
+	zone = Zones.current
 	slip = _slip(zone)
+	assert_str(String(SaveGame.data.zone)).is_equal(ZONE)
+	assert_float(_player.global_position.distance_to(zone.spawn_position("start"))).is_less(6.0)
+	assert_int(_player.hp).is_equal(_player.max_hp)
+	# the cache lies where he fell, in the second room, which he can walk back to: nothing of it is lost
+	var caches := GlintCache.in_zone(ZONE)
+	assert_int(caches.size()).is_equal(1)
+	assert_int(int(caches[0].glint)).is_greater(0)
+	assert_int(int(SaveGame.data.glint)).is_equal(glint - int(caches[0].glint))
+	assert_float(Vector2(float(caches[0].x), float(caches[0].y)).distance_to(fell)).is_less(3.0)
 	# no chore: the quest is where it was, the platform stands, the first room stays empty and its heap gone
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("slip")
 	assert_bool((zone.get_node("Props/If_platform_mended") as Conditional).visible).is_true()
@@ -643,6 +876,7 @@ func test_going_down_keeps_the_cleared_rooms_and_is_tried_again_from_the_halt() 
 	assert_bool((zone.get_node(HEAPS[0]) as Conditional).visible).is_false()
 	# the second room is whole again and dug in for its rest, then wakes; the third waits behind its heap
 	assert_int(slip.creatures(1).size()).is_equal(2)
+	assert_bool(slip.awake[1]).is_false()
 	for c in slip.creatures(1):
 		assert_int(int(c.get("hp"))).is_equal(int(c.get("max_hp")))
 		assert_int(c.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
@@ -701,28 +935,55 @@ func test_moss_ends_the_quest_and_the_act_with_the_quests_own_rewards() -> void:
 		assert_bool((zone.get_node(heap) as Conditional).visible).is_false()
 	assert_bool((zone.get_node("Doors/ToCrossroads") as Door).is_open()).is_true()
 
-func test_the_words_added_have_no_dash_and_promise_no_train() -> void:
+## Every player-facing line this zone added: the zone's own dialogue file whole, its three beats, the end card
+## and every lead that names the quest.
+func _lines_added() -> Array:
 	var texts: Array = []
-	for id: String in ["halt_board", "millrace_line"]:
-		for entry: Dictionary in Dialogue.speakers[id].entries:
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/millrace_slip.json"))
+	for id: String in file:
+		texts.append(String(file[id].name))
+		for entry: Dictionary in file[id].entries:
 			texts.append_array(entry.lines)
 	for key: String in ["camp:millrace_slip_mouth", "camp:millrace_slip_cut", "camp:millrace_slip"]:
 		var beat := Quests.beat(key)
-		assert_str(String(beat.get("title", ""))).override_failure_message(key).is_not_empty()
-		texts.append(String(beat.title))
-		texts.append(String(beat.subtitle))
+		texts.append_array([String(beat.get("title", "")), String(beat.get("subtitle", ""))])
 	for card: Dictionary in Quests.cards:
 		if String(card.id) == "act1_end":
 			texts.append_array([String(card.title), String(card.subtitle), String(card.text)])
 	for lead: Dictionary in Quests.leads:
 		if JSON.stringify(lead.get("if", {})).contains(QUEST):
-			texts.append(String(lead.text))
-	assert_int(texts.size()).is_greater(14)
+			texts.append_array([String(lead.title), String(lead.text)])
+	return texts
+
+func test_the_words_added_have_no_dash_and_none_offers_the_journey_that_is_not_built() -> void:
+	var texts := _lines_added()
+	assert_int(texts.size()).is_equal(24)        # 2 names and 7 lines, the 3 beats' 6, the card's 3, the 3 leads' 6
+	# nothing a player could take for a train to catch: no time, day, fare or boarding in any line
+	var offers := RegEx.create_from_string("(?i)\\b(tickets?|fares?|boards?\\s+the|boarding|departs?|departures?|leaves|leaving|arrives?|arrivals?|due|tomorrow|tonight|today|soon|mornings?|evenings?|noon|o'clock|every\\s+(day|hour|week)|daily|next\\s+train|first\\s+train|catch|ride|whistle|steam|passengers?|all\\s+aboard|platform\\s+\\d)\\b|\\d")
 	for text: String in texts:
-		assert_str(text).not_contains("—")
-		assert_str(text).not_contains("–")
-		assert_str(text.to_lower()).not_contains("board the train")
-		assert_str(text.to_lower()).not_contains("ride to cogsworth")
+		assert_str(text).is_not_empty()
+		assert_str(text).not_contains("\u2014")
+		assert_str(text).not_contains("\u2013")
+		var found := offers.search(text.replace("act 1", "the act").replace("Act 1", "The act"))     # the act's number is no time
+		assert_str(found.get_string() if found != null else "").override_failure_message("'%s' offers the journey: '%s'" % [text, found.get_string() if found != null else ""]).is_empty()
+		# a line that names a train or a timetable says in the same breath that there is none yet, or is about
+		# Moss's talk before the work is done
+		var low := text.to_lower()
+		if low.contains("train"):
+			assert_bool(low.contains("no train has come") or low.contains("talking about the train")).override_failure_message("'%s' names a train without saying none has come" % text).is_true()
+		if low.contains("timetable"):
+			assert_bool(low.contains("blank")).override_failure_message("'%s' names a timetable that is not blank" % text).is_true()
+		# and Cogsworth is only ever a line that is open or a journey that is not built
+		if low.contains("cogsworth"):
+			assert_bool(low.contains("the line to cogsworth")).override_failure_message("'%s'" % text).is_true()
+	# after the act, every line that is shown says the journey is not there: the card, the lead, the board, the line
+	var card: Dictionary = Quests.cards.filter(func(c: Dictionary) -> bool: return String(c.id) == "act1_end")[0]
+	assert_str(String(card.text)).contains("The journey there is not built yet")
+	_at_step(2)
+	_finish([QUEST])
+	assert_str(String(Quests.lead().text)).contains("the journey there is not built yet")
+	assert_str(" ".join(Dialogue.lines_for("halt_board"))).contains("No train has come yet")
+	assert_str(" ".join(Dialogue.lines_for("millrace_line"))).contains("No train has come down it yet")
 
 func test_the_whole_quest_on_the_scene_from_moss_to_moss() -> void:
 	_after_the_wolf_moon()
