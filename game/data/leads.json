@@ -466,19 +466,6 @@
     {
       "if": {
         "done": [
-          "a1_the_wolf_moon"
-        ],
-        "not_started": [
-          "a1_the_landslip"
-        ]
-      },
-      "title": "Crossroads",
-      "text": "The lantern held through the wolf moon and the valley is quiet. The story goes on down the Millrace line",
-      "why": "After the wolf moon the tracker never goes blank (the audit of #563, 10). The Millrace landslip is next; whether it can be played is its own gate's business (data/quests/a1_the_landslip.json), so this lead says where the story stands and sends the player to nobody. A lead that sends the player to the landslip's giver, where it is playable, goes before this one"
-    },
-    {
-      "if": {
-        "done": [
           "a1_the_circle_wakes"
         ],
         "not_started": [

@@ -403,7 +403,7 @@ func test_five_waves_are_freed_and_the_quest_ends_with_its_own_rewards() -> void
 	var slip: Variant = Zones.table.get("millrace_slip")
 	Zones.table.erase("millrace_slip")
 	assert_bool(Quests.has_flag("zone_built:millrace_slip")).is_false()
-	assert_str(Quests.tracked_text()).contains("The lantern held through the wolf moon")
+	assert_str(Quests.tracked_text()).contains("The square held through the wolf moon. Valley Halt and the Millrace cutting are still down")
 	assert_str(Quests.tracked_text()).not_contains("Moss")
 	if slip != null:
 		Zones.table["millrace_slip"] = slip

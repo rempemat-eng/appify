@@ -89,14 +89,14 @@ expect repairs no
 expect hud Find Hale on the square
 shot 04_held
 
-step Hale ends it: the quest's 60 Glint, and the lead says where the story stands without sending the player on
+step Hale ends it: the quest's 60 Glint, and with the halt in the build the lead sends the player to Moss
 goto 1530 936 10
 talk HaleForge
 expect said the lantern is still burning
 expect quest a1_the_wolf_moon done
 expect flag wolf_moon_held
 expect glint 535
-expect hud The lantern held through the wolf moon
+expect hud The square held through the wolf moon. Moss at the stall is talking about the train
 talk HaleForge
 expect said a lantern with three lights in it
 shot 05_done
@@ -117,5 +117,5 @@ wait 1.0
 expect raid won
 expect raidscreen no
 expect enemies 0
-expect hud The lantern held through the wolf moon
+expect hud The square held through the wolf moon. Moss at the stall is talking about the train
 end
