@@ -1,0 +1,51 @@
+{
+  "_about": "The wolf moon (docs/vision/regions/wolf-moon.md; Claude A's reading, 7 Dec 2026, Matt has not seen it): act 1's story siege, the step `siege` of data/quests/a1_the_wolf_moon.json. A raid of the test build only: data/test_build.json lists this file (`raids`), it is not in data/raids/, and core/raids.gd reads it only when the test build is on, so \"raid_built:wolf_moon\" holds only there. It is the first night made longer, on the same square: `like` takes the lane, the two pads, Hale's hurdles, the lantern (its health, its stake and its dark flag), the march, the notice, the batter and the repairs from data/raids/first_night.json, and this file gives only what differs. Every number is a placeholder to tune in play-tests; none is balanced.",
+  "id": "wolf_moon",
+  "title": "The wolf moon",
+  "zone": "crossroads",
+  "like": "first_night",
+  "after": "first_night",
+  "why_after": "the first night comes first (it offers the bell this one is rung with), and the record holds one raid at a time",
+  "call": {
+    "on": "talk:bell_tower",
+    "if": { "step": ["a1_the_wolf_moon", "siege"] },
+    "speaker": "bell_tower",
+    "name": "BellRope",
+    "verb": "Ring",
+    "at": [248, 214],
+    "marker_height": 40,
+    "show_if": [
+      { "restored": ["bell_tower"], "step": ["a1_the_wolf_moon", "ring"] },
+      { "restored": ["bell_tower"], "step": ["a1_the_wolf_moon", "siege"] }
+    ],
+    "why_show_if": "the prompt stands only while ringing does something: with the quest at `ring` (it begins the night) or at `siege` with no night running (it begins it again). Before Hale has asked, while a night runs, once the night is held and after the quest there is no prompt (world/raid_night.gd). The bell has no sound of its own: the cue raid_bell is still reserved (core/sound.gd RESERVED), so this file names no `cue` and core/raids.gd plays none",
+    "why": "the player calls this night: no announcement on a walk into town and no prepare screen (Ring the bell when you're ready). The bell is rung at the library's door (248, 200), where the bell tower's restore mark stood until it was paid (the plan's bell_tower_site, gone once restored), so nothing else has that spot; world/raid_night.gd sets the prompt out (`show_if`). The quest's step `ring` moves on that talk, and the same talk, with the quest then at `siege`, begins the night (core/raids.gd call_raid). After a loss, a walk out or a quit the quest still stands at `siege`, so ringing again begins it again"
+  },
+  "signal": { "card": "The bell rings out over the square", "text": "The moor has heard it. Hold the shard lantern." },
+  "night": "#8f9ac8",
+  "why_night": "the wolf moon is fought at night: a moonlit blue laid over the zone while the night runs (world/raid_night.gd, a CanvasModulate that fades in and out in 0.6 s, set at once under reduced motion). A stand-in for a drawn night",
+  "first_wave": { "near": "square", "within": 60, "at_least": 4.0, "or_after": 12.0,
+    "why": "the bell is in the square, so wave 1 comes `at_least` seconds after it: time to walk from the library door to the street's mouth. Not a combat number" },
+  "lantern": { "hp": 24, "hp_placeholder": true,
+    "why_hp": "three great shards are home in it now, where the first night's lantern held one: twice the health (12 to 24, twelve lights over its roof for the first night's six). Everything else about the lantern, its plinth, its reach and its stake, is the first night's. Measured with the driver's pilot (7 Dec), the last wave then two rushers and the elite behind them: with 12 it lost the night in its last wave, unhurt itself; with 18 it held eight counted nights and lost a ninth; with 24 it held 26 nights and lost one. In one of the 26 the lantern was down to 3 of 24 at the end (13 of it from one boarlet in wave 4), a night 18 would have lost, so 24 stays. The lost nights were not for want of health: `why_elite_second`" },
+  "wave_gap": 4.0,
+  "waves": [
+    { "creatures": ["rusher", "rusher", "shield"], "from": "the woodland's, down the halt road", "why": "the woodland's: two boarlets and a mossback" },
+    { "creatures": ["rusher", "shooter", "rusher"], "from": "the Frostline's, down the halt road", "why": "the Frostline's: the fells' three, two rushers and a shooter (zones/frostline/fells_ibex_camp.tscn)" },
+    { "creatures": ["rusher", "rusher", "rusher", "rusher"], "from": "the Brackens', down the halt road", "why": "the Brackens': the flock at the gap, four rushers (zones/brackens, gap_flock)" },
+    { "creatures": ["rusher", "shield", "rusher"], "from": "all three at once, down the halt road", "why": "a mixed wave behind a shield bearer" },
+    { "creatures": ["rusher", "elite", "rusher"], "from": "and the last of them", "why": "the horned elite in the last wave, as on the first night, with the hurdles long broken by now; it walks second in the line, between two boarlets (`why_elite_second`)" }
+  ],
+  "why_elite_second": "where the elite walks in wave 5 is a placeholder, set for the driver's pilot (7 Dec). A raider at the lantern batters it, whatever is shot at it, until the player comes within `notice` of it (the first night's rule). The pilot holds a station just outside that, and is drawn off by the one raider its first arrows wake on the march: the second in the line in 20 traced nights of 21. With the elite last in the line it was never that one: it reached the lantern beside a boarlet while the pilot fought the third raider, and its blows are 2 health every 1.5 s. The one night lost at 24 health went so: by its log the lantern stood at 23 as wave 5 came and was gone about 12 s after the first raider reached it. Second in the line, the elite was the one woken in six traced nights of six, came for the pilot and never touched the lantern; the two boarlets cost it 1 to 4 health. The counted runs are in docs/vision/regions/wolf-moon.md. This fits the pilot's habits, not a person's: open for Matt",
+  "why_one_elite": "one elite, in the last wave, as on the first night. With two in wave 5 (elite, rusher, elite) the driver's pilot won three counted runs and was downed in a fourth by the two together, far from the lantern, on the joined branch; with one in wave 4 and one in wave 5 (behind a shield bearer) the lantern fell in wave 5 on the first counted run (7 Dec). A second elite is open for Matt",
+  "why_no_shield_with_a_shooter": "no wave has a shield bearer and a shooter together. With waves 2 and 4 as a rusher, a shooter and a shield bearer, the driver's pilot won one counted run unhurt and went down in wave 2 of the next, spat at five times from the street while its arrows went elsewhere (7 Dec). Whether that pairing is a fair step up for a person is open (docs/vision/regions/wolf-moon.md)",
+  "waves_placeholder": true,
+  "why_waves": "a clear step up from the first night (3 waves, 8 creatures): 5 waves, 16 creatures, in the roles the player has met in the three regions freed. Every region's creatures are the four roles in the woodland's looks until their own are drawn, so a wave's `from` (its card) is what says where it comes from",
+  "win": "The lantern held through the wolf moon. Find Hale on the square.",
+  "again": "ring the bell to call them again.",
+  "reward": {
+    "flags": ["camp_cleared:wolf_moon"],
+    "notify": ["camp:wolf_moon"],
+    "why": "the quest's step `siege` waits for the event camp:wolf_moon and the flag camp_cleared:wolf_moon, as for a camp; a won raid sets the flag and reports the event (core/raids.gd win). No purse (data/balance/glint.json has none for it) and no restore offered: the quest's own 60 Glint is the reward, and nothing is added"
+  }
+}

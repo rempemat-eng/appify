@@ -48,7 +48,8 @@
         },
         "priority": 10,
         "lines": [
-          "The halt's platform first, then the Millrace cutting. The slip's full of boars dug in for the winter."
+          "The Millrace cutting first. The slip's full of boars dug in for the winter, and a Company pay tin went under it.",
+          "What's in the tin will pay for the halt's platform. Sixty Glint of sleepers and planks, the carpenter says."
         ]
       },
       {
@@ -97,7 +98,7 @@
         "lines": [
           "We held! The whole square held!",
           "Now, the train. Valley Halt's platform is matchwood and the Millrace cutting's under a landslip.",
-          "Fix both and Cogsworth's a morning's ride away. They'll have news. Tinkerers always have news."
+          "Free the cutting and mend the platform and the line to Cogsworth is open. They'll have news there. Tinkerers always have news."
         ]
       },
       {
@@ -160,6 +161,21 @@
           "step": [
             "a1_the_wolf_moon",
             "siege"
+          ],
+          "flags": [
+            "shard_lantern_dark"
+          ]
+        },
+        "priority": 11,
+        "lines": [
+          "They put the lantern out, and we're still here. Get your breath, then ring the bell again. We'll hold it this time."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a1_the_wolf_moon",
+            "siege"
           ]
         },
         "priority": 10,
@@ -176,7 +192,7 @@
         },
         "priority": 10,
         "lines": [
-          "Did you hear them? Howling all night, and not one of them reached the lantern. Not one!"
+          "Did you hear them? Howling all night, and the lantern is still burning. Still burning!"
         ]
       },
       {
@@ -458,6 +474,17 @@
         },
         "lines": [
           "You ring the bell. Across the square shutters close, lamps go out, and Hale picks up her hammer."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a1_the_wolf_moon",
+            "siege"
+          ]
+        },
+        "lines": [
+          "You ring the bell again. Out on the halt road, something answers."
         ]
       },
       {

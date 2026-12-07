@@ -3,26 +3,20 @@
   "title": "The Millrace landslip",
   "kind": "main",
   "region": "valley",
-  "summary": "With the halt's platform rebuilt, only the landslip in the Millrace cutting stops the train to Cogsworth.",
+  "summary": "A landslip in the Millrace cutting and a platform of matchwood at Valley Halt close the line to Cogsworth. What lies under the slip will pay for the planks.",
   "start": {
     "on": "talk:moss",
     "if": {
       "done": [
         "a1_the_wolf_moon"
+      ],
+      "flags": [
+        "zone_built:millrace_slip"
       ]
-    }
+    },
+    "why_if": "zone_built:millrace_slip holds once a zone with that id is in the build, as The circle wakes waits for zone_built:circle_trial. Valley Halt and the Millrace cutting are built as one zone in the test build (data/test_build.json, zones/millrace_slip; docs/vision/regions/millrace-slip.md, Claude A's reading of 7 Dec), so there Moss offers this quest once the wolf moon is held. A shipped build has no such zone until its art is approved: without this flag Moss offered the quest and it waited at its first step for a platform nobody can reach"
   },
   "steps": [
-    {
-      "id": "halt",
-      "text": "Rebuild Valley Halt's platform",
-      "on": "restore:halt",
-      "done_if": {
-        "restored": [
-          "halt"
-        ]
-      }
-    },
     {
       "id": "slip",
       "text": "Free the shardstruck boars dug into the Millrace landslip",
@@ -35,6 +29,17 @@
       "set_flags": [
         "way_open:W3"
       ]
+    },
+    {
+      "id": "halt",
+      "text": "Rebuild Valley Halt's platform",
+      "on": "restore:halt",
+      "done_if": {
+        "restored": [
+          "halt"
+        ]
+      },
+      "why_order": "Matt, 7 Dec 2026: \"Earn it in the cutting\" (docs/vision/regions/millrace-slip.md). The cutting comes first because it pays for the platform: its seven boars and the pay tin under the slip are 66 Glint against the platform's 60, so a player with nothing can finish. The platform can be paid at any time once Moss has asked: paid early, this step is done the moment the cutting is (done_if)"
     },
     {
       "id": "moss",

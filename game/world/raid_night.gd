@@ -25,12 +25,23 @@ extends Node2D
 ## Its time is counted in physics steps (no clock, nothing while the tree is paused), and each wave comes
 ## when the one before is freed. Positions in the data are world px; here they are texels (x3).
 ## The lantern shows no health until it is first struck, and each wave's coming swells its light once.
+##
+## A raid the player calls (data `call`; the wolf moon, docs/vision/regions/wolf-moon.md) has its caller set
+## out here while `call.show_if` holds: an Interactable at `call.at` (world px) that speaks as `call.speaker`
+## (the bell by the library door, whose talk is the event Raids.call_raid waits for). Such a night can begin
+## a second time in the same visit (a loss to the lantern does not reload the zone), so `start` clears the
+## last night's camp away first. Its data may also give: `night` (a colour laid over the zone while the
+## night runs, by a CanvasModulate that fades in and out, or is set at once under reduced motion), a wave's
+## `from` (what its card says after "Wave n of m"), `win` (the card of a night held) and `again` (how the
+## loss cards say the raid comes back).
 
 const DENSITY := 3.0
 const STOP := 40.0            ## texels: a marching creature stops this far short of a standing hurdle
 const SPAWN_IN := 20.0        ## world px along the lane where a creature appears (inside the zone's edge)
 const SPREAD := 16.0          ## texels: creatures of one wave appear this far either side of the lane
 const CARD := 2.5             ## seconds the wave's card shows
+const DUSK := 0.6             ## seconds the night's colour takes to come and go
+const AGAIN := "they will come again on your next walk into town."   ## how the loss cards end, unless data `again`
 
 ## What the loss cards say. Either way the lantern is dark until a night is held, and nothing else is lost.
 ## They claim only what happened: going down ends the night where the raiders are, so that card does not
@@ -55,6 +66,8 @@ var repairs: Array[Node2D] = []
 var offer_site: RestoreSite
 var dimmed: Node2D                     ## the dark glass over the lit lantern's picture, while it is dark
 var anvil_call: RaidSignal             ## the sparks of Hale's three blows, while they last
+var caller: Interactable               ## what the player calls this raid at (data `call`), while it shows
+var dusk: CanvasModulate               ## the night's colour over the zone, while the night runs (data `night`)
 var wave := -1
 var _queue: Array = []                 ## roles still to come in this wave
 var _spawned := 0
@@ -73,22 +86,29 @@ func _ready() -> void:
 	for i in lane.size():
 		_cum[i] = 0.0 if i == 0 else _cum[i - 1] + lane[i - 1].distance_to(lane[i])
 	Raids.changed.connect(_on_raids_changed)
+	Village.changed.connect(func(_what: String) -> void: _set_out_caller())
+	Quests.advanced.connect(func(_id: String, _step: int) -> void: _set_out_caller())
+	Quests.started.connect(func(_id: String) -> void: _set_out_caller())
+	Quests.completed.connect(func(_id: String) -> void: _set_out_caller())
 	_show_repairs()
 	_set_out_offer()
 	_show_dimmed()
+	_set_out_caller()
 	if Raids.running():
 		start()
 	elif Raids.state() == "lost" and Raids.loss_untold == "down":
 		# the night was lost by going down: the zone has just reloaded, so this is where it is told
 		Raids.loss_untold = ""
-		var card := loss_card("down", Raids.lost_while_dark)
+		var card := told_loss("down", Raids.lost_while_dark)
 		_card.call_deferred(String(def.get("title", "")), card[0], card[1], 8.0)
 
 func _on_raids_changed(st: String) -> void:
 	_show_repairs()
 	_set_out_offer()
 	_show_dimmed()
-	if st == "running" and not _started:
+	_set_out_caller()
+	if st == "running" and (not _started or _over):
+		_started = false               # a called raid tried again in the same visit: a new night
 		start()
 		_call_from_the_anvil()         # only when the anvil is struck now, not for a night found running on a load
 
@@ -176,6 +196,8 @@ func start() -> void:
 	_alive = 0
 	_queue = []
 	_wait_t = 0.0
+	_clear_last_night()
+	_fall_dusk(true)
 	slots = SliceAttackSlots.new()
 	slots.name = "RaidSlots"
 	add_child(slots)
@@ -189,6 +211,17 @@ func start() -> void:
 	camp.add_child(dresser)
 	_stand_defences()
 	_light_the_lantern()
+
+## A night begun again in the same visit: the last night's camp (its raiders are fading out) and slots go.
+func _clear_last_night() -> void:
+	if is_instance_valid(camp):
+		camp.name = "RaidCampGone"
+		camp.queue_free()
+	if is_instance_valid(slots):
+		slots.name = "RaidSlotsGone"
+		slots.queue_free()
+	camp = null
+	slots = null
 
 func _stand_defences() -> void:
 	for pad: Dictionary in Raids.pads(def):
@@ -289,7 +322,7 @@ func _next_wave() -> void:
 	Sound.play(&"raid_wave")
 	if is_instance_valid(lantern):
 		lantern.swell()                # they have come for its light: it shows which thing that is
-	_card(String(def.get("title", "")), "Wave %d of %d, down the halt road" % [wave + 1, waves.size()], "", CARD)
+	_card(String(def.get("title", "")), "Wave %d of %d, %s" % [wave + 1, waves.size(), String(waves[wave].get("from", "down the halt road"))], "", CARD)
 
 func _spawn(role: String) -> void:
 	var c := RaidCreature.new()
@@ -326,16 +359,25 @@ func _end(won: bool) -> void:
 		var relit := Raids.lantern_dark(def)
 		var purse := Raids.win()
 		_card(String(def.get("title", "")), "The shard lantern is lit again" if relit else "The shard lantern held",
-			"The village's purse: %d Glint. Hale has a word for you at her forge." % purse, 6.0)
+			String(def.win) if def.has("win") else "The village's purse: %d Glint. Hale has a word for you at her forge." % purse, 6.0)
 	else:
 		for c: RaidCreature in creatures():
 			c.leave()
 		Raids.lose("lantern")
 		Raids.loss_untold = ""
-		var card := loss_card("lantern", Raids.lost_while_dark)
+		var card := told_loss("lantern", Raids.lost_while_dark)
 		_card(String(def.get("title", "")), card[0], card[1], 8.0)
 	_clear_defences()
+	_fall_dusk(false)
 	ended.emit(won)
+
+## The loss card of this raid: `loss_card`, ending as the raid's data says it comes back (`again`; a raid the
+## player calls does not come on the next walk into town).
+func told_loss(how: String, was_dark: bool) -> Array[String]:
+	var card := loss_card(how, was_dark)
+	if def.has("again"):
+		card[1] = card[1].replace(AGAIN, String(def.again))
+	return card
 
 ## The loss card's subtitle and text: `how` is "lantern" (it fell) or "down" (the player went down), and
 ## `was_dark` says the lantern was dark before this night (it cannot go out a second time).
@@ -414,6 +456,68 @@ func _show_dimmed() -> void:
 			var region := Rect2(float(part[0]), float(part[1]), float(part[2]), float(part[3]))
 			parts.draw_texture_rect_region(unlit, Rect2(region.position + pic.offset, region.size), region))
 	dimmed.add_child(parts)
+
+# --- the night's colour ---------------------------------------------------------------------------
+## Lays the raid's `night` colour over the zone while its night runs (`on`), and takes it away after. A
+## CanvasModulate of this node: the HUD is on its own layer and keeps its colours. It fades over DUSK seconds
+## and is set at once under reduced motion; finite either way, and a raid with no `night` has none.
+func _fall_dusk(on: bool) -> void:
+	if not def.has("night"):
+		return
+	var still := bool(SaveGame.setting("reduced_motion", false)) or not is_inside_tree()
+	if on:
+		if not is_instance_valid(dusk):
+			dusk = CanvasModulate.new()
+			dusk.name = "Dusk"
+			dusk.color = Color.WHITE
+			add_child(dusk)
+		var to := Color(String(def.night))
+		if still:
+			dusk.color = to
+		else:
+			dusk.create_tween().tween_property(dusk, "color", to, DUSK)
+	elif is_instance_valid(dusk):
+		var gone := dusk
+		dusk = null
+		gone.name = "DuskGone"
+		if still:
+			gone.queue_free()
+		else:
+			var t := gone.create_tween()
+			t.tween_property(gone, "color", Color.WHITE, DUSK)
+			t.tween_callback(gone.queue_free)
+
+# --- the caller: what the player calls this raid at ---------------------------------------------------
+## Sets out the raid's caller (data `call`: the bell by the library door) while `call.show_if` holds (one
+## condition, or a list of which any one holds), the raid is not won and no night runs, and takes it away
+## otherwise: the prompt stands only while using it does something. An Interactable like the plan's things: its prompt, its reach and its "!"
+## while a quest waits on its talk are the Interactable's own.
+func _set_out_caller() -> void:
+	var c: Variant = def.get("call")
+	var want := c is Dictionary and c.get("at") is Array and String(c.get("speaker", "")) != "" and not Raids.running() \
+		and not Raids.won(String(def.get("id", ""))) and _any(c.get("show_if"))
+	if want == is_instance_valid(caller):
+		return
+	if not want:
+		caller.queue_free()
+		caller = null
+		return
+	caller = Interactable.new()
+	caller.name = String(c.get("name", "RaidCaller"))
+	caller.speaker_id = String(c.speaker)
+	caller.verb = String(c.get("verb", "Ring"))
+	caller.marker_height = float(c.get("marker_height", 40.0))
+	caller.position = Vector2(float(c.at[0]), float(c.at[1])) * DENSITY
+	actors().add_child(caller)
+
+## True when `conds` holds: one condition, or a list of which any one holds.
+func _any(conds: Variant) -> bool:
+	if not conds is Array:
+		return Quests.check(conds)
+	for cond: Variant in conds:
+		if Quests.check(cond):
+			return true
+	return false
 
 # --- the call: Hale strikes her anvil -----------------------------------------------------------
 ## The anvil is struck (Raids.ring has played the cue): a card says who calls the night, and each of the
