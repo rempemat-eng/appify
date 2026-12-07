@@ -89,14 +89,15 @@ def build(plan):
     plat = plan['platform']
     x, y, w, h = plat['rect']
     broken = s.wrap('Props', {'if': {'not_restored': [plat['restore']]}}, 'If_platform_wreck')
-    s.polygon('Wreck', broken, I.block_points(plat['rect'], 18), B.colour(col['wreck']))
-    for i in range(w // 12):
+    wx, wy, ww, wh = plat['wreck']
+    s.polygon('Wreck', broken, I.block_points(plat['wreck'], 18), B.colour(col['wreck']))
+    for i in range(ww // 12):
         # splintered planks, a fixed scatter: the same picture from the same plan
         px = x + 2 + i * 12
         py = y + 2 + (i * 7) % (h - 8)
         s.polygon('WreckPlank%d' % i, broken, [[px, py], [px + 9, py - 3 + (i % 3) * 3], [px + 10, py + (i % 3) * 3], [px + 1, py + 3]],
                   B.colour(col['plank'] if i % 2 else col['plank_dark']))
-    s.solid('WreckBody', broken, plat['rect'], face=(18, 'timber'))
+    s.solid('WreckBody', broken, plat['wreck'], face=(18, 'timber'))
     # the name board lying in the grass of the yard until the restore (flat: walked over)
     fx, fy, fw, fh = plat['board_fallen']
     s.polygon('BoardFallen', broken, [[fx, fy + 2], [fx + fw, fy], [fx + fw + 1, fy + fh - 2], [fx + 1, fy + fh]], B.colour('#e8e2c8'))
@@ -157,7 +158,10 @@ def build(plan):
 
     # the slip: it keeps each room dug in until what wakes it, and tells a room cleared; a marker where each
     # room's heap stands, named by the room (the heap that goes when the room is cleared, in the plan's order)
-    s.node('Slip', 'Node2D', '.', {'script': 'ExtResource("slip")', 'camp_path': 'NodePath("../Actors/%s")' % camp_name})
+    find = plan['find']
+    s.node('Slip', 'Node2D', '.', {'script': 'ExtResource("slip")', 'camp_path': 'NodePath("../Actors/%s")' % camp_name,
+                                    'find_glint': int(find['glint']), 'find_flag': '"%s"' % find['flag'],
+                                    'find_at': B.vec(B.t(find['at'][0]), B.t(find['at'][1]))})
     for room, seal in zip(camp['rooms'], plan.get('seals', [])):
         sx, sy, sw, sh = seal['rect']
         s.node(room['id'], 'Marker2D', 'Slip', {'position': B.vec(B.t(sx + sw / 2), B.t(sy + sh / 2))})

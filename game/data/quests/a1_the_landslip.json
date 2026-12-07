@@ -3,7 +3,7 @@
   "title": "The Millrace landslip",
   "kind": "main",
   "region": "valley",
-  "summary": "With the halt's platform rebuilt, only the landslip in the Millrace cutting stops the train to Cogsworth.",
+  "summary": "A landslip in the Millrace cutting and a platform of matchwood at Valley Halt close the line to Cogsworth. What lies under the slip will pay for the planks.",
   "start": {
     "on": "talk:moss",
     "if": {
@@ -18,16 +18,6 @@
   },
   "steps": [
     {
-      "id": "halt",
-      "text": "Rebuild Valley Halt's platform",
-      "on": "restore:halt",
-      "done_if": {
-        "restored": [
-          "halt"
-        ]
-      }
-    },
-    {
       "id": "slip",
       "text": "Free the shardstruck boars dug into the Millrace landslip",
       "on": "camp:millrace_slip",
@@ -39,6 +29,17 @@
       "set_flags": [
         "way_open:W3"
       ]
+    },
+    {
+      "id": "halt",
+      "text": "Rebuild Valley Halt's platform",
+      "on": "restore:halt",
+      "done_if": {
+        "restored": [
+          "halt"
+        ]
+      },
+      "why_order": "Matt, 7 Dec 2026: \"Earn it in the cutting\" (docs/vision/regions/millrace-slip.md). The cutting comes first because it pays for the platform: its seven boars and the pay tin under the slip are 66 Glint against the platform's 60, so a player with nothing can finish. The platform can be paid at any time once Moss has asked: paid early, this step is done the moment the cutting is (done_if)"
     },
     {
       "id": "moss",

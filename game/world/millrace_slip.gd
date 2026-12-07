@@ -25,6 +25,12 @@ extends Node2D
 ##     (world/camp_settle.gd, finite, still under reduced motion). The last room clears the camp, whose beat and
 ##     settling are game.gd's own.
 ##
+## And the find (Matt, 7 Dec 2026: "Earn it in the cutting"): when the camp is cleared a Company pay tin is dug
+## out where the slip lay. It is `find_glint` laid at `find_at` as a cache of the save, exactly as the one a
+## downed player leaves (core/glint_cache.gd: walked over to pick up, kept through a quit, a door and a defeat
+## until it is), and `find_flag` is set with it, so it is laid once in the life of the save. A save whose camp
+## is cleared without the flag (cleared by a build before the find) gets it on the next load.
+##
 ## Finite and quiet: no clock runs outside the tree, while the game is paused or while a talk is open, and
 ## nothing loops.
 
@@ -36,6 +42,9 @@ const DUG_IN := Color(0.62, 0.58, 0.52, 1.0)   ## a dug-in creature's tint: eart
 const BODY := 12.0            ## texels: a dug-in creature's body, the creatures' own radius (enemies/slice_enemy.gd)
 
 @export var camp_path: NodePath
+@export var find_glint := 0       ## the pay tin's Glint (0: no find)
+@export var find_flag := ""       ## set when it is laid: once a save
+@export var find_at := Vector2.ZERO   ## where, in this node's parent's texels
 
 var camp: Camp
 var rooms: Array = []
@@ -56,6 +65,8 @@ func _ready() -> void:
 			_told[room_id(i)] = true
 		for c in creatures(i):
 			_dig_in(c)
+	if camp.is_cleared():
+		_lay_find.call_deferred(false)
 
 func _physics_process(delta: float) -> void:
 	step(delta)
@@ -145,6 +156,8 @@ func _tell(i: int) -> void:
 	var id := room_id(i)
 	Village.changed.emit("camp_cleared:" + id)
 	room_cleared.emit(id)
+	if camp.is_cleared():
+		_lay_find(true)
 	if camp.is_cleared() or not is_inside_tree():
 		return
 	var beat := Quests.beat("camp:" + id)
@@ -157,3 +170,24 @@ func _tell(i: int) -> void:
 		settle.name = "HeapSettle"
 		add_child(settle)
 		settle.global_position = heap.global_position
+
+## Lays the find, once a save: the cache goes into the save with the flag, and its pickup is set out here (the
+## game sets out a zone's caches as the zone loads, game.gd, which is before this runs; from the next load on
+## it is one of them). `_now` says whether the camp was cleared in play or found cleared on a load.
+func _lay_find(_now: bool) -> void:
+	if find_glint <= 0 or find_flag == "" or SaveGame.has_flag(find_flag):
+		return
+	var zone := get_parent() as Node2D
+	var at := zone.to_global(find_at) if zone != null else find_at
+	var cache := {"zone": camp.camp_id if zone == null else String(zone.get("zone_id")), "x": int(round(at.x)), "y": int(round(at.y)), "glint": find_glint}
+	(SaveGame.data.caches as Array).append(cache)
+	SaveGame.set_flag(find_flag)
+	var actors := zone.get_node_or_null("Actors") as Node2D if zone != null else null
+	if actors != null:
+		var pickup := GlintCachePickup.new()
+		pickup.name = "PayTin"
+		pickup.cache = cache
+		pickup.position = at
+		pickup.collected.connect(func(_glint: int) -> void: Village.changed.emit(find_flag))
+		actors.add_child(pickup)
+	Village.changed.emit(find_flag)

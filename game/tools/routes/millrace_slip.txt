@@ -1,9 +1,11 @@
 #! args: --test-build
 #! save: millrace_slip.save.json
 # The Millrace landslip, act 1's last quest, in the test build (docs/vision/regions/millrace-slip.md; Claude A's
-# reading of 7 Dec), played with real input: Moss at her stall, west along the halt road to Valley Halt, the
-# platform's 60 Glint, down onto the line and through the cutting's three rooms, back to Moss, and the end of
-# act 1.
+# reading of 7 Dec; the order is Matt's, 7 Dec: "Earn it in the cutting"), played with real input: Moss at her
+# stall, west along the halt road to Valley Halt, down beside the matchwood onto the line and through the
+# cutting's three rooms, the pay tin where the slip lay, back to the platform's mark and its 60 Glint, back to
+# Moss, and the end of act 1. The save has 535 Glint, so this route does not show a player with none paying
+# from the cutting alone: game/test/test_millrace_slip.gd plays that, in the whole game scene, from 0 Glint.
 #
 # millrace_slip.save.json is the test build's save that routes/circle_trial_cairn.txt leaves behind (Cairn
 # joined, standing on the path at the circle's edge, 475 Glint), with THE WOLF MOON WRITTEN IN BY HAND, because
@@ -44,10 +46,11 @@ goto 1152 830 10
 expect prompt Talk
 talk Moss
 expect said Valley Halt's platform is matchwood
-expect quest a1_the_landslip active halt
-expect hud Rebuild Valley Halt's platform
+expect quest a1_the_landslip active slip
+expect hud Free the shardstruck boars
 talk Moss
-expect said The halt's platform first
+expect said The Millrace cutting first
+expect said will pay for the halt's platform
 shot 02_moss
 
 step west along the halt road: now it leads to Valley Halt
@@ -62,7 +65,7 @@ expect shown Props/If_platform_mended no
 expect enemies 7
 shot 03_halt_road
 
-step the halt's yard: the name board lying in the grass, and the platform a heap of matchwood across the way down to the line
+step the halt's yard: the name board lying in the grass, the platform's mark (not paid yet, and no "!" on it: the quest asks for the cutting first), and the matchwood beside the way down to the line
 goto 378 318 10
 expect prompt Look
 talk HaltBoard
@@ -70,30 +73,14 @@ expect said a board lying in the grass
 shot 04a_board_in_the_grass
 goto 264 300 10
 expect prompt Restore
-expect marker Actors/If_halt_site/HaltSite yes
+expect marker Actors/If_halt_site/HaltSite no
+expect notrestored halt
 shot 04_matchwood
 
-step the platform's mark: 60 Glint, and the platform stands, lamp, board and all
-talk HaltSite
-expect said You pay 60 Glint
-expect restored halt
-expect glint 475
-expect quest a1_the_landslip active slip
-expect hud Free the shardstruck boars
-expect shown Props/If_platform_wreck no
-expect shown Props/If_platform_mended yes
+step down beside the matchwood onto the line, the platform unpaid: the first room, one boar running the rail and one by the heap
+goto 372 396 10
+expect notrestored halt
 expect shown Props/If_rubble_mouth yes
-shot 05_platform
-
-step the board is back on its posts on the bank, and is looked at from beside it
-goto 378 318 10
-talk HaltBoard
-expect said The board is back on its posts
-shot 05a_board_on_its_posts
-
-step down onto the line: the first room, one boar running the rail and one by the heap
-goto 264 396 10
-wait 2.5
 ?fight 4
 shot 06_mouth
 fight 200
@@ -122,22 +109,45 @@ fight 240
 expect flag camp_cleared:millrace_slip_head
 expect flag camp_cleared:millrace_slip
 expect flag way_open:W3
+expect flag found:millrace_pay_tin
 waitfor 6 shown Props/If_the_slip no
 expect banner The landslip is clear
 expect enemies 0
-expect quest a1_the_landslip active moss
-expect hud Tell Moss the line to Cogsworth is open
+expect quest a1_the_landslip active halt
+expect hud Rebuild Valley Halt's platform
 shot 11_slip_clear
 
-step where the slip lay the rails run on east, and the line says no train has come
+step the pay tin lies where the slip was: the cutting's seven boars (21) and the tin (45) are in the purse, 66 Glint for a platform of 60
 caches
+expect cached 0
+expect glint 601
 goto 1680 540 12
 talk MillraceLine
 expect said No train has come down it yet
 shot 12_the_line
 
-step back along the line, up over the platform and east along the halt road to Crossroads
-goto 264 396 12
+step back along the line to the halt: the mark has its "!" now, 60 Glint, and the platform stands, lamp, board and all
+goto 372 396 12
+goto 264 300 12
+expect prompt Restore
+expect marker Actors/If_halt_site/HaltSite yes
+talk HaltSite
+expect said You pay 60 Glint
+expect restored halt
+expect glint 541
+expect quest a1_the_landslip active moss
+expect hud Tell Moss the line to Cogsworth is open
+expect shown Props/If_platform_wreck no
+expect shown Props/If_platform_mended yes
+shot 05_platform
+
+step the board is back on its posts on the bank, and is looked at from beside it
+goto 378 318 10
+talk HaltBoard
+expect said The board is back on its posts
+shot 05a_board_on_its_posts
+
+step east along the halt road to Crossroads
 goto 264 300 12
 goto 1650 132 12
 door 1812 132 crossroads
@@ -151,13 +161,14 @@ talk Moss
 expect said Then the line to Cogsworth runs
 expect quest a1_the_landslip done
 expect flag act1_done
+expect glint 581
 waitfor 4 banner The line is open
 expect hud Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet
 shot 13_act1_done
 talk Moss
 expect said A train to Cogsworth
 
-step quit and load: act 1 is done, the halt stands and the cutting is quiet
+step quit and load: act 1 is done, the halt stands, the cutting is quiet and no second pay tin lies in it
 restart
 expect zone crossroads
 expect quest a1_the_landslip done
@@ -167,6 +178,8 @@ expect hud Act 1 is done
 door 54 900 millrace_slip
 expect zone millrace_slip
 expect enemies 0
+expect cached 0
+expect glint 581
 expect shown Props/If_platform_mended yes
 expect shown Props/If_the_slip no
 goto 378 318 10

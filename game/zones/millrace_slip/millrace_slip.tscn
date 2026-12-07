@@ -44,7 +44,7 @@ size = Vector2(264, 48)
 size = Vector2(1824, 48)
 
 [sub_resource type="RectangleShape2D" id="s10"]
-size = Vector2(288, 72)
+size = Vector2(216, 72)
 
 [sub_resource type="RectangleShape2D" id="s11"]
 size = Vector2(24, 168)
@@ -438,7 +438,7 @@ only_if = "{\"not_restored\":[\"halt\"]}"
 
 [node name="Wreck" type="Polygon2D" parent="Props/If_platform_wreck"]
 color = Color(0.369, 0.290, 0.204, 1.000)
-polygon = PackedVector2Array(120, 342, 408, 342, 408, 432, 120, 432)
+polygon = PackedVector2Array(120, 342, 336, 342, 336, 432, 120, 432)
 
 [node name="WreckPlank0" type="Polygon2D" parent="Props/If_platform_wreck"]
 color = Color(0.478, 0.361, 0.227, 1.000)
@@ -464,21 +464,13 @@ polygon = PackedVector2Array(270, 402, 297, 402, 300, 411, 273, 411)
 color = Color(0.690, 0.541, 0.345, 1.000)
 polygon = PackedVector2Array(306, 375, 333, 384, 336, 393, 309, 384)
 
-[node name="WreckPlank6" type="Polygon2D" parent="Props/If_platform_wreck"]
-color = Color(0.478, 0.361, 0.227, 1.000)
-polygon = PackedVector2Array(342, 396, 369, 387, 372, 396, 345, 405)
-
-[node name="WreckPlank7" type="Polygon2D" parent="Props/If_platform_wreck"]
-color = Color(0.690, 0.541, 0.345, 1.000)
-polygon = PackedVector2Array(378, 369, 405, 369, 408, 378, 381, 378)
-
 [node name="WreckBody" type="StaticBody2D" parent="Props/If_platform_wreck"]
 collision_mask = 0
 metadata/impact_face = 18
 metadata/impact_material = "timber"
 
 [node name="Shape" type="CollisionShape2D" parent="Props/If_platform_wreck/WreckBody"]
-position = Vector2(264, 396)
+position = Vector2(228, 396)
 shape = SubResource("s10")
 
 [node name="BoardFallen" type="Polygon2D" parent="Props/If_platform_wreck"]
@@ -753,6 +745,9 @@ role = "rusher"
 [node name="Slip" type="Node2D" parent="."]
 script = ExtResource("slip")
 camp_path = NodePath("../Actors/MillraceSlipCamp")
+find_glint = 45
+find_flag = "found:millrace_pay_tin"
+find_at = Vector2(1770, 516)
 
 [node name="millrace_slip_mouth" type="Marker2D" parent="Slip"]
 position = Vector2(852, 516)
@@ -778,7 +773,7 @@ position = Vector2(1728, 132)
 position = Vector2(96, 132)
 
 [node name="platform" type="Marker2D" parent="Spawns"]
-position = Vector2(264, 396)
+position = Vector2(372, 396)
 
 [node name="mouth" type="Marker2D" parent="Spawns"]
 position = Vector2(450, 570)
