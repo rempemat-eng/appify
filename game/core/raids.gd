@@ -253,7 +253,7 @@ func arrive(zone_id: String, from_zone: String) -> bool:
 	if called(def):
 		# the player calls it: no screen, whatever the record says. A night cut short by a quit waits for
 		# the bell again
-		if state() == "running":
+		if state() in ["running", "pending"]:   # pending: a record an older test build left
 			_cut_short()
 		return false
 	match state():

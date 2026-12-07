@@ -392,7 +392,7 @@ func test_five_waves_are_freed_and_the_quest_ends_with_its_own_rewards() -> void
 	assert_object(_rope()).is_null()                                   # held: nothing to ring for
 	assert_str(Gear.line_on_offer("hut_warden")).is_equal("coat")      # and the sellers sell again
 	assert_bool(Raids.state() in Gear.RAID_BUSY).is_false()
-	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("not one of them reached the lantern")
+	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("the lantern is still burning")   # true on every win, a battered lantern too
 	# Hale ends it: the quest's 60 Glint and its flag, and nothing else
 	assert_bool(Quests.notify("talk:hale")).is_true()
 	assert_str(Quests.state(QUEST)).is_equal("done")

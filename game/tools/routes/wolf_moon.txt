@@ -92,7 +92,7 @@ shot 04_held
 step Hale ends it: the quest's 60 Glint, and the lead says where the story stands without sending the player on
 goto 1530 936 10
 talk HaleForge
-expect said not one of them reached the lantern
+expect said the lantern is still burning
 expect quest a1_the_wolf_moon done
 expect flag wolf_moon_held
 expect glint 535
