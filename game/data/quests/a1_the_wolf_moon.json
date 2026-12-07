@@ -11,10 +11,10 @@
         "a1_the_circle_wakes"
       ],
       "flags": [
-        "zone_built:wolf_moon"
+        "raid_built:wolf_moon"
       ]
     },
-    "why_if": "the wolf moon's siege is not built (docs/story/act1.md: the wolf_moon siege camp is Claude A's to place). With the circle's trial playable in the test build (6 Dec), Hale offered this quest the moment the circle was awake, and it then waited at its step siege for a night nobody can hold. zone_built:wolf_moon holds once a zone with that id is in the build, as The circle wakes waits for zone_built:circle_trial. The id is a stopgap name for wherever the siege gets built: no such zone exists, so the quest cannot start in any build yet. Whoever builds the wolf moon sets the real condition (if the siege is built into Crossroads, not as a zone of its own, change this condition with it)"
+    "why_if": "the wolf moon's siege is a raid on Crossroads, not a zone (docs/vision/regions/wolf-moon.md; Claude A's reading, 7 Dec 2026): data/test_raids/wolf_moon.json, which only the test build reads (data/test_build.json `raids`, core/raids.gd). raid_built:wolf_moon holds while that raid is in the build (core/quests.gd has_flag), as The circle wakes waits for zone_built:circle_trial: in a shipped build Hale does not offer this quest, so it cannot stand at its step siege for a night nobody can hold, and a save that holds it active from a test build is put back to not started there (shelve_unbuilt). It replaces the stopgap zone_built:wolf_moon of 6 Dec"
   },
   "steps": [
     {

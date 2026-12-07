@@ -160,6 +160,21 @@
           "step": [
             "a1_the_wolf_moon",
             "siege"
+          ],
+          "flags": [
+            "shard_lantern_dark"
+          ]
+        },
+        "priority": 11,
+        "lines": [
+          "They put the lantern out, and we're still here. Get your breath, then ring the bell again. We'll hold it this time."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a1_the_wolf_moon",
+            "siege"
           ]
         },
         "priority": 10,
@@ -458,6 +473,17 @@
         },
         "lines": [
           "You ring the bell. Across the square shutters close, lamps go out, and Hale picks up her hammer."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a1_the_wolf_moon",
+            "siege"
+          ]
+        },
+        "lines": [
+          "You ring the bell again. Out on the halt road, something answers."
         ]
       },
       {

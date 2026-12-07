@@ -30,6 +30,15 @@ extends Node
 ## Nothing here reads a clock. Getting up after a defeat, or starting the game, is not a walk into town: a
 ## raid waiting on the screen (announced) or under way (running) shows the screen again at once, from wave 1.
 ## Leaving the zone while the raid runs puts it back to pending.
+##
+## A raid the player calls (its `call`: the wolf moon, rung in by the bell; docs/vision/regions/wolf-moon.md,
+## Claude A's reading of 7 Dec 2026) is never announced and has no prepare screen: it begins when its `call.on`
+## event is reported while `call.if` holds (the quest's bell rung: `call_raid`), and after a loss, a walk out or
+## a quit it waits for that event again. A raid may name another as `like`: it then takes every field it does
+## not give itself from that raid (the lane, the pads, the hurdles, the lantern and its stake), so a second
+## siege on the same square writes down only what differs. A raid waits for the one it names in `after` to be
+## won. The record still holds one raid: once its raid is won it is the next raid's (`state` reads "none" for
+## a raid the record is not about yet). A test build's raids (TestBuild.raids) join `defs` only there.
 
 signal changed(state: String)
 ## The prepare screen should open (game.gd shows ui/raid_screen.gd). Emitted deferred, once the zone is in.
@@ -56,7 +65,8 @@ var lost_while_dark := false
 var wave_begun := false
 
 func _ready() -> void:
-	load_dir(DIR)
+	reload()
+	Quests.notified.connect(call_raid)
 	Zones.zone_changing.connect(_on_zone_changing)
 	Zones.zone_changed.connect(_on_zone_changed)
 	SaveGame.loaded.connect(_on_loaded)
@@ -66,23 +76,70 @@ func _on_loaded() -> void:
 	offer_restores()
 	# a night lost before the stake existed: the record says lost, so the lantern is dark. A raid already won
 	# is never dark, whatever a hand-edited or older save's flags say
-	for id: String in defs:
-		if won(id):
-			_set_dark(defs[id], false)
 	var def := current()
-	if not def.is_empty() and state() == "lost" and not won(String(def.id)):
+	var lost_now := not def.is_empty() and state() == "lost" and not won(String(def.id))
+	for id: String in defs:
+		# (not the flag of a later raid that is lost now: the wolf moon's lantern is the first night's)
+		if won(id) and not (lost_now and dark_flag(defs[id]) == dark_flag(def)):
+			_set_dark(defs[id], false)
+	if lost_now:
 		_set_dark(def, true)
+
+## Reads every raid of this build anew: data/raids/, and in a test build its own raids too (tests call it
+## after switching TestBuild.forced).
+func reload() -> void:
+	defs.clear()
+	load_dir(DIR)
+	if TestBuild.on():
+		add_test_raids()
 
 func load_dir(dir: String) -> void:
 	var files := Array(DirAccess.get_files_at(dir))
 	files.sort()
 	for f: String in files:
 		if f.ends_with(".json"):
-			var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f)))
-			if typeof(doc) != TYPE_DICTIONARY or not doc.has("id") or not doc.has("waves"):
-				push_error("Raids: %s is not a raid" % f)
-				continue
-			defs[doc.id] = doc
+			load_file(dir.path_join(f))
+
+## Adds the raid in the file at `path`. A raid with `like` is laid over a copy of the raid it names, which
+## must already be loaded. Returns its id ("" when the file is no raid).
+func load_file(path: String) -> String:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if typeof(doc) != TYPE_DICTIONARY or not doc.has("id") or not doc.has("waves"):
+		push_error("Raids: %s is not a raid" % path.get_file())
+		return ""
+	var like := String(doc.get("like", ""))
+	if like != "":
+		if not defs.has(like):
+			push_error("Raids: %s is like %s, which is not a raid" % [doc.id, like])
+			return ""
+		var base: Dictionary = (defs[like] as Dictionary).duplicate(true)
+		for key: String in ["_about", "attention_if", "announce_if", "why_announce_if", "reward", "signal"]:
+			base.erase(key)                          # the other raid's own story, never inherited
+		for key: String in doc:
+			# a table both give is laid over field by field (the lantern with another health keeps its stake)
+			if doc[key] is Dictionary and base.get(key) is Dictionary:
+				(base[key] as Dictionary).merge(doc[key], true)
+			else:
+				base[key] = doc[key]
+		doc = base
+	defs[doc.id] = doc
+	return String(doc.id)
+
+## The test build (core/test_build.gd): its raids (data/test_build.json `raids`) join `defs` for this run, so
+## "raid_built:<id>" holds. A shipped build never calls this. Returns the ids added.
+func add_test_raids() -> PackedStringArray:
+	var added := PackedStringArray()
+	var listed := TestBuild.raids()
+	var ids := listed.keys()
+	ids.sort()
+	for id: String in ids:
+		if not defs.has(id) and load_file(String(listed[id])) == id:
+			added.append(id)
+	return added
+
+## True while raid `id` is in this build ("raid_built:<id>", core/quests.gd).
+func has_raid(id: String) -> bool:
+	return defs.has(id)
 
 # --- the record ------------------------------------------------------------------------------
 func rec() -> Dictionary:
@@ -90,20 +147,34 @@ func rec() -> Dictionary:
 		SaveGame.data.raid = SaveGame.fresh().raid
 	return SaveGame.data.raid
 
+## The current raid's state. The record is about one raid: while it still names a raid already won and
+## another now waits behind it, that one has not begun ("none").
 func state() -> String:
-	return String(rec().get("state", "none"))
+	var r := rec()
+	var id := String(r.get("id", ""))
+	var def := current()
+	if id != "" and defs.has(id) and not def.is_empty() and String(def.id) != id:
+		return "none"
+	return String(r.get("state", "none"))
 
-## The raid the record is about, or the first not yet won whose zone is built ({} when there is none).
+## The raid the record is about while it is not yet won; else the first raid not yet won whose `after` raid
+## (if it names one) is won; else the record's own, won as it is ({} when there is none at all).
 func current() -> Dictionary:
 	var id := String(rec().get("id", ""))
-	if defs.has(id):
+	if defs.has(id) and not won(id):
 		return defs[id]
 	var ids := defs.keys()
 	ids.sort()
 	for other: String in ids:
-		if not won(other):
+		var after := String(defs[other].get("after", ""))
+		if not won(other) and (after == "" or won(after)):
 			return defs[other]
-	return {}
+	return defs.get(id, {})
+
+## True for a raid the player calls (its `call`: the wolf moon's bell). It is never announced on a walk into
+## town and has no prepare screen.
+func called(def: Dictionary) -> bool:
+	return def.get("call") is Dictionary
 
 ## True once raid `id` has been won (every one of its reward flags is set).
 func won(id: String) -> bool:
@@ -166,6 +237,13 @@ func arrive(zone_id: String, from_zone: String) -> bool:
 	if walked_in and bool(r.get("repairs", false)) and not lantern_dark(def):
 		r.repairs = false             # no stake: the villagers mended it while the player was away
 		changed.emit(state())
+	if called(def):
+		# the player calls it: no screen, whatever the record says. A night cut short by a quit waits for
+		# the bell again
+		if state() == "running":
+			r.wave = 0
+			_to_state("pending")
+		return false
 	match state():
 		"none":
 			if walked_in and earned(def):
@@ -219,6 +297,30 @@ func ring() -> bool:
 	Sound.play(&"raid_anvil")          # Hale at her anvil (Matt, 13 Nov); the bell is the wolf moon's
 	return true
 
+## `event` was reported to the quests (Quests.notified). When it is the current raid's `call.on` and
+## `call.if` holds (the wolf moon: the bell rung with the quest at its siege), in the raid's zone, the night
+## begins at once: no screen, every pad filled with the raid's prefill, the raid's cue played. Also how a lost
+## night is tried again. Returns true when the night began.
+func call_raid(event: String) -> bool:
+	var def := current()
+	if def.is_empty() or not called(def) or String(def.call.get("on", "")) != event:
+		return false
+	if won(String(def.id)) or running() or not Quests.check(def.call.get("if")):
+		return false
+	if Zones.current == null or not is_instance_valid(Zones.current) or Zones.current.zone_id != String(def.get("zone", "")):
+		return false
+	var r := rec()
+	if String(r.get("id", "")) != String(def.id):
+		r.id = String(def.id)         # the record was the raid before's, won: it is this one's from here
+		r.repairs = false
+	r.postponed = 0
+	r.layout = {}                     # no screen to choose on: every pad stands filled
+	r.wave = 0
+	wave_begun = false
+	_to_state("running")
+	Sound.play(StringName(String(def.call.get("cue", "raid_bell"))))
+	return true
+
 func wave_started(index: int) -> void:
 	if running():
 		rec().wave = index
@@ -243,6 +345,10 @@ func win() -> int:
 	_to_state("won")
 	for f: String in def.get("reward", {}).get("flags", []):
 		Village.changed.emit(f)
+	# a raid that is a quest's step says so, as a camp cleared does (world/camp.gd): the wolf moon's
+	# "camp:wolf_moon", once its flag camp_cleared:wolf_moon is set above
+	for event: String in def.get("reward", {}).get("notify", []):
+		Quests.notify(event)
 	finished.emit(true)
 	return purse
 

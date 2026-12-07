@@ -27,6 +27,7 @@ const TAG_UNFINISHED := "test build: unfinished art"
 ## Tests set this to true or false; null reads the build (the feature and the argument).
 static var forced: Variant = null
 static var _zones: Variant = null
+static var _raids: Variant = null
 
 static func on() -> bool:
 	if forced != null:
@@ -39,6 +40,16 @@ static func zones() -> Dictionary:
 		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE)) if FileAccess.file_exists(TABLE) else null
 		_zones = doc.get("zones", {}) if typeof(doc) == TYPE_DICTIONARY and typeof(doc.get("zones")) == TYPE_DICTIONARY else {}
 	return _zones
+
+## The test build's raids, {id: file path}, as data/test_build.json lists them (whether or not it is on): a
+## siege played before its design is approved (the wolf moon, docs/vision/regions/wolf-moon.md). Their files
+## are not in data/raids/, so a shipped build never reads one; core/raids.gd adds them when the switch is on,
+## and "raid_built:<id>" (core/quests.gd) holds only then.
+static func raids() -> Dictionary:
+	if _raids == null:
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE)) if FileAccess.file_exists(TABLE) else null
+		_raids = doc.get("raids", {}) if typeof(doc) == TYPE_DICTIONARY and typeof(doc.get("raids")) == TYPE_DICTIONARY else {}
+	return _raids
 
 ## True when `zone_id` is one of the test build's zones and the switch is on: a zone with unfinished art
 ## that this build plays as a real zone, not as a lab.

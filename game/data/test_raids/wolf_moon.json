@@ -1,0 +1,45 @@
+{
+  "_about": "The wolf moon (docs/vision/regions/wolf-moon.md; Claude A's reading, 7 Dec 2026, Matt has not seen it): act 1's story siege, the step `siege` of data/quests/a1_the_wolf_moon.json. A raid of the test build only: data/test_build.json lists this file (`raids`), it is not in data/raids/, and core/raids.gd reads it only when the test build is on, so \"raid_built:wolf_moon\" holds only there. It is the first night made longer, on the same square: `like` takes the lane, the two pads, Hale's hurdles, the lantern (its health, its stake and its dark flag), the march, the notice, the batter and the repairs from data/raids/first_night.json, and this file gives only what differs. Every number is a placeholder to tune in play-tests; none is balanced.",
+  "id": "wolf_moon",
+  "title": "The wolf moon",
+  "zone": "crossroads",
+  "like": "first_night",
+  "after": "first_night",
+  "why_after": "the first night comes first (it offers the bell this one is rung with), and the record holds one raid at a time",
+  "call": {
+    "on": "talk:bell_tower",
+    "if": { "step": ["a1_the_wolf_moon", "siege"] },
+    "cue": "raid_bell",
+    "speaker": "bell_tower",
+    "name": "BellRope",
+    "verb": "Ring",
+    "at": [248, 214],
+    "marker_height": 40,
+    "show_if": { "restored": ["bell_tower"] },
+    "why": "the player calls this night: no announcement on a walk into town and no prepare screen (Ring the bell when you're ready). The bell is rung at the library's door (248, 200), where the bell tower's restore mark stood until it was paid (the plan's bell_tower_site, gone once restored), so nothing else has that spot; world/raid_night.gd sets the prompt out while the bell is hung. The quest's step `ring` moves on that talk, and the same talk, with the quest then at `siege`, begins the night (core/raids.gd call_raid). After a loss, a walk out or a quit the quest still stands at `siege`, so ringing again begins it again"
+  },
+  "signal": { "card": "The bell rings out over the square", "text": "The moor has heard it. Hold the shard lantern." },
+  "night": "#8f9ac8",
+  "why_night": "the wolf moon is fought at night: a moonlit blue laid over the zone while the night runs (world/raid_night.gd, a CanvasModulate that fades in and out in 0.6 s, set at once under reduced motion). A stand-in for a drawn night",
+  "first_wave": { "near": "square", "within": 60, "at_least": 4.0, "or_after": 12.0,
+    "why": "the bell is in the square, so wave 1 comes `at_least` seconds after it: time to walk from the library door to the street's mouth. Not a combat number" },
+  "lantern": { "hp": 18, "hp_placeholder": true,
+    "why_hp": "three great shards are home in it now, where the first night's lantern held one: half as much health again (12 to 18, nine lights over its roof for the first night's six). Everything else about the lantern, its plinth, its reach and its stake, is the first night's. With 12 the driver's pilot lost the night in its last wave, unhurt itself (7 Dec)" },
+  "wave_gap": 4.0,
+  "waves": [
+    { "creatures": ["rusher", "rusher", "shooter"], "from": "out of the woodland, down the halt road", "why": "the woodland's: two boarlets and a toad, as the first night taught" },
+    { "creatures": ["rusher", "shooter", "shield"], "from": "down from the Frostline", "why": "the Frostline's: the draught hall's three (zones/ice_caves, ice_caves_rooms)" },
+    { "creatures": ["rusher", "rusher", "rusher", "rusher"], "from": "off the Brackens moor", "why": "the Brackens': the flock at the gap, four rushers (zones/brackens, gap_flock)" },
+    { "creatures": ["shield", "rusher", "shooter"], "from": "from all three at once", "why": "one of each region's fights mixed" },
+    { "creatures": ["elite", "rusher", "elite"], "from": "and the last of them", "why": "two horned elites, where the first night ended on one" }
+  ],
+  "waves_placeholder": true,
+  "why_waves": "a clear step up from the first night (3 waves, 8 creatures): 5 waves, 16 creatures, in the roles the player has met in the three regions freed. Every region's creatures are the four roles in the woodland's looks until their own are drawn, so a wave's `from` (its card) is what says where it comes from",
+  "win": "Not one of them reached its light. Find Hale on the square.",
+  "again": "ring the bell to call them again.",
+  "reward": {
+    "flags": ["camp_cleared:wolf_moon"],
+    "notify": ["camp:wolf_moon"],
+    "why": "the quest's step `siege` waits for the event camp:wolf_moon and the flag camp_cleared:wolf_moon, as for a camp; a won raid sets the flag and reports the event (core/raids.gd win). No purse (data/balance/glint.json has none for it) and no restore offered: the quest's own 60 Glint is the reward, and nothing is added"
+  }
+}

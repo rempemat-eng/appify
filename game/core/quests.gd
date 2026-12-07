@@ -22,7 +22,8 @@ extends Node
 ## "not_restored": [restore ids], "glint_at_least": n }; all must hold.
 ## "started" is active or done; "past" holds once the quest has left that step behind (or is done).
 ## The flag "zone_built:<zone id>" is not in the save: it holds while that zone is in this build
-## (has_flag below). Restores live in SaveGame.data.village.restored (core/village.gd).
+## (has_flag below), and "raid_built:<raid id>" likewise while that raid is in this build (core/raids.gd).
+## Restores live in SaveGame.data.village.restored (core/village.gd).
 ## Quest and dialogue files keep to the operators scripts/narrative/validate.py knows (check:quests);
 ## "started", "past" and "not_past" are for zone plans, zone scenes and data/leads.json.
 ##
@@ -33,10 +34,13 @@ extends Node
 signal started(id: String)
 signal advanced(id: String, step: int)
 signal completed(id: String)
+## An event was reported and every quest has moved on it (core/raids.gd hears the bell rung here).
+signal notified(event: String)
 
 const DIR := "res://data/quests"
 const LEADS := "res://data/leads.json"
 const ZONE_BUILT := "zone_built:"
+const RAID_BUILT := "raid_built:"
 
 var defs: Dictionary = {}
 var leads: Array = []
@@ -58,15 +62,15 @@ func _ready() -> void:
 	shelve_unbuilt.call_deferred()
 
 ## A save can hold an active quest that this build cannot start: its start condition asks for a zone
-## that is not built ("zone_built:<zone>"), and the save was made by a build without that gate. Such a
-## quest could never finish here, so it goes back to not started; its giver offers it again when the
-## zone lands. Run on every load.
+## or a raid that is not built ("zone_built:<zone>", "raid_built:<raid>"), and the save was made by a build
+## without that gate. Such a quest could never finish here, so it goes back to not started; its giver offers
+## it again when the zone or the raid lands. Run on every load.
 func shelve_unbuilt() -> void:
 	for id: String in defs:
 		if state(id) != "active":
 			continue
 		for f: String in defs[id].get("start", {}).get("if", {}).get("flags", []):
-			if f.begins_with(ZONE_BUILT) and not has_flag(f):
+			if (f.begins_with(ZONE_BUILT) or f.begins_with(RAID_BUILT)) and not has_flag(f):
 				SaveGame.data.quests.erase(id)
 				if str(SaveGame.data.get("tracked", "")) == id:
 					SaveGame.data.tracked = ""
@@ -143,11 +147,14 @@ func tracked_text(with_lead := true) -> String:
 
 # --- conditions ----------------------------------------------------------------
 ## A flag as conditions see it: the save's flags, plus "zone_built:<zone id>", which is never saved and
-## holds while that zone is in this build (data/zones.json). A quest whose places are not built yet
+## holds while that zone is in this build (data/zones.json), and "raid_built:<raid id>", never saved either,
+## which holds while that raid is (core/raids.gd has_raid: data/raids/, and the test build's own raids). A quest whose places are not built yet
 ## asks for it in its start condition, so it cannot start and then wait on things that do not exist.
 func has_flag(flag: String) -> bool:
 	if flag.begins_with(ZONE_BUILT):
 		return Zones.has_zone(flag.trim_prefix(ZONE_BUILT))
+	if flag.begins_with(RAID_BUILT):
+		return Raids.has_raid(flag.trim_prefix(RAID_BUILT))
 	return SaveGame.has_flag(flag)
 
 func check(cond: Variant) -> bool:
@@ -229,6 +236,7 @@ func notify(event: String) -> bool:
 		if state(id) == "none" and start.get("on", "") == event and check(start.get("if")):
 			start_quest(id)
 			changed = true
+	notified.emit(event)
 	return changed
 
 func start_quest(id: String) -> void:
