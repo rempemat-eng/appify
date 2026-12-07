@@ -382,6 +382,35 @@
         "done": [
           "a1_the_circle_wakes"
         ],
+        "flags": [
+          "raid_built:wolf_moon"
+        ],
+        "not_started": [
+          "a1_the_wolf_moon"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "The circle is awake and Cairn has joined. The moor has noticed the lantern's light. Hale wants a word on the square",
+      "why": "With the wolf moon's siege in the build (the test build: docs/vision/regions/wolf-moon.md, raid_built:wolf_moon) The wolf moon starts at Hale (talk:hale), so the lead sends the player to her; once it has started the tracker shows the quest's own steps. Before the entry below, which holds in a build without the siege (a shipped build): there Hale offers nothing and the story waits. That entry's own note still names the stopgap zone_built:wolf_moon; the quest waits for raid_built:wolf_moon since 7 Dec"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_wolf_moon"
+        ],
+        "not_started": [
+          "a1_the_landslip"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "The lantern held through the wolf moon and the valley is quiet. The story goes on down the Millrace line",
+      "why": "After the wolf moon the tracker never goes blank (the audit of #563, 10). The Millrace landslip is next; whether it can be played is its own gate's business (data/quests/a1_the_landslip.json), so this lead says where the story stands and sends the player to nobody. A lead that sends the player to the landslip's giver, where it is playable, goes before this one"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_circle_wakes"
+        ],
         "not_started": [
           "a1_the_wolf_moon"
         ]
