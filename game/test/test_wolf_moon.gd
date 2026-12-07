@@ -200,8 +200,8 @@ func test_it_is_the_first_nights_square_with_more_waves_from_the_three_regions()
 		if not key in ["hp", "hp_placeholder"]:
 			assert_that(moon.lantern[key]).override_failure_message("the lantern's %s differs from the first night's" % key).is_equal(first.lantern[key])
 	assert_int(int(first.lantern.hp)).is_equal(12)
-	assert_int(int(moon.lantern.hp)).is_equal(18)
-	assert_int(RaidLantern.lights(18, 18).size()).is_equal(9)          # nine lights over its roof for the first night's six
+	assert_int(int(moon.lantern.hp)).is_equal(24)
+	assert_int(RaidLantern.lights(24, 24).size()).is_equal(12)        # twelve lights over its roof for the first night's six
 	assert_array(Array(Raids.lane(moon))).is_equal(Array(Raids.lane(first)))
 	assert_str(Raids.dark_flag(moon)).is_equal("shard_lantern_dark")
 	# the other raid's own story is not taken: no announcement, no purse, no restore offered
@@ -232,6 +232,8 @@ func test_it_is_the_first_nights_square_with_more_waves_from_the_three_regions()
 		assert_str(said).contains(region)
 	for w in 5:                                                        # one elite, in the last wave, as the first night ended
 		assert_array((moon.waves[w].creatures as Array).filter(func(r: String) -> bool: return r == "elite")).has_size(1 if w == 4 else 0)
+	# it walks second in its line, between two boarlets: the place the driver's pilot draws a raider off from (the data's why_elite_second)
+	assert_array(moon.waves[4].creatures).is_equal(["rusher", "elite", "rusher"])
 	# every word the player reads: no em dash
 	for text: String in [String(moon.win), String(moon.again), String(moon.signal.card), String(moon.signal.text), said]:
 		assert_str(text).not_contains("\u2014")
@@ -329,7 +331,7 @@ func test_ringing_the_bell_with_the_quest_ready_begins_the_night() -> void:
 	assert_int(night.barricades.size()).is_equal(2)
 	assert_int(_defences()).is_equal(2)                                # Hale's hurdles, on both pads
 	assert_object(get_tree().get_first_node_in_group("raid_lantern")).is_same(night.lantern)
-	assert_int(night.lantern.hp).is_equal(18)
+	assert_int(night.lantern.hp).is_equal(24)
 	assert_object(night.dusk).is_not_null()
 	assert_str(Raids.tracker_text()).contains("The wolf moon: Hold the shard lantern (the shardstruck are coming)")
 	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("Here they come, down the halt road")
