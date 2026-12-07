@@ -212,7 +212,7 @@ func test_it_is_the_first_nights_square_with_more_waves_from_the_three_regions()
 	assert_bool((GlintCache.balance().raids as Dictionary).has("wolf_moon")).is_false()
 	assert_array(moon.reward.flags).is_equal(["camp_cleared:wolf_moon"])
 	assert_array(moon.reward.notify).is_equal(["camp:wolf_moon"])
-	# a clear step up: more waves, more creatures, two elites, a wave apart, at the end; only roles the player has met
+	# a clear step up: more waves, more creatures, the elite last; only roles the player has met
 	var count := func(def: Dictionary) -> int:
 		var n := 0
 		for w: Dictionary in def.waves:
@@ -230,9 +230,8 @@ func test_it_is_the_first_nights_square_with_more_waves_from_the_three_regions()
 		said += String(w.from) + " "
 	for region: String in ["woodland", "Frostline", "Brackens"]:
 		assert_str(said).contains(region)
-	for w in 5:                                                        # one elite in each of the last two waves, none before
-		assert_array((moon.waves[w].creatures as Array).filter(func(r: String) -> bool: return r == "elite")).has_size(1 if w >= 3 else 0)
-	assert_array(moon.waves[4].creatures).is_equal(first.waves[2].creatures)   # it ends as the first night ended
+	for w in 5:                                                        # one elite, in the last wave, as the first night ended
+		assert_array((moon.waves[w].creatures as Array).filter(func(r: String) -> bool: return r == "elite")).has_size(1 if w == 4 else 0)
 	# every word the player reads: no em dash
 	for text: String in [String(moon.win), String(moon.again), String(moon.signal.card), String(moon.signal.text), said]:
 		assert_str(text).not_contains("\u2014")

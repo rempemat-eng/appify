@@ -33,10 +33,10 @@
     { "creatures": ["rusher", "rusher", "shield"], "from": "the woodland's, down the halt road", "why": "the woodland's: two boarlets and a mossback" },
     { "creatures": ["rusher", "shooter", "rusher"], "from": "the Frostline's, down the halt road", "why": "the Frostline's: the fells' three, two rushers and a shooter (zones/frostline/fells_ibex_camp.tscn)" },
     { "creatures": ["rusher", "rusher", "rusher", "rusher"], "from": "the Brackens', down the halt road", "why": "the Brackens': the flock at the gap, four rushers (zones/brackens, gap_flock)" },
-    { "creatures": ["rusher", "rusher", "elite"], "from": "all three at once, down the halt road", "why": "the first horned elite, behind two rushers" },
-    { "creatures": ["shield", "rusher", "elite"], "from": "and the last of them", "why": "the first night's own last wave (a mossback, a boarlet and the horned elite): the second elite, a wave after the first" }
+    { "creatures": ["rusher", "shield", "rusher"], "from": "all three at once, down the halt road", "why": "a mixed wave behind a shield bearer" },
+    { "creatures": ["rusher", "rusher", "elite"], "from": "and the last of them", "why": "the horned elite last, as on the first night, with the hurdles long broken by now" }
   ],
-  "why_elites_apart": "two elites, where the first night had one, and never in the same wave. With both in wave 5 (elite, rusher, elite) the driver's pilot won three counted runs and was downed in a fourth by the two together, far from the lantern, on the joined branch (7 Dec)",
+  "why_one_elite": "one elite, in the last wave, as on the first night. With two in wave 5 (elite, rusher, elite) the driver's pilot won three counted runs and was downed in a fourth by the two together, far from the lantern, on the joined branch; with one in wave 4 and one in wave 5 (behind a shield bearer) the lantern fell in wave 5 on the first counted run (7 Dec). A second elite is open for Matt",
   "why_no_shield_with_a_shooter": "no wave has a shield bearer and a shooter together. With waves 2 and 4 as a rusher, a shooter and a shield bearer, the driver's pilot won one counted run unhurt and went down in wave 2 of the next, spat at five times from the street while its arrows went elsewhere (7 Dec). Whether that pairing is a fair step up for a person is open (docs/vision/regions/wolf-moon.md)",
   "waves_placeholder": true,
   "why_waves": "a clear step up from the first night (3 waves, 8 creatures): 5 waves, 16 creatures, in the roles the player has met in the three regions freed. Every region's creatures are the four roles in the woodland's looks until their own are drawn, so a wave's `from` (its card) is what says where it comes from",
