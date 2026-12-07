@@ -36,12 +36,9 @@ expect raidscreen no
 expect noflag wolf_moon_announced
 expect enemies 0
 
-step the bell hangs and has its prompt by the library door, but it is only a bell until Hale has asked
+step the bell hangs, and there is no prompt by the library door until Hale has asked
 goto 744 690 10
-expect prompt Ring
-expect marker Actors/BellRope no
-talk BellRope
-expect said Ring it when you're ready
+expect prompt none
 expect raid none
 expect quest a1_the_wolf_moon none
 
@@ -69,6 +66,7 @@ expect banner The wolf moon
 expect defences 2
 expect lantern unhurt
 expect shown RaidNight/Dusk yes
+expect prompt none
 expect hud Hold the shard lantern
 expect enemies 0
 shot 02_bell_rung
@@ -94,7 +92,7 @@ shot 04_held
 step Hale ends it: the quest's 60 Glint, and the lead says where the story stands without sending the player on
 goto 1530 936 10
 talk HaleForge
-expect said not one of them reached the lantern
+expect said the lantern is still burning
 expect quest a1_the_wolf_moon done
 expect flag wolf_moon_held
 expect glint 535
@@ -103,10 +101,9 @@ talk HaleForge
 expect said a lantern with three lights in it
 shot 05_done
 
-step the bell is a bell again, a quit and a load keep it all, and the next walk in springs nothing
+step the bell has no prompt any more, a quit and a load keep it all, and the next walk in springs nothing
 goto 744 690 10
-talk BellRope
-expect said The bell hangs quiet
+expect prompt none
 expect raid won
 restart
 expect zone crossroads
