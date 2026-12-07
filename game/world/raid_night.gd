@@ -88,6 +88,8 @@ func _ready() -> void:
 	Raids.changed.connect(_on_raids_changed)
 	Village.changed.connect(func(_what: String) -> void: _set_out_caller())
 	Quests.advanced.connect(func(_id: String, _step: int) -> void: _set_out_caller())
+	Quests.started.connect(func(_id: String) -> void: _set_out_caller())
+	Quests.completed.connect(func(_id: String) -> void: _set_out_caller())
 	_show_repairs()
 	_set_out_offer()
 	_show_dimmed()
@@ -486,12 +488,14 @@ func _fall_dusk(on: bool) -> void:
 			t.tween_callback(gone.queue_free)
 
 # --- the caller: what the player calls this raid at ---------------------------------------------------
-## Sets out the raid's caller (data `call`: the bell by the library door) while `call.show_if` holds, and
-## takes it away when it does not. An Interactable like the plan's things: its prompt, its reach and its "!"
+## Sets out the raid's caller (data `call`: the bell by the library door) while `call.show_if` holds (one
+## condition, or a list of which any one holds), the raid is not won and no night runs, and takes it away
+## otherwise: the prompt stands only while using it does something. An Interactable like the plan's things: its prompt, its reach and its "!"
 ## while a quest waits on its talk are the Interactable's own.
 func _set_out_caller() -> void:
 	var c: Variant = def.get("call")
-	var want := c is Dictionary and c.get("at") is Array and String(c.get("speaker", "")) != "" and Quests.check(c.get("show_if"))
+	var want := c is Dictionary and c.get("at") is Array and String(c.get("speaker", "")) != "" and not Raids.running() \
+		and not Raids.won(String(def.get("id", ""))) and _any(c.get("show_if"))
 	if want == is_instance_valid(caller):
 		return
 	if not want:
@@ -505,6 +509,15 @@ func _set_out_caller() -> void:
 	caller.marker_height = float(c.get("marker_height", 40.0))
 	caller.position = Vector2(float(c.at[0]), float(c.at[1])) * DENSITY
 	actors().add_child(caller)
+
+## True when `conds` holds: one condition, or a list of which any one holds.
+func _any(conds: Variant) -> bool:
+	if not conds is Array:
+		return Quests.check(conds)
+	for cond: Variant in conds:
+		if Quests.check(cond):
+			return true
+	return false
 
 # --- the call: Hale strikes her anvil -----------------------------------------------------------
 ## The anvil is struck (Raids.ring has played the cue): a card says who calls the night, and each of the

@@ -34,7 +34,8 @@ extends Node
 ## A raid the player calls (its `call`: the wolf moon, rung in by the bell; docs/vision/regions/wolf-moon.md,
 ## Claude A's reading of 7 Dec 2026) is never announced and has no prepare screen: it begins when its `call.on`
 ## event is reported while `call.if` holds (the quest's bell rung: `call_raid`), and after a loss, a walk out or
-## a quit it waits for that event again. A raid may name another as `like`: it then takes every field it does
+## a quit it waits for that event again (cut short, it is `lost` if a night was lost before, else `none`:
+## never `pending`). A raid may name another as `like`: it then takes every field it does
 ## not give itself from that raid (the lane, the pads, the hurdles, the lantern and its stake), so a second
 ## siege on the same square writes down only what differs. A raid waits for the one it names in `after` to be
 ## won. The record still holds one raid: once its raid is won it is the next raid's (`state` reads "none" for
@@ -76,11 +77,23 @@ func _on_loaded() -> void:
 	offer_restores()
 	# a night lost before the stake existed: the record says lost, so the lantern is dark. A raid already won
 	# is never dark, whatever a hand-edited or older save's flags say
+	# A record left under way for a raid this build does not have (a test build's save loaded where its raid
+	# is not built) could never move on: the tracker, the gear sellers and the camera would wait on it for
+	# good. It starts afresh; a record that is over (won, lost) or not begun is left as it is.
+	var r := rec()
+	var rid := String(r.get("id", ""))
+	if rid != "" and not defs.has(rid) and not String(r.get("state", "none")) in ["none", "won", "lost"]:
+		SaveGame.data.raid = SaveGame.fresh().raid
 	var def := current()
 	var lost_now := not def.is_empty() and state() == "lost" and not won(String(def.id))
+	# The current raid, not yet won, keeps its lantern dark while the record is its own and says a night was
+	# lost and none held since: the state `lost`, or the repairs still showing (they stay from a loss until a
+	# win, through a night begun again and cut short). Decided by whose record it is, not by the state alone
+	var holds := lost_now or (not def.is_empty() and not won(String(def.id)) \
+		and String(rec().get("id", "")) == String(def.id) and bool(rec().get("repairs", false)) and lantern_dark(def))
 	for id: String in defs:
-		# (not the flag of a later raid that is lost now: the wolf moon's lantern is the first night's)
-		if won(id) and not (lost_now and dark_flag(defs[id]) == dark_flag(def)):
+		# (not the flag a later raid holds now: the wolf moon's lantern is the first night's)
+		if won(id) and not (holds and dark_flag(defs[id]) == dark_flag(def)):
 			_set_dark(defs[id], false)
 	if lost_now:
 		_set_dark(def, true)
@@ -241,8 +254,7 @@ func arrive(zone_id: String, from_zone: String) -> bool:
 		# the player calls it: no screen, whatever the record says. A night cut short by a quit waits for
 		# the bell again
 		if state() == "running":
-			r.wave = 0
-			_to_state("pending")
+			_cut_short()
 		return false
 	match state():
 		"none":
@@ -318,8 +330,17 @@ func call_raid(event: String) -> bool:
 	r.wave = 0
 	wave_begun = false
 	_to_state("running")
-	Sound.play(StringName(String(def.call.get("cue", "raid_bell"))))
+	var cue := String(def.call.get("cue", ""))     # the raid's own cue, when its data names one
+	if cue != "":
+		Sound.play(StringName(cue))
 	return true
+
+## A called raid's night ended by a walk out or a quit. It has no use for `pending` (nothing but the bell
+## moves it on, and while it waited the town would speak of nothing else: core/gear.gd RAID_BUSY): it goes
+## back to `lost` when a night was lost and none held since (the repairs still show), else to `none`.
+func _cut_short() -> void:
+	rec().wave = 0
+	_to_state("lost" if bool(rec().get("repairs", false)) else "none")
 
 func wave_started(index: int) -> void:
 	if running():
@@ -379,7 +400,10 @@ func _on_zone_changing(to_zone: String) -> void:
 	_from = String(SaveGame.data.zone) if Zones.current != null and is_instance_valid(Zones.current) else ""
 	# walking out mid-night: the raid waits, and begins again on the next walk into town
 	if running() and _from == String(current().get("zone", "")) and to_zone != _from:
-		_to_state("pending")
+		if called(current()):
+			_cut_short()
+		else:
+			_to_state("pending")
 
 func _on_zone_changed(zone: Zone) -> void:
 	arrive(zone.zone_id, _from)
@@ -496,6 +520,8 @@ func tracker_text() -> String:
 	if not running():
 		return ""
 	var def := current()
+	if def.is_empty():
+		return ""
 	if not wave_begun:
 		return "%s: Hold the shard lantern (the shardstruck are coming)" % def.get("title", def.id)
 	return "%s: Hold the shard lantern (wave %d of %d)" % [def.get("title", def.id), int(rec().get("wave", 0)) + 1, (def.waves as Array).size()]

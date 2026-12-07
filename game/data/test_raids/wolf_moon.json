@@ -9,14 +9,17 @@
   "call": {
     "on": "talk:bell_tower",
     "if": { "step": ["a1_the_wolf_moon", "siege"] },
-    "cue": "raid_bell",
     "speaker": "bell_tower",
     "name": "BellRope",
     "verb": "Ring",
     "at": [248, 214],
     "marker_height": 40,
-    "show_if": { "restored": ["bell_tower"] },
-    "why": "the player calls this night: no announcement on a walk into town and no prepare screen (Ring the bell when you're ready). The bell is rung at the library's door (248, 200), where the bell tower's restore mark stood until it was paid (the plan's bell_tower_site, gone once restored), so nothing else has that spot; world/raid_night.gd sets the prompt out while the bell is hung. The quest's step `ring` moves on that talk, and the same talk, with the quest then at `siege`, begins the night (core/raids.gd call_raid). After a loss, a walk out or a quit the quest still stands at `siege`, so ringing again begins it again"
+    "show_if": [
+      { "restored": ["bell_tower"], "step": ["a1_the_wolf_moon", "ring"] },
+      { "restored": ["bell_tower"], "step": ["a1_the_wolf_moon", "siege"] }
+    ],
+    "why_show_if": "the prompt stands only while ringing does something: with the quest at `ring` (it begins the night) or at `siege` with no night running (it begins it again). Before Hale has asked, while a night runs, once the night is held and after the quest there is no prompt (world/raid_night.gd). The bell has no sound of its own: the cue raid_bell is still reserved (core/sound.gd RESERVED), so this file names no `cue` and core/raids.gd plays none",
+    "why": "the player calls this night: no announcement on a walk into town and no prepare screen (Ring the bell when you're ready). The bell is rung at the library's door (248, 200), where the bell tower's restore mark stood until it was paid (the plan's bell_tower_site, gone once restored), so nothing else has that spot; world/raid_night.gd sets the prompt out (`show_if`). The quest's step `ring` moves on that talk, and the same talk, with the quest then at `siege`, begins the night (core/raids.gd call_raid). After a loss, a walk out or a quit the quest still stands at `siege`, so ringing again begins it again"
   },
   "signal": { "card": "The bell rings out over the square", "text": "The moor has heard it. Hold the shard lantern." },
   "night": "#8f9ac8",
@@ -27,16 +30,17 @@
     "why_hp": "three great shards are home in it now, where the first night's lantern held one: half as much health again (12 to 18, nine lights over its roof for the first night's six). Everything else about the lantern, its plinth, its reach and its stake, is the first night's. With 12 the driver's pilot lost the night in its last wave, unhurt itself (7 Dec)" },
   "wave_gap": 4.0,
   "waves": [
-    { "creatures": ["rusher", "rusher", "shield"], "from": "out of the woodland, down the halt road", "why": "the woodland's: two boarlets and a mossback" },
-    { "creatures": ["rusher", "shooter", "rusher"], "from": "down from the Frostline", "why": "the Frostline's: the fells' three, two rushers and a shooter (zones/frostline/fells_ibex_camp.tscn)" },
-    { "creatures": ["rusher", "rusher", "rusher", "rusher"], "from": "off the Brackens moor", "why": "the Brackens': the flock at the gap, four rushers (zones/brackens, gap_flock)" },
-    { "creatures": ["rusher", "shield", "rusher"], "from": "from all three at once", "why": "a mixed wave behind a shield bearer" },
-    { "creatures": ["elite", "rusher", "elite"], "from": "and the last of them", "why": "two horned elites, where the first night ended on one" }
+    { "creatures": ["rusher", "rusher", "shield"], "from": "the woodland's, down the halt road", "why": "the woodland's: two boarlets and a mossback" },
+    { "creatures": ["rusher", "shooter", "rusher"], "from": "the Frostline's, down the halt road", "why": "the Frostline's: the fells' three, two rushers and a shooter (zones/frostline/fells_ibex_camp.tscn)" },
+    { "creatures": ["rusher", "rusher", "rusher", "rusher"], "from": "the Brackens', down the halt road", "why": "the Brackens': the flock at the gap, four rushers (zones/brackens, gap_flock)" },
+    { "creatures": ["rusher", "rusher", "elite"], "from": "all three at once, down the halt road", "why": "the first horned elite, behind two rushers" },
+    { "creatures": ["shield", "rusher", "elite"], "from": "and the last of them", "why": "the first night's own last wave (a mossback, a boarlet and the horned elite): the second elite, a wave after the first" }
   ],
+  "why_elites_apart": "two elites, where the first night had one, and never in the same wave. With both in wave 5 (elite, rusher, elite) the driver's pilot won three counted runs and was downed in a fourth by the two together, far from the lantern, on the joined branch (7 Dec)",
   "why_no_shield_with_a_shooter": "no wave has a shield bearer and a shooter together. With waves 2 and 4 as a rusher, a shooter and a shield bearer, the driver's pilot won one counted run unhurt and went down in wave 2 of the next, spat at five times from the street while its arrows went elsewhere (7 Dec). Whether that pairing is a fair step up for a person is open (docs/vision/regions/wolf-moon.md)",
   "waves_placeholder": true,
   "why_waves": "a clear step up from the first night (3 waves, 8 creatures): 5 waves, 16 creatures, in the roles the player has met in the three regions freed. Every region's creatures are the four roles in the woodland's looks until their own are drawn, so a wave's `from` (its card) is what says where it comes from",
-  "win": "Not one of them reached its light. Find Hale on the square.",
+  "win": "The lantern held through the wolf moon. Find Hale on the square.",
   "again": "ring the bell to call them again.",
   "reward": {
     "flags": ["camp_cleared:wolf_moon"],
