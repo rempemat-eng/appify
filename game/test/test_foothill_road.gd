@@ -646,10 +646,20 @@ func test_no_creature_wakes_with_the_giver_of_its_quest_in_its_notice() -> void:
 				y += STEP
 	assert_int(checked).is_greater(0)
 
-func _box(poly: Polygon2D) -> Rect2:
-	var box := Rect2(poly.to_global(poly.polygon[0]), Vector2.ZERO)
-	for p in poly.polygon:
-		box = box.expand(poly.to_global(p))
+func _box(node: Node) -> Rect2:
+	var polys: Array = node.find_children("*", "Polygon2D", true, false)
+	if node is Polygon2D:
+		polys.append(node)
+	var box := Rect2()
+	var first := true
+	for poly: Polygon2D in polys:
+		for p in poly.polygon:
+			var g := poly.to_global(p)
+			if first:
+				box = Rect2(g, Vector2.ZERO)
+				first = false
+			else:
+				box = box.expand(g)
 	return box
 
 ## What is said is what is drawn (the audit of 8 Dec, 2, 3 and 5 and its notes): the siding's name board stands
@@ -662,7 +672,8 @@ func test_the_pictures_match_the_words() -> void:
 	var zone := _go(ZONE)
 	await _ticks(2)
 	var props := zone.get_node("Props")
-	var board := _box(props.get_node("SidingBoard") as Polygon2D)
+	var actors := zone.get_node("Actors")
+	var board := _box(actors.get_node("Pic_SidingBoard/SidingBoard"))
 	var look := (zone.get_node("Actors/SidingBoard") as Node2D).global_position
 	# the prompt just south of the board, below its posts, where the player stands to read it
 	assert_float(look.y).is_greater(board.end.y)
@@ -671,7 +682,7 @@ func test_the_pictures_match_the_words() -> void:
 	assert_object(props.get_node_or_null("SidingBoardBody")).is_not_null()
 	assert_str(" ".join(Dialogue.lines_for("siding_board"))).contains("says the board")
 	# the burner at his hut's door
-	var door := _box(props.get_node("BurnersHutDoor") as Polygon2D)
+	var door := _box(actors.get_node("Pic_BurnersHut/BurnersHutDoor"))
 	var burner := (zone.get_node("Actors/CharcoalBurner") as Node2D).global_position
 	assert_float(burner.distance_to(Vector2(door.get_center().x, door.end.y))).is_less(20.0 * PX)
 	assert_str(" ".join(Dialogue.lines_for("woodcutter"))).contains("won't stir from his doorstep")
@@ -682,14 +693,58 @@ func test_the_pictures_match_the_words() -> void:
 	for node: Node in zone.get_node("Ground").get_children():
 		if String(node.name).begins_with("Tree"):
 			assert_bool(_box(node as Polygon2D).intersects(strip)).override_failure_message(String(node.name)).is_false()
-	assert_float(_box(props.get_node("FallenPineCrown") as Polygon2D).end.x).is_less(_room(plan, "line").position.x)
+	assert_float(_box(props.get_node("FallenPineCrown")).end.x).is_less(_room(plan, "line").position.x)
 	# the carriage door: on the carriage, drawn after the engine, beside the door back
-	var cdoor := props.get_node("CarriageDoor") as Polygon2D
-	assert_int(cdoor.get_index()).is_greater(props.get_node("Engine").get_index())
+	var cdoor := actors.get_node("Pic_Carriage/CarriageDoor") as Polygon2D
+	assert_int(cdoor.get_index()).is_greater(actors.get_node("Pic_Carriage/Carriage").get_index())
 	var back := zone.get_node("Doors/ToValleyHalt") as Node2D
 	var cbox := _box(cdoor)
 	assert_bool(_rect(plan.train.rect).encloses(cbox)).is_true()
 	assert_bool(back.global_position.y > cbox.position.y and back.global_position.y < cbox.end.y).is_true()
+
+## Everything that stands up out of the ground is drawn in Actors at its foot line, so it y-sorts with the people
+## and a walker behind it is drawn behind it (the Cogsworth audit's depth fault, found here too: the siding board, the
+## headframe, the cottages and the cover were in Props, under everyone). Only the solids, and the two pictures that
+## lie flat on the forest's edge (the Deep Seam's door, the fallen pine), are in Props, and nothing there is drawn
+## over ground the player walks.
+func test_every_standing_picture_sorts_at_its_foot_and_nothing_in_props_covers_walked_ground() -> void:
+	_at_step(1)
+	SaveGame.data.quests[SIDE] = {"state": "active", "step": 1}
+	SaveGame.set_flag("camp_cleared:eel_pond")
+	var plan := _plan()
+	var zone := _go(ZONE)
+	for camp: String in CAMPS:
+		for c in _creatures(zone, camp):
+			(c as Node).queue_free()            # the place itself, not its creatures' bodies
+	await _ticks(2)
+	var actors := zone.get_node("Actors") as Node2D
+	assert_bool(actors.y_sort_enabled).is_true()
+	var names: Array = []
+	for n: Node in actors.get_children():
+		if String(n.name).begins_with("Pic_"):
+			names.append(String(n.name))
+			var box := _box(n)
+			assert_float(box.size.y).override_failure_message(String(n.name)).is_greater(0.0)
+			assert_float(absf(box.end.y - (n as Node2D).position.y)).override_failure_message("%s sorts at %s, its foot is %s" % [n.name, (n as Node2D).position.y, box.end.y]).is_less(0.01)
+	names.sort()
+	var expected: Array = ["Pic_Carriage", "Pic_Engine", "Pic_SidingBoard", "Pic_StopBoard"]
+	for b: Dictionary in plan.buildings + plan.blocks:
+		expected.append("Pic_" + String(b.id).to_pascal_case())
+	expected.sort()
+	assert_array(names).is_equal(expected)
+	# only solids and the two flat pictures in Props, and none of them over walked ground
+	var props := zone.get_node("Props")
+	var flat: Array = []
+	for poly: Node in props.find_children("*", "Polygon2D", true, false):
+		flat.append(String(poly.name))
+	flat.sort()
+	assert_array(flat).is_equal(["FallenPine", "FallenPineCrown", "SeamChain", "SeamDoor", "SeamFace"])
+	var seen := _reach(zone, zone.spawn_position("start"))
+	for poly: Node in props.find_children("*", "Polygon2D", true, false):
+		var b := _box(poly)
+		for k: Vector2i in seen:
+			var at := Vector2(k) * STEP
+			assert_bool(b.has_point(at)).override_failure_message("%s is drawn over walked ground at %s" % [poly.name, at / PX]).is_false()
 
 ## The woodcutter's and the burner's words hold whichever camp is freed first (the audit of 8 Dec, notes), and
 ## the halt's line names the train once Moss does. (The halt's name board keeps "No train has come yet" until the

@@ -8,7 +8,8 @@
 Reads game/data/plans/foothill_road.json (world px) and writes the zone in texels (3 to the px) with the blockout
 generator's pieces (tools/gen_blockout.py: its Scene, polygons, solids and Conditionals) and the ice caves' blocks
 (tools/gen_ice_caves.py), as Driftwood's generator does: stand-in polygons for the coal forest, the road, the
-crossing, the line and its rails, the siding's platform, the yard, the clearing, the green and the pond; solids for
+crossing, the line and its rails, the siding's platform, the yard, the clearing, the green and the pond (every picture
+that stands up is drawn in Actors at its foot line and y-sorts with the people); solids for
 every cell that is no floor (the forest a full wall, the pond low, so shots fly over it: tools/gen_physics.py); the
 train, the stop board, the cottages, the headframe, the burner's hut and the cover as blocks, each a solid; the
 Deep Seam's door drawn shut in the knoll's face; the things to look at (world/interactable.gd); the strand's
@@ -167,69 +168,86 @@ def build(plan):
         # low: it stops feet, and a shot flies over it (tools/gen_physics.py LOW_LAYER)
         s.solid('Water%d' % i, 'Walls', r, low=True)
 
-    # props: the cottages, the blocks, the train, the stop board, the seam's door and the fallen pine
+    # props: the solids of everything that stands (the cottages, the blocks, the train, the stop board, the siding
+    # board's foot), and the two pictures that lie flat on the forest's edge: the seam's door and the fallen pine
     s.node('Props', 'Node2D', '.', {'z_index': -5})
-    for b in plan['buildings']:
-        name = B.pascal(b['id'])
-        x, y, w, h = b['rect']
-        tall = b.get('height', 24)
-        s.polygon(name, 'Props', I.block_points(b['rect'], tall * B.DENSITY), B.colour(col['wall']))
-        s.polygon(name + 'Roof', 'Props', [[x - 2, y - tall], [x + w + 2, y - tall], [x + w - 6, y - tall - 12], [x + 6, y - tall - 12]],
-                  B.colour(col['roof']))
-        dx, dy = b['door']
-        s.polygon(name + 'Door', 'Props', B.rect_points([dx - 5, dy - 12, 10, 12]), B.colour(col['plank_dark']))
-        for k, wx in enumerate((x + 6, x + w - 14)):
-            s.polygon('%sWindow%d' % (name, k), 'Props', B.rect_points([wx, y + h - 18, 8, 7]), B.colour(col['window_dark']))
-        s.solid(name + 'Body', 'Props', b['rect'], face=(tall * B.DENSITY, 'timber'))
     tones = {'iron': (col['iron'], 'stone'), 'hut': (col['plank_dark'], 'timber'), 'coal': (col['coal'], 'earth'),
              'log': (col['plank'], 'timber')}
+    for b in plan['buildings']:
+        s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], face=(b.get('height', 24) * B.DENSITY, 'timber'))
     for b in plan['blocks']:
-        name = B.pascal(b['id'])
-        x, y, w, h = b['rect']
-        tall = b.get('height', 12)
-        tone, material = tones[b['kind']]
-        s.polygon(name, 'Props', I.block_points(b['rect'], tall * B.DENSITY), B.colour(tone))
-        if b['kind'] == 'iron':
-            # the headframe: two legs and the wheel at the top, over the shaft
-            s.polygon(name + 'Wheel', 'Props', B.rect_points([x + w / 2 - 6, y - tall - 6, 12, 12]), B.colour(col['stone_top']))
-        elif b['kind'] == 'hut':
-            s.polygon(name + 'Roof', 'Props', [[x - 2, y - tall], [x + w + 2, y - tall], [x + w / 2, y - tall - 10]], B.colour(col['roof']))
-            if 'door' in b:
-                s.polygon(name + 'Door', 'Props', B.rect_points(b['door']), B.colour(col['coal']))
-        s.solid(name + 'Body', 'Props', b['rect'], face=(tall * B.DENSITY, material))
+        s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], face=(b.get('height', 12) * B.DENSITY, tones[b['kind']][1]))
     tr = plan['train']
-    x, y, w, h = tr['rect']
-    ex, ey, ew, eh = tr['engine']
-    s.polygon('Carriage', 'Props', I.block_points([x, ey + eh, w, h - eh], 26 * B.DENSITY), B.colour(col['carriage']))
-    for k in range(3):
-        s.polygon('CarriageWindow%d' % k, 'Props', B.rect_points([x + 2, ey + eh - 20 + k * 16, 3, 8]), B.colour(col['window_dark']))
-    s.polygon('Engine', 'Props', I.block_points(tr['engine'], 22 * B.DENSITY), B.colour(col['engine']))
-    s.polygon('Chimney', 'Props', B.rect_points([ex + ew / 2 - 3, ey - 30, 6, 10]), B.colour(col['iron']))
-    # the carriage door on the carriage's platform side, after the engine so nothing covers it
-    s.polygon('CarriageDoor', 'Props', B.rect_points(tr['door']), B.colour(col['plank_dark']))
     s.solid('TrainBody', 'Props', tr['rect'], face=(26 * B.DENSITY, 'stone'))
-    sx, sy, sw, sh = plan['stop_board']['rect']
-    s.polygon('StopBoardPosts', 'Props', B.rect_points([sx, sy - 10, sw, 2]), B.colour(col['iron']))
-    s.polygon('StopBoard', 'Props', B.rect_points([sx + 4, sy - 18, sw - 8, 8]), B.colour('#c84a3a'))
     s.solid('StopBoardBody', 'Props', plan['stop_board']['rect'], face=(18 * B.DENSITY, 'timber'))
+    bd = plan['siding_board']
+    bx_, by_, bw_, bh_ = bd['board']
+    s.solid('SidingBoardBody', 'Props', bd['foot'], face=((bh_ + bd['posts']) * B.DENSITY, 'timber'))
     dx, dy, dw, dh = plan['seam_door']['rect']
     s.polygon('SeamFace', 'Props', B.rect_points([dx - 8, dy - 4, dw + 16, dh + 4]), B.colour(col['stone']))
     s.polygon('SeamDoor', 'Props', B.rect_points([dx, dy, dw, dh]), B.colour(col['plank_dark']))
     s.polygon('SeamChain', 'Props', B.rect_points([dx, dy + dh / 2 - 1, dw, 2]), B.colour(col['iron']))
-    # the siding's name board on its two posts, a small solid at their foot
-    bd = plan['siding_board']
-    bx_, by_, bw_, bh_ = bd['board']
-    for k, px in enumerate((bx_ + 2, bx_ + bw_ - 4)):
-        s.polygon('SidingBoardPost%d' % k, 'Props', B.rect_points([px, by_ + bh_, 2, bd['posts']]), B.colour(col['plank_dark']))
-    s.polygon('SidingBoard', 'Props', B.rect_points(bd['board']), B.colour(col['edge']))
-    s.polygon('SidingBoardLetters', 'Props', B.rect_points([bx_ + 3, by_ + 2, bw_ - 6, 2]), B.colour(col['iron']))
-    s.solid('SidingBoardBody', 'Props', bd['foot'], face=((bh_ + bd['posts']) * B.DENSITY, 'timber'))
     fx, fy, fw, fh = plan['fallen_pine']['rect']
     s.polygon('FallenPine', 'Props', [[fx, fy + 2], [fx + fw, fy], [fx + fw, fy + fh - 2], [fx, fy + fh]], B.colour(col['plank_dark']))
     s.polygon('FallenPineCrown', 'Props', [[fx + fw - 16, fy - 6], [fx + fw + 8, fy + fh / 2], [fx + fw - 16, fy + fh + 6]], B.colour(col['tree']))
 
-    # actors: y-sorted with the player
+    # actors: y-sorted with the player. Every picture that stands up out of the ground (the cottages, the blocks, the
+    # engine and the carriage, the stop board, the siding board) is one of them, a Pic_<Name> at its foot line, so
+    # it sorts with the people and a walker behind it is drawn behind it (game/test/test_foothill_road.gd holds it)
     s.node('Actors', 'Node2D', '.', {'y_sort_enabled': 'true'})
+
+    def pic(name, foot):
+        """A picture's own node in Actors at its foot line; its polygons are drawn relative to it."""
+        s.node('Pic_' + name, 'Node2D', 'Actors', {'position': B.vec(0, B.t(foot))})
+        return 'Actors/Pic_' + name, (lambda pts: [[qx, qy - foot] for qx, qy in pts])
+
+    for b in plan['buildings']:
+        name = B.pascal(b['id'])
+        x, y, w, h = b['rect']
+        tall = b.get('height', 24)
+        at, up = pic(name, y + h)
+        s.polygon(name, at, up(I.block_points(b['rect'], tall * B.DENSITY)), B.colour(col['wall']))
+        s.polygon(name + 'Roof', at, up([[x - 2, y - tall], [x + w + 2, y - tall], [x + w - 6, y - tall - 12], [x + 6, y - tall - 12]]),
+                  B.colour(col['roof']))
+        dx, dy = b['door']
+        s.polygon(name + 'Door', at, up(B.rect_points([dx - 5, dy - 12, 10, 12])), B.colour(col['plank_dark']))
+        for k, wx in enumerate((x + 6, x + w - 14)):
+            s.polygon('%sWindow%d' % (name, k), at, up(B.rect_points([wx, y + h - 18, 8, 7])), B.colour(col['window_dark']))
+    for b in plan['blocks']:
+        name = B.pascal(b['id'])
+        x, y, w, h = b['rect']
+        tall = b.get('height', 12)
+        at, up = pic(name, y + h)
+        s.polygon(name, at, up(I.block_points(b['rect'], tall * B.DENSITY)), B.colour(tones[b['kind']][0]))
+        if b['kind'] == 'iron':
+            # the headframe: two legs and the wheel at the top, over the shaft
+            s.polygon(name + 'Wheel', at, up(B.rect_points([x + w / 2 - 6, y - tall - 6, 12, 12])), B.colour(col['stone_top']))
+        elif b['kind'] == 'hut':
+            s.polygon(name + 'Roof', at, up([[x - 2, y - tall], [x + w + 2, y - tall], [x + w / 2, y - tall - 10]]), B.colour(col['roof']))
+            if 'door' in b:
+                s.polygon(name + 'Door', at, up(B.rect_points(b['door'])), B.colour(col['coal']))
+    x, y, w, h = tr['rect']
+    ex, ey, ew, eh = tr['engine']
+    at, up = pic('Engine', ey + eh)
+    s.polygon('Engine', at, up(I.block_points(tr['engine'], 22 * B.DENSITY)), B.colour(col['engine']))
+    s.polygon('Chimney', at, up(B.rect_points([ex + ew / 2 - 3, ey - 30, 6, 10])), B.colour(col['iron']))
+    at, up = pic('Carriage', y + h)
+    s.polygon('Carriage', at, up(I.block_points([x, ey + eh, w, h - eh], 26 * B.DENSITY)), B.colour(col['carriage']))
+    for k in range(3):
+        s.polygon('CarriageWindow%d' % k, at, up(B.rect_points([x + 2, ey + eh - 20 + k * 16, 3, 8])), B.colour(col['window_dark']))
+    # the carriage door on the carriage's platform side, where the door back is
+    s.polygon('CarriageDoor', at, up(B.rect_points(tr['door'])), B.colour(col['plank_dark']))
+    sx, sy, sw, sh = plan['stop_board']['rect']
+    at, up = pic('StopBoard', sy + sh)
+    for k, px in enumerate((sx + 3, sx + sw - 5)):
+        s.polygon('StopBoardPost%d' % k, at, up(B.rect_points([px, sy - 10, 2, 10 + sh])), B.colour(col['iron']))
+    s.polygon('StopBoard', at, up(B.rect_points([sx + 4, sy - 18, sw - 8, 8])), B.colour('#c84a3a'))
+    # the siding's name board on its two posts, a small solid at their foot
+    at, up = pic('SidingBoard', by_ + bh_ + bd['posts'])
+    for k, px in enumerate((bx_ + 2, bx_ + bw_ - 4)):
+        s.polygon('SidingBoardPost%d' % k, at, up(B.rect_points([px, by_ + bh_, 2, bd['posts']])), B.colour(col['plank_dark']))
+    s.polygon('SidingBoard', at, up(B.rect_points(bd['board'])), B.colour(col['edge']))
+    s.polygon('SidingBoardLetters', at, up(B.rect_points([bx_ + 3, by_ + 2, bw_ - 6, 2])), B.colour(col['iron']))
     for p in plan.get('things', []):
         parent = s.wrap('Actors', p, 'If_' + p['id'])
         px, py = p['at']
