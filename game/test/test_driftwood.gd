@@ -283,7 +283,7 @@ func test_the_place_is_closed_and_every_way_leads_somewhere() -> void:
 	var plan := _plan()
 	var zone := _driftwood()
 	for c in _creatures(zone):
-		(c as Node).free()                      # the place itself, not its creatures' bodies
+		(c as Node).queue_free()                # the place itself, not its creatures' bodies (gone by the ticks below)
 	await _ticks(2)
 	var seen := _reach(zone, zone.spawn_position("start"))
 	var floors: Array[Rect2] = []
