@@ -1,0 +1,62 @@
+{
+  "id": "a2_the_last_stop",
+  "title": "The last stop",
+  "kind": "main",
+  "region": "cogsworth",
+  "summary": "The first train since the storm runs east from Valley Halt, but only as far as Fernhollow's siding. The rest of the way to Cogsworth is walked, up the Foothill Road through the coal forest.",
+  "start": {
+    "on": "talk:moss_halt",
+    "if": {
+      "done": [
+        "a1_the_landslip"
+      ],
+      "flags": [
+        "zone_built:foothill_road"
+      ]
+    },
+    "why_if": "Act 2 opens at Moss's talk on Valley Halt's platform once act 1 is done (docs/story/act2.md; Claude A's reading, 8 Dec 2026). zone_built:foothill_road holds once a zone with that id is in the build (the test build: data/test_build.json, zones/foothill_road; docs/vision/regions/foothill-road.md), as The Millrace landslip waits for zone_built:millrace_slip. The speaker is moss_halt, Moss as she stands on the halt's platform (data/plans/millrace_slip.json people): the stall's Moss in Crossroads says act 1's last line and offers nothing"
+  },
+  "steps": [
+    {
+      "id": "ride",
+      "text": "Take the train from the end of the Millrace cutting to Fernhollow",
+      "on": "enter:foothill_road"
+    },
+    {
+      "id": "woodcutter",
+      "text": "Ask the woodcutter at Fernhollow why the train stops there",
+      "on": "talk:woodcutter"
+    },
+    {
+      "id": "clearing",
+      "text": "Free the burners' clearing in the coal forest",
+      "on": "camp:coal_forest",
+      "done_if": {
+        "flags": [
+          "camp_cleared:coal_forest"
+        ]
+      }
+    },
+    {
+      "id": "shunter",
+      "text": "Free the runaway shunter on the line",
+      "on": "camp:runaway_shunter",
+      "done_if": {
+        "flags": [
+          "camp_cleared:runaway_shunter"
+        ]
+      }
+    },
+    {
+      "id": "burner",
+      "text": "Ask the charcoal burner the way to Cogsworth",
+      "on": "talk:charcoal_burner"
+    }
+  ],
+  "rewards": {
+    "glint": 30,
+    "flags": [
+      "line_open:cogsworth"
+    ]
+  }
+}
