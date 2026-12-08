@@ -72,13 +72,91 @@
           "step": [
             "a2_the_last_stop",
             "woodcutter"
+          ],
+          "flags": [
+            "camp_cleared:coal_forest",
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Off the train? It stops here now. The hog's out of the burners' clearing and the shunter's quiet on the line, I hear, so somebody's been busy.",
+          "Go up and see the charcoal burner at his hut in the clearing. He'll put you on the road to Cogsworth."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "woodcutter"
+          ],
+          "flags": [
+            "camp_cleared:coal_forest"
           ]
         },
         "priority": 10,
         "lines": [
           "Off the train? It stops here now. Past the stop board the line belongs to a shunter.",
           "It ran wild the night of the storm and it's been up and down the rails since, charging anyone who sets foot on them. The way onto the line is the burners' crossing, past the clearing.",
-          "And the clearing's full of hog, drawn by the smoke. The burner's shut in his hut. Free the clearing and the line, and he'll put you on the road to Cogsworth."
+          "The clearing's quiet, I hear, but the burner won't stir from his doorstep while that shunter's loose. Free the line, and he'll put you on the road to Cogsworth."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "woodcutter"
+          ],
+          "flags": [
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Off the train? It stops here now. The shunter's quiet on the line, I hear.",
+          "But the burners' clearing's still full of hog, drawn by the smoke, and the burner won't stir from his doorstep. Free the clearing, and he'll put you on the road to Cogsworth."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "woodcutter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Off the train? It stops here now. Past the stop board the line belongs to a shunter.",
+          "It ran wild the night of the storm and it's been up and down the rails since, charging anyone who sets foot on them. The way onto the line is the burners' crossing, past the clearing.",
+          "And the clearing's full of hog, drawn by the smoke. The burner won't stir from his doorstep. Free the clearing and the line, and he'll put you on the road to Cogsworth."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ],
+          "not_flags": [
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clearing's up the road on the left, the crossing to the line past it. Mind the shunter: it comes at you along the rails."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
+            "camp_cleared:coal_forest"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The line's quiet now. The burner's at his hut in the clearing, up the road on the left."
         ]
       },
       {
@@ -89,7 +167,7 @@
         },
         "priority": 10,
         "lines": [
-          "The clearing's up the road on the left, the crossing to the line past it. Mind the shunter: it comes at you along the rails."
+          "The line's quiet now, but the clearing up the road's still full of hog."
         ]
       },
       {
@@ -132,12 +210,41 @@
             "a2_the_last_stop"
           ],
           "flags": [
+            "camp_cleared:coal_forest",
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The hog's gone and the line's quiet, thank you. Have a word with the woodcutter down at Fernhollow, then come back and I'll tell you the way."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
             "camp_cleared:coal_forest"
           ]
         },
         "priority": 10,
         "lines": [
           "The clearing's quiet, thank you. Now that shunter on the line: hear it? Up and down all night. The crossing's at the end of the road."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The line's gone quiet, I'll give you that. But I'm not stepping off this doorstep while that hog's in my clearing."
         ]
       },
       {
@@ -367,6 +474,24 @@
         "priority": 10,
         "lines": [
           "The rails run on east out of the cutting, to the train for Fernhollow's siding."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a1_the_landslip"
+          ],
+          "not_started": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
+            "act1_done",
+            "zone_built:foothill_road"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The rails run on east out of the cutting. Something stands where they leave it, past the slip: a train, by the look of it."
         ]
       }
     ]

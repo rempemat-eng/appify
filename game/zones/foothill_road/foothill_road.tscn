@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
 [ext_resource type="Script" path="res://world/camp_news.gd" id="news"]
 [ext_resource type="Script" path="res://world/villager.gd" id="villager"]
+[ext_resource type="Script" path="res://world/millrace_slip.gd" id="slip"]
 
 [sub_resource type="RectangleShape2D" id="s0"]
 size = Vector2(1056, 24)
@@ -91,16 +92,19 @@ size = Vector2(72, 24)
 [sub_resource type="RectangleShape2D" id="s25"]
 size = Vector2(96, 264)
 
-[sub_resource type="CircleShape2D" id="s26"]
-radius = 30
+[sub_resource type="RectangleShape2D" id="s26"]
+size = Vector2(60, 6)
 
 [sub_resource type="CircleShape2D" id="s27"]
-radius = 40
+radius = 30
 
 [sub_resource type="CircleShape2D" id="s28"]
+radius = 40
+
+[sub_resource type="CircleShape2D" id="s29"]
 radius = 5
 
-[sub_resource type="RectangleShape2D" id="s29"]
+[sub_resource type="RectangleShape2D" id="s30"]
 size = Vector2(24, 72)
 
 [node name="FoothillRoad" type="Node2D"]
@@ -970,25 +974,9 @@ polygon = PackedVector2Array(813, 1218, 819, 1218, 819, 1224, 813, 1224)
 
 [node name="Tree74" type="Polygon2D" parent="Ground"]
 color = Color(0.169, 0.290, 0.200, 1.000)
-polygon = PackedVector2Array(864, 1218, 888, 1176, 912, 1218)
-
-[node name="Trunk74" type="Polygon2D" parent="Ground"]
-color = Color(0.310, 0.247, 0.188, 1.000)
-polygon = PackedVector2Array(885, 1218, 891, 1218, 891, 1224, 885, 1224)
-
-[node name="Tree75" type="Polygon2D" parent="Ground"]
-color = Color(0.090, 0.188, 0.133, 1.000)
-polygon = PackedVector2Array(936, 1218, 960, 1176, 984, 1218)
-
-[node name="Trunk75" type="Polygon2D" parent="Ground"]
-color = Color(0.310, 0.247, 0.188, 1.000)
-polygon = PackedVector2Array(957, 1218, 963, 1218, 963, 1224, 957, 1224)
-
-[node name="Tree76" type="Polygon2D" parent="Ground"]
-color = Color(0.169, 0.290, 0.200, 1.000)
 polygon = PackedVector2Array(1008, 1218, 1032, 1176, 1056, 1218)
 
-[node name="Trunk76" type="Polygon2D" parent="Ground"]
+[node name="Trunk74" type="Polygon2D" parent="Ground"]
 color = Color(0.310, 0.247, 0.188, 1.000)
 polygon = PackedVector2Array(1029, 1218, 1035, 1218, 1035, 1224, 1029, 1224)
 
@@ -1242,6 +1230,10 @@ polygon = PackedVector2Array(168, 54, 264, 54, 264, 192, 168, 192)
 color = Color(0.353, 0.290, 0.227, 1.000)
 polygon = PackedVector2Array(162, 54, 270, 54, 216, 24)
 
+[node name="BurnersHutDoor" type="Polygon2D" parent="Props"]
+color = Color(0.165, 0.149, 0.149, 1.000)
+polygon = PackedVector2Array(204, 156, 228, 156, 228, 192, 204, 192)
+
 [node name="BurnersHutBody" type="StaticBody2D" parent="Props"]
 collision_mask = 0
 metadata/impact_face = 66
@@ -1319,10 +1311,6 @@ polygon = PackedVector2Array(906, 948, 915, 948, 915, 972, 906, 972)
 color = Color(0.165, 0.165, 0.188, 1.000)
 polygon = PackedVector2Array(906, 996, 915, 996, 915, 1020, 906, 1020)
 
-[node name="CarriageDoor" type="Polygon2D" parent="Props"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(900, 906, 912, 906, 912, 966, 900, 966)
-
 [node name="Engine" type="Polygon2D" parent="Props"]
 color = Color(0.184, 0.227, 0.204, 1.000)
 polygon = PackedVector2Array(900, 786, 996, 786, 996, 960, 900, 960)
@@ -1330,6 +1318,10 @@ polygon = PackedVector2Array(900, 786, 996, 786, 996, 960, 900, 960)
 [node name="Chimney" type="Polygon2D" parent="Props"]
 color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(939, 762, 957, 762, 957, 792, 939, 792)
+
+[node name="CarriageDoor" type="Polygon2D" parent="Props"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(900, 972, 912, 972, 912, 1032, 900, 1032)
 
 [node name="TrainBody" type="StaticBody2D" parent="Props"]
 collision_mask = 0
@@ -1369,13 +1361,38 @@ polygon = PackedVector2Array(288, 456, 384, 456, 384, 504, 288, 504)
 color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(288, 477, 384, 477, 384, 483, 288, 483)
 
+[node name="SidingBoardPost0" type="Polygon2D" parent="Props"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(708, 1038, 714, 1038, 714, 1062, 708, 1062)
+
+[node name="SidingBoardPost1" type="Polygon2D" parent="Props"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(750, 1038, 756, 1038, 756, 1062, 750, 1062)
+
+[node name="SidingBoard" type="Polygon2D" parent="Props"]
+color = Color(0.910, 0.886, 0.784, 1.000)
+polygon = PackedVector2Array(702, 1020, 762, 1020, 762, 1038, 702, 1038)
+
+[node name="SidingBoardLetters" type="Polygon2D" parent="Props"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(711, 1026, 753, 1026, 753, 1032, 711, 1032)
+
+[node name="SidingBoardBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 42
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/SidingBoardBody"]
+position = Vector2(732, 1059)
+shape = SubResource("s26")
+
 [node name="FallenPine" type="Polygon2D" parent="Props"]
 color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(552, 30, 912, 24, 912, 42, 552, 48)
+polygon = PackedVector2Array(552, 30, 816, 24, 816, 42, 552, 48)
 
 [node name="FallenPineCrown" type="Polygon2D" parent="Props"]
 color = Color(0.169, 0.290, 0.200, 1.000)
-polygon = PackedVector2Array(864, 6, 936, 36, 864, 66)
+polygon = PackedVector2Array(768, 6, 840, 36, 768, 66)
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -1387,7 +1404,7 @@ speaker_id = "fallen_pine"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/FallenPine"]
-shape = SubResource("s26")
+shape = SubResource("s27")
 
 [node name="DeepSeamDoor" type="Area2D" parent="Actors"]
 position = Vector2(336, 540)
@@ -1396,7 +1413,7 @@ speaker_id = "deep_seam_door"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/DeepSeamDoor"]
-shape = SubResource("s26")
+shape = SubResource("s27")
 
 [node name="StopBoard" type="Area2D" parent="Actors"]
 position = Vector2(948, 744)
@@ -1405,7 +1422,7 @@ speaker_id = "stop_board"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/StopBoard"]
-shape = SubResource("s26")
+shape = SubResource("s27")
 
 [node name="SidingBoard" type="Area2D" parent="Actors"]
 position = Vector2(720, 1092)
@@ -1414,7 +1431,7 @@ speaker_id = "siding_board"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/SidingBoard"]
-shape = SubResource("s26")
+shape = SubResource("s27")
 
 [node name="If_eel_trap" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
@@ -1427,7 +1444,7 @@ speaker_id = "eel_trap"
 verb = "Take"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_eel_trap/EelTrap"]
-shape = SubResource("s26")
+shape = SubResource("s27")
 
 [node name="Pot" type="Polygon2D" parent="Actors/If_eel_trap/EelTrap"]
 color = Color(0.659, 0.518, 0.353, 1.000)
@@ -1440,7 +1457,7 @@ speaker_id = "woodcutter"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/Woodcutter"]
-shape = SubResource("s27")
+shape = SubResource("s28")
 
 [node name="Body" type="Polygon2D" parent="Actors/Woodcutter"]
 color = Color(0.478, 0.376, 0.251, 1.000)
@@ -1462,7 +1479,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/Woodcutter/Post"]
-shape = SubResource("s28")
+shape = SubResource("s29")
 
 [node name="EelCatcher" type="Area2D" parent="Actors"]
 position = Vector2(120, 1056)
@@ -1471,7 +1488,7 @@ speaker_id = "eel_catcher"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/EelCatcher"]
-shape = SubResource("s27")
+shape = SubResource("s28")
 
 [node name="Body" type="Polygon2D" parent="Actors/EelCatcher"]
 color = Color(0.290, 0.416, 0.416, 1.000)
@@ -1493,7 +1510,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/EelCatcher/Post"]
-shape = SubResource("s28")
+shape = SubResource("s29")
 
 [node name="CharcoalBurner" type="Area2D" parent="Actors"]
 position = Vector2(216, 240)
@@ -1502,7 +1519,7 @@ speaker_id = "charcoal_burner"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CharcoalBurner"]
-shape = SubResource("s27")
+shape = SubResource("s28")
 
 [node name="Body" type="Polygon2D" parent="Actors/CharcoalBurner"]
 color = Color(0.227, 0.227, 0.227, 1.000)
@@ -1524,7 +1541,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CharcoalBurner/Post"]
-shape = SubResource("s28")
+shape = SubResource("s29")
 
 [node name="CoalForestCamp" type="Node2D" parent="Actors"]
 y_sort_enabled = true
@@ -1565,28 +1582,31 @@ script = ExtResource("runner")
 role = "elite"
 road = PackedVector2Array(948, 168, 948, 588)
 
-[node name="If_eel_pond" type="Node2D" parent="Actors"]
-script = ExtResource("cond")
-only_if = "{\"started\":[\"a2_the_eel_catchers_trap\"]}"
-
-[node name="EelPondCamp" type="Node2D" parent="Actors/If_eel_pond"]
+[node name="EelPondCamp" type="Node2D" parent="Actors"]
 y_sort_enabled = true
 script = ExtResource("camp")
 camp_id = "eel_pond"
 
-[node name="Dresser" type="Node" parent="Actors/If_eel_pond/EelPondCamp"]
+[node name="Dresser" type="Node" parent="Actors/EelPondCamp"]
 script = ExtResource("dresser")
 with_den = false
 
-[node name="Shield1" type="CharacterBody2D" parent="Actors/If_eel_pond/EelPondCamp"]
-position = Vector2(336, 1128)
+[node name="Shield1" type="CharacterBody2D" parent="Actors/EelPondCamp"]
+position = Vector2(504, 1194)
 script = ExtResource("slice")
 role = "shield"
 
-[node name="Shooter2" type="CharacterBody2D" parent="Actors/If_eel_pond/EelPondCamp"]
-position = Vector2(480, 1200)
+[node name="Shooter2" type="CharacterBody2D" parent="Actors/EelPondCamp"]
+position = Vector2(456, 1200)
 script = ExtResource("slice")
 role = "shooter"
+
+[node name="Reeds" type="Node2D" parent="."]
+script = ExtResource("slip")
+camp_path = NodePath("../Actors/EelPondCamp")
+
+[node name="eel_pond_reeds" type="Marker2D" parent="Reeds"]
+position = Vector2(480, 1200)
 
 [node name="CampNews" type="Node" parent="."]
 script = ExtResource("news")
@@ -1617,4 +1637,4 @@ target_zone = "millrace_slip"
 target_spawn = "foothill_road"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToValleyHalt"]
-shape = SubResource("s29")
+shape = SubResource("s30")

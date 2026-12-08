@@ -16,7 +16,7 @@ const ZONE := "foothill_road"
 const HALT := "millrace_slip"
 const MOSS := "Actors/If_moss_halt/MossHalt"
 const CAMPS := {"coal_forest": "Actors/CoalForestCamp", "runaway_shunter": "Actors/RunawayShunterCamp",
-	"eel_pond": "Actors/If_eel_pond/EelPondCamp"}
+	"eel_pond": "Actors/EelPondCamp"}
 const ACT1_LEAD := "Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet"
 const PX := 3.0
 const PLAYER_R := 9.0
@@ -456,6 +456,8 @@ func test_the_camps_are_codexs_and_each_home_is_ground_it_can_stand_on() -> void
 	var plan := _plan()
 	var zone := _go(ZONE)
 	await _ticks(2)
+	_reeds(zone).step(2.2)                                # the pond's two awake, their dug-in bodies gone
+	await _ticks(2)
 	var space := zone.get_world_2d().direct_space_state
 	var seen := _reach(zone, zone.spawn_position("start"))
 	var plain := SliceEnemy.new()
@@ -470,7 +472,8 @@ func test_the_camps_are_codexs_and_each_home_is_ground_it_can_stand_on() -> void
 	for camp: String in CAMPS:
 		var node := zone.get_node(CAMPS[camp]) as Camp
 		assert_str(node.camp_id).is_equal(camp)
-		assert_array(Camp.rooms_of(camp)).is_empty()          # each one camp, no rooms
+		# each one camp; the pond's is one room, so the cutting's rule keeps it dug in until its waking
+		assert_int(Camp.rooms_of(camp).size()).is_equal(1 if camp == "eel_pond" else 0)
 		roles[camp] = []
 		for c: SliceEnemy in _creatures(zone, camp):
 			roles[camp].append(c.role)
@@ -512,17 +515,153 @@ func test_the_camps_are_codexs_and_each_home_is_ground_it_can_stand_on() -> void
 			if one.get_slice("/", 0) != other.get_slice("/", 0):
 				assert_float((at[one] as Vector2).distance_to(at[other])).override_failure_message("%s and %s" % [one, other]).is_greater(SliceEnemy.ALERT)
 
-func test_the_eel_pond_is_quiet_until_the_eel_catcher_asks() -> void:
+func _reeds(zone: Zone) -> MillraceSlip:
+	return zone.get_node("Reeds") as MillraceSlip
+
+## The pond's creatures are in the reeds from the first walk, dug in (seen, dim, still, switched off and solid, by
+## the cutting's rule: world/millrace_slip.gd, data/camps.json eel_pond), and wake 2 s after the eel-catcher has
+## asked, never before. Nothing appears out of nothing (the audit of 8 Dec, 1).
+func test_the_eel_ponds_creatures_are_dug_in_until_the_eel_catcher_asks() -> void:
 	_at_step(1)
 	var zone := _go(ZONE)
 	await _ticks(2)
-	var holder := zone.get_node("Actors/If_eel_pond") as Conditional
-	assert_bool(holder.visible).is_false()
+	var reeds := _reeds(zone)
+	assert_dict(Camp.rooms_of("eel_pond")[0].wake_if).is_equal({"started": [SIDE]})
+	var pond := _creatures(zone, "eel_pond")
+	assert_int(pond.size()).is_equal(2)
+	for c: SliceEnemy in pond:
+		assert_bool(c.is_visible_in_tree()).is_true()
+		assert_int(c.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
+		assert_object(reeds.body_of(c)).is_not_null()
+	# however long the player stays, nothing wakes before she asks
+	reeds.step(30.0)
+	assert_bool(reeds.awake[0]).is_false()
 	assert_bool((zone.get_node("Actors/EelCatcher") as Interactable).wants_talk()).is_true()
 	(zone.get_node("Actors/EelCatcher") as Interactable).interact()
 	assert_str(Quests.state(SIDE)).is_equal("active")
-	assert_bool(holder.visible).is_true()
-	assert_int(_creatures(zone, "eel_pond").size()).is_equal(2)
+	reeds.step(1.0)
+	assert_bool(reeds.awake[0]).is_false()
+	reeds.step(1.2)
+	assert_bool(reeds.awake[0]).is_true()
+	for c: SliceEnemy in _creatures(zone, "eel_pond"):
+		assert_int(c.process_mode).is_equal(Node.PROCESS_MODE_INHERIT)
+		assert_object(reeds.body_of(c)).is_null()
+
+## Nothing within talk reach of a quest's giver is in the notice of a creature that wakes or appears when that
+## quest starts: no fight starts on the line that gives the quest (the audit of 8 Dec, 1). Every camp of rooms
+## here whose room wakes on a quest's start, and every Conditional of creatures that waits for one, is held
+## against every spot the player can stand on within reach of the speaker whose talk starts that quest.
+func test_no_creature_wakes_with_the_giver_of_its_quest_in_its_notice() -> void:
+	_at_step(1)
+	var zone := _go(ZONE)
+	await _ticks(2)
+	var space := zone.get_world_2d().direct_space_state
+	var waking := {}            # quest id -> [creature positions]
+	for node: Node in zone.get_node("Actors").find_children("*", "Camp", true, false):
+		var camp := node as Camp
+		for room: Dictionary in Camp.rooms_of(camp.camp_id):
+			for q: String in (room.get("wake_if", {}) as Dictionary).get("started", []):
+				for n: String in room.creatures:
+					waking[q] = waking.get(q, []) + [(camp.get_node(n) as Node2D).global_position]
+	for node: Node in zone.get_node("Actors").find_children("*", "Conditional", true, false):
+		var cond: Variant = JSON.parse_string((node as Conditional).only_if)
+		for c in (node as Node).find_children("*", "SliceEnemy", true, false):
+			for q: String in (cond as Dictionary).get("started", []):
+				waking[q] = waking.get(q, []) + [(c as Node2D).global_position]
+	assert_bool(waking.has(SIDE)).is_true()
+	var checked := 0
+	for q: String in waking:
+		var speaker := String(Quests.defs[q].start.on).trim_prefix("talk:")
+		for node: Node in zone.get_node("Actors").find_children("*", "Interactable", true, false):
+			if (node as Interactable).speaker_id != speaker:
+				continue
+			var giver := (node as Node2D).global_position
+			var r := Interactable.REACH
+			var y := -r
+			while y <= r:
+				var x := -r
+				while x <= r:
+					var spot := giver + Vector2(x, y)
+					if Vector2(x, y).length() <= r and _stands(space, spot):
+						checked += 1
+						for at: Vector2 in waking[q]:
+							assert_float(spot.distance_to(at)).override_failure_message("%s's talk at %s is %.0f px from a creature at %s" % [speaker, spot / PX, spot.distance_to(at) / PX, at / PX]).is_greater(SliceEnemy.NOTICE)
+					x += STEP
+				y += STEP
+	assert_int(checked).is_greater(0)
+
+func _box(poly: Polygon2D) -> Rect2:
+	var box := Rect2(poly.to_global(poly.polygon[0]), Vector2.ZERO)
+	for p in poly.polygon:
+		box = box.expand(poly.to_global(p))
+	return box
+
+## What is said is what is drawn (the audit of 8 Dec, 2, 3 and 5 and its notes): the siding's name board stands
+## where its prompt is, on posts with a small solid at their foot; the burner keeps to the doorstep of a hut with a
+## door; no conifer stands on the rails; the fallen pine lies across the road and the crossing, not the line; the
+## carriage door is drawn on the carriage, after the engine, where the door back is.
+func test_the_pictures_match_the_words() -> void:
+	_at_step(1)
+	var plan := _plan()
+	var zone := _go(ZONE)
+	await _ticks(2)
+	var props := zone.get_node("Props")
+	var board := _box(props.get_node("SidingBoard") as Polygon2D)
+	var look := (zone.get_node("Actors/SidingBoard") as Node2D).global_position
+	# the prompt just south of the board, below its posts, where the player stands to read it
+	assert_float(look.y).is_greater(board.end.y)
+	assert_float(look.y - board.end.y).is_less(20.0 * PX)
+	assert_float(absf(look.x - board.get_center().x)).is_less(board.size.x / 2.0)
+	assert_object(props.get_node_or_null("SidingBoardBody")).is_not_null()
+	assert_str(" ".join(Dialogue.lines_for("siding_board"))).contains("says the board")
+	# the burner at his hut's door
+	var door := _box(props.get_node("BurnersHutDoor") as Polygon2D)
+	var burner := (zone.get_node("Actors/CharcoalBurner") as Node2D).global_position
+	assert_float(burner.distance_to(Vector2(door.get_center().x, door.end.y))).is_less(20.0 * PX)
+	assert_str(" ".join(Dialogue.lines_for("woodcutter"))).contains("won't stir from his doorstep")
+	assert_str(String(Quests.beat("camp:coal_forest").subtitle)).contains("steps out from his door")
+	# no tree on the rails, and the pine's crown west of the line
+	var xs: Array = plan.rails.xs
+	var strip := Rect2((float(xs.min()) - 3.0) * PX, 0.0, (float(xs.max()) - float(xs.min()) + 8.0) * PX, zone.bounds.size.y)
+	for node: Node in zone.get_node("Ground").get_children():
+		if String(node.name).begins_with("Tree"):
+			assert_bool(_box(node as Polygon2D).intersects(strip)).override_failure_message(String(node.name)).is_false()
+	assert_float(_box(props.get_node("FallenPineCrown") as Polygon2D).end.x).is_less(_room(plan, "line").position.x)
+	# the carriage door: on the carriage, drawn after the engine, beside the door back
+	var cdoor := props.get_node("CarriageDoor") as Polygon2D
+	assert_int(cdoor.get_index()).is_greater(props.get_node("Engine").get_index())
+	var back := zone.get_node("Doors/ToValleyHalt") as Node2D
+	var cbox := _box(cdoor)
+	assert_bool(_rect(plan.train.rect).encloses(cbox)).is_true()
+	assert_bool(back.global_position.y > cbox.position.y and back.global_position.y < cbox.end.y).is_true()
+
+## The woodcutter's and the burner's words hold whichever camp is freed first (the audit of 8 Dec, notes), and
+## the halt's line names the train once Moss does. (The halt's name board keeps "No train has come yet" until the
+## quest starts: routes/millrace_slip.txt hears those words after act 1, with the road built.)
+func test_the_words_hold_whatever_is_freed_first() -> void:
+	_at_step(1)
+	var told := func(who: String) -> String: return " ".join(Dialogue.lines_for(who))
+	assert_str(told.call("woodcutter")).contains("Free the clearing and the line")
+	SaveGame.set_flag("camp_cleared:runaway_shunter")
+	assert_str(told.call("woodcutter")).not_contains("belongs to a shunter")
+	assert_str(told.call("woodcutter")).contains("still full of hog")
+	assert_str(told.call("charcoal_burner")).contains("while that hog's in my clearing")
+	assert_str(told.call("charcoal_burner")).not_contains("hear it")
+	SaveGame.set_flag("camp_cleared:coal_forest")
+	assert_str(told.call("woodcutter")).contains("see the charcoal burner at his hut")
+	assert_str(told.call("charcoal_burner")).contains("Have a word with the woodcutter")
+	SaveGame.set_flag("camp_cleared:runaway_shunter", false)
+	assert_str(told.call("woodcutter")).contains("while that shunter's loose")
+	assert_str(told.call("charcoal_burner")).contains("Now that shunter on the line")
+	Quests.notify("talk:woodcutter")
+	assert_str(told.call("woodcutter")).contains("Mind the shunter")
+	SaveGame.set_flag("camp_cleared:runaway_shunter")
+	assert_str(told.call("woodcutter")).not_contains("Mind the shunter")
+	# the halt's line, after act 1 and before the quest
+	SaveGame.reset()
+	_after_act1()
+	assert_str(told.call("millrace_line")).contains("a train, by the look of it")
+	assert_str(told.call("halt_board")).contains("No train has come yet")
 
 # --- the quests --------------------------------------------------------------------------------------
 func test_the_last_stop_from_moss_to_the_burner_with_its_own_rewards() -> void:
@@ -596,6 +735,7 @@ func test_the_eel_catchers_trap_from_her_to_her_with_its_own_rewards() -> void:
 	assert_str(Quests.current_step(SIDE).get("id", "")).is_equal("reeds")
 	var trap := zone.get_node("Actors/If_eel_trap") as Conditional
 	assert_bool(trap.visible).is_false()
+	_reeds(zone).step(2.2)
 	_free(zone, "eel_pond")
 	assert_bool(SaveGame.has_flag("camp_cleared:eel_pond")).is_true()
 	assert_str(Quests.current_step(SIDE).get("id", "")).is_equal("trap")
@@ -689,9 +829,9 @@ func test_the_words_added_have_no_dash() -> void:
 			texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# the file's 11 names and 43 lines, the 3 beats' 6, the 3 leads' 6, the 2 quests' titles and summaries (4) and
+	# the file's 11 names and 55 lines, the 3 beats' 6, the 3 leads' 6, the 2 quests' titles and summaries (4) and
 	# 8 steps, the 3 stand-ins' names
-	assert_int(texts.size()).is_equal(81)
+	assert_int(texts.size()).is_equal(93)
 	for text: String in texts:
 		assert_str(text).is_not_empty()
 		assert_str(text).not_contains("—")

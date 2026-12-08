@@ -14,7 +14,8 @@ train, the stop board, the cottages, the headframe, the burner's hut and the cov
 Deep Seam's door drawn shut in the knoll's face; the things to look at (world/interactable.gd); the strand's
 people as stand-in figures with their names (world/interactable.gd, as the Brackens' shepherd); the three camps
 of Codex's creatures in the woodland looks (enemies/creature_dresser.gd), a creature with a run as a road runner
-(enemies/road_runner.gd); a CampNews; spawns and the door. No art: the test build tags the zone "unfinished art"
+(enemies/road_runner.gd), a camp with `dug_in` kept dug in until its waking by the cutting's rule
+(world/millrace_slip.gd, data/camps.json); a CampNews; spawns and the door. No art: the test build tags the zone "unfinished art"
 (core/test_build.gd).
 """
 import json
@@ -35,6 +36,7 @@ EXT = B.EXT + [
     ('dresser', 'Script', 'res://enemies/creature_dresser.gd'),
     ('news', 'Script', 'res://world/camp_news.gd'),
     ('villager', 'Script', 'res://world/villager.gd'),
+    ('slip', 'Script', 'res://world/millrace_slip.gd'),
 ]
 
 
@@ -95,7 +97,9 @@ def tree_spots(plan):
     bx, by, bw, bh = plan['box']
     cell = I.CELL
     floor = floor_grid(plan)
-    taken = [b['rect'] for b in plan['buildings']] + [plan['train']['rect']] + [w for w in plan['water']['rects']]
+    rails = plan['rails']
+    rail_strip = [min(rails['xs']) - 3, rails['from'], max(rails['xs']) + 5 - (min(rails['xs']) - 3), rails['to'] - rails['from']]
+    taken = [b['rect'] for b in plan['buildings']] + [plan['train']['rect']] + [w for w in plan['water']['rects']] + [rail_strip]
     spots = []
     for j, y in enumerate(range(by + 8, by + bh, 24)):
         for x in range(bx + (12 if j % 2 else 0), bx + bw, 24):
@@ -190,6 +194,8 @@ def build(plan):
             s.polygon(name + 'Wheel', 'Props', B.rect_points([x + w / 2 - 6, y - tall - 6, 12, 12]), B.colour(col['stone_top']))
         elif b['kind'] == 'hut':
             s.polygon(name + 'Roof', 'Props', [[x - 2, y - tall], [x + w + 2, y - tall], [x + w / 2, y - tall - 10]], B.colour(col['roof']))
+            if 'door' in b:
+                s.polygon(name + 'Door', 'Props', B.rect_points(b['door']), B.colour(col['coal']))
         s.solid(name + 'Body', 'Props', b['rect'], face=(tall * B.DENSITY, material))
     tr = plan['train']
     x, y, w, h = tr['rect']
@@ -197,10 +203,10 @@ def build(plan):
     s.polygon('Carriage', 'Props', I.block_points([x, ey + eh, w, h - eh], 26 * B.DENSITY), B.colour(col['carriage']))
     for k in range(3):
         s.polygon('CarriageWindow%d' % k, 'Props', B.rect_points([x + 2, ey + eh - 20 + k * 16, 3, 8]), B.colour(col['window_dark']))
-    dx, dy, dw, dh = tr['door']
-    s.polygon('CarriageDoor', 'Props', B.rect_points([dx, dy - 22, dw, dh]), B.colour(col['plank_dark']))
     s.polygon('Engine', 'Props', I.block_points(tr['engine'], 22 * B.DENSITY), B.colour(col['engine']))
     s.polygon('Chimney', 'Props', B.rect_points([ex + ew / 2 - 3, ey - 30, 6, 10]), B.colour(col['iron']))
+    # the carriage door on the carriage's platform side, after the engine so nothing covers it
+    s.polygon('CarriageDoor', 'Props', B.rect_points(tr['door']), B.colour(col['plank_dark']))
     s.solid('TrainBody', 'Props', tr['rect'], face=(26 * B.DENSITY, 'stone'))
     sx, sy, sw, sh = plan['stop_board']['rect']
     s.polygon('StopBoardPosts', 'Props', B.rect_points([sx, sy - 10, sw, 2]), B.colour(col['iron']))
@@ -210,6 +216,14 @@ def build(plan):
     s.polygon('SeamFace', 'Props', B.rect_points([dx - 8, dy - 4, dw + 16, dh + 4]), B.colour(col['stone']))
     s.polygon('SeamDoor', 'Props', B.rect_points([dx, dy, dw, dh]), B.colour(col['plank_dark']))
     s.polygon('SeamChain', 'Props', B.rect_points([dx, dy + dh / 2 - 1, dw, 2]), B.colour(col['iron']))
+    # the siding's name board on its two posts, a small solid at their foot
+    bd = plan['siding_board']
+    bx_, by_, bw_, bh_ = bd['board']
+    for k, px in enumerate((bx_ + 2, bx_ + bw_ - 4)):
+        s.polygon('SidingBoardPost%d' % k, 'Props', B.rect_points([px, by_ + bh_, 2, bd['posts']]), B.colour(col['plank_dark']))
+    s.polygon('SidingBoard', 'Props', B.rect_points(bd['board']), B.colour(col['edge']))
+    s.polygon('SidingBoardLetters', 'Props', B.rect_points([bx_ + 3, by_ + 2, bw_ - 6, 2]), B.colour(col['iron']))
+    s.solid('SidingBoardBody', 'Props', bd['foot'], face=((bh_ + bd['posts']) * B.DENSITY, 'timber'))
     fx, fy, fw, fh = plan['fallen_pine']['rect']
     s.polygon('FallenPine', 'Props', [[fx, fy + 2], [fx + fw, fy], [fx + fw, fy + fh - 2], [fx, fy + fh]], B.colour(col['plank_dark']))
     s.polygon('FallenPineCrown', 'Props', [[fx + fw - 16, fy - 6], [fx + fw + 8, fy + fh / 2], [fx + fw - 16, fy + fh + 6]], B.colour(col['tree']))
@@ -259,6 +273,15 @@ def build(plan):
                 props['script'] = 'ExtResource("runner")'
                 props['road'] = 'PackedVector2Array(%s)' % ', '.join('%g, %g' % (B.t(qx), B.t(qy)) for qx, qy in e['run'])
             s.node(name, 'CharacterBody2D', path, props)
+    # a camp of one room dug in until its waking (data/camps.json wake_if): the cutting's rule (world/millrace_slip.gd),
+    # with no find; a marker where its room is, for the settling dust
+    for camp in plan['camps']:
+        dug = camp.get('dug_in')
+        if not dug:
+            continue
+        s.node(dug['node'], 'Node2D', '.', {'script': 'ExtResource("slip")',
+                                             'camp_path': 'NodePath("../Actors/%sCamp")' % B.pascal(camp['id'])})
+        s.node(dug['room'], 'Marker2D', dug['node'], {'position': B.vec(B.t(dug['at'][0]), B.t(dug['at'][1]))})
     # a camp cleared is told to the zone, so the game saves and the pictures that wait on it show at once
     s.node('CampNews', 'Node', '.', {'script': 'ExtResource("news")'})
 

@@ -2,10 +2,12 @@
 #! save: foothill_road.save.json
 # Act 2's first strand in the test build (docs/vision/regions/foothill-road.md; docs/story/act2.md; Claude A's
 # reading of 8 Dec), played with real input: Moss on Valley Halt's platform after act 1, down to the line and east
-# along the cleared cutting to the train where the rails leave it, Fernhollow's siding, the woodcutter, the burners'
-# clearing and the runaway shunter with the driver's own pilot, the charcoal burner (The last stop done), the
-# eel-catcher, the reeds, her trap and back (The eel-catcher's trap done), the pit head's shut door, the fallen pine
-# and the stop board, the train back to the halt, Moss again, a quit and a load, and the train out once more.
+# along the cleared cutting to the train where the rails leave it, Fernhollow's siding, the woodcutter, the siding's
+# board, the eel-catcher (her two by the pond dug in until she asks, and woken out of her reach), then the reeds,
+# the burners' clearing and the runaway shunter in one fight with the driver's own pilot (its `fight` takes every
+# creature it can walk to), her trap and back (The eel-catcher's trap done), the pit head's shut door, the stop
+# board, the charcoal burner at his door (The last stop done), the fallen pine, the train back to the halt, Moss
+# again, a quit and a load, and the train out once more.
 #
 # foothill_road.save.json is the test build's save that routes/millrace_slip.txt leaves behind, unchanged (act 1
 # done, standing on the halt road at Valley Halt's east end, 581 Glint, The last stop never offered). Nothing in it
@@ -54,14 +56,14 @@ talk MillraceLine
 expect said A train stands where they leave it
 shot 03_the_line_east
 
-step the train to Fernhollow's siding
+step the train to Fernhollow's siding: the hog's family in the clearing, the shunter on the line, and two shardstruck dug in by the pond, dim and still
 door 1812 516 foothill_road
 expect zone foothill_road
 expect tag test build: unfinished art
 expect at 768 912 24
 expect quest a2_the_last_stop active woodcutter
 expect hud Ask the woodcutter at Fernhollow
-expect enemies 4
+expect enemies 6
 shot 04_fernhollow_siding
 
 step the woodcutter at the foot of the road: why the train stops here
@@ -71,99 +73,98 @@ expect prompt Talk
 expect marker Actors/Woodcutter yes
 talk Woodcutter
 expect said the line belongs to a shunter
+expect said won't stir from his doorstep
 expect quest a2_the_last_stop active clearing
 expect hud Free the burners' clearing
 shot 05_woodcutter
 
-step the siding's name board, and the shut door of the Deep Seam at the pit head
+step the siding's name board on its posts
 goto 690 960 12
-goto 720 1080 10
+goto 720 1104 8
+expect prompt Look
 talk SidingBoard
 expect said FERNHOLLOW SIDING
+
+step the eel-catcher above her pond offers The eel-catcher's trap: the two by the bank are 120 px off and wake after her talk, not on it
+goto 690 960 12
+goto 576 1080 12
+goto 300 1110 12
+goto 168 1044 8
+expect prompt Talk
+expect marker Actors/EelCatcher yes
+shot 06_eel_catcher_dug_in
+talk EelCatcher
+expect said Something's moved into the reeds
+expect said Free the reeds and fetch it
+expect quest a2_the_eel_catchers_trap active reeds
+expect hp 5
+wait 2.5
+shot 07_reeds_awake
+
+step the reeds, then up the road: the clearing's hog and her litter, and the runaway shunter on the line past the crossing
+?fight 4
+fight 400
+expect flag camp_cleared:eel_pond
+expect flag camp_cleared:coal_forest
+expect flag camp_cleared:runaway_shunter
+expect enemies 0
+expect quest a2_the_eel_catchers_trap active trap
+expect quest a2_the_last_stop active burner
+shot 08_all_freed
+
+step the trap at the water's edge, and back to the eel-catcher: 20 Glint
+caches
+goto 636 960 12
+goto 576 1080 12
+goto 360 1136 8
+expect shown Actors/If_eel_trap yes
+expect prompt Take
+talk EelTrap
+expect said three eels look up at you
+expect quest a2_the_eel_catchers_trap active back
+expect shown Actors/If_eel_trap no
+goto 168 1044 8
+talk EelCatcher
+expect said My trap
+expect quest a2_the_eel_catchers_trap done
+expect glint 619
+shot 09_eels
+
+step the shut door of the Deep Seam at the pit head
+goto 576 1080 12
 goto 636 600 12
 goto 336 570 8
 talk DeepSeamDoor
 expect said a Company chain runs through the planks
-shot 06_pit_head
-
-step up the road to the burners' clearing: the hog and her litter, then the runaway shunter on the line past the crossing
-goto 636 600 12
-goto 636 480 10
-?fight 4
-shot 07_clearing
-fight 300
-expect flag camp_cleared:coal_forest
-expect flag camp_cleared:runaway_shunter
-expect enemies 0
-expect quest a2_the_last_stop active burner
-expect hud Ask the charcoal burner
-shot 08_line_clear
+shot 10_pit_head
 
 step the stop board at the line's south end: the line north is clear
+goto 636 600 12
+goto 636 100 12
 goto 948 708 12
 talk StopBoard
 expect said The line north is clear now
 
-step the charcoal burner at his hut: The last stop done, 30 Glint and the line open
+step the charcoal burner at his hut's door: The last stop done, 30 Glint and the line open
 goto 948 120 12
 goto 636 120 12
 goto 252 252 8
 expect prompt Talk
 expect marker Actors/CharcoalBurner yes
-caches
 talk CharcoalBurner
 expect said my clamp can breathe again
 expect quest a2_the_last_stop done
 expect flag line_open:cogsworth
-expect glint 623
-expect hud lost her trap in the reeds
-shot 09_burner
+expect glint 649
+expect hud Cogsworth is up the Foothill Road, and the town is not built yet
+shot 11_burner
 
 step the fallen pine at the road's north end: past it the road to Cogsworth is not built
 goto 636 120 12
 goto 636 100 8
 talk FallenPine
 expect said That part of the way is not built yet
-
-step the eel-catcher above her pond offers The eel-catcher's trap
-goto 636 960 12
-goto 576 1080 12
-goto 300 1110 12
-goto 168 1044 8
-expect prompt Talk
-expect marker Actors/EelCatcher yes
-talk EelCatcher
-expect said Free the reeds and fetch it
-expect quest a2_the_eel_catchers_trap active reeds
-expect shown Actors/If_eel_pond yes
-shot 10_eel_catcher
-
-step the reeds: a shield bearer in them and a shooter on the bank
-?fight 4
-fight 240
-expect flag camp_cleared:eel_pond
-expect enemies 0
-expect quest a2_the_eel_catchers_trap active trap
-expect shown Actors/If_eel_trap yes
-shot 11_reeds_clear
-
-step the trap at the water's edge
-caches
-goto 360 1136 8
-expect prompt Take
-talk EelTrap
-expect said three eels look up at you
-expect quest a2_the_eel_catchers_trap active back
-expect shown Actors/If_eel_trap no
-
-step back to the eel-catcher: 20 Glint, and the lead says the road goes on to a town not built yet
-goto 168 1044 8
-talk EelCatcher
-expect said My trap
-expect quest a2_the_eel_catchers_trap done
-expect glint 649
-expect hud Cogsworth is up the Foothill Road, and the town is not built yet
-shot 12_eels
+shot 12_fallen_pine
 
 step the train back to Valley Halt
 goto 576 1080 12
