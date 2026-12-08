@@ -60,7 +60,8 @@ static func candidate(zone_id: String) -> bool:
 ## build, and in any other zone while unfinished art of the test build is on screen there (shows_piece: the
 ## woodland's stand-in shard crows, once Moss's loaf starts); "test build" everywhere else. An open door to a
 ## test zone is not art (Matt, 4 Dec 2026: "Fix the rule"): Crossroads, whose only piece is the halt road's
-## door to the Brackens moor, says "test build".
+## door to the Brackens moor, says "test build". Nor is a villager drawn from the cast (Matt, 8 Dec 2026: "Fix
+## the tag rule"): Velvet, who waits in Crossroads for Driftwood, leaves the plain tag there.
 static func tag(zone: Node) -> String:
 	if not on():
 		return ""
@@ -69,8 +70,10 @@ static func tag(zone: Node) -> String:
 
 ## True while `zone` shows unfinished art that only the test build puts there: a Conditional whose condition
 ## holds and that waits for "zone_built:<a zone of the test build>" (the woodland's stand-in crow camp). A
-## door draws nothing, so an open one does not count (Matt, 4 Dec 2026: "Fix the rule"). Read from the
-## conditions themselves, not from visibility, so the answer is right in the same frame a quest moves.
+## door draws nothing, so an open one does not count (Matt, 4 Dec 2026: "Fix the rule"), and a Conditional
+## that draws only villagers from the cast does not count either: they are finished art (Matt, 8 Dec 2026:
+## "Fix the tag rule"). Read from the conditions themselves, not from visibility, so the answer is right in the
+## same frame a quest moves.
 static func shows_piece(zone: Node) -> bool:
 	if zone == null:
 		return false
@@ -78,11 +81,24 @@ static func shows_piece(zone: Node) -> bool:
 		if not node is Conditional:
 			continue
 		var cond_text := (node as Conditional).only_if
-		if cond_text == "" or not _waits_for_a_test_zone(cond_text):
+		if cond_text == "" or not _waits_for_a_test_zone(cond_text) or _draws_only_cast(node):
 			continue
 		if Quests.check(JSON.parse_string(cond_text)):
 			return true
 	return false
+
+## True when everything `holder` holds is a villager drawn from the cast (a Villager with its character),
+## its talk area or its collision: nothing a stand-in could be drawn on. Anything else under it counts.
+static func _draws_only_cast(holder: Node) -> bool:
+	var people := 0
+	for node in holder.find_children("*", "", true, false):
+		if node is Villager:
+			if (node as Villager).character == "":
+				return false
+			people += 1
+		elif not (node is CollisionObject2D or node is CollisionShape2D or node is CollisionPolygon2D):
+			return false
+	return people > 0
 
 static func _waits_for_a_test_zone(cond_text: String) -> bool:
 	var cond: Variant = JSON.parse_string(cond_text)

@@ -31,15 +31,15 @@ Every floor is a rectangle on the 8 px grid; the faults of row 10 are not repeat
 
 **Velvet waits in town.** She stands on the south side of the harbour road at its east end, outside the burnt glassworks' lot, facing the square, from Home again on (the quest's own start), with the quest's "!" over her. She stays there until she has gone down with the player (the quest past its first step); from then on she stands at the head of Driftwood's quay steps, looking down at the quay and out to the light, and stays there when the quest is done. She is drawn from the cast, as Moss and Morel are, so she is no unfinished art and Crossroads keeps the plain "test build" tag.
 
-**Velvet stands in Crossroads in every build** (Claude A's reading; the first thing on the list below). Her condition in town does not name `zone_built:driftwood`. The reason: the test build's tag counts any Conditional in a shipped zone that waits for a test zone as unfinished art on screen (`core/test_build.gd` `shows_piece`), so a Velvet gated on the zone would turn Crossroads' tag to "unfinished art" for a cast-drawn person, and seven routes pin the plain tag there. So the gate is the quest's start and the door, as for the other strands: in a build without Driftwood her quest does not start, she raises no "!", and her words say the road down to the coast is closed for now. That is a change to the shipped build (a person in town who was not there), the first a test-build strand has made.
+**Velvet waits in Crossroads in the test build only** (Matt, 8 Dec 2026: "Fix the tag rule"). Her condition in town names `zone_built:driftwood`, so in a build without Driftwood she is not there and nothing about the shipped build changes. The test build's tag counts a Conditional that waits for a test zone as unfinished art on screen (`core/test_build.gd` `shows_piece`), but not one that holds only villagers drawn from the cast (their talk area and collision too), since they are finished art; so with her there Crossroads keeps the plain "test build" tag. The quest's start and the door still wait on the zone as well.
 
 ## How it runs
 
-- **Velvet offers the quest** once Home again is done and Driftwood is in the build (the quest's start asks for `zone_built:driftwood`, as the landslip asks for its halt). In a build without the zone she does not, and a save that holds the quest active is put back to not started when it loads (`core/quests.gd` `shelve_unbuilt`); what was freed stays freed.
+- **Velvet offers the quest** once Home again is done and Driftwood is in the build (she and the quest's start ask for `zone_built:driftwood`, as the landslip asks for its halt). In a build without the zone she is not in town, and a save that holds the quest active is put back to not started when it loads (`core/quests.gd` `shelve_unbuilt`); what was freed stays freed.
 - **The steps are the quest's own**, unchanged: Driftwood (`enter:driftwood`, done on arrival), the quay (`camp:driftwood_quay`, done at once if the quay was already freed), the lamp (`talk:lighthouse_lamp`, which sets `lighthouse_lit`), Velvet.
 - **The quay's five** are one camp, `driftwood_quay`, in two groups out of each other's alert of a hit (100 px): two rushers either side of the steps' foot with a shooter at the jetty's end, then a rusher and a shield bearer at the foot of the lighthouse's rock. Every creature is Codex's, unchanged, in the woodland's looks. Where a downed player gets up (the top of the road) and where he arrives are out of every creature's notice. Freed, the camp shows its beat ("The quay is clear") and the game saves.
 - **The lamp's prompt** is Look before the quay is freed (its lines only look), Light at the lamp's step (with its "!"), and Look again once lit. Lit, the lamp room glows and a still beam lies across the bay; dark, the lamp room is grey. The beam does not turn: a turning light would loop, and effects are finite.
-- **Velvet ends it**: 30 Glint and `folk:velvet`, the quest's own rewards. Her lines are Claude K's, and three are added: at the quay's step, at the lamp's, and in a build without Driftwood.
+- **Velvet ends it**: 30 Glint and `folk:velvet`, the quest's own rewards. Her lines are Claude K's, and two are added: at the quay's step and at the lamp's.
 - **Losing** is the game's own rule: up again at the top of the road with full hearts, a share of the carried Glint left where you fell, the quay's creatures back.
 - **Decorative**: the keeper's door and the jetty's ladder are things to look at. No reward, cost or chore.
 
@@ -62,12 +62,11 @@ Everything seen in Driftwood: the sea and its bands, the grass, the road and pat
 
 None of this is decided. All of it is Claude A's reading (7 Dec).
 
-- **Velvet in the shipped Crossroads**: she stands there in every build, saying the road down is closed where Driftwood is not built. The other way is a change to the test build's tag rule (`core/test_build.gd`), so that a cast-drawn person who waits for a test zone does not count as unfinished art; then she can wait in town in the test build only.
 - **Where the door sits**: the harbour road's east end, where the road already leaves town. On the world plan Driftwood is south of town and the road bends down to it.
 - **Where Velvet stands**, in town and at Driftwood, and that she stays at her light after joining.
 - **The fight**: five of Codex's creatures in two groups along the quay, a shooter on the jetty; no rule of its own.
 - **The place**: one zone of hamlet, quay, jetty and rock, at 448 x 320 where the world plan has 544 x 352; no breakwater, ferry pier, fish market or harbour master; the lighthouse on the cove's east horn.
 - **The lit lighthouse**: a still beam (no turning light, because effects are finite).
 - **The lead**: last of all, so after act 1 the tracker says the act is done while the lighthouse may still be dark.
-- **The words**: Velvet's three added entries, the keeper's door, the jetty's ladder, the beat and the lead.
+- **The words**: Velvet's two added entries, the keeper's door, the jetty's ladder, the beat and the lead.
 - **The art and the sound**: all of it.

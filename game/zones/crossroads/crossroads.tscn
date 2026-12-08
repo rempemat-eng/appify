@@ -1925,7 +1925,7 @@ shape = SubResource("s42")
 
 [node name="If_velvet" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
-only_if = "{\"done\":[\"home_again\"],\"not_past\":[\"a1_the_dark_lighthouse\",\"quay\"]}"
+only_if = "{\"flags\":[\"zone_built:driftwood\"],\"done\":[\"home_again\"],\"not_past\":[\"a1_the_dark_lighthouse\",\"quay\"]}"
 
 [node name="Velvet" type="Area2D" parent="Actors/If_velvet"]
 position = Vector2(1800, 1032)

@@ -1092,6 +1092,9 @@
       ],
       "colour": "#5a4a6a",
       "if": {
+        "flags": [
+          "zone_built:driftwood"
+        ],
         "done": [
           "home_again"
         ],
@@ -1100,7 +1103,7 @@
           "quay"
         ]
       },
-      "why": "the keeper of the Driftwood light, come up to town for help (docs/story/act1.md: Velvet stands in Crossroads; docs/vision/regions/driftwood.md): where the harbour road leaves town for the coast: on its south side, outside the burnt glassworks' lot and clear of the road, the anvil yard (north of the road) and the door's arrival (28 px), facing the square. She is here once Home again is done, as her quest's start asks, and until she has gone down to Driftwood with the player (the quest past its step quay: the zone's plan has her there from then on). Her condition does not name zone_built:driftwood, so she stands here in every build: in one without Driftwood her quest does not start (its start asks for zone_built:driftwood) and she says the road down is closed (data/dialogue/driftwood.json). Drawn from the cast, as Moss and Morel are: no unfinished art"
+      "why": "the keeper of the Driftwood light, come up to town for help (docs/story/act1.md: Velvet stands in Crossroads; docs/vision/regions/driftwood.md): where the harbour road leaves town for the coast: on its south side, outside the burnt glassworks' lot and clear of the road, the anvil yard (north of the road) and the door's arrival (28 px), facing the square. She is here once Home again is done, as her quest's start asks, and until she has gone down to Driftwood with the player (the quest past its step quay: the zone's plan has her there from then on). She waits for zone_built:driftwood, so she stands here in the test build only. Drawn from the cast, as Moss and Morel are, so she is not unfinished art and Crossroads keeps the plain tag (core/test_build.gd shows_piece; Matt, 8 Dec 2026: \"Fix the tag rule\")"
     }
   ],
   "things": [

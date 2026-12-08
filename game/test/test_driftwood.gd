@@ -173,7 +173,7 @@ func test_velvet_waits_in_crossroads_from_home_again_and_offers_the_quest_only_w
 	var holder := town.get_node("Actors/If_velvet") as Conditional
 	var velvet := town.get_node("Actors/If_velvet/Velvet") as Interactable
 	assert_str(velvet.speaker_id).is_equal("velvet")
-	assert_dict(JSON.parse_string(holder.only_if)).is_equal({"done": ["home_again"], "not_past": [QUEST, "quay"]})
+	assert_dict(JSON.parse_string(holder.only_if)).is_equal({"flags": ["zone_built:driftwood"], "done": ["home_again"], "not_past": [QUEST, "quay"]})
 	# before Home again she is not there, and talking to her name starts nothing
 	assert_bool(holder.visible).is_false()
 	assert_bool(Quests.notify("talk:velvet")).is_false()
@@ -187,20 +187,22 @@ func test_velvet_waits_in_crossroads_from_home_again_and_offers_the_quest_only_w
 	assert_float(velvet.global_position.y).is_greater(road_y + 16.0 * PX - 0.1)
 	var seen := _reach(town, town.spawn_position("square"))
 	assert_bool(_reached(seen, velvet.global_position, Interactable.REACH * 0.8)).is_true()
-	# drawn from the cast, as Moss and Morel are: no unfinished art, so Crossroads keeps the plain tag
+	# drawn from the cast, as Moss and Morel are: she waits for Driftwood, yet is no unfinished art, so
+	# Crossroads keeps the plain tag (Matt, 8 Dec 2026: "Fix the tag rule")
 	assert_str(String(velvet.get_node("Body").get("character"))).is_equal("velvet")
 	assert_bool(TestBuild.shows_piece(town)).is_false()
 	assert_str(TestBuild.tag(town)).is_equal(TestBuild.TAG)
-	# in a build without Driftwood: no "!", no quest, and her words say the road down is closed
+	# in a build without Driftwood she is not in town at all, and talking to her name starts nothing
 	var path := String(Zones.table[ZONE])
 	Zones.table.erase(ZONE)
-	assert_bool(velvet.wants_talk()).is_false()
-	assert_str(" ".join(Dialogue.lines_for("velvet"))).contains("The road down to the coast is closed for now")
-	assert_str(" ".join(Dialogue.lines_for("velvet"))).not_contains("Help me light it again")
-	velvet.interact()
+	holder.refresh()
+	assert_bool(holder.visible).is_false()
+	assert_bool(Quests.notify("talk:velvet")).is_false()
 	assert_str(Quests.state(QUEST)).is_equal("none")
-	# with it: her offer, and the quest starts at her talk
+	# with it: she is back, her offer, and the quest starts at her talk
 	Zones.table[ZONE] = path
+	holder.refresh()
+	assert_bool(holder.visible).is_true()
 	assert_str(" ".join(Dialogue.lines_for("velvet"))).contains("Help me light it again")
 	velvet.interact()
 	assert_str(Quests.state(QUEST)).is_equal("active")
@@ -558,7 +560,7 @@ func test_the_words_added_have_no_dash() -> void:
 	texts.append_array([String(last.title), String(last.text)])
 	for step: Dictionary in Quests.defs[QUEST].steps:
 		texts.append(String(step.text))
-	assert_int(texts.size()).is_equal(19)       # the file's 3 names and 8 lines, the beat's 2, the lead's 2, the quest's 4 steps
+	assert_int(texts.size()).is_equal(17)       # the file's 3 names and 6 lines, the beat's 2, the lead's 2, the quest's 4 steps
 	for text: String in texts:
 		assert_str(text).is_not_empty()
 		assert_str(text).not_contains("—")

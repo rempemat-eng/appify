@@ -4,21 +4,6 @@
     "entries": [
       {
         "if": {
-          "not_flags": [
-            "zone_built:driftwood"
-          ],
-          "not_started": [
-            "a1_the_dark_lighthouse"
-          ]
-        },
-        "priority": 20,
-        "lines": [
-          "Velvet. I keep the Driftwood light, down the harbour road. Since the storm the quay is overrun and the lamp is out.",
-          "The road down to the coast is closed for now. When it opens, I'll need a hand on the quay."
-        ]
-      },
-      {
-        "if": {
           "step": [
             "a1_the_dark_lighthouse",
             "gulls"
