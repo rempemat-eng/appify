@@ -393,7 +393,7 @@
         "priority": 10,
         "lines": [
           "A pine the storm brought down lies across the road and the crossing.",
-          "Past it the Foothill Road climbs on through the trees to Cogsworth. That part of the way is not built yet, so a step past the pine takes you to the town's west gate."
+          "Past it the Foothill Road climbs on through the trees to Cogsworth. That part of the way is not built yet, so a step past the pine takes you up to the town."
         ]
       },
       {
@@ -533,8 +533,8 @@
         },
         "priority": 10,
         "lines": [
-          "Under the pines, off the burners' clearing? My lads will have it back up before you're down the stair.",
-          "There. Hear that? Cogsworth's on time again. That's for your trouble."
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time.",
+          "There, look up: it's back in the belfry. Cogsworth's on time again. That's for your trouble."
         ]
       },
       {
@@ -559,7 +559,7 @@
         "priority": 10,
         "lines": [
           "The clock's going and you've met our friend in the coat? He's been on that platform since the storm, buying starlight off anyone who'll sell.",
-          "Here, for the clock. One more thing: the storm took the bell clean off the tower. It came down in the coal forest, past Fernhollow. Find it for me?"
+          "Here, for the clock. One more thing: the storm took the bell clean off the tower. It came down in the coal forest below the town, off the burners' clearing. Find it for me?"
         ]
       },
       {
@@ -571,7 +571,7 @@
         },
         "priority": 10,
         "lines": [
-          "Hear that ticking? Good. Now, there's a man in a good coat on the platform. Go and hear what he wants. I'd rather not."
+          "The hands are moving? Good. Now, there's a man in a good coat on the platform. Go and hear what he wants. I'd rather not."
         ]
       },
       {
@@ -628,6 +628,26 @@
             "a2_the_stopped_clock"
           ],
           "flags": [
+            "zone_built:cogsworth",
+            "camp_cleared:spoil_loop"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Valley folk, up the Foothill Road on foot? So Moss is still there. Good.",
+          "And you've already quietened the spoil heap? Then the old porter's back at his tower.",
+          "Our clock's stood at ten to four since the storm. Ask him to wind it, then we'll talk news."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_last_stop"
+          ],
+          "not_started": [
+            "a2_the_stopped_clock"
+          ],
+          "flags": [
             "zone_built:cogsworth"
           ]
         },
@@ -658,7 +678,7 @@
         "priority": 10,
         "lines": [
           "Porter. Clock. Wind.",
-          "He clanks up the tower stair. A long ratchet, then the hands jump and the clock starts ticking."
+          "He climbs the tower stair and winds for a long while. Then the hands jump and start to move."
         ]
       },
       {
@@ -680,7 +700,7 @@
         },
         "priority": 10,
         "lines": [
-          "Bell. Rings. Porter content."
+          "Bell. Back. Porter content."
         ]
       },
       {
@@ -724,7 +744,7 @@
         },
         "priority": 10,
         "lines": [
-          "The clock over the square runs, and on the hour the bell strikes."
+          "The clock over the square runs, and its bell hangs in the belfry again."
         ]
       },
       {
@@ -764,7 +784,7 @@
       },
       {
         "lines": [
-          "The clock runs again, but nothing strikes the hour. The bell's gone from the tower."
+          "The clock runs again, but the belfry above it is empty. The bell's gone from the tower."
         ]
       }
     ]
@@ -800,7 +820,7 @@
           ]
         },
         "lines": [
-          "Half buried in the needles: a bronze bell as big as a barrel, COGSWORTH cast round its lip.",
+          "Half buried in the moss: a bronze bell as big as a barrel, COGSWORTH cast round its lip.",
           "Far too heavy to carry. The tinkerer will want to know where it is."
         ]
       },

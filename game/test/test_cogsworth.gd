@@ -155,6 +155,23 @@ func _own_radius(c: Node) -> float:
 func _said(speaker: String) -> String:
 	return " ".join(Dialogue.lines_for(speaker))
 
+## The box (global texels) of every Polygon2D at or under `node`, as drawn.
+func _box(node: Node) -> Rect2:
+	var out := Rect2()
+	var first := true
+	var polys: Array = node.find_children("*", "Polygon2D", true, false)
+	if node is Polygon2D:
+		polys.append(node)
+	for p: Polygon2D in polys:
+		for v: Vector2 in p.polygon:
+			var g: Vector2 = p.global_transform * v
+			if first:
+				out = Rect2(g, Vector2.ZERO)
+				first = false
+			else:
+				out = out.expand(g)
+	return out
+
 # --- in the test build only ------------------------------------------------------------------------
 func test_the_town_is_in_the_test_build_and_not_shipped() -> void:
 	var listed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Zones.TABLE))
@@ -239,18 +256,18 @@ func test_the_road_on_opens_past_the_pine_once_the_last_stop_is_done_and_the_doo
 	var pine := road.get_node("Actors/FallenPine") as Interactable
 	assert_bool(pine.is_visible_in_tree()).is_true()
 	assert_str(_said("fallen_pine")).contains("That part of the way is not built yet")
-	assert_str(_said("fallen_pine")).not_contains("west gate")
+	assert_str(_said("fallen_pine")).not_contains("up to the town")
 	# the burner's talk ends The last stop and sets line_open:cogsworth: the way opens, the pine stays
 	Quests.notify("talk:charcoal_burner")
 	assert_str(Quests.state("a2_the_last_stop")).is_equal("done")
 	assert_bool(door.is_open()).is_true()
 	assert_bool(pine.is_visible_in_tree()).is_true()
 	assert_str(_said("fallen_pine")).contains("That part of the way is not built yet")
-	assert_str(_said("fallen_pine")).contains("a step past the pine takes you to the town's west gate")
+	assert_str(_said("fallen_pine")).contains("a step past the pine takes you up to the town")
 	# shut in a build without the town, and the pine says what it said before
 	Zones.table.erase(ZONE)
 	assert_bool(door.is_open()).is_false()
-	assert_str(_said("fallen_pine")).not_contains("west gate")
+	assert_str(_said("fallen_pine")).not_contains("up to the town")
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
 	# at the road's north end, under the pine, against the zone's north edge, walked to from where he gets up
 	var plan := _plan(ROAD)
@@ -343,6 +360,82 @@ func test_the_place_is_closed_and_every_way_leads_somewhere() -> void:
 	assert_bool(street.has_point(door.global_position)).is_true()
 	assert_float(street.position.x).is_equal(0.0)
 
+## Everything that stands up out of the ground is drawn in Actors at its foot line, so it y-sorts with the people
+## and a walker behind it is drawn behind it (the audit of c5bcee49: the player was drawn over the clock tower and
+## walked on the workshop's roof). Nothing else draws a picture over walked ground, and the workshop's picture,
+## roof included, covers none at all.
+func test_every_standing_picture_sorts_with_the_people_and_no_floor_lies_under_another() -> void:
+	_at_step(0)
+	var plan := _plan()
+	var zone := _go(ZONE)
+	for c in _creatures(zone):
+		(c as Node).queue_free()            # the place itself, not its creatures' bodies
+	await _ticks(2)
+	var actors := zone.get_node("Actors") as Node2D
+	assert_bool(actors.y_sort_enabled).is_true()
+	var names: Array = []
+	for n: Node in actors.get_children():
+		if String(n.name).begins_with("Pic_"):
+			names.append(String(n.name))
+			var box := _box(n)
+			assert_float(box.size.y).override_failure_message(String(n.name)).is_greater(0.0)
+			# it sorts by its foot: the bottom of its picture
+			assert_float(absf(box.end.y - (n as Node2D).position.y)).override_failure_message("%s sorts at %s, its foot is %s" % [n.name, (n as Node2D).position.y, box.end.y]).is_less(0.01)
+	names.sort()
+	assert_array(names).is_equal(["Pic_ClockTower", "Pic_SleeperStack", "Pic_StationBoard", "Pic_TippedTubs", "Pic_Waystone", "Pic_Workshop"])
+	assert_int(plan.buildings.size() + plan.blocks.size() + 2).is_equal(names.size())
+	var seen := _reach(zone, zone.spawn_position("start"))
+	var walked: Array[Vector2] = []
+	for k: Vector2i in seen:
+		walked.append(Vector2(k) * STEP)
+	# no picture outside Actors stands over walked ground (only the solids are in Props)
+	for poly: Node in zone.get_node("Props").find_children("*", "Polygon2D", true, false):
+		var b := _box(poly)
+		for at: Vector2 in walked:
+			assert_bool(b.has_point(at)).override_failure_message("%s is drawn over walked ground at %s" % [poly.name, at / PX]).is_false()
+	# the workshop's picture covers no walked ground at all
+	var wb := _box(actors.get_node("Pic_Workshop"))
+	for at: Vector2 in walked:
+		assert_bool(wb.has_point(at)).override_failure_message("someone walks on the workshop at %s" % (at / PX)).is_false()
+	# the station board is drawn on its posts at the platform's west end, a solid at their foot, its prompt south of it
+	var board := _box(actors.get_node("Pic_StationBoard"))
+	assert_bool(_room(plan, "platform").encloses(board)).is_true()
+	assert_object(zone.get_node_or_null("Props/StationBoardBody")).is_not_null()
+	var look := (zone.get_node("Actors/StationBoard") as Node2D).global_position
+	assert_float(look.y).is_greater(board.end.y)
+	assert_float(look.y - board.end.y).is_less(12.0 * PX)
+	assert_bool(look.x > board.position.x and look.x < board.end.x).is_true()
+	# the clock face sits below the belfry, clear of it and of the bell hung in it
+	var tower := actors.get_node("Pic_ClockTower")
+	var face := _box(tower.get_node("ClockFace"))
+	assert_bool(face.intersects(_box(tower.get_node("Belfry")))).is_false()
+	assert_bool(face.intersects(_box(tower.get_node("If_bell_hung")))).is_false()
+
+## Workshop Street never wakes the loop (a creature notices the player in a straight line, through the hill), and the
+## tinkerer stands beyond every creature's leash, so a fight never spills onto him. The street ends at the stair.
+func test_workshop_street_never_wakes_the_loop_and_a_fight_never_reaches_the_tinkerer() -> void:
+	_at_step(0)
+	var plan := _plan()
+	var zone := _go(ZONE)
+	await _ticks(2)
+	var street := _room(plan, "street")
+	var stair := _room(plan, "stair")
+	assert_float(street.end.x).is_equal(stair.end.x)
+	var tinkerer := (zone.get_node("Actors/Tinkerer") as Node2D).global_position
+	assert_int(_creatures(zone).size()).is_equal(4)
+	for c: SliceEnemy in _creatures(zone):
+		var home := c.global_position
+		var nearest := Vector2(clampf(home.x, street.position.x, street.end.x), clampf(home.y, street.position.y, street.end.y))
+		assert_float(home.distance_to(nearest)).override_failure_message("%s notices the street" % c.name).is_greater(SliceEnemy.NOTICE)
+		assert_float(home.distance_to(tinkerer)).override_failure_message("%s's leash reaches the tinkerer" % c.name).is_greater(SliceEnemy.LEASH)
+	# the stair's top does wake it
+	var top := Vector2(stair.get_center().x, stair.position.y)
+	var woken := false
+	for c: SliceEnemy in _creatures(zone):
+		if c.global_position.distance_to(top) < SliceEnemy.NOTICE:
+			woken = true
+	assert_bool(woken).is_true()
+
 ## The spoil heap stops feet and lets shots over (tools/gen_physics.py: low, as water), so the shooter by its crown
 ## throws across it; the town and the hill are full walls.
 func test_the_heap_is_low_and_the_town_a_wall() -> void:
@@ -421,8 +514,8 @@ func test_the_stopped_clock_from_the_tinkerer_to_the_tinkerer_with_its_own_rewar
 	await _ticks(2)
 	var tinkerer := zone.get_node("Actors/Tinkerer") as Interactable
 	var porter := zone.get_node("Actors/If_porter") as Conditional
-	var stopped := zone.get_node("Props/If_clock_stopped") as Conditional
-	var running := zone.get_node("Props/If_clock_running") as Conditional
+	var stopped := zone.get_node("Actors/Pic_ClockTower/If_clock_stopped") as Conditional
+	var running := zone.get_node("Actors/Pic_ClockTower/If_clock_running") as Conditional
 	assert_dict(Quests.defs[QUEST].start["if"]).is_equal({"done": ["a2_the_last_stop"], "flags": ["zone_built:cogsworth"]})
 	assert_bool(porter.visible).is_false()
 	assert_bool(stopped.visible).is_true()
@@ -448,12 +541,12 @@ func test_the_stopped_clock_from_the_tinkerer_to_the_tinkerer_with_its_own_rewar
 	var winder := zone.get_node("Actors/If_porter/Porter") as Interactable
 	assert_str(winder.speaker_id).is_equal("clock_tower")
 	assert_bool(winder.wants_talk()).is_true()
-	assert_str(_said("clock_tower")).contains("the clock starts ticking")
+	assert_str(_said("clock_tower")).contains("the hands jump")
 	winder.interact()
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("buyer")
 	assert_bool(stopped.visible).is_false()
 	assert_bool(running.visible).is_true()
-	assert_str(_said("town_clock")).contains("nothing strikes the hour")
+	assert_str(_said("town_clock")).contains("the belfry above it is empty")
 	# the man in the good coat: words only, he offers nothing and nothing changes hands
 	var buyer := zone.get_node("Actors/CompanyBuyer") as Interactable
 	assert_bool(buyer.wants_talk()).is_true()
@@ -475,12 +568,22 @@ func test_the_stopped_clock_from_the_tinkerer_to_the_tinkerer_with_its_own_rewar
 	assert_array(Quests.defs[QUEST].rewards.flags).is_equal(["met_company_buyer"])
 	assert_int((Quests.defs[QUEST].rewards as Dictionary).size()).is_equal(2)
 	assert_str(Quests.state(SIDE)).is_equal("active")
-	assert_str(Quests.tracked_text()).is_equal("The buried bell: Find the clock's bell in the coal forest past Fernhollow")
+	assert_str(Quests.tracked_text()).is_equal("The buried bell: Find the clock's bell in the coal forest below the town, off the burners' clearing")
 	# the loop stays empty
 	zone = _go(ZONE)
 	await _ticks(2)
 	assert_int(_creatures(zone).size()).is_equal(0)
 	assert_bool((zone.get_node("Actors/If_porter") as Conditional).visible).is_true()
+
+## A player who frees the loop before he meets the tinkerer hears it acknowledged, and the quest goes straight to
+## the porter.
+func test_the_tinkerer_knows_when_the_loop_is_already_freed() -> void:
+	_after_road()
+	SaveGame.set_flag("camp_cleared:spoil_loop")
+	assert_str(_said("tinkerer")).contains("already quietened the spoil heap")
+	assert_str(_said("tinkerer")).not_contains("won't come down")
+	Quests.notify("talk:tinkerer")
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("wind")
 
 func test_the_buried_bell_lies_in_the_coal_forest_only_while_its_quest_runs() -> void:
 	_after_road()
@@ -522,11 +625,11 @@ func test_the_buried_bell_lies_in_the_coal_forest_only_while_its_quest_runs() ->
 	assert_int(int(Quests.defs[SIDE].rewards.glint)).is_equal(15)
 	assert_array((Quests.defs[SIDE].rewards as Dictionary).keys()).is_equal(["glint"])
 	assert_bool(holder.visible).is_false()
-	assert_str(_said("town_clock")).contains("the bell strikes")
+	assert_str(_said("town_clock")).contains("hangs in the belfry again")
 	var town := _go(ZONE)
 	await _ticks(2)
-	assert_bool((town.get_node("Props/If_bell_hung") as Conditional).visible).is_true()
-	assert_bool((town.get_node("Props/If_clock_running") as Conditional).visible).is_true()
+	assert_bool((town.get_node("Actors/Pic_ClockTower/If_bell_hung") as Conditional).visible).is_true()
+	assert_bool((town.get_node("Actors/Pic_ClockTower/If_clock_running") as Conditional).visible).is_true()
 	# no talk starts anything more: the foundry is not built
 	assert_bool(Quests.notify("talk:tinkerer")).is_false()
 	assert_str(_said("tinkerer")).contains("The foundry's next")
@@ -555,7 +658,7 @@ func test_the_leads_hand_on_from_the_first_strand() -> void:
 	Quests.notify("talk:tinkerer")
 	assert_str(Quests.tracked_text()).starts_with("The buried bell: ")
 	_finish([SIDE])
-	assert_str(Quests.tracked_text()).is_equal("Cogsworth: The clock strikes the hour again. The tinkerer's foundry is cold, and it is not built yet")
+	assert_str(Quests.tracked_text()).is_equal("Cogsworth: The clock's bell is back in the belfry. The tinkerer's foundry is cold, and it is not built yet")
 	# a fixture with every quest marked done and no flags set shows act 1's end, as before
 	SaveGame.reset()
 	_finish(Quests.defs.keys())
@@ -591,10 +694,13 @@ func test_the_words_added_have_no_dash() -> void:
 			texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# 7 names and 32 lines of the town's speakers, 3 lines added to the burner and the pine, the beat's 2, the 3
+	# 7 names and 35 lines of the town's speakers, 3 lines added to the burner and the pine, the beat's 2, the 3
 	# leads' 6, the 2 quests' titles and summaries (4) and 6 steps, the 3 stand-ins' names
-	assert_int(texts.size()).is_equal(63)
+	assert_int(texts.size()).is_equal(66)
 	for text: String in texts:
+		# nothing claims a sound the game does not play (the region page: no sound of its own, the bell does not ring)
+		for sound: String in ["hear that", "ticking", "strikes", "rings"]:
+			assert_str(text.to_lower()).override_failure_message("\"%s\" claims a sound" % text).not_contains(sound)
 		assert_str(text).is_not_empty()
 		assert_str(text).not_contains("—")
 		assert_str(text).not_contains("–")

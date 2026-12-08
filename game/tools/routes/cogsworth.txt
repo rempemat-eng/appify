@@ -2,11 +2,11 @@
 #! save: cogsworth.save.json
 # Act 2's second strand in the test build (docs/vision/regions/cogsworth-town.md; docs/story/act2.md; Claude A's
 # reading of 8 Dec), played with real input: from Fernhollow up the Foothill Road to the fallen pine and the step
-# past it to Cogsworth's west gate, the tinkerer on Workshop Street, the waystone and the stopped clock in the
+# past it to Cogsworth's west end, the tinkerer on Workshop Street, the waystone and the stopped clock in the
 # square, up the stair to the spoil loop with the driver's own pilot, the porter winding the clock, the man in the
 # good coat on the platform (words only), back to the tinkerer (The stopped clock done, The buried bell started),
 # down the road to the burner and the bell in the coal forest's pocket, back up to the tinkerer (The buried bell
-# done, the bell in the belfry), the clock striking, a quit and a load, and the road back down.
+# done, the bell in the belfry), the clock with its bell, a quit and a load, and the road back down.
 #
 # cogsworth.save.json is the test build's save that routes/foothill_road.txt leaves behind, unchanged (both of the
 # first strand's quests done, standing on Fernhollow's platform, 649 Glint, The stopped clock never offered).
@@ -35,21 +35,21 @@ goto 636 100 8
 expect focus FallenPine
 talk FallenPine
 expect said That part of the way is not built yet
-expect said a step past the pine takes you to the town's west gate
+expect said a step past the pine takes you up to the town
 shot 02_pine
 
-step past the pine to Cogsworth's west gate
+step past the pine to Cogsworth's west end
 door 636 60 cogsworth
 expect zone cogsworth
 expect tag test build: unfinished art
 expect at 120 624 24
 expect enemies 4
 expect shown Actors/If_porter no
-expect shown Props/If_clock_stopped yes
+expect shown Actors/Pic_ClockTower/If_clock_stopped yes
 shot 03_west_gate
 
 step the tinkerer before his workshop, with his "!": he offers The stopped clock
-goto 900 620 8
+goto 800 620 8
 expect prompt Talk
 expect focus Tinkerer
 expect marker Actors/Tinkerer yes
@@ -88,10 +88,10 @@ expect prompt Talk
 expect focus Porter
 expect marker Actors/If_porter/Porter yes
 talk Porter
-expect said the clock starts ticking
+expect said the hands jump and start to move
 expect quest a2_the_stopped_clock active buyer
-expect shown Props/If_clock_running yes
-expect shown Props/If_clock_stopped no
+expect shown Actors/Pic_ClockTower/If_clock_running yes
+expect shown Actors/Pic_ClockTower/If_clock_stopped no
 expect glint 661
 shot 07_clock_going
 
@@ -104,13 +104,14 @@ expect said I buy starlight
 expect quest a2_the_stopped_clock active back
 expect glint 661
 expect noflag met_company_buyer
-goto 160 180 8
+goto 140 204 8
+expect focus StationBoard
 talk StationBoard
 expect said COGSWORTH, says the board
 shot 08_platform
 
 step back to the tinkerer: The stopped clock done, 40 Glint, and the same talk asks for the bell
-goto 900 620 8
+goto 800 620 8
 expect marker Actors/Tinkerer yes
 talk Tinkerer
 expect said Find it for me?
@@ -118,7 +119,7 @@ expect quest a2_the_stopped_clock done
 expect flag met_company_buyer
 expect glint 701
 expect quest a2_the_buried_bell active bell
-expect hud Find the clock's bell in the coal forest past Fernhollow
+expect hud Find the clock's bell in the coal forest below the town, off the burners' clearing
 shot 09_bell_asked
 
 step down the road to the burners' clearing: the burner heard it come down
@@ -148,22 +149,22 @@ goto 636 120 12
 goto 636 100 8
 door 636 60 cogsworth
 expect zone cogsworth
-goto 900 620 8
+goto 800 620 8
 talk Tinkerer
 expect said Cogsworth's on time again
 expect quest a2_the_buried_bell done
 expect glint 716
-expect shown Props/If_bell_hung yes
+expect shown Actors/Pic_ClockTower/If_bell_hung yes
 expect hud The tinkerer's foundry is cold, and it is not built yet
 shot 11_bell_hung
 
-step the town clock strikes the hour, and the porter is content
+step the town clock has its bell again, and the porter is content
 goto 330 330 8
 talk TownClock
-expect said the bell strikes
+expect said its bell hangs in the belfry again
 goto 264 410 8
 talk Porter
-expect said Bell. Rings.
+expect said Bell. Back.
 
 step quit and load: both quests done, the loop quiet, the clock going with its bell, and the road back down
 restart
@@ -175,8 +176,8 @@ expect enemies 0
 expect glint 716
 expect hud foundry
 expect shown Actors/If_porter yes
-expect shown Props/If_bell_hung yes
-expect shown Props/If_clock_running yes
+expect shown Actors/Pic_ClockTower/If_bell_hung yes
+expect shown Actors/Pic_ClockTower/If_clock_running yes
 door 12 624 foothill_road
 expect zone foothill_road
 expect shown Actors/If_bell_forest no

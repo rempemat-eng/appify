@@ -945,11 +945,11 @@ func test_the_words_added_have_no_dash() -> void:
 			texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# the file's 18 names and 90 lines (11 and 55 of this strand's, the rest act 2's second strand's: its own suite,
+	# the file's 18 names and 93 lines (11 and 55 of this strand's, the rest act 2's second strand's: its own suite,
 	# game/test/test_cogsworth.gd, counts them), the 3 beats' 6, the 4 leads' 8 (the 3 of this strand and the
 	# second strand's first, which asks for line_open:cogsworth), the 2 quests' titles and summaries (4) and 8
 	# steps, the 3 stand-ins' names
-	assert_int(texts.size()).is_equal(137)
+	assert_int(texts.size()).is_equal(140)
 	for text: String in texts:
 		assert_str(text).is_not_empty()
 		assert_str(text).not_contains("—")

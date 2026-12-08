@@ -32,7 +32,7 @@
   "rooms": [
     { "id": "platform", "rect": [32, 40, 224, 32], "plank": true, "why": "the station's platform on the town's north edge (the town plan: the platform and rails on the north edge, a railing over the square): no train has stopped here since the storm. The man in the good coat stands on it" },
     { "id": "square", "rect": [48, 72, 192, 112], "setts": true, "why": "the station square under the clock tower (the town plan's 240 x 176, cut to 192 x 112), open to the platform on the north and to Workshop Street on the south. The town's waystone stands in it (docs/story/act2.md, build order 2)" },
-    { "id": "street", "rect": [0, 184, 464, 48], "road": true, "why": "Workshop Street (48 px, the town plan's width), west to east along the square's south side. Its west end is the west gate, where the Foothill Road comes in (cogsworth-plan.md: the road comes down to the Millrace bridge and the west gate); the tinkerer's workshop fronts it" },
+    { "id": "street", "rect": [0, 184, 440, 48], "road": true, "why": "Workshop Street (48 px, the town plan's width), west to east along the square's south side. Its west end is the west gate, where the Foothill Road comes in (cogsworth-plan.md: the road comes down to the Millrace bridge and the west gate); the tinkerer's workshop fronts it. It ends at the stair's east side" },
     { "id": "stair", "rect": [400, 136, 40, 48], "stair": true, "why": "the stair up from Workshop Street's east end to the spoil loop above the town: 40 px open (cogsworth-plan.md: stairs 34 px or wider, no ramps), the upper tier north" },
     { "id": "loop_n", "rect": [320, 16, 152, 32], "spoil": true, "why": "the spoil loop's north side, under the heap's crown (the region plan's camp spoil_loop: a shard in the heap's crown, one throws clinker from the top)" },
     { "id": "loop_s", "rect": [320, 104, 152, 32], "spoil": true, "why": "the loop's south side, where the stair comes up" },
@@ -46,10 +46,11 @@
   "rails": { "ys": [20, 32], "from": 0, "to": 264, "sleeper_every": 12, "why": "the line along the platform's north side, from the west edge to the buffers: drawn on the wall, not walked (nothing runs on it since the storm)" },
   "buffers": { "rect": [256, 16, 8, 24], "why": "the buffers at the line's east end, past the platform" },
   "buildings": [
-    { "id": "workshop", "name": "the tinkerer's workshop", "rect": [272, 136, 80, 48], "door": [312, 184], "height": 32, "why": "the tinkerer's workshop on Workshop Street's north side (the town plan's stand `workshop`), its front and door on the street" }
+    { "id": "workshop", "name": "the tinkerer's workshop", "rect": [248, 136, 64, 48], "door": [280, 184], "height": 32, "why": "the tinkerer's workshop on Workshop Street's north side (the town plan's stand `workshop`), its front and door on the street. Its picture (roof included) covers only wall: the square ends at x 240 and the loop starts at x 320" }
   ],
+  "station_board": { "board": [36, 42, 20, 6], "posts": 8, "foot": [36, 54, 20, 2], "why": "the station's name board on two posts at the platform's west end (as the Foothill Road's siding board), its prompt (`things` station_board) just south of it; a small solid at the posts' foot" },
   "tower": { "rect": [64, 80, 32, 32], "height": 60, "door": [80, 112], "why": "the clock tower at the square's north-west corner (the town plan's landmark), a solid; the porter's door at its foot" },
-  "clock": { "at": [80, 36], "r": 9, "why": "the clock face high on the tower's front (world px, its centre): drawn above the tower's foot, as a tall front is" },
+  "clock": { "at": [80, 50], "r": 9, "why": "the clock face high on the tower's front (world px, its centre): drawn above the tower's foot, as a tall front is, below the belfry and the bell hung in it" },
   "blocks": [
     { "id": "waystone", "rect": [176, 136, 8, 8], "height": 16, "kind": "stone", "why": "Cogsworth's waystone in the square (docs/story/act2.md, build order 2: the town's waystone goes in its square; the region plan's waystones: the town's own is in its square)" },
     { "id": "tipped_tubs", "rect": [328, 24, 16, 16], "height": 10, "kind": "iron", "why": "cover on the loop: tipped coal tubs at its north-west corner (the region plan's camp cover)" },
@@ -58,10 +59,10 @@
   "things": [
     { "id": "town_clock", "speaker": "town_clock", "verb": "Look", "at": [104, 100], "why": "beside the clock tower in the square, looking up at its face: stopped, going, then striking" },
     { "id": "waystone", "speaker": "cogsworth_waystone", "verb": "Touch", "at": [180, 152], "why": "the waystone, touched from the square south of it (as Crossroads' waystone is touched): dark until the town's shard is home" },
-    { "id": "station_board", "speaker": "cogsworth_board", "verb": "Look", "at": [48, 52], "why": "the station's name board at the platform's west end" }
+    { "id": "station_board", "speaker": "cogsworth_board", "verb": "Look", "at": [46, 64], "why": "the station's name board at the platform's west end (`station_board`), its prompt just south of it" }
   ],
   "people": [
-    { "id": "tinkerer", "speaker": "tinkerer", "name": "Tinkerer", "at": [312, 204], "colour": "#5a6a7a", "why": "in front of his workshop door on Workshop Street: he starts The stopped clock (docs/story/act2.md) and The buried bell after it. Out of every creature's notice" },
+    { "id": "tinkerer", "speaker": "tinkerer", "name": "Tinkerer", "at": [280, 204], "colour": "#5a6a7a", "why": "in front of his workshop door on Workshop Street: he starts The stopped clock (docs/story/act2.md) and The buried bell after it. Out of every creature's notice and leash, so a fight on the loop never reaches him" },
     { "id": "porter", "speaker": "clock_tower", "name": "Porter", "at": [88, 124], "colour": "#8a7a5a", "if": { "flags": ["camp_cleared:spoil_loop"] }, "why": "the old porter, an automaton that keeps the clock, at the tower's door once the spoil loop is freed: the porters ran to the shard in the heap's crown, and freed he walks back down. His talk is talk:clock_tower (he winds the clock)" },
     { "id": "company_buyer", "speaker": "company_buyer", "name": "Man in a good coat", "at": [208, 56], "colour": "#3a3a52", "why": "the man in the good coat on the platform (act 1's rumour, a1_valley.json, met in person; docs/story/act2.md): words only, nothing can be sold to him" }
   ],
@@ -69,12 +70,12 @@
     {
       "id": "spoil_loop",
       "enemies": [
-        { "at": [344, 72], "role": "rusher", "why": "a porter run wild, on the loop's west side" },
+        { "at": [344, 64], "role": "rusher", "why": "a porter run wild, on the loop's west side" },
         { "at": [448, 72], "role": "rusher", "why": "a coal mole the shard woke, on the east side" },
-        { "at": [400, 120], "role": "rusher", "why": "a porter, on the south side above the stair" },
-        { "at": [400, 28], "role": "shooter", "why": "by the heap's crown, throwing clinker across the heap" }
+        { "at": [360, 32], "role": "rusher", "why": "a porter, on the north side by the tipped tubs" },
+        { "at": [408, 28], "role": "shooter", "why": "by the heap's crown, throwing clinker across the heap" }
       ],
-      "why": "the spoil loop (the region plan's camp spoil_loop and its roles: rusher, rusher, rusher, shooter): the porter automata and the coal moles the shard woke. Nothing new"
+      "why": "the spoil loop (the region plan's camp spoil_loop and its roles: rusher, rusher, rusher, shooter): the porter automata and the coal moles the shard woke. Every home is more than 100 px from every point of Workshop Street, so the street never wakes the loop; the stair's top does. Nothing new"
     }
   ],
   "spawns": [

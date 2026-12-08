@@ -20,7 +20,7 @@
   "steps": [
     {
       "id": "bell",
-      "text": "Find the clock's bell in the coal forest past Fernhollow",
+      "text": "Find the clock's bell in the coal forest below the town, off the burners' clearing",
       "on": "talk:bell_forest"
     },
     {

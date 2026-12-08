@@ -10,10 +10,11 @@ generator's pieces (tools/gen_blockout.py: its Scene, polygons, solids and Condi
 (tools/gen_ice_caves.py) and the Foothill Road's floor and solids (tools/gen_foothill_road.py), as that zone's
 generator does: stand-in polygons for the town, the hill, the platform, the square, the street, the stair and the
 loop; solids for every cell that is no floor (the town a full wall, the spoil heap low, so shots fly over it:
-tools/gen_physics.py); the rails and buffers drawn on the wall; the workshop, the clock tower and the blocks, each a
-solid; the clock's hands, stopped and going, and the bell in the belfry, each in its Conditional; the things to look
-at (world/interactable.gd); the strand's people as stand-in figures with their names (as the Foothill Road's); the
-spoil loop's creatures in the woodland looks (enemies/creature_dresser.gd); a CampNews; spawns and the door. No
+tools/gen_physics.py); the rails and buffers drawn on the wall; the workshop, the clock tower, the blocks and the
+station board's foot, each a solid; every picture that stands up (the workshop, the clock tower with its clock's
+hands, stopped and going, and the bell in the belfry, each in its Conditional, the blocks and the station board)
+y-sorted with the people by its foot; the things to look at (world/interactable.gd); the strand's people as
+stand-in figures with their names (as the Foothill Road's); the spoil loop's creatures in the woodland looks (enemies/creature_dresser.gd); a CampNews; spawns and the door. No
 art: the test build tags the zone "unfinished art" (core/test_build.gd).
 """
 import json
@@ -105,55 +106,77 @@ def build(plan):
         # low: it stops feet, and a shot flies over it (tools/gen_physics.py LOW_LAYER)
         s.solid('Heap%d' % i, 'Walls', r, low=True)
 
-    # props: the workshop, the clock tower with its clock and belfry, the blocks
+    # the solids of everything that stands: the workshop, the clock tower, the blocks and the board's foot
     s.node('Props', 'Node2D', '.', {'z_index': -5})
+    for b in plan['buildings']:
+        s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], face=(b.get('height', 24) * B.DENSITY, 'stone'))
+    tw = plan['tower']
+    s.solid('ClockTowerBody', 'Props', tw['rect'], face=(tw['height'] * B.DENSITY, 'stone'))
+    tones = {'iron': (col['iron'], 'stone'), 'stone': (col['stone'], 'stone'), 'timber': (col['plank_dark'], 'timber')}
+    for b in plan['blocks']:
+        s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], face=(b.get('height', 12) * B.DENSITY, tones[b['kind']][1]))
+    bd = plan['station_board']
+    s.solid('StationBoardBody', 'Props', bd['foot'], face=((bd['board'][3] + bd['posts']) * B.DENSITY, 'timber'))
+
+    # actors: y-sorted with the player. Every picture that stands up out of the ground (the workshop, the clock
+    # tower, the blocks, the station board) is one of them, a Pic_<Name> at its foot, so it sorts with the people
+    # by its foot line and a walker behind it is drawn behind it (game/test/test_cogsworth.gd holds this)
+    s.node('Actors', 'Node2D', '.', {'y_sort_enabled': 'true'})
+
+    def pic(name, foot):
+        """A picture's own node in Actors at its foot line; its polygons are drawn relative to it."""
+        s.node('Pic_' + name, 'Node2D', 'Actors', {'position': B.vec(0, B.t(foot))})
+        return 'Actors/Pic_' + name, (lambda pts: [[px, py - foot] for px, py in pts])
+
     for b in plan['buildings']:
         name = B.pascal(b['id'])
         x, y, w, h = b['rect']
         tall = b.get('height', 24)
-        s.polygon(name, 'Props', I.block_points(b['rect'], tall * B.DENSITY), B.colour(col['brick']))
-        s.polygon(name + 'Roof', 'Props', [[x - 2, y - tall], [x + w + 2, y - tall], [x + w - 6, y - tall - 12], [x + 6, y - tall - 12]],
+        at, up = pic(name, y + h)
+        s.polygon(name, at, up(I.block_points(b['rect'], tall * B.DENSITY)), B.colour(col['brick']))
+        s.polygon(name + 'Roof', at, up([[x - 2, y - tall], [x + w + 2, y - tall], [x + w - 6, y - tall - 12], [x + 6, y - tall - 12]]),
                   B.colour(col['roof']))
         dx, dy = b['door']
-        s.polygon(name + 'Door', 'Props', B.rect_points([dx - 6, dy - 16, 12, 16]), B.colour(col['plank_dark']))
+        s.polygon(name + 'Door', at, up(B.rect_points([dx - 6, dy - 16, 12, 16])), B.colour(col['plank_dark']))
         for k, wx in enumerate((x + 8, x + w - 20)):
-            s.polygon('%sWindow%d' % (name, k), 'Props', B.rect_points([wx, y + h - 22, 12, 10]), B.colour(col['window_lit']))
-        s.solid(name + 'Body', 'Props', b['rect'], face=(tall * B.DENSITY, 'stone'))
-    tw = plan['tower']
+            s.polygon('%sWindow%d' % (name, k), at, up(B.rect_points([wx, y + h - 22, 12, 10])), B.colour(col['window_lit']))
     x, y, w, h = tw['rect']
     tall = tw['height']
-    s.polygon('ClockTower', 'Props', I.block_points(tw['rect'], tall * B.DENSITY), B.colour(col['brick_dark']))
-    s.polygon('ClockTowerRoof', 'Props', [[x - 2, y - tall], [x + w + 2, y - tall], [x + w / 2, y - tall - 14]], B.colour(col['roof']))
-    s.polygon('Belfry', 'Props', B.rect_points([x + 8, y - tall + 2, w - 16, 10]), B.colour(col['window_dark']))
+    at, up = pic('ClockTower', y + h)
+    s.polygon('ClockTower', at, up(I.block_points(tw['rect'], tall * B.DENSITY)), B.colour(col['brick_dark']))
+    s.polygon('ClockTowerRoof', at, up([[x - 2, y - tall], [x + w + 2, y - tall], [x + w / 2, y - tall - 14]]), B.colour(col['roof']))
+    s.polygon('Belfry', at, up(B.rect_points([x + 8, y - tall + 2, w - 16, 10])), B.colour(col['window_dark']))
     dx, dy = tw['door']
-    s.polygon('ClockTowerDoor', 'Props', B.rect_points([dx - 5, dy - 14, 10, 14]), B.colour(col['plank_dark']))
-    s.solid('ClockTowerBody', 'Props', tw['rect'], face=(tall * B.DENSITY, 'stone'))
+    s.polygon('ClockTowerDoor', at, up(B.rect_points([dx - 5, dy - 14, 10, 14])), B.colour(col['plank_dark']))
     ck = plan['clock']
     cx, cy = ck['at']
     r = ck['r']
-    s.polygon('ClockFace', 'Props', [[cx - r * 0.4, cy - r], [cx + r * 0.4, cy - r], [cx + r, cy - r * 0.4], [cx + r, cy + r * 0.4],
-                                    [cx + r * 0.4, cy + r], [cx - r * 0.4, cy + r], [cx - r, cy + r * 0.4], [cx - r, cy - r * 0.4]],
+    s.polygon('ClockFace', at, up([[cx - r * 0.4, cy - r], [cx + r * 0.4, cy - r], [cx + r, cy - r * 0.4], [cx + r, cy + r * 0.4],
+                                   [cx + r * 0.4, cy + r], [cx - r * 0.4, cy + r], [cx - r, cy + r * 0.4], [cx - r, cy - r * 0.4]]),
               B.colour(col['clock_face']))
     # the hands: stopped at ten to four until the porter winds the clock, then going (drawn still at five past twelve)
     for key, cond, minute, hour in (('stopped', {'not_past': [QUEST, 'wind']}, 300, 115),
                                     ('running', {'past': [QUEST, 'wind']}, 30, 2)):
-        parent = s.wrap('Props', {'if': cond}, 'If_clock_' + key)
+        parent = s.wrap(at, {'if': cond}, 'If_clock_' + key)
         for k, quad in enumerate(hands(cx, cy, r, minute, hour)):
-            s.polygon('Hand%d' % k, parent, quad, B.colour(col['iron']))
+            s.polygon('Hand%d' % k, parent, up(quad), B.colour(col['iron']))
     # the bell back in the belfry once The buried bell is done
-    parent = s.wrap('Props', {'if': {'done': [SIDE]}}, 'If_bell_hung')
-    s.polygon('Bell', parent, [[x + w / 2 - 3, y - tall + 10], [x + w / 2 + 3, y - tall + 10], [x + w / 2 + 2, y - tall + 4],
-                               [x + w / 2 - 2, y - tall + 4]], B.colour(col['bronze']))
-    tones = {'iron': (col['iron'], 'stone'), 'stone': (col['stone'], 'stone'), 'timber': (col['plank_dark'], 'timber')}
+    parent = s.wrap(at, {'if': {'done': [SIDE]}}, 'If_bell_hung')
+    s.polygon('Bell', parent, up([[x + w / 2 - 3, y - tall + 10], [x + w / 2 + 3, y - tall + 10], [x + w / 2 + 2, y - tall + 4],
+                                  [x + w / 2 - 2, y - tall + 4]]), B.colour(col['bronze']))
     for b in plan['blocks']:
         name = B.pascal(b['id'])
-        tall = b.get('height', 12)
-        tone, material = tones[b['kind']]
-        s.polygon(name, 'Props', I.block_points(b['rect'], tall * B.DENSITY), B.colour(tone))
-        s.solid(name + 'Body', 'Props', b['rect'], face=(tall * B.DENSITY, material))
+        x, y, w, h = b['rect']
+        at, up = pic(name, y + h)
+        s.polygon(name, at, up(I.block_points(b['rect'], b.get('height', 12) * B.DENSITY)), B.colour(tones[b['kind']][0]))
+    # the station's name board on its two posts (as the Foothill Road's siding board), a small solid at their foot
+    bx_, by_, bw_, bh_ = bd['board']
+    at, up = pic('StationBoard', by_ + bh_ + bd['posts'])
+    for k, px in enumerate((bx_ + 2, bx_ + bw_ - 4)):
+        s.polygon('StationBoardPost%d' % k, at, up(B.rect_points([px, by_ + bh_, 2, bd['posts']])), B.colour(col['plank_dark']))
+    s.polygon('StationBoard', at, up(B.rect_points(bd['board'])), B.colour(col['edge']))
+    s.polygon('StationBoardLetters', at, up(B.rect_points([bx_ + 3, by_ + 2, bw_ - 6, 2])), B.colour(col['iron']))
 
-    # actors: y-sorted with the player
-    s.node('Actors', 'Node2D', '.', {'y_sort_enabled': 'true'})
     for p in plan.get('things', []):
         parent = s.wrap('Actors', p, 'If_' + p['id'])
         px, py = p['at']

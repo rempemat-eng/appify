@@ -482,14 +482,15 @@
     {
       "if": {
         "flags": [
-          "met_company_buyer"
+          "met_company_buyer",
+          "zone_built:cogsworth"
         ],
         "done": [
           "a2_the_buried_bell"
         ]
       },
       "title": "Cogsworth",
-      "text": "The clock strikes the hour again. The tinkerer's foundry is cold, and it is not built yet",
+      "text": "The clock's bell is back in the belfry. The tinkerer's foundry is cold, and it is not built yet",
       "why": "After act 2's second strand the tracker is not blank and promises nothing: the foundry and its quest, The cold foundry, are the next strand (docs/story/act2.md, build order 3). Gated on the stopped clock's flag as well as the bell's state, so a fixture that marks every quest done and sets no flag still shows act 1's end"
     },
     {
