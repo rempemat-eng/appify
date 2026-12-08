@@ -18,7 +18,7 @@ Claude A, 8 Dec 2026. An outline, not data: no quest, dialogue, zone or raid fil
 
 **End.** With the fourth great shard in the lantern, the diggers held at Crossroads, Clack joined and the workshop open on the halt road, Moss meets the player on Cogsworth's platform. The desert line's train stands where it stopped on the Starfall night. The stationmaster says the line's marshal went west with the last train, and that the Rift's viaduct (W5) is down; the Company's crates were labelled for the same line. Moss's talk ends the act: 40 Glint, `act2_done`, and a card in act 1's words: the desert line west is the way on, and the journey there is not built yet. That hands act 3 the Sunstone basin, the Company's drill and Pendle, the Cogsworth-built marshal (`world-and-cast.md`), who is named here and not met.
 
-**Left out.** `world-and-cast.md` also puts the Lull and the Tidebloom Isles in act 2. This outline covers Cogsworth, the coal hills and the Narrows only; whether the other two belong here, and in what order, is open for Matt. Act 1's Driftwood strand (_The dark lighthouse_, Velvet) is still unbuilt; nothing in act 2 waits for it.
+**Left out.** `world-and-cast.md` also puts the Lull and the Tidebloom Isles in act 2. This outline covers Cogsworth, the coal hills and the Narrows only; whether the other two belong here, and in what order, is open for Matt. Act 1's Driftwood strand (_The dark lighthouse_, Velvet) is built in the test build on its own PR; nothing in act 2 waits for it.
 
 ## The chain
 
@@ -95,5 +95,4 @@ The gear tiers are a small job of their own (`data/gear.json`, three rows) once 
 10. **Act 2's gear**: a third tier on each line, sold in Cogsworth; the prices and effects.
 11. **The Glint**: about 355 from act 2's quests, every amount a placeholder.
 12. **The ending**: `act2_done` on Cogsworth's platform, pointing west to the Sunstone basin, with Pendle named but not met; or let Pendle ride in early on the desert line, as `world-and-cast.md` offers as a fallback.
-13. **Driftwood**: _The dark lighthouse_ is still unbuilt. Before act 2, beside it, or later?
-14. **The names**: the zones `foothill_road`, `cogsworth`, `foundry`, `deep_seam` and `towpath`, and the raid `diggers`.
+13. **The names**: the zones `foothill_road`, `cogsworth`, `foundry`, `deep_seam` and `towpath`, and the raid `diggers`.
