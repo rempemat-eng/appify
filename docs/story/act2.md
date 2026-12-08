@@ -84,14 +84,14 @@ The gear tiers are a small job of their own (`data/gear.json`, three rows) once 
 
 ## Open for Matt
 
-3. **Clack** as Cogsworth's folk, joining at the end of the tinkerer's third chapter.
-4. **The tinkerer** as the resident with three chapters, and his journeyman moving to Crossroads with the workshop (60 Glint).
-5. **The man in the good coat** met in person on Cogsworth's platform, in words only: nothing can be sold to him.
-6. **The act's turn**: the Company has already cut part of the great shard away and sent it west.
-7. **The Foreman Engine** at the bottom of the Deep Seam (the older game design put it in the foundry), hurt only while stuck in the coal face.
-8. **The Deep Seam's idea**: coal tubs on rails that push like a gust and stop shots. A new mechanic.
-9. **The diggers**: the wolf moon a step up, with or without diggers that surface mid-lane (a new mechanic).
-10. **Act 2's gear**: a third tier on each line, sold in Cogsworth; the prices and effects.
-11. **The Glint**: about 355 from act 2's quests, every amount a placeholder.
-12. **The ending**: `act2_done` on Cogsworth's platform, pointing west to the Sunstone basin, with Pendle named but not met; or let Pendle ride in early on the desert line, as `world-and-cast.md` offers as a fallback.
-13. **The names**: the zones `foothill_road`, `cogsworth`, `foundry`, `deep_seam` and `towpath`, and the raid `diggers`.
+1. **Clack** as Cogsworth's folk, joining at the end of the tinkerer's third chapter.
+2. **The tinkerer** as the resident with three chapters, and his journeyman moving to Crossroads with the workshop (60 Glint).
+3. **The man in the good coat** met in person on Cogsworth's platform, in words only: nothing can be sold to him.
+4. **The act's turn**: the Company has already cut part of the great shard away and sent it west.
+5. **The Foreman Engine** at the bottom of the Deep Seam (the older game design put it in the foundry), hurt only while stuck in the coal face.
+6. **The Deep Seam's idea**: coal tubs on rails that push like a gust and stop shots. A new mechanic.
+7. **The diggers**: the wolf moon a step up, with or without diggers that surface mid-lane (a new mechanic).
+8. **Act 2's gear**: a third tier on each line, sold in Cogsworth; the prices and effects.
+9. **The Glint**: about 355 from act 2's quests, every amount a placeholder.
+10. **The ending**: `act2_done` on Cogsworth's platform, pointing west to the Sunstone basin, with Pendle named but not met; or let Pendle ride in early on the desert line, as `world-and-cast.md` offers as a fallback.
+11. **The names**: the zones `foothill_road`, `cogsworth`, `foundry`, `deep_seam` and `towpath`, and the raid `diggers`.
