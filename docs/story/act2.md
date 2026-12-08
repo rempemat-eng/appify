@@ -7,6 +7,7 @@ Claude A, 8 Dec 2026. An outline, not data: no quest, dialogue, zone or raid fil
 - Matt, 22 Nov: "Yes, test build first" (`decisions-2026-11-22.md`).
 - Matt, 1 Dec: "the game needs to feel like a proper game. think about what that means", and "you're spending a lot of time on small things. think about how you can progress faster" (`decisions-2026-12-01.md`).
 - Matt, 3 Dec: "Gear upgrades" (what Glint buys), and "None, just pushback" (what a gust costs).
+- Matt, 8 Dec: act 2 is "Cogsworth only" (Cogsworth, the coal hills and the Narrows); the journey is "Train to Fernhollow, walk on"; and builders may start the first strand in the test build from this outline while he reads it.
 - Matt decided on #290 (26 Oct) that the stone circle and the ring of falls hold the world together (`world-and-cast.md`, decision 1).
 - Matt decided on 13 Nov that the first night happens once and the bell is rung for the wolf moon (`decisions-2026-11-13.md`, (b) and (c)).
 
@@ -18,7 +19,7 @@ Claude A, 8 Dec 2026. An outline, not data: no quest, dialogue, zone or raid fil
 
 **End.** With the fourth great shard in the lantern, the diggers held at Crossroads, Clack joined and the workshop open on the halt road, Moss meets the player on Cogsworth's platform. The desert line's train stands where it stopped on the Starfall night. The stationmaster says the line's marshal went west with the last train, and that the Rift's viaduct (W5) is down; the Company's crates were labelled for the same line. Moss's talk ends the act: 40 Glint, `act2_done`, and a card in act 1's words: the desert line west is the way on, and the journey there is not built yet. That hands act 3 the Sunstone basin, the Company's drill and Pendle, the Cogsworth-built marshal (`world-and-cast.md`), who is named here and not met.
 
-**Left out.** `world-and-cast.md` also puts the Lull and the Tidebloom Isles in act 2. This outline covers Cogsworth, the coal hills and the Narrows only; whether the other two belong here, and in what order, is open for Matt. Act 1's Driftwood strand (_The dark lighthouse_, Velvet) is built in the test build on its own PR; nothing in act 2 waits for it.
+**Left out.** `world-and-cast.md` also puts the Lull and the Tidebloom Isles in act 2. Act 2 covers Cogsworth, the coal hills and the Narrows only (Matt, 8 Dec: "Cogsworth only"); the Lull and the Isles come later. Act 1's Driftwood strand (_The dark lighthouse_, Velvet) is built in the test build on its own PR; nothing in act 2 waits for it.
 
 ## The chain
 
@@ -83,8 +84,6 @@ The gear tiers are a small job of their own (`data/gear.json`, three rows) once 
 
 ## Open for Matt
 
-1. **Act 2's extent.** This covers Cogsworth, the coal hills and the Narrows only. Are the Lull and the Tidebloom Isles act 2 too, and in what order?
-2. **The journey.** The train stops at Fernhollow and the last leg is walked, or it runs straight to Cogsworth's platform?
 3. **Clack** as Cogsworth's folk, joining at the end of the tinkerer's third chapter.
 4. **The tinkerer** as the resident with three chapters, and his journeyman moving to Crossroads with the workshop (60 Glint).
 5. **The man in the good coat** met in person on Cogsworth's platform, in words only: nothing can be sold to him.
