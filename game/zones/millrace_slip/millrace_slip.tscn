@@ -703,7 +703,7 @@ polygon = PackedVector2Array(-12, -3, 12, -3, 12, 3, -12, 3)
 
 [node name="If_moss_halt" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
-only_if = "{\"done\":[\"a1_the_landslip\"],\"flags\":[\"zone_built:foothill_road\"]}"
+only_if = "{\"flags\":[\"seen:act1_end\",\"zone_built:foothill_road\"]}"
 
 [node name="MossHalt" type="Area2D" parent="Actors/If_moss_halt"]
 position = Vector2(192, 396)

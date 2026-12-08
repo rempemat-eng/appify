@@ -343,7 +343,7 @@ func test_reachable_slice_through_home_again_uses_scene_consumers() -> void:
 	assert_str(_step("road_to_crossroads")).is_equal("go")
 	await _slice_door("Doors/ToCrossroads", player, "crossroads")
 
-	await _slice_talk("Actors/Moss")
+	await _slice_talk("Actors/If_moss/Moss")
 	assert_str(Quests.state("road_to_crossroads")).is_equal("done")
 	assert_int(SaveGame.data.glint).is_equal(56)
 	await _slice_talk("Actors/If_hale_square/HaleSquare")
@@ -384,7 +384,7 @@ func test_reachable_slice_through_home_again_uses_scene_consumers() -> void:
 	assert_str(Quests.state("under_the_stones")).is_equal("done")
 	assert_bool(SaveGame.has_flag("shard_home:woodland")).is_true()
 	assert_str(Village.stage("crossroads")).is_equal("homecoming")
-	await _slice_talk("Actors/Moss")
+	await _slice_talk("Actors/If_moss/Moss")
 	assert_str(_step("home_again")).is_equal("clear")
 	await _slice_talk("Actors/If_fern_site/FernSite")
 	assert_bool(Village.is_restored("fern_cottage")).is_true()

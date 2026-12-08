@@ -219,7 +219,7 @@ func test_moss_waits_on_the_halts_platform_after_act_1_and_offers_the_quest_only
 	var moss := halt.get_node(MOSS) as Interactable
 	assert_str(moss.speaker_id).is_equal("moss_halt")
 	assert_str(String(moss.get_node("Body").get("character"))).is_equal("moss")
-	assert_dict(JSON.parse_string(holder.only_if)).is_equal({"done": ["a1_the_landslip"], "flags": ["zone_built:foothill_road"]})
+	assert_dict(JSON.parse_string(holder.only_if)).is_equal({"flags": ["seen:act1_end", "zone_built:foothill_road"]})
 	# before act 1 is done she is at her stall, not here
 	assert_bool(holder.visible).is_false()
 	# act 1 ends at the stall's Moss in Crossroads: her talk there offers nothing, before or after, and says act
@@ -229,6 +229,10 @@ func test_moss_waits_on_the_halts_platform_after_act_1_and_offers_the_quest_only
 	assert_bool(Quests.notify("talk:moss")).is_false()
 	assert_str(Quests.state(QUEST)).is_equal("none")
 	assert_str(" ".join(Dialogue.lines_for("moss"))).contains("A train to Cogsworth")
+	# she comes to the platform once act 1's card has shown (Matt, 8 Dec: her stall is hidden after act 1)
+	holder.refresh()
+	assert_bool(holder.visible).is_false()
+	SaveGame.set_flag("seen:act1_end")
 	holder.refresh()
 	assert_bool(holder.visible).is_true()
 	assert_bool(moss.wants_talk()).is_true()
@@ -259,6 +263,58 @@ func test_moss_waits_on_the_halts_platform_after_act_1_and_offers_the_quest_only
 	assert_str(" ".join(Dialogue.lines_for("halt_board"))).contains("Fernhollow siding")
 	assert_bool(holder.visible).is_true()
 	assert_dict(Quests.defs[QUEST].start["if"]).is_equal({"done": ["a1_the_landslip"], "flags": ["zone_built:foothill_road"]})
+
+## Matt, 8 Dec 2026: Moss's stall is hidden after act 1. Exactly one Moss stands anywhere in every state: at her
+## stall in Crossroads until act 1's card has shown, on Valley Halt's platform from then on (the one flag,
+## seen:act1_end, on both). In the visit that ends act 1 the stall's Moss stays for the talk after it (her
+## Conditional is checked when the quest completes, before the card; routes/millrace_slip.txt talks to her then),
+## and from the next load she is gone. In a build without the halt she is always at her stall.
+func _mosses() -> Array:
+	var seen := []
+	for pair: Array in [["crossroads", "Actors/If_moss"], [HALT, "Actors/If_moss_halt"]]:
+		if not Zones.has_zone(String(pair[0])):
+			continue
+		var zone := _go(String(pair[0]))
+		await _ticks(1)
+		if (zone.get_node(String(pair[1])) as Conditional).visible:
+			seen.append(pair[0])
+	return seen
+
+func test_exactly_one_moss_stands_anywhere_before_and_after_act_1() -> void:
+	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return not id.begins_with("a2_") and id != "a1_the_landslip"))
+	SaveGame.data.quests["a1_the_landslip"] = {"state": "active", "step": 2}
+	SaveGame.data.village.restored["halt"] = 1
+	for f: String in ["first_night_won", "shard_home:woodland", "shard_home:frostline", "shard_home:brackens", "seen:opening",
+			"camp_cleared:millrace_slip", "found:millrace_pay_tin"]:
+		SaveGame.set_flag(f)
+	var scene: Node = auto_free((load("res://zones/crossroads/crossroads.tscn") as PackedScene).instantiate())
+	var stall_cond: Dictionary = JSON.parse_string((scene.get_node("Actors/If_moss") as Conditional).only_if)
+	assert_dict(stall_cond).is_equal({"not_flags": ["seen:act1_end"]})
+	# before act 1 ends: at her stall
+	assert_array(await _mosses()).is_equal(["crossroads"])
+	# act 1 ends at the stall: she stays there for the talk after it, in that visit
+	var town := _go("crossroads")
+	await _ticks(1)
+	var stall := town.get_node("Actors/If_moss") as Conditional
+	(town.get_node("Actors/If_moss/Moss") as Interactable).interact()
+	assert_bool(SaveGame.has_flag("act1_done")).is_true()
+	assert_bool(stall.visible).is_true()
+	assert_array(await _mosses()).is_equal(["crossroads"])
+	SaveGame.set_flag("seen:act1_end")                  # the card, as game.gd shows it
+	town = _go("crossroads")
+	await _ticks(1)
+	assert_bool((town.get_node("Actors/If_moss") as Conditional).visible).is_false()
+	# from then on: on the halt's platform only
+	assert_array(await _mosses()).is_equal([HALT])
+	# a build without the halt: always at her stall
+	SaveGame.set_flag("seen:act1_end", false)
+	TestBuild.forced = false
+	for id: String in TestBuild.zones():
+		Zones.table.erase(id)
+	assert_array(await _mosses()).is_equal(["crossroads"])
+	SaveGame.set_flag("act1_done", false)
+	SaveGame.data.quests["a1_the_landslip"] = {"state": "active", "step": 0}
+	assert_array(await _mosses()).is_equal(["crossroads"])
 
 func test_a_save_with_the_quests_active_is_shelved_in_a_build_without_the_road() -> void:
 	_at_step(3)
