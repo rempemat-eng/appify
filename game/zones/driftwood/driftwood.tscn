@@ -398,26 +398,6 @@ shape = SubResource("s11")
 [node name="Props" type="Node2D" parent="."]
 z_index = -5
 
-[node name="KeepersCottage" type="Polygon2D" parent="Props"]
-color = Color(0.847, 0.816, 0.737, 1.000)
-polygon = PackedVector2Array(480, 42, 672, 42, 672, 240, 480, 240)
-
-[node name="KeepersCottageRoof" type="Polygon2D" parent="Props"]
-color = Color(0.478, 0.290, 0.227, 1.000)
-polygon = PackedVector2Array(474, 42, 678, 42, 654, 6, 498, 6)
-
-[node name="KeepersCottageDoor" type="Polygon2D" parent="Props"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(561, 204, 591, 204, 591, 240, 561, 240)
-
-[node name="KeepersCottageWindow0" type="Polygon2D" parent="Props"]
-color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(510, 186, 534, 186, 534, 207, 510, 207)
-
-[node name="KeepersCottageWindow1" type="Polygon2D" parent="Props"]
-color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(618, 186, 642, 186, 642, 207, 618, 207)
-
 [node name="KeepersCottageBody" type="StaticBody2D" parent="Props"]
 collision_mask = 0
 metadata/impact_face = 78
@@ -426,26 +406,6 @@ metadata/impact_material = "timber"
 [node name="Shape" type="CollisionShape2D" parent="Props/KeepersCottageBody"]
 position = Vector2(576, 180)
 shape = SubResource("s12")
-
-[node name="NetLoft" type="Polygon2D" parent="Props"]
-color = Color(0.847, 0.816, 0.737, 1.000)
-polygon = PackedVector2Array(72, 54, 240, 54, 240, 264, 72, 264)
-
-[node name="NetLoftRoof" type="Polygon2D" parent="Props"]
-color = Color(0.478, 0.290, 0.227, 1.000)
-polygon = PackedVector2Array(66, 54, 246, 54, 222, 18, 90, 18)
-
-[node name="NetLoftDoor" type="Polygon2D" parent="Props"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(177, 228, 207, 228, 207, 264, 177, 264)
-
-[node name="NetLoftWindow0" type="Polygon2D" parent="Props"]
-color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(102, 210, 126, 210, 126, 231, 102, 231)
-
-[node name="NetLoftWindow1" type="Polygon2D" parent="Props"]
-color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(186, 210, 210, 210, 210, 231, 186, 231)
 
 [node name="NetLoftBody" type="StaticBody2D" parent="Props"]
 collision_mask = 0
@@ -456,49 +416,17 @@ metadata/impact_material = "timber"
 position = Vector2(156, 204)
 shape = SubResource("s13")
 
-[node name="Tower" type="Polygon2D" parent="Props"]
-color = Color(0.894, 0.867, 0.800, 1.000)
-polygon = PackedVector2Array(1128, 348, 1224, 348, 1224, 552, 1128, 552)
-
-[node name="TowerBand0" type="Polygon2D" parent="Props"]
-color = Color(0.659, 0.290, 0.227, 1.000)
-polygon = PackedVector2Array(1128, 450, 1224, 450, 1224, 465, 1128, 465)
-
-[node name="TowerBand1" type="Polygon2D" parent="Props"]
-color = Color(0.659, 0.290, 0.227, 1.000)
-polygon = PackedVector2Array(1128, 402, 1224, 402, 1224, 417, 1128, 417)
-
-[node name="TowerDoor" type="Polygon2D" parent="Props"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(1161, 516, 1191, 516, 1191, 552, 1161, 552)
-
-[node name="Gallery" type="Polygon2D" parent="Props"]
-color = Color(0.361, 0.329, 0.282, 1.000)
-polygon = PackedVector2Array(1119, 342, 1233, 342, 1233, 351, 1119, 351)
-
 [node name="If_lamp_dark" type="Node2D" parent="Props"]
 script = ExtResource("cond")
 only_if = "{\"not_flags\":[\"lighthouse_lit\"]}"
-
-[node name="LampRoom" type="Polygon2D" parent="Props/If_lamp_dark"]
-color = Color(0.290, 0.314, 0.345, 1.000)
-polygon = PackedVector2Array(1146, 312, 1206, 312, 1206, 342, 1146, 342)
 
 [node name="If_lamp_lit" type="Node2D" parent="Props"]
 script = ExtResource("cond")
 only_if = "{\"flags\":[\"lighthouse_lit\"]}"
 
-[node name="LampRoom" type="Polygon2D" parent="Props/If_lamp_lit"]
-color = Color(0.973, 0.863, 0.549, 1.000)
-polygon = PackedVector2Array(1146, 312, 1206, 312, 1206, 342, 1146, 342)
-
 [node name="Beam" type="Polygon2D" parent="Props/If_lamp_lit"]
 color = Color(0.973, 0.910, 0.690, 0.400)
 polygon = PackedVector2Array(1176, 321, 576, 657, 726, 777, 1176, 333)
-
-[node name="Cap" type="Polygon2D" parent="Props"]
-color = Color(0.659, 0.290, 0.227, 1.000)
-polygon = PackedVector2Array(1140, 312, 1212, 312, 1176, 288)
 
 [node name="TowerBody" type="StaticBody2D" parent="Props"]
 collision_mask = 0
@@ -511,6 +439,95 @@ shape = SubResource("s14")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
+
+[node name="Pic_KeepersCottage" type="Node2D" parent="Actors"]
+position = Vector2(0, 240)
+
+[node name="KeepersCottage" type="Polygon2D" parent="Actors/Pic_KeepersCottage"]
+color = Color(0.847, 0.816, 0.737, 1.000)
+polygon = PackedVector2Array(480, -198, 672, -198, 672, 0, 480, 0)
+
+[node name="KeepersCottageRoof" type="Polygon2D" parent="Actors/Pic_KeepersCottage"]
+color = Color(0.478, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(474, -198, 678, -198, 654, -234, 498, -234)
+
+[node name="KeepersCottageDoor" type="Polygon2D" parent="Actors/Pic_KeepersCottage"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(561, -36, 591, -36, 591, 0, 561, 0)
+
+[node name="KeepersCottageWindow0" type="Polygon2D" parent="Actors/Pic_KeepersCottage"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(510, -54, 534, -54, 534, -33, 510, -33)
+
+[node name="KeepersCottageWindow1" type="Polygon2D" parent="Actors/Pic_KeepersCottage"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(618, -54, 642, -54, 642, -33, 618, -33)
+
+[node name="Pic_NetLoft" type="Node2D" parent="Actors"]
+position = Vector2(0, 264)
+
+[node name="NetLoft" type="Polygon2D" parent="Actors/Pic_NetLoft"]
+color = Color(0.847, 0.816, 0.737, 1.000)
+polygon = PackedVector2Array(72, -210, 240, -210, 240, 0, 72, 0)
+
+[node name="NetLoftRoof" type="Polygon2D" parent="Actors/Pic_NetLoft"]
+color = Color(0.478, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(66, -210, 246, -210, 222, -246, 90, -246)
+
+[node name="NetLoftDoor" type="Polygon2D" parent="Actors/Pic_NetLoft"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(177, -36, 207, -36, 207, 0, 177, 0)
+
+[node name="NetLoftWindow0" type="Polygon2D" parent="Actors/Pic_NetLoft"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(102, -54, 126, -54, 126, -33, 102, -33)
+
+[node name="NetLoftWindow1" type="Polygon2D" parent="Actors/Pic_NetLoft"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(186, -54, 210, -54, 210, -33, 186, -33)
+
+[node name="Pic_Lighthouse" type="Node2D" parent="Actors"]
+position = Vector2(0, 552)
+
+[node name="Tower" type="Polygon2D" parent="Actors/Pic_Lighthouse"]
+color = Color(0.894, 0.867, 0.800, 1.000)
+polygon = PackedVector2Array(1128, -204, 1224, -204, 1224, 0, 1128, 0)
+
+[node name="TowerBand0" type="Polygon2D" parent="Actors/Pic_Lighthouse"]
+color = Color(0.659, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(1128, -102, 1224, -102, 1224, -87, 1128, -87)
+
+[node name="TowerBand1" type="Polygon2D" parent="Actors/Pic_Lighthouse"]
+color = Color(0.659, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(1128, -150, 1224, -150, 1224, -135, 1128, -135)
+
+[node name="TowerDoor" type="Polygon2D" parent="Actors/Pic_Lighthouse"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(1161, -36, 1191, -36, 1191, 0, 1161, 0)
+
+[node name="Gallery" type="Polygon2D" parent="Actors/Pic_Lighthouse"]
+color = Color(0.361, 0.329, 0.282, 1.000)
+polygon = PackedVector2Array(1119, -210, 1233, -210, 1233, -201, 1119, -201)
+
+[node name="If_lamp_dark" type="Node2D" parent="Actors/Pic_Lighthouse"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"lighthouse_lit\"]}"
+
+[node name="LampRoom" type="Polygon2D" parent="Actors/Pic_Lighthouse/If_lamp_dark"]
+color = Color(0.290, 0.314, 0.345, 1.000)
+polygon = PackedVector2Array(1146, -240, 1206, -240, 1206, -210, 1146, -210)
+
+[node name="If_lamp_lit" type="Node2D" parent="Actors/Pic_Lighthouse"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"lighthouse_lit\"]}"
+
+[node name="LampRoom" type="Polygon2D" parent="Actors/Pic_Lighthouse/If_lamp_lit"]
+color = Color(0.973, 0.863, 0.549, 1.000)
+polygon = PackedVector2Array(1146, -240, 1206, -240, 1206, -210, 1146, -210)
+
+[node name="Cap" type="Polygon2D" parent="Actors/Pic_Lighthouse"]
+color = Color(0.659, 0.290, 0.227, 1.000)
+polygon = PackedVector2Array(1140, -240, 1212, -240, 1176, -264)
 
 [node name="If_lamp_before" type="Node2D" parent="Actors"]
 script = ExtResource("cond")

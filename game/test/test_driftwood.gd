@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 ## tools/gen_driftwood.py): in the test build only, under its tag; the scene is what its plan writes; Velvet
 ## waits at the east end of Crossroads' harbour road from Home again on and offers The dark lighthouse only
 ## with Driftwood in the build; the harbour road's door is shut until the quest has started, and the doors meet;
-## the place is closed, every way in it leads somewhere and the lighthouse stands on its rock; the quay's five
+## the place is closed, every way in it leads somewhere and the lighthouse stands on its rock; the cottages and
+## the lighthouse sort with the people at their feet, and nothing in Props is drawn over walked ground; the quay's five
 ## creatures are Codex's, each at a home it can stand on; the quest plays from Velvet to Velvet with its own
 ## rewards, and the lit lamp shows; the lead to Velvet takes nothing from any other lead; every word added has
 ## no dash.
@@ -141,6 +142,23 @@ func _reached(seen: Dictionary, at: Vector2, within: float) -> bool:
 		if (Vector2(k) * STEP).distance_to(at) <= within:
 			return true
 	return false
+
+## The box (global texels) of every Polygon2D at or under `node`, as drawn.
+func _box(node: Node) -> Rect2:
+	var out := Rect2()
+	var first := true
+	var polys: Array = node.find_children("*", "Polygon2D", true, false)
+	if node is Polygon2D:
+		polys.append(node)
+	for p: Polygon2D in polys:
+		for v: Vector2 in p.polygon:
+			var g: Vector2 = p.global_transform * v
+			if first:
+				out = Rect2(g, Vector2.ZERO)
+				first = false
+			else:
+				out = out.expand(g)
+	return out
 
 # --- in the test build only ------------------------------------------------------------------------
 func test_driftwood_is_in_the_test_build_and_not_shipped() -> void:
@@ -342,6 +360,87 @@ func test_the_place_is_closed_and_every_way_leads_somewhere() -> void:
 		assert_bool(path_found).override_failure_message("%s has no path to the road" % b.id).is_true()
 		assert_bool(_reached(seen, at, 9.0)).override_failure_message("%s's door cannot be walked to" % b.id).is_true()
 
+## Everything that stands up out of the ground (the keeper's cottage, the net loft, the lighthouse) is drawn in
+## Actors at its foot line, so it y-sorts with the people and a walker north of it is drawn behind it (before, all
+## three were drawn in Props, under the people, and the player was drawn over each where he walked behind it).
+## Their parts ride in them: doors, windows, roofs, the tower's bands, gallery and cap, and the lamp room in both
+## its states. Props keeps the solids and the still beam, light lying across the bay that people walk through;
+## nothing else in it is drawn over ground the player can walk to.
+func test_every_standing_picture_sorts_at_its_foot_and_nothing_in_props_is_drawn_over_walked_ground() -> void:
+	_at_step(1)
+	var plan := _plan()
+	var zone := _driftwood()
+	for c in _creatures(zone):
+		(c as Node).queue_free()                # the place itself, not its creatures' bodies (gone by the ticks below)
+	await _ticks(2)
+	var actors := zone.get_node("Actors") as Node2D
+	assert_bool(actors.y_sort_enabled).is_true()
+	# the player sorts in the same y-sort, by his feet, on the same z
+	assert_object(_player.get_parent()).is_same(actors)
+	assert_int(_player.z_index).is_equal(0)
+	var seen := _reach(zone, zone.spawn_position("start"))
+	var walked: Array[Vector2] = []
+	for k: Vector2i in seen:
+		walked.append(Vector2(k) * STEP)
+	var names: Array = []
+	for n: Node in actors.get_children():
+		if not String(n.name).begins_with("Pic_"):
+			continue
+		names.append(String(n.name))
+		var pic := n as Node2D
+		var box := _box(pic)
+		assert_float(box.size.y).override_failure_message(String(n.name)).is_greater(0.0)
+		# it sorts by its foot: the bottom of its picture
+		assert_float(absf(box.end.y - pic.position.y)).override_failure_message("%s sorts at %s, its foot is %s" % [n.name, pic.position.y, box.end.y]).is_less(0.01)
+		assert_int(pic.z_index).override_failure_message(String(n.name)).is_equal(0)
+		# walked ground lies in its picture north of its foot (where the player was drawn over it), and a walker
+		# there sorts behind it
+		var behind := 0
+		for at: Vector2 in walked:
+			if box.has_point(at) and at.y < pic.position.y:
+				behind += 1
+		assert_int(behind).override_failure_message("no walked ground behind %s" % n.name).is_greater(0)
+	names.sort()
+	assert_array(names).is_equal(["Pic_KeepersCottage", "Pic_Lighthouse", "Pic_NetLoft"])
+	# each foot is its solid's south edge, and the solid stays in Props
+	for b: Dictionary in plan.buildings:
+		var name := String(b.id).to_pascal_case()
+		assert_float((actors.get_node("Pic_" + name) as Node2D).position.y).is_equal(_rect(b.rect).end.y)
+		# drawn as tall as the plan says, its wall rising from its solid's south edge
+		assert_float(_box(actors.get_node("Pic_%s/%s" % [name, name])).size.y).is_equal((float(b.get("height", 26)) + float(b.rect[3])) * PX)
+		assert_object(zone.get_node_or_null("Props/%sBody" % name)).override_failure_message(name).is_not_null()
+		for part: String in ["", "Roof", "Door", "Window0", "Window1"]:
+			assert_object(actors.get_node_or_null("Pic_%s/%s%s" % [name, name, part])).override_failure_message(name + part).is_not_null()
+	var tower := actors.get_node("Pic_Lighthouse") as Node2D
+	assert_float(tower.position.y).is_equal(_rect(plan.lighthouse.rect).end.y)
+	assert_float(_box(tower.get_node("Tower")).size.y).is_equal((float(plan.lighthouse.height) + float(plan.lighthouse.rect[3])) * PX)
+	assert_object(zone.get_node_or_null("Props/TowerBody")).is_not_null()
+	for part: String in ["Tower", "TowerBand0", "TowerBand1", "TowerDoor", "Gallery", "If_lamp_dark/LampRoom", "If_lamp_lit/LampRoom", "Cap"]:
+		assert_object(tower.get_node_or_null(part)).override_failure_message(part).is_not_null()
+	# the lamp room keeps its conditions, and the zone's lamp states in Props (which routes/driftwood.txt reads)
+	# have the same ones, so they show as it does; the dark one holds nothing
+	for state: String in ["If_lamp_dark", "If_lamp_lit"]:
+		var own := tower.get_node(state) as Conditional
+		var zone_state := zone.get_node("Props/" + state) as Conditional
+		assert_str(zone_state.only_if).is_equal(own.only_if)
+		assert_bool(zone_state.visible).override_failure_message(state).is_equal(own.visible)
+	assert_dict(JSON.parse_string((tower.get_node("If_lamp_lit") as Conditional).only_if)).is_equal({"flags": ["lighthouse_lit"]})
+	assert_dict(JSON.parse_string((tower.get_node("If_lamp_dark") as Conditional).only_if)).is_equal({"not_flags": ["lighthouse_lit"]})
+	assert_bool((tower.get_node("If_lamp_dark") as Conditional).visible).is_true()
+	assert_int(zone.get_node("Props/If_lamp_dark").get_child_count()).is_equal(0)
+	# Props: solids, and of pictures only the beam, which lies on the bay under the people
+	var drawn: Array = []
+	for poly: Node in zone.get_node("Props").find_children("*", "Polygon2D", true, false):
+		drawn.append(String(zone.get_path_to(poly)))
+		if poly.name == "Beam":
+			continue
+		var b := _box(poly)
+		for at: Vector2 in walked:
+			assert_bool(b.has_point(at)).override_failure_message("%s is drawn over walked ground at %s" % [poly.name, at / PX]).is_false()
+	assert_array(drawn).is_equal(["Props/If_lamp_lit/Beam"])
+	for body: Node in zone.get_node("Props").get_children():
+		assert_bool(body is StaticBody2D or body is Conditional).override_failure_message(String(body.name)).is_true()
+
 ## The sea stops feet and lets shots over (tools/gen_physics.py: water is low terrain), so the jetty's shooter
 ## and the player shoot across the cove; the quay face, the cove's rock and the headland are full walls.
 func test_the_sea_is_low_and_the_cliffs_are_walls() -> void:
@@ -450,6 +549,8 @@ func test_the_quest_from_velvet_to_velvet_with_its_own_rewards() -> void:
 	assert_bool(SaveGame.has_flag("lighthouse_lit")).is_false()
 	assert_bool((zone.get_node("Props/If_lamp_dark") as Conditional).visible).is_true()
 	assert_bool((zone.get_node("Props/If_lamp_lit") as Conditional).visible).is_false()
+	assert_bool((zone.get_node("Actors/Pic_Lighthouse/If_lamp_dark") as Conditional).visible).is_true()
+	assert_bool((zone.get_node("Actors/Pic_Lighthouse/If_lamp_lit") as Conditional).visible).is_false()
 	# the quay freed: its flag, the step, its beat, and each creature's Glint once
 	var changed: Array = []
 	var note := func(id: String) -> void: changed.append(id)
@@ -478,6 +579,8 @@ func test_the_quest_from_velvet_to_velvet_with_its_own_rewards() -> void:
 	# the lit lighthouse shows: the lamp room lit and its beam over the bay, the dark one gone
 	assert_bool((zone.get_node("Props/If_lamp_dark") as Conditional).visible).is_false()
 	assert_bool((zone.get_node("Props/If_lamp_lit") as Conditional).visible).is_true()
+	assert_bool((zone.get_node("Actors/Pic_Lighthouse/If_lamp_dark") as Conditional).visible).is_false()
+	assert_bool((zone.get_node("Actors/Pic_Lighthouse/If_lamp_lit") as Conditional).visible).is_true()
 	var beam := zone.get_node("Props/If_lamp_lit/Beam") as Polygon2D
 	assert_bool(Geometry2D.triangulate_polygon(beam.polygon).is_empty()).override_failure_message("the beam does not draw").is_false()
 	assert_str((zone.get_node(LAMPS[2]) as Interactable).verb).is_equal("Look")
@@ -590,6 +693,7 @@ func test_in_the_game_itself_the_tag_the_beat_and_the_file() -> void:
 	Quests.notify("talk:lighthouse_lamp")
 	await _ticks(2)
 	assert_bool((zone.get_node("Props/If_lamp_lit") as Conditional).visible).is_true()
+	assert_bool((zone.get_node("Actors/Pic_Lighthouse/If_lamp_lit") as Conditional).visible).is_true()
 	await get_tree().create_timer(0.4).timeout
 	assert_str(String(game.hud.shown_text().quest_step)).is_equal("Tell Velvet her light is burning")
 	Quests.notify("talk:velvet")

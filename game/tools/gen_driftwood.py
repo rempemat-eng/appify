@@ -9,8 +9,9 @@ generator's pieces (tools/gen_blockout.py: its Scene, polygons, solids and Condi
 merge and blocks (tools/gen_ice_caves.py), as the halt's generator does: stand-in polygons for the sea, the
 hamlet's grass, the harbour road and its paths, the quay face and its steps, the quay, the jetty, the rock and
 the boat; solids for every cell that is no floor (low over the water, so shots fly over it: tools/gen_physics.py),
-for the two cottages and for the tower; the lamp room dark
-until `lighthouse_lit` and lit, with a still beam over the bay, after it (two Conditionals); the things to look
+for the two cottages and for the tower; the two cottages and the
+lighthouse drawn in Actors, each at its foot line, so they y-sort with the people; the lamp room dark until
+`lighthouse_lit` and lit after it, with a still beam lying across the bay (Conditionals); the things to look
 at (world/interactable.gd); Velvet (world/villager.gd, from the cast) in her Conditional; the one camp of the
 quay (Codex's SliceEnemy in the woodland looks, enemies/creature_dresser.gd); a CampNews; spawns and the door.
 No art: the test build tags the zone "unfinished art" (core/test_build.gd).
@@ -161,41 +162,62 @@ def build(plan):
         # low: it stops feet, and a shot flies over it (tools/gen_physics.py LOW_LAYER)
         s.solid('Water%d' % i, 'Walls', r, low=True)
 
-    # the buildings and the tower: blocks on the floor, each a solid
+    # Props: the solids of the two cottages and the tower, and the light that lies on the bay. Props draws under
+    # the people, so nothing that stands up out of the ground is drawn here (game/test/test_driftwood.gd)
     s.node('Props', 'Node2D', '.', {'z_index': -5})
+    for b in plan['buildings']:
+        s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], face=(b.get('height', 26) * B.DENSITY, 'timber'))
+    lh = plan['lighthouse']
+    x, y, w, h = lh['rect']
+    tall = lh['height']
+    # the lamp's two states at the zone, as routes/driftwood.txt reads them (`expect shown Props/If_lamp_...`),
+    # with the same conditions as the lamp room's own in Actors/Pic_Lighthouse. Lit, it holds the beam: still (a
+    # light that turns would loop), lying across the bay to the south-west, on the water and the quay, so it is
+    # drawn under the people who walk through it. Dark, there is no light on the bay and it holds nothing
+    s.wrap('Props', {'if': DARK}, 'If_lamp_dark')
+    lit = s.wrap('Props', {'if': LIT}, 'If_lamp_lit')
+    cx, cy = x + w / 2, y - tall - 7
+    s.polygon('Beam', lit, [[cx, cy - 2], [cx - 200, cy + 110], [cx - 150, cy + 150], [cx, cy + 2]], B.colour(col['beam']))
+    s.solid('TowerBody', 'Props', lh['rect'], face=(tall * B.DENSITY, 'stone'))
+
+    # actors: y-sorted with the player. Every picture that stands up out of the ground (the keeper's cottage, the
+    # net loft, the lighthouse) is one of them, a Pic_<Name> at its foot, so it sorts with the people by its foot
+    # line and a walker behind it is drawn behind it (as Cogsworth's, tools/gen_cogsworth.py)
+    s.node('Actors', 'Node2D', '.', {'y_sort_enabled': 'true'})
+
+    def pic(name, foot):
+        """A picture's own node in Actors at its foot line; its polygons are drawn relative to it."""
+        s.node('Pic_' + name, 'Node2D', 'Actors', {'position': B.vec(0, B.t(foot))})
+        return 'Actors/Pic_' + name, (lambda pts: [[px, py - foot] for px, py in pts])
+
     for b in plan['buildings']:
         name = B.pascal(b['id'])
         x, y, w, h = b['rect']
         tall = b.get('height', 26)
-        s.polygon(name, 'Props', I.block_points(b['rect'], tall * B.DENSITY), B.colour(col['wall']))
-        s.polygon(name + 'Roof', 'Props', [[x - 2, y - tall], [x + w + 2, y - tall], [x + w - 6, y - tall - 12], [x + 6, y - tall - 12]],
+        at, up = pic(name, y + h)
+        s.polygon(name, at, up(I.block_points(b['rect'], tall * B.DENSITY)), B.colour(col['wall']))
+        s.polygon(name + 'Roof', at, up([[x - 2, y - tall], [x + w + 2, y - tall], [x + w - 6, y - tall - 12], [x + 6, y - tall - 12]]),
                   B.colour(col['roof']))
         dx, dy = b['door']
-        s.polygon(name + 'Door', 'Props', B.rect_points([dx - 5, dy - 12, 10, 12]), B.colour(col['plank_dark']))
+        s.polygon(name + 'Door', at, up(B.rect_points([dx - 5, dy - 12, 10, 12])), B.colour(col['plank_dark']))
         for k, wx in enumerate((x + 10, x + w - 18)):
-            s.polygon('%sWindow%d' % (name, k), 'Props', B.rect_points([wx, y + h - 18, 8, 7]), B.colour(col['window_dark']))
-        s.solid(name + 'Body', 'Props', b['rect'], face=(tall * B.DENSITY, 'timber'))
-    lh = plan['lighthouse']
+            s.polygon('%sWindow%d' % (name, k), at, up(B.rect_points([wx, y + h - 18, 8, 7])), B.colour(col['window_dark']))
     x, y, w, h = lh['rect']
     tall = lh['height']
-    s.polygon('Tower', 'Props', I.block_points(lh['rect'], tall * B.DENSITY), B.colour(col['tower']))
+    at, up = pic('Lighthouse', y + h)
+    s.polygon('Tower', at, up(I.block_points(lh['rect'], tall * B.DENSITY)), B.colour(col['tower']))
     for k in range(2):
-        s.polygon('TowerBand%d' % k, 'Props', B.rect_points([x, y - 10 - k * 16, w, 5]), B.colour(col['tower_band']))
+        s.polygon('TowerBand%d' % k, at, up(B.rect_points([x, y - 10 - k * 16, w, 5])), B.colour(col['tower_band']))
     dx, dy = lh['door']
-    s.polygon('TowerDoor', 'Props', B.rect_points([dx - 5, dy - 12, 10, 12]), B.colour(col['plank_dark']))
-    s.polygon('Gallery', 'Props', B.rect_points([x - 3, y - tall - 2, w + 6, 3]), B.colour(col['cliff']))
-    dark = s.wrap('Props', {'if': DARK}, 'If_lamp_dark')
-    s.polygon('LampRoom', dark, B.rect_points([x + 6, y - tall - 12, w - 12, 10]), B.colour(col['lamp_dark']))
-    lit = s.wrap('Props', {'if': LIT}, 'If_lamp_lit')
-    s.polygon('LampRoom', lit, B.rect_points([x + 6, y - tall - 12, w - 12, 10]), B.colour(col['lamp_lit']))
-    # the beam: still (a light that turns would loop), out over the bay to the south-west
-    cx, cy = x + w / 2, y - tall - 7
-    s.polygon('Beam', lit, [[cx, cy - 2], [cx - 200, cy + 110], [cx - 150, cy + 150], [cx, cy + 2]], B.colour(col['beam']))
-    s.polygon('Cap', 'Props', [[x + 4, y - tall - 12], [x + w - 4, y - tall - 12], [x + w / 2, y - tall - 20]], B.colour(col['tower_band']))
-    s.solid('TowerBody', 'Props', lh['rect'], face=(tall * B.DENSITY, 'stone'))
+    s.polygon('TowerDoor', at, up(B.rect_points([dx - 5, dy - 12, 10, 12])), B.colour(col['plank_dark']))
+    s.polygon('Gallery', at, up(B.rect_points([x - 3, y - tall - 2, w + 6, 3])), B.colour(col['cliff']))
+    # the lamp room dark until `lighthouse_lit`, and lit after it
+    dark = s.wrap(at, {'if': DARK}, 'If_lamp_dark')
+    s.polygon('LampRoom', dark, up(B.rect_points([x + 6, y - tall - 12, w - 12, 10])), B.colour(col['lamp_dark']))
+    lit = s.wrap(at, {'if': LIT}, 'If_lamp_lit')
+    s.polygon('LampRoom', lit, up(B.rect_points([x + 6, y - tall - 12, w - 12, 10])), B.colour(col['lamp_lit']))
+    s.polygon('Cap', at, up([[x + 4, y - tall - 12], [x + w - 4, y - tall - 12], [x + w / 2, y - tall - 20]]), B.colour(col['tower_band']))
 
-    # actors: y-sorted with the player
-    s.node('Actors', 'Node2D', '.', {'y_sort_enabled': 'true'})
     for p in plan.get('things', []):
         parent = s.wrap('Actors', p, 'If_' + p['id'])
         px, py = p['at']
