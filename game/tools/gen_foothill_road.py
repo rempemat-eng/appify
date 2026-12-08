@@ -260,7 +260,8 @@ def build(plan):
             # the trap at the water's edge: a withy pot on its side
             s.polygon('Pot', parent + '/' + name, [[-4, 0], [-3, -3], [3, -3], [4, 0]], B.colour(col['plank']))
         elif p['id'] == 'bell_forest':
-            # Cogsworth's clock bell on its side in the needles (The buried bell, zones/cogsworth If_bell_hung)
+            # Cogsworth's clock bell on its side in the moss, drawn on its talk node at its foot so it sorts with the people
+            # (The buried bell, zones/cogsworth Pic_ClockTower/If_bell_hung)
             s.polygon('Bell', parent + '/' + name, [[-6, 0], [-4, -8], [4, -8], [6, 0]], B.colour('#b0803a'))
     for p in plan.get('people', []):
         parent = s.wrap('Actors', p, 'If_' + p['id'])
