@@ -52,8 +52,8 @@ expect at 348 120 24
 expect quest a1_the_dark_lighthouse active gulls
 expect hud Free the shardstruck on Driftwood's quay
 expect enemies 5
-expect shown Props/If_lamp_dark yes
-expect shown Props/If_lamp_lit no
+expect shown Actors/Pic_Lighthouse/If_lamp_dark yes
+expect shown Actors/Pic_Lighthouse/If_lamp_lit no
 shot 02_driftwood
 
 step Velvet has come down to the head of the quay steps; her door on the way, shut
@@ -100,8 +100,8 @@ step light the lamp: the lamp room lit and its beam over the bay
 talk LampReady
 expect said You trim the wick and light the lamp
 expect flag lighthouse_lit
-expect shown Props/If_lamp_lit yes
-expect shown Props/If_lamp_dark no
+expect shown Actors/Pic_Lighthouse/If_lamp_lit yes
+expect shown Actors/Pic_Lighthouse/If_lamp_dark no
 expect quest a1_the_dark_lighthouse active velvet
 expect hud Tell Velvet her light is burning
 expect prompt Look
@@ -130,7 +130,7 @@ restart
 expect zone driftwood
 expect quest a1_the_dark_lighthouse done
 expect enemies 0
-expect shown Props/If_lamp_lit yes
+expect shown Actors/Pic_Lighthouse/If_lamp_lit yes
 expect glint 626
 
 step up the harbour road to Crossroads, where Velvet no longer waits

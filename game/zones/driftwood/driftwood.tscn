@@ -416,10 +416,6 @@ metadata/impact_material = "timber"
 position = Vector2(156, 204)
 shape = SubResource("s13")
 
-[node name="If_lamp_dark" type="Node2D" parent="Props"]
-script = ExtResource("cond")
-only_if = "{\"not_flags\":[\"lighthouse_lit\"]}"
-
 [node name="If_lamp_lit" type="Node2D" parent="Props"]
 script = ExtResource("cond")
 only_if = "{\"flags\":[\"lighthouse_lit\"]}"

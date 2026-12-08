@@ -417,17 +417,14 @@ func test_every_standing_picture_sorts_at_its_foot_and_nothing_in_props_is_drawn
 	assert_object(zone.get_node_or_null("Props/TowerBody")).is_not_null()
 	for part: String in ["Tower", "TowerBand0", "TowerBand1", "TowerDoor", "Gallery", "If_lamp_dark/LampRoom", "If_lamp_lit/LampRoom", "Cap"]:
 		assert_object(tower.get_node_or_null(part)).override_failure_message(part).is_not_null()
-	# the lamp room keeps its conditions, and the zone's lamp states in Props (which routes/driftwood.txt reads)
-	# have the same ones, so they show as it does; the dark one holds nothing
-	for state: String in ["If_lamp_dark", "If_lamp_lit"]:
-		var own := tower.get_node(state) as Conditional
-		var zone_state := zone.get_node("Props/" + state) as Conditional
-		assert_str(zone_state.only_if).is_equal(own.only_if)
-		assert_bool(zone_state.visible).override_failure_message(state).is_equal(own.visible)
+	# the lamp room keeps its conditions, and the beam's in Props is the lit lamp room's, so it shows as it does
 	assert_dict(JSON.parse_string((tower.get_node("If_lamp_lit") as Conditional).only_if)).is_equal({"flags": ["lighthouse_lit"]})
 	assert_dict(JSON.parse_string((tower.get_node("If_lamp_dark") as Conditional).only_if)).is_equal({"not_flags": ["lighthouse_lit"]})
 	assert_bool((tower.get_node("If_lamp_dark") as Conditional).visible).is_true()
-	assert_int(zone.get_node("Props/If_lamp_dark").get_child_count()).is_equal(0)
+	var beam_state := zone.get_node("Props/If_lamp_lit") as Conditional
+	assert_str(beam_state.only_if).is_equal((tower.get_node("If_lamp_lit") as Conditional).only_if)
+	assert_bool(beam_state.visible).is_equal((tower.get_node("If_lamp_lit") as Conditional).visible)
+	assert_object(zone.get_node_or_null("Props/If_lamp_dark")).is_null()
 	# Props: solids, and of pictures only the beam, which lies on the bay under the people
 	var drawn: Array = []
 	for poly: Node in zone.get_node("Props").find_children("*", "Polygon2D", true, false):
@@ -547,7 +544,6 @@ func test_the_quest_from_velvet_to_velvet_with_its_own_rewards() -> void:
 	assert_bool(lamp_before.wants_talk()).is_false()
 	lamp_before.interact()
 	assert_bool(SaveGame.has_flag("lighthouse_lit")).is_false()
-	assert_bool((zone.get_node("Props/If_lamp_dark") as Conditional).visible).is_true()
 	assert_bool((zone.get_node("Props/If_lamp_lit") as Conditional).visible).is_false()
 	assert_bool((zone.get_node("Actors/Pic_Lighthouse/If_lamp_dark") as Conditional).visible).is_true()
 	assert_bool((zone.get_node("Actors/Pic_Lighthouse/If_lamp_lit") as Conditional).visible).is_false()
@@ -577,7 +573,6 @@ func test_the_quest_from_velvet_to_velvet_with_its_own_rewards() -> void:
 	assert_bool(SaveGame.has_flag("lighthouse_lit")).is_true()
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("velvet")
 	# the lit lighthouse shows: the lamp room lit and its beam over the bay, the dark one gone
-	assert_bool((zone.get_node("Props/If_lamp_dark") as Conditional).visible).is_false()
 	assert_bool((zone.get_node("Props/If_lamp_lit") as Conditional).visible).is_true()
 	assert_bool((zone.get_node("Actors/Pic_Lighthouse/If_lamp_dark") as Conditional).visible).is_false()
 	assert_bool((zone.get_node("Actors/Pic_Lighthouse/If_lamp_lit") as Conditional).visible).is_true()

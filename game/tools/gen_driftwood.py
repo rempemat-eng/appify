@@ -170,11 +170,9 @@ def build(plan):
     lh = plan['lighthouse']
     x, y, w, h = lh['rect']
     tall = lh['height']
-    # the lamp's two states at the zone, as routes/driftwood.txt reads them (`expect shown Props/If_lamp_...`),
-    # with the same conditions as the lamp room's own in Actors/Pic_Lighthouse. Lit, it holds the beam: still (a
+    # the beam once the lamp is lit (the lamp room's own condition, Actors/Pic_Lighthouse/If_lamp_lit): still (a
     # light that turns would loop), lying across the bay to the south-west, on the water and the quay, so it is
-    # drawn under the people who walk through it. Dark, there is no light on the bay and it holds nothing
-    s.wrap('Props', {'if': DARK}, 'If_lamp_dark')
+    # drawn under the people who walk through it
     lit = s.wrap('Props', {'if': LIT}, 'If_lamp_lit')
     cx, cy = x + w / 2, y - tall - 7
     s.polygon('Beam', lit, [[cx, cy - 2], [cx - 200, cy + 110], [cx - 150, cy + 150], [cx, cy + 2]], B.colour(col['beam']))
