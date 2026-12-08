@@ -1,0 +1,52 @@
+{
+  "id": "a2_the_stopped_clock",
+  "title": "The stopped clock",
+  "kind": "resident",
+  "region": "cogsworth",
+  "summary": "Cogsworth's clock has stood still since the storm. The porters who keep it ran off up the spoil heap after a shard, and the tinkerer wants them back.",
+  "start": {
+    "on": "talk:tinkerer",
+    "if": {
+      "done": [
+        "a2_the_last_stop"
+      ],
+      "flags": [
+        "zone_built:cogsworth"
+      ]
+    },
+    "why_if": "The tinkerer's first chapter (docs/story/act2.md; Claude A's reading, 8 Dec 2026): he stands on Workshop Street in the cogsworth zone (docs/vision/regions/cogsworth-town.md), which is in the test build only, and he is met once The last stop is done (its reward opens the road past the fallen pine). zone_built:cogsworth holds once a zone with that id is in the build, so a save that holds the quest active is shelved in a build without the town"
+  },
+  "steps": [
+    {
+      "id": "loop",
+      "text": "Free the spoil loop above Workshop Street",
+      "on": "camp:spoil_loop",
+      "done_if": {
+        "flags": [
+          "camp_cleared:spoil_loop"
+        ]
+      }
+    },
+    {
+      "id": "wind",
+      "text": "Ask the porter at the clock tower to wind the clock",
+      "on": "talk:clock_tower"
+    },
+    {
+      "id": "buyer",
+      "text": "See what the man in the good coat on the platform wants",
+      "on": "talk:company_buyer"
+    },
+    {
+      "id": "back",
+      "text": "Tell the tinkerer the clock is going",
+      "on": "talk:tinkerer"
+    }
+  ],
+  "rewards": {
+    "glint": 40,
+    "flags": [
+      "met_company_buyer"
+    ]
+  }
+}

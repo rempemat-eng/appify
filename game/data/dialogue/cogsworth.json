@@ -194,6 +194,18 @@
       {
         "if": {
           "step": [
+            "a2_the_buried_bell",
+            "bell"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "A bell? Something big came down off the west end of my clearing the night of the storm. Rang like the end of the world."
+        ]
+      },
+      {
+        "if": {
+          "step": [
             "a2_the_last_stop",
             "burner"
           ]
@@ -372,6 +384,19 @@
     "name": "Fallen pine",
     "entries": [
       {
+        "if": {
+          "flags": [
+            "zone_built:cogsworth",
+            "line_open:cogsworth"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "A pine the storm brought down lies across the road and the crossing.",
+          "Past it the Foothill Road climbs on through the trees to Cogsworth. That part of the way is not built yet, so a step past the pine takes you to the town's west gate."
+        ]
+      },
+      {
         "lines": [
           "A pine the storm brought down lies across the road and the crossing.",
           "Past it the Foothill Road climbs on through the trees to Cogsworth. That part of the way is not built yet."
@@ -492,6 +517,296 @@
         "priority": 10,
         "lines": [
           "The rails run on east out of the cutting. Something stands where they leave it, past the slip: a train, by the look of it."
+        ]
+      }
+    ]
+  },
+  "tinkerer": {
+    "name": "Tinkerer",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_buried_bell",
+            "back"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it back up before you're down the stair.",
+          "There. Hear that? Cogsworth's on time again. That's for your trouble."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_buried_bell",
+            "bell"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The bell came down somewhere in the coal forest, off the burners' clearing. Ask the burner, he hears everything land."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_stopped_clock",
+            "back"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clock's going and you've met our friend in the coat? He's been on that platform since the storm, buying starlight off anyone who'll sell.",
+          "Here, for the clock. One more thing: the storm took the bell clean off the tower. It came down in the coal forest, past Fernhollow. Find it for me?"
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_stopped_clock",
+            "buyer"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Hear that ticking? Good. Now, there's a man in a good coat on the platform. Go and hear what he wants. I'd rather not."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_stopped_clock",
+            "wind"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The heap's quiet? Then the old porter will be back at the tower. Ask him to wind the clock."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_stopped_clock"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Up the stair at the end of the street. They're all round the heap, and something up top is throwing clinker."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_buried_bell"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The foundry's next on my list. Cold since the storm. Another day."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_stopped_clock"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clock's going. The bell's still out in the coal forest somewhere, mind."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_last_stop"
+          ],
+          "not_started": [
+            "a2_the_stopped_clock"
+          ],
+          "flags": [
+            "zone_built:cogsworth"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Valley folk, up the Foothill Road on foot? So Moss is still there. Good.",
+          "Look up. The clock's stood at ten to four since the storm. The porters who keep it ran off up the spoil heap after a shard and won't come down.",
+          "Free them and the old porter can wind it. Then we'll talk news."
+        ]
+      },
+      {
+        "lines": [
+          "Workshop Street. Mind the cogs."
+        ]
+      }
+    ]
+  },
+  "clock_tower": {
+    "name": "Porter",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_stopped_clock",
+            "wind"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Porter. Clock. Wind.",
+          "He clanks up the tower stair. A long ratchet, then the hands jump and the clock starts ticking."
+        ]
+      },
+      {
+        "if": {
+          "not_started": [
+            "a2_the_stopped_clock"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Clock. Stopped. Porter waits for tinkerer."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_buried_bell"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Bell. Rings. Porter content."
+        ]
+      },
+      {
+        "lines": [
+          "Clock runs. Porter rests."
+        ]
+      }
+    ]
+  },
+  "company_buyer": {
+    "name": "Man in a good coat",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_stopped_clock",
+            "buyer"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Valley folk, this far up? Splendid. I buy starlight: shards, splinters, the glow off them. Good Glint, ask anyone.",
+          "Nothing on you? Pity. The Company is patient. I'll be right here."
+        ]
+      },
+      {
+        "lines": [
+          "The Company pays well for starlight. Good day to you."
+        ]
+      }
+    ]
+  },
+  "town_clock": {
+    "name": "Town clock",
+    "entries": [
+      {
+        "if": {
+          "done": [
+            "a2_the_buried_bell"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clock over the square runs, and on the hour the bell strikes."
+        ]
+      },
+      {
+        "if": {
+          "not_started": [
+            "a2_the_stopped_clock"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clock over the square stopped at ten to four, the night of the storm."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_stopped_clock",
+            "loop"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clock over the square stopped at ten to four, the night of the storm."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_stopped_clock",
+            "wind"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clock over the square stopped at ten to four, the night of the storm."
+        ]
+      },
+      {
+        "lines": [
+          "The clock runs again, but nothing strikes the hour. The bell's gone from the tower."
+        ]
+      }
+    ]
+  },
+  "cogsworth_waystone": {
+    "name": "Waystone",
+    "entries": [
+      {
+        "lines": [
+          "Cogsworth's waystone, the circle's carving cut into it. It's cold and dark."
+        ]
+      }
+    ]
+  },
+  "cogsworth_board": {
+    "name": "Cogsworth",
+    "entries": [
+      {
+        "lines": [
+          "COGSWORTH, says the board. Under it the timetable still shows the night of the storm."
+        ]
+      }
+    ]
+  },
+  "bell_forest": {
+    "name": "The clock's bell",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_buried_bell",
+            "bell"
+          ]
+        },
+        "lines": [
+          "Half buried in the needles: a bronze bell as big as a barrel, COGSWORTH cast round its lip.",
+          "Far too heavy to carry. The tinkerer will want to know where it is."
+        ]
+      },
+      {
+        "lines": [
+          "The clock's bell, waiting for the tinkerer's cart."
         ]
       }
     ]

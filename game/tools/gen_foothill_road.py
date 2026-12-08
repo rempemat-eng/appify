@@ -16,8 +16,9 @@ Deep Seam's door drawn shut in the knoll's face; the things to look at (world/in
 people as stand-in figures with their names (world/interactable.gd, as the Brackens' shepherd); the three camps
 of Codex's creatures in the woodland looks (enemies/creature_dresser.gd), a creature with a run as a road runner
 (enemies/road_runner.gd), a camp with `dug_in` kept dug in until its waking by the cutting's rule
-(world/millrace_slip.gd, data/camps.json); a CampNews; spawns and the door. No art: the test build tags the zone "unfinished art"
-(core/test_build.gd).
+(world/millrace_slip.gd, data/camps.json); a CampNews; spawns and the doors (the train back to the halt; the road
+on past the fallen pine to Cogsworth, once The last stop is done in a build with the town). No art: the test
+build tags the zone "unfinished art" (core/test_build.gd).
 """
 import json
 import os
@@ -258,6 +259,9 @@ def build(plan):
         if p['id'] == 'eel_trap':
             # the trap at the water's edge: a withy pot on its side
             s.polygon('Pot', parent + '/' + name, [[-4, 0], [-3, -3], [3, -3], [4, 0]], B.colour(col['plank']))
+        elif p['id'] == 'bell_forest':
+            # Cogsworth's clock bell on its side in the needles (The buried bell, zones/cogsworth If_bell_hung)
+            s.polygon('Bell', parent + '/' + name, [[-6, 0], [-4, -8], [4, -8], [6, 0]], B.colour('#b0803a'))
     for p in plan.get('people', []):
         parent = s.wrap('Actors', p, 'If_' + p['id'])
         px, py = p['at']

@@ -911,7 +911,12 @@ func test_the_leads_hand_on_from_act_1s_end() -> void:
 	assert_str(Quests.state(QUEST)).is_equal("done")
 	assert_str(Quests.tracked_text()).is_equal("Fernhollow: The line is clear past Fernhollow. The eel-catcher at the pond has lost her trap in the reeds")
 	_finish([SIDE])
+	# in a build without the town the road on promises nothing; with it (act 2's second strand) the tracker sends
+	# the player on to the tinkerer with these words still at its head (game/test/test_cogsworth.gd)
+	Zones.table.erase("cogsworth")
 	assert_str(Quests.tracked_text()).is_equal("The Foothill Road: The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet")
+	Zones.table["cogsworth"] = String(TestBuild.zones()["cogsworth"])
+	assert_str(Quests.tracked_text()).starts_with("Cogsworth: The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet")
 	# a fixture with every quest marked done and no flags set shows act 1's end, as before
 	SaveGame.reset()
 	_finish(Quests.defs.keys())
@@ -940,9 +945,11 @@ func test_the_words_added_have_no_dash() -> void:
 			texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# the file's 11 names and 55 lines, the 3 beats' 6, the 3 leads' 6, the 2 quests' titles and summaries (4) and
-	# 8 steps, the 3 stand-ins' names
-	assert_int(texts.size()).is_equal(93)
+	# the file's 18 names and 90 lines (11 and 55 of this strand's, the rest act 2's second strand's: its own suite,
+	# game/test/test_cogsworth.gd, counts them), the 3 beats' 6, the 4 leads' 8 (the 3 of this strand and the
+	# second strand's first, which asks for line_open:cogsworth), the 2 quests' titles and summaries (4) and 8
+	# steps, the 3 stand-ins' names
+	assert_int(texts.size()).is_equal(137)
 	for text: String in texts:
 		assert_str(text).is_not_empty()
 		assert_str(text).not_contains("—")

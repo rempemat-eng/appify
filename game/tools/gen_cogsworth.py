@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Cogsworth, cut down, from its plan: the platform, the station square under the clock tower and Workshop
+Street with its stair up to the spoil loop (docs/vision/regions/cogsworth-town.md).
+
+    python3 game/tools/gen_cogsworth.py           # writes game/zones/cogsworth/cogsworth.tscn
+    python3 game/tools/gen_cogsworth.py --check   # exit 1 when the scene is not what the plan writes
+
+Reads game/data/plans/cogsworth.json (world px) and writes the zone in texels (3 to the px) with the blockout
+generator's pieces (tools/gen_blockout.py: its Scene, polygons, solids and Conditionals), the ice caves' blocks
+(tools/gen_ice_caves.py) and the Foothill Road's floor and solids (tools/gen_foothill_road.py), as that zone's
+generator does: stand-in polygons for the town, the hill, the platform, the square, the street, the stair and the
+loop; solids for every cell that is no floor (the town a full wall, the spoil heap low, so shots fly over it:
+tools/gen_physics.py); the rails and buffers drawn on the wall; the workshop, the clock tower and the blocks, each a
+solid; the clock's hands, stopped and going, and the bell in the belfry, each in its Conditional; the things to look
+at (world/interactable.gd); the strand's people as stand-in figures with their names (as the Foothill Road's); the
+spoil loop's creatures in the woodland looks (enemies/creature_dresser.gd); a CampNews; spawns and the door. No
+art: the test build tags the zone "unfinished art" (core/test_build.gd).
+"""
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_blockout as B  # noqa: E402
+import gen_foothill_road as F  # noqa: E402
+import gen_ice_caves as I  # noqa: E402
+
+GAME = B.GAME
+PLAN = os.path.join(GAME, 'data', 'plans', 'cogsworth.json')
+OUT = os.path.join(GAME, 'zones', 'cogsworth', 'cogsworth.tscn')
+QUEST = 'a2_the_stopped_clock'
+SIDE = 'a2_the_buried_bell'
+
+EXT = B.EXT + [
+    ('slice', 'Script', 'res://enemies/slice_enemy.gd'),
+    ('dresser', 'Script', 'res://enemies/creature_dresser.gd'),
+    ('news', 'Script', 'res://world/camp_news.gd'),
+]
+
+
+def solids(plan):
+    """(low, walls): every box cell that is no floor, merged into rectangles (world px) by the Foothill Road's
+    rule, the cells inside `low` low (the spoil heap) and the rest full walls."""
+    return F.solid_rects({'box': plan['box'], 'rooms': plan['rooms'], 'water': plan['low']})
+
+
+def hands(cx, cy, r, minute_deg, hour_deg):
+    """The clock's two hands as thin quads from its centre (degrees clockwise from twelve)."""
+    out = []
+    for deg, length, width in ((minute_deg, r - 2, 1.0), (hour_deg, r - 4, 1.4)):
+        a = math.radians(deg)
+        dx, dy = math.sin(a), -math.cos(a)
+        nx, ny = -dy * width / 2, dx * width / 2
+        ex, ey = cx + dx * length, cy + dy * length
+        out.append([[round(cx + nx, 2), round(cy + ny, 2)], [round(ex + nx, 2), round(ey + ny, 2)],
+                    [round(ex - nx, 2), round(ey - ny, 2)], [round(cx - nx, 2), round(cy - ny, 2)]])
+    return out
+
+
+def build(plan):
+    s = B.Scene()
+    col = plan['colours']
+    bx, by, bw, bh = plan['box']
+    s.node('Cogsworth', 'Node2D', None, {
+        'y_sort_enabled': 'true', 'script': 'ExtResource("zone")', 'zone_id': '"%s"' % plan['id'],
+        'bounds': 'Rect2(0, 0, %g, %g)' % (B.t(bw), B.t(bh))})
+
+    # the ground: the town everywhere (past the box's edges too), the hill under the loop, the heap, the floors
+    # over them, the stair's steps, the platform's planks and edge, then the line's sleepers and rails on the wall
+    s.node('Ground', 'Node2D', '.', {'z_index': -10})
+    s.polygon('Town', 'Ground', B.rect_points([bx - 64, by - 64, bw + 128, bh + 128]), B.colour(col['town']))
+    s.polygon('Hill', 'Ground', B.rect_points([304, by - 64, bw - 304 + 64, 200]), B.colour(col['hill']))
+    for i, w in enumerate(plan['low']['rects']):
+        s.polygon('Heap%d' % i, 'Ground', B.rect_points(w), B.colour(col['heap']))
+    for item in plan['rooms']:
+        tone = (col['road'] if item.get('road') else col['plank'] if item.get('plank') else col['setts'] if item.get('setts')
+                else col['spoil'] if item.get('spoil') else col['floor'])
+        s.polygon('Floor_' + item['id'], 'Ground', B.rect_points(item['rect']), B.colour(tone))
+    sx, sy, sw, sh = next(r['rect'] for r in plan['rooms'] if r.get('stair'))
+    for i in range(1, sh // 6 + 1):
+        s.polygon('Step%d' % i, 'Ground', B.rect_points([sx, sy + i * 6 - 1, sw, 1]), B.colour(col['step']))
+    px_, py_, pw_, ph_ = next(r['rect'] for r in plan['rooms'] if r['id'] == 'platform')
+    for i in range(1, pw_ // 16):
+        s.polygon('PlankJoint%d' % i, 'Ground', B.rect_points([px_ + i * 16, py_, 1, ph_]), B.colour(col['plank_dark']))
+    s.polygon('PlatformEdge', 'Ground', B.rect_points([px_, py_, pw_, 2]), B.colour(col['edge']))
+    rails = plan['rails']
+    top, bottom = min(rails['ys']) - 3, max(rails['ys']) + 5
+    for i, x in enumerate(range(rails['from'] + 4, rails['to'], rails['sleeper_every'])):
+        s.polygon('Sleeper%d' % i, 'Ground', B.rect_points([x, top, 3, bottom - top]), B.colour(col['sleeper']))
+    for i, y in enumerate(rails['ys']):
+        s.polygon('Rail%d' % i, 'Ground', B.rect_points([rails['from'], y, rails['to'] - rails['from'], 2]), B.colour(col['rail']))
+    fx, fy, fw, fh = plan['buffers']['rect']
+    s.polygon('Buffers', 'Ground', B.rect_points([fx, fy, fw, fh]), B.colour('#c84a3a'))
+
+    s.node('Walls', 'Node2D', '.')
+    edge = 8
+    for name, r in (('EdgeN', [bx, by - edge, bw, edge]), ('EdgeS', [bx, by + bh, bw, edge]),
+                    ('EdgeW', [bx - edge, by, edge, bh]), ('EdgeE', [bx + bw, by, edge, bh])):
+        s.solid(name, 'Walls', r)
+    low, walls = solids(plan)
+    for i, r in enumerate(walls):
+        s.solid('Town%d' % i, 'Walls', r)
+    for i, r in enumerate(low):
+        # low: it stops feet, and a shot flies over it (tools/gen_physics.py LOW_LAYER)
+        s.solid('Heap%d' % i, 'Walls', r, low=True)
+
+    # props: the workshop, the clock tower with its clock and belfry, the blocks
+    s.node('Props', 'Node2D', '.', {'z_index': -5})
+    for b in plan['buildings']:
+        name = B.pascal(b['id'])
+        x, y, w, h = b['rect']
+        tall = b.get('height', 24)
+        s.polygon(name, 'Props', I.block_points(b['rect'], tall * B.DENSITY), B.colour(col['brick']))
+        s.polygon(name + 'Roof', 'Props', [[x - 2, y - tall], [x + w + 2, y - tall], [x + w - 6, y - tall - 12], [x + 6, y - tall - 12]],
+                  B.colour(col['roof']))
+        dx, dy = b['door']
+        s.polygon(name + 'Door', 'Props', B.rect_points([dx - 6, dy - 16, 12, 16]), B.colour(col['plank_dark']))
+        for k, wx in enumerate((x + 8, x + w - 20)):
+            s.polygon('%sWindow%d' % (name, k), 'Props', B.rect_points([wx, y + h - 22, 12, 10]), B.colour(col['window_lit']))
+        s.solid(name + 'Body', 'Props', b['rect'], face=(tall * B.DENSITY, 'stone'))
+    tw = plan['tower']
+    x, y, w, h = tw['rect']
+    tall = tw['height']
+    s.polygon('ClockTower', 'Props', I.block_points(tw['rect'], tall * B.DENSITY), B.colour(col['brick_dark']))
+    s.polygon('ClockTowerRoof', 'Props', [[x - 2, y - tall], [x + w + 2, y - tall], [x + w / 2, y - tall - 14]], B.colour(col['roof']))
+    s.polygon('Belfry', 'Props', B.rect_points([x + 8, y - tall + 2, w - 16, 10]), B.colour(col['window_dark']))
+    dx, dy = tw['door']
+    s.polygon('ClockTowerDoor', 'Props', B.rect_points([dx - 5, dy - 14, 10, 14]), B.colour(col['plank_dark']))
+    s.solid('ClockTowerBody', 'Props', tw['rect'], face=(tall * B.DENSITY, 'stone'))
+    ck = plan['clock']
+    cx, cy = ck['at']
+    r = ck['r']
+    s.polygon('ClockFace', 'Props', [[cx - r * 0.4, cy - r], [cx + r * 0.4, cy - r], [cx + r, cy - r * 0.4], [cx + r, cy + r * 0.4],
+                                    [cx + r * 0.4, cy + r], [cx - r * 0.4, cy + r], [cx - r, cy + r * 0.4], [cx - r, cy - r * 0.4]],
+              B.colour(col['clock_face']))
+    # the hands: stopped at ten to four until the porter winds the clock, then going (drawn still at five past twelve)
+    for key, cond, minute, hour in (('stopped', {'not_past': [QUEST, 'wind']}, 300, 115),
+                                    ('running', {'past': [QUEST, 'wind']}, 30, 2)):
+        parent = s.wrap('Props', {'if': cond}, 'If_clock_' + key)
+        for k, quad in enumerate(hands(cx, cy, r, minute, hour)):
+            s.polygon('Hand%d' % k, parent, quad, B.colour(col['iron']))
+    # the bell back in the belfry once The buried bell is done
+    parent = s.wrap('Props', {'if': {'done': [SIDE]}}, 'If_bell_hung')
+    s.polygon('Bell', parent, [[x + w / 2 - 3, y - tall + 10], [x + w / 2 + 3, y - tall + 10], [x + w / 2 + 2, y - tall + 4],
+                               [x + w / 2 - 2, y - tall + 4]], B.colour(col['bronze']))
+    tones = {'iron': (col['iron'], 'stone'), 'stone': (col['stone'], 'stone'), 'timber': (col['plank_dark'], 'timber')}
+    for b in plan['blocks']:
+        name = B.pascal(b['id'])
+        tall = b.get('height', 12)
+        tone, material = tones[b['kind']]
+        s.polygon(name, 'Props', I.block_points(b['rect'], tall * B.DENSITY), B.colour(tone))
+        s.solid(name + 'Body', 'Props', b['rect'], face=(tall * B.DENSITY, material))
+
+    # actors: y-sorted with the player
+    s.node('Actors', 'Node2D', '.', {'y_sort_enabled': 'true'})
+    for p in plan.get('things', []):
+        parent = s.wrap('Actors', p, 'If_' + p['id'])
+        px, py = p['at']
+        name = B.pascal(p['id'])
+        s.node(name, 'Area2D', parent, {'position': B.vec(B.t(px), B.t(py)), 'script': 'ExtResource("talk")',
+                                         'speaker_id': '"%s"' % p['speaker'], 'verb': '"%s"' % p.get('verb', 'Look')})
+        s.node('Shape', 'CollisionShape2D', parent + '/' + name, {'shape': 'SubResource("%s")' % s.circle_shape(30)})
+    for p in plan.get('people', []):
+        parent = s.wrap('Actors', p, 'If_' + p['id'])
+        px, py = p['at']
+        name = B.pascal(p['id'])
+        path = parent + '/' + name
+        s.node(name, 'Area2D', parent, {'position': B.vec(B.t(px), B.t(py)), 'script': 'ExtResource("talk")',
+                                         'speaker_id': '"%s"' % p['speaker'], 'marker_height': 82.0})
+        s.node('Shape', 'CollisionShape2D', path, {'shape': 'SubResource("%s")' % s.circle_shape(40)})
+        # a stand-in figure with its name over it, until the cast draws it (as the Foothill Road's people)
+        s.polygon('Body', path, [[-4, -20], [4, -20], [4, 0], [-4, 0]], B.colour(p.get('colour', '#a0a0a0')))
+        s.polygon('Head', path, [[-3, -26], [3, -26], [3, -21], [-3, -21]], B.colour('#d9b99a'))
+        s.node('Name', 'Label', path, {'offset_left': -60, 'offset_top': -104, 'offset_right': 60, 'offset_bottom': -82,
+                                        'text': '"%s"' % p.get('name', p['id']), 'horizontal_alignment': 1})
+        s.node('Post', 'StaticBody2D', path, {'collision_mask': 0})
+        s.node('Shape', 'CollisionShape2D', path + '/Post', {'shape': 'SubResource("%s")' % s.circle_shape(5)})
+    for camp in plan['camps']:
+        parent = s.wrap('Actors', camp, 'If_' + camp['id'])
+        camp_name = B.pascal(camp['id']) + 'Camp'
+        path = parent + '/' + camp_name
+        s.node(camp_name, 'Node2D', parent, {'y_sort_enabled': 'true', 'script': 'ExtResource("camp")', 'camp_id': '"%s"' % camp['id']})
+        s.node('Dresser', 'Node', path, {'script': 'ExtResource("dresser")', 'with_den': 'false'})
+        for name, e in F.creatures(camp):
+            s.node(name, 'CharacterBody2D', path, {'position': B.vec(B.t(e['at'][0]), B.t(e['at'][1])),
+                                                    'script': 'ExtResource("slice")', 'role': '"%s"' % e['role']})
+    # a camp cleared is told to the zone, so the game saves and the porter who waits on it shows at once
+    s.node('CampNews', 'Node', '.', {'script': 'ExtResource("news")'})
+
+    s.node('Spawns', 'Node2D', '.')
+    for sp in plan.get('spawns', []):
+        s.node(sp['id'], 'Marker2D', 'Spawns', {'position': B.vec(B.t(sp['at'][0]), B.t(sp['at'][1]))})
+    s.node('Doors', 'Node2D', '.')
+    for d in plan.get('doors', []):
+        dx, dy, dw, dh = d['rect']
+        name = d['id']
+        props = {'position': B.vec(B.t(dx + dw / 2), B.t(dy + dh / 2)), 'script': 'ExtResource("door")',
+                 'target_zone': '"%s"' % d['to'], 'target_spawn': '"%s"' % d.get('spawn', 'start')}
+        if 'if' in d:
+            props['only_if'] = json.dumps(json.dumps(d['if'], separators=(',', ':')))
+        s.node(name, 'Area2D', 'Doors', props)
+        s.node('Shape', 'CollisionShape2D', 'Doors/' + name, {'shape': 'SubResource("%s")' % s.rect_shape(B.t(dw), B.t(dh))})
+    ext = ''.join('[ext_resource type="%s" path="%s" id="%s"]\n' % (typ, path, i) for i, typ, path in EXT)
+    return '[gd_scene format=3]\n\n' + ext + '\n' + '\n'.join(s.subs) + '\n' + '\n'.join(s.nodes)
+
+
+def main(argv):
+    plan = json.load(open(PLAN))
+    text = build(plan)
+    if '--check' in argv:
+        same = os.path.exists(OUT) and open(OUT).read() == text
+        print('cogsworth: up to date' if same else 'cogsworth: stale (python3 game/tools/gen_cogsworth.py)')
+        return 0 if same else 1
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, 'w') as f:
+        f.write(text)
+    print('wrote', os.path.relpath(OUT, GAME))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
