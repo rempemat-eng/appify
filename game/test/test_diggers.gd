@@ -258,7 +258,9 @@ func test_the_spot_they_come_up_at_is_mid_lane_behind_both_hurdles() -> void:
 		assert_float(dig.from_s).is_less(night.progress((pad.at as Vector2) * 3.0))                     # the line starts short of them
 	assert_float(dig.at_s).is_less(night.length() - 60.0)                                       # short of the lantern
 	assert_float(night.lantern_distance(dig.spot())).is_greater(night.lantern_reach() * 4.0)
-	assert_float(night.point_at(dig.at_s).distance_to(Vector2(250, 324) * 3.0)).is_less(6.0)    # on the lane
+	assert_float(night.point_at(dig.at_s).distance_to(Vector2(284, 332) * 3.0)).is_less(6.0)    # on the lane
+	# out of a raider's notice of the first night's station by the street's mouth (routes' `defend 640 930`)
+	assert_float(dig.spot().distance_to(Vector2(640, 930))).is_greater(night.notice())
 	# both come up on open setts: no wall within a creature's body (r 12) of either place
 	await get_tree().physics_frame
 	var space := Zones.current.get_world_2d().direct_space_state
