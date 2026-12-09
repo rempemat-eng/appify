@@ -1,0 +1,39 @@
+{
+  "id": "a2_the_workshop",
+  "title": "The workshop",
+  "kind": "village",
+  "region": "valley",
+  "summary": "The tinkerer's journeyman has come down to Crossroads with a box of tools. The burnt lot on the halt road was a workshop once, and he wants it back.",
+  "start": {
+    "on": "talk:journeyman",
+    "if": {
+      "flags": [
+        "region_free:cogsworth"
+      ]
+    },
+    "why_if": "Act 2's village quest (docs/story/act2.md, The workshop; docs/vision/regions/desert-line.md; Claude A's reading, 8 Dec 2026): the journeyman offers it once The Narrows signal is done. Keyed on that quest's reward flag region_free:cogsworth, not its state, because The Narrows signal is built on another branch and the quest validator holds every quest named in a condition to exist; the integrator can switch to done: [a2_the_narrows_signal] once both are on one branch. The journeyman stands in Crossroads on that quest's other flag, mover:journeyman (data/plans/crossroads.json)"
+  },
+  "steps": [
+    {
+      "id": "restore",
+      "text": "Restore the burnt lot on the halt road as the workshop",
+      "on": "restore:workshop",
+      "done_if": {
+        "restored": [
+          "workshop"
+        ]
+      }
+    },
+    {
+      "id": "journeyman",
+      "text": "Show the journeyman his workshop",
+      "on": "talk:journeyman"
+    }
+  ],
+  "rewards": {
+    "glint": 0,
+    "flags": [
+      "workshop_open"
+    ]
+  }
+}

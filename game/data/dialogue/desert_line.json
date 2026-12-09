@@ -1,0 +1,145 @@
+{
+  "moss_cogsworth": {
+    "name": "Moss",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_desert_line", "stationmaster"] },
+        "priority": 10,
+        "lines": [
+          "The stationmaster's along the platform. He'll know where that train was bound."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_desert_line", "train"] },
+        "priority": 10,
+        "lines": [
+          "Have a look at the train while you're here. Nobody's touched it since the storm."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_desert_line", "moss"] },
+        "priority": 10,
+        "lines": [
+          "West. The Company's crates, the marshal, and that train: everything on this line was going west.",
+          "Then west is the way on, once somebody mends that viaduct. Tinkerers always have news, I said. I never thought it would be this much."
+        ]
+      },
+      {
+        "if": { "done": ["a2_the_desert_line"] },
+        "priority": 10,
+        "lines": [
+          "I'm going back down to the halt. When the way west opens, come and tell me first."
+        ]
+      },
+      {
+        "if": { "not_started": ["a2_the_desert_line"], "flags": ["region_free:cogsworth", "diggers_held"] },
+        "priority": 10,
+        "lines": [
+          "There you are. The diggers are seen off the square, Clack's rocket is up over the Narrows, and Cogsworth is quiet at last. I had to come up the Foothill Road and see it for myself.",
+          "That train at the platform hasn't moved since the night the star fell. Ask the stationmaster where it was bound."
+        ]
+      },
+      {
+        "lines": [
+          "Cogsworth's quiet at last. I came up to see it. Whatever's left to do down in the valley, I'll be here on the platform when it's done."
+        ]
+      }
+    ]
+  },
+  "stationmaster": {
+    "name": "Stationmaster",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_desert_line", "stationmaster"] },
+        "lines": [
+          "That train? The desert line's, bound west. It pulled in the night the star fell, and it's stood at my platform since.",
+          "Pendle went west with the last train before it: our marshal, all brass, a clock for a face. The tinkerer built him to call the trains, and he went to see that one through.",
+          "Nothing's come back up the line. They say the viaduct over the Rift is down, out past the coal hills. And every crate the Company sent west was labelled for this line."
+        ]
+      },
+      {
+        "if": { "not_started": ["a2_the_desert_line"] },
+        "lines": [
+          "Nothing's left this platform since the storm. The desert line's train stands where it stopped."
+        ]
+      },
+      {
+        "lines": [
+          "Pendle went west with the last train. If the viaduct's down, he's somewhere on the far side of it."
+        ]
+      }
+    ]
+  },
+  "desert_train": {
+    "name": "The desert line's train",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_desert_line", "train"] },
+        "lines": [
+          "The desert line's train, cold at the platform where it stopped the night the star fell. WEST, says the board on every carriage.",
+          "Its tender is still full of coal. Nobody has driven it since."
+        ]
+      },
+      {
+        "lines": [
+          "A train stands cold at the platform, as it has since the storm. WEST, says the board on every carriage."
+        ]
+      }
+    ]
+  },
+  "journeyman": {
+    "name": "Journeyman",
+    "entries": [
+      {
+        "if": { "not_started": ["a2_the_workshop"], "flags": ["region_free:cogsworth"] },
+        "priority": 10,
+        "lines": [
+          "The tinkerer sent me down with a box of his spare tools. Cogsworth's quiet now, and he says the valley wants a workshop more than he wants an apprentice.",
+          "This burnt lot was a workshop once. Put a roof over the old forge-pit and I'll keep it. The mark's on the lot."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_workshop", "restore"] },
+        "priority": 10,
+        "lines": [
+          "The mark's on the lot. Sixty Glint for timber, slates and a chimney, and the forge-pit is still good under the ash."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_workshop", "journeyman"] },
+        "priority": 10,
+        "lines": [
+          "A roof, a bench, and the forge-pit drawing again. I'd not have believed it this morning.",
+          "Thank you. I'll write and tell the tinkerer his workshop has a second door."
+        ]
+      },
+      {
+        "lines": [
+          "My own bench, on the halt road. The tinkerer would laugh to see it."
+        ]
+      }
+    ]
+  },
+  "restore_workshop": {
+    "name": "The burnt workshop",
+    "entries": [
+      {
+        "if": { "restored": ["workshop"] },
+        "lines": [
+          "The workshop on the halt road is open."
+        ]
+      },
+      {
+        "if": { "glint_at_least": 60 },
+        "lines": [
+          "You pay 60 Glint for timber and slates. By evening there is a roof over the old forge-pit, and the journeyman has his bench in."
+        ]
+      },
+      {
+        "lines": [
+          "Charred posts round a cold forge-pit. Putting a workshop back on the lot needs 60 Glint of timber and slates."
+        ]
+      }
+    ]
+  }
+}

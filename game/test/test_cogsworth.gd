@@ -695,8 +695,9 @@ func test_the_words_added_have_no_dash() -> void:
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
 	# 7 names and 35 lines of the town's speakers, 3 lines added to the burner and the pine, the beat's 2, the 3
-	# leads' 6, the 2 quests' titles and summaries (4) and 6 steps, the 3 stand-ins' names
-	assert_int(texts.size()).is_equal(66)
+	# leads' 6, the 2 quests' titles and summaries (4) and 6 steps, the 3 stand-ins' names, and the 2 names act 2's
+	# last strand added to the plan (the stationmaster and Moss: game/test/test_desert_line.gd holds their words)
+	assert_int(texts.size()).is_equal(68)
 	for text: String in texts:
 		# nothing claims a sound the game does not play (the region page: no sound of its own, the bell does not ring)
 		for sound: String in ["hear that", "ticking", "strikes", "rings"]:

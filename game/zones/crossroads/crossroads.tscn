@@ -1954,6 +1954,37 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_velvet/Velvet/Post"]
 shape = SubResource("s42")
 
+[node name="If_journeyman" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"mover:journeyman\",\"zone_built:millrace_slip\"]}"
+
+[node name="Journeyman" type="Area2D" parent="Actors/If_journeyman"]
+position = Vector2(234, 972)
+script = ExtResource("talk")
+speaker_id = "journeyman"
+marker_height = 82.0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_journeyman/Journeyman"]
+shape = SubResource("s41")
+
+[node name="Body" type="Polygon2D" parent="Actors/If_journeyman/Journeyman"]
+color = Color(0.416, 0.478, 0.353, 1.000)
+polygon = PackedVector2Array(-12, -48, 12, -48, 12, 0, -12, 0)
+
+[node name="Name" type="Label" parent="Actors/If_journeyman/Journeyman"]
+offset_left = -40
+offset_top = -72
+offset_right = 40
+offset_bottom = -52
+text = "Journeyman"
+horizontal_alignment = 1
+
+[node name="Post" type="StaticBody2D" parent="Actors/If_journeyman/Journeyman"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_journeyman/Journeyman/Post"]
+shape = SubResource("s42")
+
 [node name="NoticeBoard" type="Area2D" parent="Actors"]
 position = Vector2(648, 696)
 script = ExtResource("talk")
@@ -2030,14 +2061,18 @@ verb = "Look"
 [node name="Shape" type="CollisionShape2D" parent="Actors/OldOak"]
 shape = SubResource("s41")
 
-[node name="BurntWorkshop" type="Area2D" parent="Actors"]
+[node name="If_burnt_workshop" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"not_started\":[\"a2_the_workshop\"]}"
+
+[node name="BurntWorkshop" type="Area2D" parent="Actors/If_burnt_workshop"]
 position = Vector2(144, 1056)
 script = ExtResource("talk")
 speaker_id = "burnt_workshop"
 marker_height = 40.0
 verb = "Look"
 
-[node name="Shape" type="CollisionShape2D" parent="Actors/BurntWorkshop"]
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_burnt_workshop/BurntWorkshop"]
 shape = SubResource("s41")
 
 [node name="BurntGlassworks" type="Area2D" parent="Actors"]
@@ -2147,6 +2182,19 @@ restore_id = "training_yard"
 verb = "Restore"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_training_yard_site/TrainingYardSite"]
+shape = SubResource("s41")
+
+[node name="If_workshop_site" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"started\":[\"a2_the_workshop\"],\"not_restored\":[\"workshop\"]}"
+
+[node name="WorkshopSite" type="Area2D" parent="Actors/If_workshop_site"]
+position = Vector2(144, 1056)
+script = ExtResource("site")
+restore_id = "workshop"
+verb = "Restore"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_workshop_site/WorkshopSite"]
 shape = SubResource("s41")
 
 [node name="BuildingDoors" type="Node2D" parent="."]

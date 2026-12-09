@@ -1110,6 +1110,24 @@
         ]
       },
       "why": "the keeper of the Driftwood light, come up to town for help (docs/story/act1.md: Velvet stands in Crossroads; docs/vision/regions/driftwood.md): where the harbour road leaves town for the coast: on its south side, outside the burnt glassworks' lot and clear of the road, the anvil yard (north of the road) and the door's arrival (28 px), facing the square. She is here once Home again is done, as her quest's start asks, and until she has gone down to Driftwood with the player (the quest past its step quay: the zone's plan has her there from then on). She waits for zone_built:driftwood, so she stands here in the test build only. Drawn from the cast, as Moss and Morel are, so she is not unfinished art and Crossroads keeps the plain tag (core/test_build.gd shows_piece; Matt, 8 Dec 2026: \"Fix the tag rule\")"
+    },
+    {
+      "id": "journeyman",
+      "face": "S",
+      "speaker": "journeyman",
+      "name": "Journeyman",
+      "at": [
+        78,
+        324
+      ],
+      "colour": "#6a7a5a",
+      "if": {
+        "flags": [
+          "mover:journeyman",
+          "zone_built:millrace_slip"
+        ]
+      },
+      "why": "The tinkerer's journeyman, come down to Crossroads at the end of The Narrows signal (its reward mover:journeyman; docs/story/act2.md; docs/vision/regions/desert-line.md, Claude A's reading): at the north-east corner of the burnt lot he wants for the workshop, by the halt road, 40 px or more from the lot's Look and from the mark that takes its place, so no two talk areas meet. He offers The workshop and stays once it is open. Not drawn from the cast, so he is a stand-in figure with his name over him; his Conditional also waits for zone_built:millrace_slip (the halt road's line, the way he came down, which only the test build has), so while he stands here Crossroads' corner tag says unfinished art (core/test_build.gd shows_piece). The Narrows signal is built on another branch, so on this one he stands only in a save where its flags are written"
     }
   ],
   "things": [
@@ -1193,7 +1211,12 @@
         352
       ],
       "colour": "#00000000",
-      "why": "the west's point of interest: the halt lot (change 7)"
+      "why": "the west's point of interest: the halt lot (change 7); it gives way to the workshop's mark once the journeyman has asked (The workshop: restore_sites workshop_site stands where it stood), so the two never stand at once: in a shipped build always there",
+      "if": {
+        "not_started": [
+          "a2_the_workshop"
+        ]
+      }
     },
     {
       "id": "burnt_glassworks",
@@ -1324,6 +1347,23 @@
         ]
       },
       "why": "At the foot of the green stair, where the green lane meets the ring (moved with the ring, change 2); no new art."
+    },
+    {
+      "id": "workshop_site",
+      "restore": "workshop",
+      "at": [
+        48,
+        352
+      ],
+      "if": {
+        "started": [
+          "a2_the_workshop"
+        ],
+        "not_restored": [
+          "workshop"
+        ]
+      },
+      "why": "Where the burnt lot's Look stood (things burnt_workshop, hidden once the journeyman has asked), in the middle of the lot; shown once he has asked, gone once the workshop is paid for. Its restore, workshop (60 Glint), is kept in data/plans/cogsworth.json, not here: core/village.gd adds a test-build zone's restores only in the test build (add_test_restores), so a shipped build, where The workshop can never start, has no restore that can never be paid (game/test/story/test_story_model.gd holds that every site can be), as Valley Halt's platform is kept in millrace_slip.json. No new art"
     }
   ],
   "spawns": [

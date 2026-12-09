@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://enemies/slice_enemy.gd" id="slice"]
 [ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
 [ext_resource type="Script" path="res://world/camp_news.gd" id="news"]
+[ext_resource type="Script" path="res://world/villager.gd" id="villager"]
 
 [sub_resource type="RectangleShape2D" id="s0"]
 size = Vector2(1440, 24)
@@ -311,6 +312,90 @@ polygon = PackedVector2Array(0, 96, 792, 96, 792, 102, 0, 102)
 [node name="Buffers" type="Polygon2D" parent="Ground"]
 color = Color(0.784, 0.290, 0.227, 1.000)
 polygon = PackedVector2Array(768, 48, 792, 48, 792, 120, 768, 120)
+
+[node name="TrainEngine" type="Polygon2D" parent="Ground"]
+color = Color(0.184, 0.227, 0.204, 1.000)
+polygon = PackedVector2Array(48, 6, 168, 6, 168, 108, 48, 108)
+
+[node name="TrainChimney" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(66, -18, 84, -18, 84, 6, 66, 6)
+
+[node name="TrainCab" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(126, 48, 156, 48, 156, 72, 126, 72)
+
+[node name="TrainCarriage0" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.188, 0.188, 1.000)
+polygon = PackedVector2Array(180, 6, 348, 6, 348, 108, 180, 108)
+
+[node name="TrainBoard0" type="Polygon2D" parent="Ground"]
+color = Color(0.910, 0.886, 0.784, 1.000)
+polygon = PackedVector2Array(234, 57, 294, 57, 294, 66, 234, 66)
+
+[node name="TrainWindow0_0" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(192, 72, 210, 72, 210, 87, 192, 87)
+
+[node name="TrainWindow0_1" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(228, 72, 246, 72, 246, 87, 228, 87)
+
+[node name="TrainWindow0_2" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(264, 72, 282, 72, 282, 87, 264, 87)
+
+[node name="TrainWindow0_3" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(300, 72, 318, 72, 318, 87, 300, 87)
+
+[node name="TrainCarriage1" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.188, 0.188, 1.000)
+polygon = PackedVector2Array(360, 6, 528, 6, 528, 108, 360, 108)
+
+[node name="TrainBoard1" type="Polygon2D" parent="Ground"]
+color = Color(0.910, 0.886, 0.784, 1.000)
+polygon = PackedVector2Array(414, 57, 474, 57, 474, 66, 414, 66)
+
+[node name="TrainWindow1_0" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(372, 72, 390, 72, 390, 87, 372, 87)
+
+[node name="TrainWindow1_1" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(408, 72, 426, 72, 426, 87, 408, 87)
+
+[node name="TrainWindow1_2" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(444, 72, 462, 72, 462, 87, 444, 87)
+
+[node name="TrainWindow1_3" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(480, 72, 498, 72, 498, 87, 480, 87)
+
+[node name="TrainCarriage2" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.188, 0.188, 1.000)
+polygon = PackedVector2Array(540, 6, 708, 6, 708, 108, 540, 108)
+
+[node name="TrainBoard2" type="Polygon2D" parent="Ground"]
+color = Color(0.910, 0.886, 0.784, 1.000)
+polygon = PackedVector2Array(594, 57, 654, 57, 654, 66, 594, 66)
+
+[node name="TrainWindow2_0" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(552, 72, 570, 72, 570, 87, 552, 87)
+
+[node name="TrainWindow2_1" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(588, 72, 606, 72, 606, 87, 588, 87)
+
+[node name="TrainWindow2_2" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(624, 72, 642, 72, 642, 87, 624, 87)
+
+[node name="TrainWindow2_3" type="Polygon2D" parent="Ground"]
+color = Color(0.165, 0.165, 0.188, 1.000)
+polygon = PackedVector2Array(660, 72, 678, 72, 678, 87, 660, 87)
 
 [node name="Walls" type="Node2D" parent="."]
 
@@ -625,6 +710,15 @@ verb = "Look"
 [node name="Shape" type="CollisionShape2D" parent="Actors/StationBoard"]
 shape = SubResource("s16")
 
+[node name="DesertTrain" type="Area2D" parent="Actors"]
+position = Vector2(264, 138)
+script = ExtResource("talk")
+speaker_id = "desert_train"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/DesertTrain"]
+shape = SubResource("s16")
+
 [node name="Tinkerer" type="Area2D" parent="Actors"]
 position = Vector2(840, 612)
 script = ExtResource("talk")
@@ -720,6 +814,68 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CompanyBuyer/Post"]
+shape = SubResource("s18")
+
+[node name="If_stationmaster" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"region_free:cogsworth\"]}"
+
+[node name="Stationmaster" type="Area2D" parent="Actors/If_stationmaster"]
+position = Vector2(504, 198)
+script = ExtResource("talk")
+speaker_id = "stationmaster"
+marker_height = 82.0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_stationmaster/Stationmaster"]
+shape = SubResource("s17")
+
+[node name="Body" type="Polygon2D" parent="Actors/If_stationmaster/Stationmaster"]
+color = Color(0.290, 0.353, 0.416, 1.000)
+polygon = PackedVector2Array(-12, -60, 12, -60, 12, 0, -12, 0)
+
+[node name="Head" type="Polygon2D" parent="Actors/If_stationmaster/Stationmaster"]
+color = Color(0.851, 0.725, 0.604, 1.000)
+polygon = PackedVector2Array(-9, -78, 9, -78, 9, -63, -9, -63)
+
+[node name="Name" type="Label" parent="Actors/If_stationmaster/Stationmaster"]
+offset_left = -60
+offset_top = -104
+offset_right = 60
+offset_bottom = -82
+text = "Stationmaster"
+horizontal_alignment = 1
+
+[node name="Post" type="StaticBody2D" parent="Actors/If_stationmaster/Stationmaster"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_stationmaster/Stationmaster/Post"]
+shape = SubResource("s18")
+
+[node name="If_moss_cogsworth" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"region_free:cogsworth\"],\"not_flags\":[\"seen:act2_end\"]}"
+
+[node name="MossCogsworth" type="Area2D" parent="Actors/If_moss_cogsworth"]
+position = Vector2(384, 150)
+script = ExtResource("talk")
+speaker_id = "moss_cogsworth"
+marker_height = 82.0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_moss_cogsworth/MossCogsworth"]
+shape = SubResource("s17")
+
+[node name="Body" type="AnimatedSprite2D" parent="Actors/If_moss_cogsworth/MossCogsworth"]
+script = ExtResource("villager")
+character = "moss"
+facing_at_rest = "S"
+work = false
+centered = false
+offset = Vector2(-80, -136)
+
+[node name="Post" type="StaticBody2D" parent="Actors/If_moss_cogsworth/MossCogsworth"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_moss_cogsworth/MossCogsworth/Post"]
 shape = SubResource("s18")
 
 [node name="SpoilLoopCamp" type="Node2D" parent="Actors"]

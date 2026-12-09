@@ -1,0 +1,41 @@
+{
+  "id": "a2_the_desert_line",
+  "title": "The desert line",
+  "kind": "main",
+  "region": "cogsworth",
+  "summary": "Moss has come up to Cogsworth. A train has stood at its platform since the night the star fell, and the stationmaster knows where it was bound.",
+  "start": {
+    "on": "talk:moss_cogsworth",
+    "if": {
+      "flags": [
+        "region_free:cogsworth",
+        "diggers_held",
+        "zone_built:cogsworth"
+      ]
+    },
+    "why_if": "Act 2's last quest (docs/story/act2.md, The desert line and the End; docs/vision/regions/desert-line.md; Claude A's reading, 8 Dec 2026): Moss offers it on Cogsworth's platform once The diggers and The Narrows signal are done. Keyed on their reward flags (diggers_held, region_free:cogsworth), not their states, because both quests are built on other branches and the quest validator holds every quest named in a condition to exist; the integrator can switch to done: [a2_the_diggers, a2_the_narrows_signal] once all three are on one branch. Her speaker is moss_cogsworth, not moss, as the halt's is moss_halt: one Moss, one talk per place. zone_built:cogsworth holds once a zone with that id is in the build, so a save that holds the quest active is shelved in a build without the town"
+  },
+  "steps": [
+    {
+      "id": "stationmaster",
+      "text": "Ask the stationmaster where the train at the platform was bound",
+      "on": "talk:stationmaster"
+    },
+    {
+      "id": "train",
+      "text": "Look over the desert line's train",
+      "on": "talk:desert_train"
+    },
+    {
+      "id": "moss",
+      "text": "Tell Moss what the stationmaster said",
+      "on": "talk:moss_cogsworth"
+    }
+  ],
+  "rewards": {
+    "glint": 40,
+    "flags": [
+      "act2_done"
+    ]
+  }
+}

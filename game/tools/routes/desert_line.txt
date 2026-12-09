@@ -1,0 +1,166 @@
+#! args: --test-build
+#! save: desert_line.save.json
+# Act 2's last strand in the test build (docs/vision/regions/desert-line.md; docs/story/act2.md, build order 8),
+# played with real input: out of the Deep Seam by the cage, down the line to the halt and along the halt road to
+# Crossroads, the tinkerer's journeyman on the burnt lot (The workshop offered), the workshop's mark and its 60
+# Glint, the journeyman again (The workshop done), back down the halt road and up the Foothill Road past the pine to
+# Cogsworth's platform, Moss there (The desert line offered), the stationmaster, the desert line's train, Moss again:
+# 40 Glint, act 2 done, the card and the lead; a quit and a load, and Moss gone from the platform after the card.
+#
+# desert_line.save.json is the test build's save that routes/deep_seam.txt leaves behind (The fenced seam done,
+# in the Deep Seam, loaded at the cage, 845 Glint), WITH FIVE FIELDS WRITTEN BY HAND, because The
+# Narrows signal and The diggers are built on other branches and these two quests start on their reward flags:
+#   flags.folk:clack = true                 The Narrows signal's reward
+#   flags.mover:journeyman = true           The Narrows signal's reward (the journeyman stands in Crossroads)
+#   flags.region_free:cogsworth = true      The Narrows signal's reward
+#   flags.diggers_held = true               The diggers' reward
+#   glint 845 -> 945                        their rewards' 40 and 60 Glint
+# Nothing else of those quests is written: no quest record, visit, camp or creature's pay. It inherits what
+# deep_seam.save.json says of itself (The cold foundry's record written in by hand, and THE WOLF MOON WRITTEN
+# INTO ITS ANCESTOR millrace_slip.save.json BY HAND: those routes' headers list every field); everything else since
+# was played. When those strands can be played, replace this save with the one their last route leaves.
+# Commands: tools/play_driver.gd.
+
+step in the Deep Seam after the Narrows and the diggers: the lead sends the player to the journeyman in Crossroads
+wait 1.0
+expect zone deep_seam
+expect tag test build: unfinished art
+expect quest a2_the_fenced_seam done
+expect quest a2_the_workshop none
+expect quest a2_the_desert_line none
+expect glint 945
+expect hud The tinkerer's journeyman has come down to Crossroads
+shot 01_lead
+
+step up by the cage to the pit head, down the line to the halt, along the halt road to Crossroads
+goto 900 1030 8
+door 972 1020 foothill_road
+expect zone foothill_road
+goto 636 600 12
+goto 690 960 12
+goto 820 996 8
+door 876 996 millrace_slip
+expect zone millrace_slip
+goto 372 396 12
+goto 264 300 12
+goto 1650 132 12
+door 1812 132 crossroads
+expect zone crossroads
+expect at 168 900 24
+expect tag test build: unfinished art
+
+step the journeyman on the burnt lot, with his "!": he offers The workshop and the lot's Look gives way to its mark
+expect shown Actors/If_journeyman yes
+expect shown Actors/If_workshop_site no
+goto 228 924 6
+expect focus Journeyman
+expect marker Actors/If_journeyman/Journeyman yes
+talk Journeyman
+expect said box of his spare tools
+expect quest a2_the_workshop active restore
+expect hud Restore the burnt lot on the halt road as the workshop
+expect shown Actors/If_burnt_workshop no
+expect shown Actors/If_workshop_site yes
+shot 02_journeyman
+
+step the workshop's mark: 60 Glint, and the mark goes
+goto 144 1010 6
+expect focus WorkshopSite
+expect prompt Restore
+expect marker Actors/If_workshop_site/WorkshopSite yes
+talk WorkshopSite
+expect said You pay 60 Glint
+expect restored workshop
+expect glint 885
+expect quest a2_the_workshop active journeyman
+expect hud Show the journeyman his workshop
+expect shown Actors/If_workshop_site no
+shot 03_workshop_paid
+
+step the journeyman again: The workshop done, nothing paid; the lead sends the player to Moss on Cogsworth's platform
+goto 228 924 6
+expect focus Journeyman
+talk Journeyman
+expect said forge-pit drawing again
+expect quest a2_the_workshop done
+expect flag workshop_open
+expect glint 885
+expect hud Moss is waiting on Cogsworth's platform
+shot 04_workshop_open
+
+step back down the halt road, the train up to Fernhollow, up the Foothill Road past the pine to Cogsworth
+goto 120 888 10
+door 54 900 millrace_slip
+expect zone millrace_slip
+goto 372 396 12
+goto 1680 540 12
+door 1812 516 foothill_road
+expect zone foothill_road
+goto 636 600 12
+goto 636 120 12
+goto 636 100 8
+door 636 60 cogsworth
+expect zone cogsworth
+
+step Moss on Cogsworth's platform, with her "!": she offers The desert line
+goto 384 300 12
+goto 384 204 6
+expect focus MossCogsworth
+expect marker Actors/If_moss_cogsworth/MossCogsworth yes
+shot 05_platform
+talk MossCogsworth
+expect said Ask the stationmaster where it was bound
+expect quest a2_the_desert_line active stationmaster
+expect hud Ask the stationmaster where the train at the platform was bound
+
+step the train first moves nothing; the stationmaster tells of the desert line, Pendle and the viaduct
+goto 264 180 6
+expect focus DesertTrain
+talk DesertTrain
+expect said WEST, says the board on every carriage
+expect quest a2_the_desert_line active stationmaster
+goto 504 150 6
+expect focus Stationmaster
+talk Stationmaster
+expect said Pendle went west with the last train before it
+expect said viaduct over the Rift is down
+expect quest a2_the_desert_line active train
+expect hud Look over the desert line's train
+shot 06_stationmaster
+
+step the desert line's train
+goto 264 180 6
+expect focus DesertTrain
+talk DesertTrain
+expect said Its tender is still full of coal
+expect quest a2_the_desert_line active moss
+expect hud Tell Moss what the stationmaster said
+shot 07_train
+
+step Moss: the quest's 40 Glint, act 2 done, and the card that says the desert line is the way on and not built
+goto 384 204 6
+expect focus MossCogsworth
+talk MossCogsworth
+expect said everything on this line was going west
+expect quest a2_the_desert_line done
+expect flag act2_done
+expect glint 925
+waitfor 4 banner The way west
+expect hud Act 2 is done. The desert line west is the way on, and the journey there is not built yet
+shot 08_act2_done
+talk MossCogsworth
+expect said going back down to the halt
+
+step quit and load: act 2 is done, and Moss has gone from the platform
+restart
+expect zone cogsworth
+expect quest a2_the_desert_line done
+expect quest a2_the_workshop done
+expect flag seen:act2_end
+expect restored workshop
+expect glint 925
+expect hud Act 2 is done
+expect shown Actors/If_moss_cogsworth no
+expect shown Actors/If_stationmaster yes
+shot 09_after
+end

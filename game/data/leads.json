@@ -135,6 +135,19 @@
       "text": "Valley Halt has a platform again and the Millrace cutting is clear, so the line to Cogsworth is open. The journey there is not built yet. The story goes on when it is.",
       "seconds": 14,
       "why": "Act 1's end, said honestly (docs/vision/regions/millrace-slip.md; Claude A's reading, 7 Dec): the quest's reward sets act1_done, and nothing beyond the cutting exists, so the card says the line is open and that the journey is not built, in the closing card's words (\"The story goes on when it opens\")"
+    },
+    {
+      "id": "act2_end",
+      "if": {
+        "flags": [
+          "act2_done"
+        ]
+      },
+      "title": "The way west",
+      "subtitle": "Here act 2 ends",
+      "text": "Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet. The story goes on when it is.",
+      "seconds": 14,
+      "why": "Act 2's end, said honestly and in act 1's words (docs/story/act2.md, the End; docs/vision/regions/desert-line.md; Claude A's reading, 8 Dec): The desert line's reward sets act2_done, and nothing west of Cogsworth exists, so the card says the desert line is the way on and that the journey there is not built. It asks for the flag, not the quest's state, so a fixture that marks every quest done and sets no flag shows no card of act 2"
     }
   ],
   "leads": [
@@ -479,6 +492,44 @@
       "title": "Cogsworth",
       "text": "The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet past its square and Workshop Street. The tinkerer there has news",
       "why": "Act 2's second strand (docs/vision/regions/cogsworth-town.md; Claude A's reading, 8 Dec): in a build with the town, once The last stop is done, the tracker sends the player up the road past the fallen pine to the tinkerer, where The stopped clock starts. It keeps the first strand's words at its head and they stay true, since only the town's square, platform and Workshop Street are built (routes/foothill_road.txt holds those words). It asks for the flag The last stop sets, not its state, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the first strand's road lead, which holds in a build without the town"
+    },
+    {
+      "if": {
+        "flags": [
+          "region_free:cogsworth",
+          "mover:journeyman"
+        ],
+        "not_started": [
+          "a2_the_workshop"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road",
+      "why": "Act 2's village quest (docs/vision/regions/desert-line.md; Claude A's reading, 8 Dec): once The Narrows signal is done (its reward flags; that quest is built on another branch), the tracker sends the player to the journeyman, where The workshop starts. A side quest left over has its say first, as act 1's do, so it stands before the desert line's lead. It asks for flags, not quest states, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before every lead of act 2's earlier strands"
+    },
+    {
+      "if": {
+        "flags": [
+          "act2_done"
+        ]
+      },
+      "title": "The way west",
+      "text": "Act 2 is done. The desert line west is the way on, and the journey there is not built yet",
+      "why": "After act 2 the tracker is not blank and promises nothing (docs/vision/regions/desert-line.md): the story has no next step in this build. It keeps the card's words (data/leads.json cards act2_end). After the workshop's lead, so that side quest left over still has its say first"
+    },
+    {
+      "if": {
+        "flags": [
+          "region_free:cogsworth",
+          "diggers_held"
+        ],
+        "not_started": [
+          "a2_the_desert_line"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "Cogsworth is free and the diggers are held. Moss is waiting on Cogsworth's platform",
+      "why": "Act 2's last strand (docs/vision/regions/desert-line.md; Claude A's reading, 8 Dec): once The Narrows signal and The diggers are done (their reward flags; both quests are built on other branches), the tracker sends the player to Moss on Cogsworth's platform, where The desert line starts. It asks for flags, not quest states, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before every lead of act 2's earlier strands, whose conditions still hold after it"
     },
     {
       "if": {
