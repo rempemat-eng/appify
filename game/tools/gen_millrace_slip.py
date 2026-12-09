@@ -12,7 +12,8 @@ cell, the platform as matchwood (a solid) until its restore and as planks with a
 the heaps of the slip in Conditionals, the things to look at, the platform's restore mark
 (world/restore_site.gd), the one camp of the cutting with a room's creatures after another (Codex's SliceEnemy,
 and enemies/road_runner.gd for one that runs a rail) in the woodland looks (enemies/creature_dresser.gd), the
-slip itself (world/millrace_slip.gd) with a marker at each heap, a CampNews, spawns and the two doors. No art:
+slip itself (world/millrace_slip.gd) with a marker at each heap, the plan's people (drawn from the cast,
+world/villager.gd: Moss on the platform after act 1), a CampNews, spawns and the doors. No art:
 the test build tags the zone "unfinished art" (core/test_build.gd).
 """
 import json
@@ -33,6 +34,7 @@ EXT = B.EXT + [
     ('dresser', 'Script', 'res://enemies/creature_dresser.gd'),
     ('news', 'Script', 'res://world/camp_news.gd'),
     ('slip', 'Script', 'res://world/millrace_slip.gd'),
+    ('villager', 'Script', 'res://world/villager.gd'),
 ]
 
 
@@ -144,6 +146,20 @@ def build(plan):
                                          'restore_id': '"%s"' % site['restore'], 'verb': '"Restore"'})
         s.node('Shape', 'CollisionShape2D', parent + '/' + name, {'shape': 'SubResource("%s")' % s.circle_shape(30)})
         s.polygon('Mark', parent + '/' + name, [[-4, -1], [4, -1], [4, 1], [-4, 1]], B.colour('#f0d060'))
+    for p in plan.get('people', []):
+        # drawn from the cast (world/villager.gd), in its Conditional, as Driftwood's Velvet is
+        parent = s.wrap('Actors', p, 'If_' + p['id'])
+        px, py = p['at']
+        name = B.pascal(p['id'])
+        path = parent + '/' + name
+        s.node(name, 'Area2D', parent, {'position': B.vec(B.t(px), B.t(py)), 'script': 'ExtResource("talk")',
+                                         'speaker_id': '"%s"' % p['speaker'], 'marker_height': 82.0})
+        s.node('Shape', 'CollisionShape2D', path, {'shape': 'SubResource("%s")' % s.circle_shape(40)})
+        s.node('Body', 'AnimatedSprite2D', path, {'script': 'ExtResource("villager")', 'character': '"%s"' % p['character'],
+                                                   'facing_at_rest': '"%s"' % p.get('facing', 'S'), 'work': 'false',
+                                                   'centered': 'false', 'offset': 'Vector2(-80, -136)'})
+        s.node('Post', 'StaticBody2D', path, {'collision_mask': 0})
+        s.node('Shape', 'CollisionShape2D', path + '/Post', {'shape': 'SubResource("%s")' % s.circle_shape(5)})
     camp = plan['camp']
     camp_name = B.pascal(camp['id']) + 'Camp'
     s.node(camp_name, 'Node2D', 'Actors', {'y_sort_enabled': 'true', 'script': 'ExtResource("camp")', 'camp_id': '"%s"' % camp['id']})

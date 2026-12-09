@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
 [ext_resource type="Script" path="res://world/camp_news.gd" id="news"]
 [ext_resource type="Script" path="res://world/millrace_slip.gd" id="slip"]
+[ext_resource type="Script" path="res://world/villager.gd" id="villager"]
 
 [sub_resource type="RectangleShape2D" id="s0"]
 size = Vector2(1824, 24)
@@ -55,7 +56,13 @@ size = Vector2(96, 168)
 [sub_resource type="CircleShape2D" id="s13"]
 radius = 30
 
-[sub_resource type="RectangleShape2D" id="s14"]
+[sub_resource type="CircleShape2D" id="s14"]
+radius = 40
+
+[sub_resource type="CircleShape2D" id="s15"]
+radius = 5
+
+[sub_resource type="RectangleShape2D" id="s16"]
 size = Vector2(24, 120)
 
 [node name="MillraceSlip" type="Node2D"]
@@ -694,6 +701,33 @@ shape = SubResource("s13")
 color = Color(0.941, 0.816, 0.376, 1.000)
 polygon = PackedVector2Array(-12, -3, 12, -3, 12, 3, -12, 3)
 
+[node name="If_moss_halt" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"seen:act1_end\",\"zone_built:foothill_road\"]}"
+
+[node name="MossHalt" type="Area2D" parent="Actors/If_moss_halt"]
+position = Vector2(192, 396)
+script = ExtResource("talk")
+speaker_id = "moss_halt"
+marker_height = 82.0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_moss_halt/MossHalt"]
+shape = SubResource("s14")
+
+[node name="Body" type="AnimatedSprite2D" parent="Actors/If_moss_halt/MossHalt"]
+script = ExtResource("villager")
+character = "moss"
+facing_at_rest = "S"
+work = false
+centered = false
+offset = Vector2(-80, -136)
+
+[node name="Post" type="StaticBody2D" parent="Actors/If_moss_halt/MossHalt"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_moss_halt/MossHalt/Post"]
+shape = SubResource("s15")
+
 [node name="MillraceSlipCamp" type="Node2D" parent="Actors"]
 y_sort_enabled = true
 script = ExtResource("camp")
@@ -784,6 +818,9 @@ position = Vector2(900, 570)
 [node name="head" type="Marker2D" parent="Spawns"]
 position = Vector2(1356, 570)
 
+[node name="foothill_road" type="Marker2D" parent="Spawns"]
+position = Vector2(1656, 564)
+
 [node name="Doors" type="Node2D" parent="."]
 
 [node name="ToCrossroads" type="Area2D" parent="Doors"]
@@ -793,7 +830,7 @@ target_zone = "crossroads"
 target_spawn = "millrace_slip"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToCrossroads"]
-shape = SubResource("s14")
+shape = SubResource("s16")
 
 [node name="ToBrackens" type="Area2D" parent="Doors"]
 position = Vector2(12, 132)
@@ -803,4 +840,14 @@ target_spawn = "crossroads"
 only_if = "{\"flags\":[\"zone_built:brackens\"]}"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToBrackens"]
-shape = SubResource("s14")
+shape = SubResource("s16")
+
+[node name="ToFoothillRoad" type="Area2D" parent="Doors"]
+position = Vector2(1812, 516)
+script = ExtResource("door")
+target_zone = "foothill_road"
+target_spawn = "halt"
+only_if = "{\"flags\":[\"zone_built:foothill_road\",\"act1_done\"],\"started\":[\"a2_the_last_stop\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToFoothillRoad"]
+shape = SubResource("s11")

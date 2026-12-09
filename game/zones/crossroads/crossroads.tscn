@@ -1796,16 +1796,20 @@ z_index = -9
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="Moss" type="Area2D" parent="Actors"]
+[node name="If_moss" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"seen:act1_end\"]}"
+
+[node name="Moss" type="Area2D" parent="Actors/If_moss"]
 position = Vector2(1152, 786)
 script = ExtResource("talk")
 speaker_id = "moss"
 marker_height = 82.0
 
-[node name="Shape" type="CollisionShape2D" parent="Actors/Moss"]
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_moss/Moss"]
 shape = SubResource("s41")
 
-[node name="Body" type="AnimatedSprite2D" parent="Actors/Moss"]
+[node name="Body" type="AnimatedSprite2D" parent="Actors/If_moss/Moss"]
 script = ExtResource("villager")
 character = "moss"
 facing_at_rest = "S"
@@ -1813,10 +1817,10 @@ work = true
 centered = false
 offset = Vector2(-80, -136)
 
-[node name="Post" type="StaticBody2D" parent="Actors/Moss"]
+[node name="Post" type="StaticBody2D" parent="Actors/If_moss/Moss"]
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape2D" parent="Actors/Moss/Post"]
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_moss/Moss/Post"]
 shape = SubResource("s42")
 
 [node name="If_hale_square" type="Node2D" parent="Actors"]

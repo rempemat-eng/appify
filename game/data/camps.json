@@ -26,5 +26,10 @@
       { "id": "millrace_slip_cut", "room": "cut", "creatures": ["Runner3", "Runner4"], "wake_if": { "flags": ["camp_cleared:millrace_slip_mouth"] }, "rest": 2.0 },
       { "id": "millrace_slip_head", "room": "head", "creatures": ["Runner5", "Rusher6", "Rusher7"], "wake_if": { "flags": ["camp_cleared:millrace_slip_cut"] }, "rest": 2.0 }
     ]
+  },
+  "eel_pond": {
+    "zone": "foothill_road",
+    "why": "Fernhollow's eel pond (docs/vision/regions/foothill-road.md; Claude A's reading, 8 Dec 2026): one room, so the cutting's rule keeps its two creatures dug in (seen, still and solid) from the first walk until the eel-catcher has asked, and wakes them `rest` seconds after (world/millrace_slip.gd, the node Reeds in zones/foothill_road). Clearing the room clears the camp, which is The eel-catcher's trap's step",
+    "rooms": [{"id": "eel_pond_reeds", "room": "east_bank", "creatures": ["Shield1", "Shooter2"], "wake_if": {"started": ["a2_the_eel_catchers_trap"]}, "rest": 2.0}]
   }
 }
