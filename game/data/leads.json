@@ -483,6 +483,19 @@
     {
       "if": {
         "flags": [
+          "diggers_held"
+        ],
+        "not_flags": [
+          "zone_built:towpath"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "The diggers are held, and the lantern burns with four lights. The Narrows is next, and it is not built yet",
+      "why": "After The diggers (docs/vision/regions/diggers.md; docs/story/act2.md, build order 7): the tracker is not blank and promises nothing, The Narrows signal being the strand left (build order 6). It asks for the flag The diggers sets, so a fixture that marks every quest done and sets no flag still shows act 1's end, and it holds only in a build without the towpath, whose own lead takes over there. Before The fenced seam's lead, which still holds after it"
+    },
+    {
+      "if": {
+        "flags": [
           "foreman_engine_freed"
         ]
       },

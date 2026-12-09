@@ -1,0 +1,58 @@
+{
+  "_about": "The diggers (docs/vision/regions/diggers.md; docs/story/act2.md, build order 7; Claude A's reading of 8 Dec 2026, the mid-lane diggers Matt's yes of 9 Dec): act 2's story siege, the step `siege` of data/quests/a2_the_diggers.json. A raid of the test build only, as the wolf moon is: data/test_build.json lists this file (`raids`), it is not in data/raids/, so \"raid_built:diggers\" holds only there. It is the wolf moon a step up, on the same square: `like` takes the lane, the two pads, Hale's hurdles, the lantern (its stake and its dark flag), the march, the notice, the batter and the repairs from data/raids/first_night.json, and this file gives only what differs. Its one new idea is `surfacing`: in two waves a pair of diggers comes up mid-lane behind the hurdles, told by the Rime Wyrm's line of cracks (world/raid_dig.gd). Every number is a placeholder to tune in play-tests; none is balanced.",
+  "id": "diggers",
+  "title": "The diggers",
+  "zone": "crossroads",
+  "like": "first_night",
+  "after": "wolf_moon",
+  "why_after": "the wolf moon comes first (the bell it is rung with is that quest's), and the record holds one raid at a time",
+  "only_while": { "active": ["a2_the_diggers"] },
+  "why_only_while": "the record stays the wolf moon's, won, until Hale has asked for this night: it is the current raid only while its quest runs (core/raids.gd current). So a save with The fenced seam done and nothing more says the wolf moon is won, as before, and a fixture that marks every quest done never finds this night waiting. Once the quest is done the night is won (its step `siege` waits on the win), so the record is this raid's and won",
+  "call": {
+    "on": "talk:bell_tower",
+    "if": { "step": ["a2_the_diggers", "siege"] },
+    "speaker": "bell_tower",
+    "name": "BellRope",
+    "verb": "Ring",
+    "at": [248, 214],
+    "marker_height": 40,
+    "show_if": [
+      { "restored": ["bell_tower"], "step": ["a2_the_diggers", "ring"] },
+      { "restored": ["bell_tower"], "step": ["a2_the_diggers", "siege"] }
+    ],
+    "why": "the wolf moon's bell, rung at the library door where the bell tower's mark stood: the prompt stands only while ringing does something (the quest at `ring`, which begins the night, or at `siege` with no night running, which begins it again). No `cue`: raid_bell is still reserved (core/sound.gd RESERVED)"
+  },
+  "signal": { "card": "The bell rings out over the square", "text": "The Company's diggers are on the halt road. Hold the shard lantern." },
+  "first_wave": { "near": "square", "within": 60, "at_least": 4.0, "or_after": 12.0,
+    "why": "the wolf moon's: the bell is in the square, so wave 1 comes `at_least` seconds after it, time to walk from the library door to the street's mouth. Not a combat number" },
+  "lantern": { "hp": 32, "hp_placeholder": true,
+    "why_hp": "four great shards are home in it now (Cogsworth's, cut short, joins the three): the wolf moon's 24 for three, 8 a shard, makes 32, sixteen lights over its roof. Everything else about the lantern, its plinth, its reach and its stake, is the first night's" },
+  "wave_gap": 4.0,
+  "waves": [
+    { "creatures": ["rusher", "rusher", "shield"], "from": "the Company's diggers, down the halt road", "why": "the wolf moon's first wave: two boarlets and a mossback" },
+    { "creatures": ["rusher", "shooter", "rusher"], "surfaces": ["rusher", "rusher"], "from": "the Company's diggers, down the halt road and under it", "why": "the first pair comes up behind the hurdles while the three batter them" },
+    { "creatures": ["rusher", "rusher", "rusher", "rusher"], "from": "the Company's diggers, down the halt road", "why": "four rushers, the wolf moon's third" },
+    { "creatures": ["rusher", "shield", "rusher"], "from": "the Company's diggers, down the halt road", "why": "a mixed wave behind a shield bearer" },
+    { "creatures": ["rusher", "shooter", "rusher", "rusher"], "surfaces": ["rusher", "rusher"], "from": "the Company's diggers, down the halt road and under it", "why": "the second pair, with a toad spitting from the street" },
+    { "creatures": ["rusher", "elite", "rusher"], "from": "and the last of them", "why": "the horned elite in the last wave, second in its line between two boarlets, as the wolf moon ends (its why_elite_second)" }
+  ],
+  "waves_placeholder": true,
+  "why_waves": "the wolf moon a step up (5 waves of 16 creatures, from the first night's 3 of 8): 6 waves of 20 creatures down the road and 4 more that surface, 24 in all. The wolf moon's own five are kept in order, its last held back to the end, and a fourth rusher wave with a shooter put in as wave 5. Its rules are kept: one elite, last in the last wave and second in its line; no wave has a shield bearer and a shooter together (the wolf moon's why_elite_second and why_no_shield_with_a_shooter). Every count, and which waves have a pair, is a placeholder open for Matt",
+  "surfacing": {
+    "from": [96, 300],
+    "at": [250, 324],
+    "after": 3.0,
+    "run": 1.8,
+    "tell": 1.2,
+    "spread": 16,
+    "placeholder": true,
+    "why": "a wave's `surfaces` come up mid-lane, behind both hurdles, at `at` (world px on the lane, between the street's mouth and the well, short of the cart's repair and 100 px of lane from the lantern), `spread` texels either side of it. `after` seconds after the wave's card a line of cracks runs under the setts along the lane from `from` (the halt road short of the first hurdle, where they went under) to `at` in `run` seconds, and a ring of cracks fills there for `tell` seconds before they come up: the Rime Wyrm's tell (bosses/rime_wyrm.gd, its phase 1 UNDER 1.8 s and TELL 1.2 s), so 3 s of warning in all. Nothing is hurt where they come up. The wave is not over until they have surfaced and been freed. `after` and `at` are placeholders"
+  },
+  "win": "The lantern held. The Company's diggers have gone back down their holes. Find Hale on the square.",
+  "again": "ring the bell to call them again.",
+  "reward": {
+    "flags": ["camp_cleared:diggers"],
+    "notify": ["camp:diggers"],
+    "why": "the quest's step `siege` waits for the event camp:diggers and the flag camp_cleared:diggers, as the wolf moon's does (core/raids.gd win). No purse (data/balance/glint.json has none for it) and no restore offered: the quest's own 60 Glint is the reward"
+  }
+}

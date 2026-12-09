@@ -1,0 +1,58 @@
+{
+  "hale": {
+    "name": "Hale",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_diggers", "siege"], "flags": ["shard_lantern_dark"] },
+        "priority": 13,
+        "lines": ["They put the lantern out, and we're still here. Get your breath, then ring the bell again. Watch behind the hurdles this time."],
+        "why": "the stake after a lost night (Matt, 13 Nov: \"Shard dims until held\"), as the wolf moon's Hale says it: the bell calls them again (data/test_raids/diggers.json `again`)"
+      },
+      {
+        "if": { "step": ["a2_the_diggers", "siege"] },
+        "priority": 12,
+        "lines": ["Here they come. Some of them dig, so watch the setts behind my hurdles. If they crack, something's coming up."]
+      },
+      {
+        "if": { "step": ["a2_the_diggers", "hale"] },
+        "priority": 12,
+        "lines": ["Back down their holes, the lot of them, and the lantern's still burning. Four lights. Let the Company count those."]
+      },
+      {
+        "if": { "step": ["a2_the_diggers", "ring"] },
+        "priority": 12,
+        "lines": ["Ring when you're ready, not before. And if the ground cracks behind my hurdles, they're coming up there."]
+      },
+      {
+        "if": { "flags": ["diggers_held"] },
+        "priority": 12,
+        "lines": ["I filled the holes in the square myself. Four lights in that lantern, and not one of them the Company's."],
+        "why": "on the quest's own flag, not its state: a fixture that marks every quest done and sets no flag keeps Hale's act 1 lines (test/test_wolf_moon.gd)"
+      },
+      {
+        "if": { "done": ["a2_the_fenced_seam"], "flags": ["raid_built:diggers"], "not_started": ["a2_the_diggers"] },
+        "priority": 12,
+        "lines": [
+          "Four great shards in the lantern now, and the Company reckons one of them is theirs. Their diggers are out on the halt road.",
+          "They don't all keep to the road, either. Ring the bell when you're ready, and watch the ground behind my hurdles."
+        ],
+        "why": "The diggers starts on this talk (data/quests/a2_the_diggers.json). Priority 12 puts Hale's act 2 lines over her act 1 ones (10 and 11, data/dialogue/a1_valley.json), which still hold after the wolf moon"
+      }
+    ]
+  },
+  "bell_tower": {
+    "name": "Bell",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_diggers", "ring"] },
+        "priority": 10,
+        "lines": ["You ring the bell. The square goes quiet, and somewhere under the halt road something stops digging."]
+      },
+      {
+        "if": { "step": ["a2_the_diggers", "siege"] },
+        "priority": 10,
+        "lines": ["You ring the bell again. Out on the halt road, the picks start up."]
+      }
+    ]
+  }
+}

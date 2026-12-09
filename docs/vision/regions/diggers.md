@@ -1,0 +1,57 @@
+# The diggers (first version, 9 Dec 2026)
+
+Act 2's story siege, and the whole of _The diggers_ (`game/data/quests/a2_the_diggers.json`): once The fenced seam is done Hale says the Company's diggers are on the halt road, the library's bell is rung, and the shard lantern is held on the square through six waves. It plays in the test build only (`game/data/test_build.json`, `raids`), until Matt has played it. Like the wolf moon it is not a zone: it is a third raid on Crossroads, `game/data/test_raids/diggers.json`, run by the first night's systems (`docs/vision/regions/wolf-moon.md` says how those work).
+
+**Whose design this is.** A line headed "Matt" quotes his words. Everything else is **Claude A's reading** (`docs/story/act2.md`, 8 Dec) and its builder's, and binds nobody until Matt has played it.
+
+- Matt, 9 Dec: yes to the mid-lane diggers (act 2's build order 7).
+- Matt, 13 Nov (`decisions-2026-11-13.md`): "Shard dims until held". A lost night leaves the lantern dark and the square worse until a night is held, and nothing else is lost.
+
+## What it is
+
+The wolf moon a step up, as the wolf moon was the first night's. Same lane, same two pads with Hale's hurdles, same lantern and stake, same bell at the library door. The file names the first night as `like` and gives only what differs.
+
+| | The wolf moon | The diggers |
+| --- | --- | --- |
+| Waves | 5 | 6 |
+| Creatures | 16, all down the road | 20 down the road, 4 more that come up mid-lane |
+| Lantern | 24 health (twelve lights), three shards | 32 health (sixteen lights), four shards |
+| Light | a moonlit blue | the square as it is |
+| Reward | the quest's 60 Glint, `wolf_moon_held` | the quest's 60 Glint, `diggers_held` |
+
+| Wave | Down the road | Up mid-lane |
+| --- | --- | --- |
+| 1 | two rushers, a shield bearer | |
+| 2 | a rusher, a shooter, a rusher | two rushers |
+| 3 | four rushers | |
+| 4 | a rusher, a shield bearer, a rusher | |
+| 5 | a rusher, a shooter, two rushers | two rushers |
+| 6 | a rusher, the elite, a rusher | |
+
+Every card says "the Company's diggers", as the roles keep the woodland's looks. The wolf moon's rules are kept: one elite, last in the last wave and second in its line, and no wave with a shield bearer and a shooter together. **Every count, and which waves dig, is a placeholder** for Matt to tune by playing.
+
+## The one new idea: diggers that come up behind the hurdles
+
+In waves 2 and 5 a pair of rushers comes up mid-lane, behind both hurdles, at (250, 324) on the lane, about 100 px of lane short of the lantern. The tell is the Rime Wyrm's: 3 s after the wave's card a line of cracks runs under the setts along the lane from the halt road, under both hurdles, to the spot (1.8 s, the Wyrm's phase 1 time under the ice), then a ring of cracks fills there (1.2 s, its burst tell), and only then do they come up. So there are 3 s of warning, and nothing is hurt where they surface. The wave is not over until they have come up and been freed. A night lost or begun again takes the cracks away and brings nothing up.
+
+It is built as a raid feature any raid can use, not as a one-off: a raid's `surfacing` table (where the line starts, where they come up, the three times and how far apart they stand) and a wave's `surfaces` (the roles). `world/raid_night.gd` steps one `RaidDig` (`world/raid_dig.gd`) per such wave with the night. The cracks fade over 0.6 s after the diggers are up; under reduced motion the line and the ring show whole for as long, nothing grows, and they go at once. They are a stand-in drawing under the test build's tag.
+
+## How it plays
+
+1. **Hale asks.** After The fenced seam Hale's talk starts the quest. Until then the save's raid record stays the wolf moon's, won: the diggers are the current raid only while their quest runs (`only_while`), and the night's node on the square takes them over at once, so the bell's prompt shows in the same visit.
+2. **Ring when ready.** The bell at the library door begins the night: a card, Hale's hurdles on both pads, the lantern's 32 health. Wave 1 comes 4 s later.
+3. **Held.** `camp_cleared:diggers`, the quest moves to Hale, and her talk ends it: 60 Glint and `diggers_held`. The lead then says the Narrows is next and not built yet, in a build without the towpath.
+
+**Losing** keeps the first night's rule: the lantern dark, the square's two repairs, nothing else taken; the bell calls it again from wave 1. Walking out or quitting mid-night waits for the bell, as the wolf moon does.
+
+## Checks
+
+`game/test/test_diggers.gd` holds the data, the order, the bell, the six waves, the tell's timing and where they come up, the marks under reduced motion, a loss and a walk out. `game/tools/routes/diggers.txt` plays it from the save `routes/deep_seam.txt` leaves.
+
+## Open for Matt
+
+1. The waves and their counts, the lantern's 32, and which two waves dig.
+2. Where they come up, and how soon after the card (`surfacing.at`, `surfacing.after`).
+3. Whether coming up should hurt whoever stands on the spot (the Wyrm's burst does; this does not).
+4. No night colour: the diggers come by day. The wolf moon's blue would darken the cracks.
+5. The tracker before Hale asks still says "The Narrows and the diggers are next, and they are not built yet" (The fenced seam's lead, which `routes/deep_seam.txt` expects); Hale's "!" is what points to her.
