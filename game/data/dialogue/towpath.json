@@ -3,6 +3,36 @@
     "name": "Tinkerer",
     "entries": [
       {
+        "if": {
+          "step": ["a2_the_buried_bell", "back"],
+          "done": ["a2_the_fenced_seam"],
+          "not_started": ["a2_the_narrows_signal"],
+          "flags": ["zone_built:towpath"]
+        },
+        "priority": 41,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time. There, look up: it's back in the belfry. That's for your trouble.",
+          "And Clack was by while you were down the seam. Before the storm he fired a signal rocket off the Narrows lookout every evening. Nobody's fired one since, and the crows on the tipple yard over the lookout went wild the night the star fell.",
+          "I've unbarred the east gate. Go out with him, and keep those crows off him."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_buried_bell", "back"], "active": ["a2_the_narrows_signal"] },
+        "priority": 41,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time. There, look up: it's back in the belfry. That's for your trouble.",
+          "Now, is that rocket up yet? Clack won't rest till it is."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_buried_bell", "back"], "done": ["a2_the_narrows_signal"], "flags": ["folk:clack"] },
+        "priority": 41,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time. There, look up: it's back in the belfry. That's for your trouble.",
+          "Clack's going down the line with you, he says, and my journeyman's packing his tools for Crossroads."
+        ]
+      },
+      {
         "if": { "step": ["a2_the_narrows_signal", "camp"] },
         "priority": 40,
         "lines": [
@@ -46,7 +76,7 @@
         "if": { "step": ["a2_the_narrows_signal", "camp"] },
         "priority": 20,
         "lines": [
-          "Valley folk. The tinkerer said you'd come.",
+          "You again. The tinkerer sent you, then.",
           "Those crows came down off the tipple yard the night of the storm and never went back up. There's one on the rim twice the size of the rest.",
           "I'll not fire under them. A rocket would bring the lot down on the towpath. The stair's halfway along. Clear the yard and I'll meet you at the lookout."
         ]
@@ -82,6 +112,12 @@
     "name": "Signal post",
     "entries": [
       {
+        "if": { "step": ["a2_the_narrows_signal", "clack"] },
+        "lines": [
+          "The rail is true, and the rocket stands on it. Clack is waiting to fire."
+        ]
+      },
+      {
         "if": { "step": ["a2_the_narrows_signal", "signal_post"] },
         "lines": [
           "Clack's signal post: an iron rail on a post, a rocket standing on it, pointing up the Narrows. You wipe the soot off the rail and sight along it. It's true."
@@ -105,7 +141,7 @@
     "entries": [
       {
         "lines": [
-          "The Cog foot bridge. Its far span is down in the river since the storm, and the towpath on the other bank goes on down the Lull without you."
+          "The Cog foot bridge ends on its pier. The middle span lies broken in the river below, and the far end is a bare stump on the other bank."
         ]
       }
     ]

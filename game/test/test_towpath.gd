@@ -377,7 +377,14 @@ func test_the_place_is_closed_and_every_way_leads_somewhere() -> void:
 	assert_bool(_room(plan, "quay").grow(1.0).intersects(_room(plan, "towpath"))).is_true()
 	assert_bool(_room(plan, "bridge").grow(1.0).intersects(_room(plan, "towpath"))).is_true()
 	var door := zone.get_node("Doors/ToCogsworth") as Node2D
-	assert_bool(_room(plan, "quay").has_point(door.global_position)).is_true()
+	assert_bool(_room(plan, "gate").has_point(door.global_position)).is_true()
+	assert_bool(_room(plan, "gate").grow(1.0).intersects(_room(plan, "quay"))).is_true()
+	# the gate opens 48 px between its two posts, as on Cogsworth's side, the posts on the wall either side of it
+	var gate := _room(plan, "gate")
+	assert_float(gate.size.y).is_equal(_room(_plan(TOWN), "east_gate").size.y)
+	var posts: Array = plan.town_wall.posts
+	assert_float(_rect(posts[0]).end.y).is_equal(gate.position.y)
+	assert_float(_rect(posts[1]).position.y).is_equal(gate.end.y)
 
 ## The Cog and the Narrows stop feet and let shots over (tools/gen_physics.py: low, as water); the hills are full
 ## walls, and so are the tipple and the signal post's foot; the blocks are low.
@@ -403,20 +410,32 @@ func test_the_water_is_low_and_the_hills_a_wall() -> void:
 	await _ticks(2)
 	var space := zone.get_world_2d().direct_space_state
 	var q := PhysicsPointQueryParameters2D.new()
-	for at: Vector2 in [Vector2(200, 250), Vector2(430, 100)]:
+	for at: Vector2 in [Vector2(200, 250), Vector2(430, 100), Vector2(48, 276), Vector2(412, 250)]:
 		q.position = at * PX
 		q.collision_mask = 16
 		assert_bool(space.intersect_point(q, 1).is_empty()).override_failure_message("no low water at %s" % at).is_false()
-	for at: Vector2 in [Vector2(100, 100), Vector2(300, 160)]:
+	for at: Vector2 in [Vector2(100, 100), Vector2(300, 160), Vector2(16, 250), Vector2(200, 276)]:
 		q.position = at * PX
 		q.collision_mask = 16
 		assert_bool(space.intersect_point(q, 1).is_empty()).override_failure_message("low ground at %s, a wall" % at).is_true()
 		q.collision_mask = 1
 		assert_bool(space.intersect_point(q, 1).is_empty()).override_failure_message("no wall at %s" % at).is_false()
+	# no water meets the zone's west border (world-rules 9.1): the Cog turns away south at the town wall's corner
+	var plan := _plan()
+	for r: Array in plan.low.rects:
+		assert_float(float(r[0])).override_failure_message("water at the west border: %s" % [r]).is_greater(0.0)
+	# the Cog's last fall is as wide as the Cog, at its east end, on the gorge's side (world-rules 7.2)
+	var cog: Array = plan.low.rects[0]
+	var fall: Array = plan.fall.rect
+	assert_int(int(fall[1])).is_equal(int(cog[1]))
+	assert_int(int(fall[3])).is_equal(int(cog[3]))
+	assert_int(int(fall[0]) + int(fall[2])).is_equal(int(cog[0]) + int(cog[2]))
+	assert_int(int(fall[0]) + int(fall[2])).is_equal(int(plan.low.rects[2][0]))
 
 ## Everything that stands up out of the ground is drawn in Actors at its foot line, so it y-sorts with the people;
-## Props holds only solids, and nothing in it is drawn. The tipple's picture covers only wall. The rocket stands on
-## the rail until Clack has fired it.
+## Props holds only solids, and nothing in it is drawn. The tipple stands in the Cog, taller than a storey, its chute
+## ending over the barge on the Cog's calm water; the lookout is railed over the drop and the fall; the foot bridge is
+## railed and its near span ends on a pier. The rocket stands on the rail until Clack has fired it.
 func test_every_standing_picture_sorts_with_the_people_and_props_draws_nothing() -> void:
 	_at_step(1)
 	var zone := _go(ZONE)
@@ -431,12 +450,40 @@ func test_every_standing_picture_sorts_with_the_people_and_props_draws_nothing()
 			assert_float(box.size.y).override_failure_message(String(n.name)).is_greater(0.0)
 			assert_float(absf(box.end.y - (n as Node2D).position.y)).override_failure_message("%s sorts at %s, its foot is %s" % [n.name, (n as Node2D).position.y, box.end.y]).is_less(0.01)
 	names.sort()
-	assert_array(names).is_equal(["Pic_Bench", "Pic_Boulders", "Pic_SignalPost", "Pic_Tipple", "Pic_TippleSpoil", "Pic_ViaductStone"])
+	var plan := _plan()
+	var want: Array = ["Pic_SignalPost", "Pic_Tipple"]
+	for b: Dictionary in plan.blocks:
+		want.append("Pic_" + "".join(Array(String(b.id).split("_")).map(func(w: String) -> String: return w.capitalize())))
+	want.sort()
+	assert_array(names).is_equal(want)
 	assert_array(zone.get_node("Props").find_children("*", "Polygon2D", true, false)).is_empty()
-	var seen := _reach(zone, zone.spawn_position("start"))
+	# the tipple: its legs' solid in the Cog, its deck 32 px or more above its foot, the chute's end over the barge,
+	# and the barge on the Cog west of the fall, not in the Narrows
+	var cog := _rect(plan.low.rects[0])
+	var tp: Dictionary = plan.tipple
+	assert_bool(cog.encloses(_rect(tp.foot))).is_true()
 	var tipple := _box(actors.get_node("Pic_Tipple"))
-	for k: Vector2i in seen:
-		assert_bool(tipple.has_point(Vector2(k) * STEP)).override_failure_message("someone walks on the tipple at %s" % (Vector2(k) * STEP / PX)).is_false()
+	assert_float(_rect(tp.foot).end.y - tipple.position.y).is_greater_equal(32.0 * PX)
+	var barge := _rect(tp.barge)
+	assert_bool(cog.encloses(barge)).is_true()
+	assert_float(barge.end.x).is_less_equal(float(plan.fall.rect[0]) * PX)
+	assert_bool(barge.grow(0.5).has_point(Vector2(float(tp.chute_to[0]), float(tp.chute_to[1])) * PX)).is_true()
+	assert_float(tipple.end.y).is_equal(float(tp.chute_to[1]) * PX)
+	# the lookout's rails along its east edge on the gorge and its south edge over the fall, 9 px high
+	var lookout := _room(plan, "lookout")
+	var rails := {}
+	for b: Dictionary in plan.blocks:
+		if String(b.id).begins_with("rail_"):
+			rails[String(b.id)] = b
+			assert_int(int(b.height)).is_equal(9)
+	assert_float(_rect(rails.rail_lookout_east.rect).end.x).is_equal(lookout.end.x)
+	assert_float(_rect(rails.rail_lookout_east.rect).size.y).is_equal(lookout.size.y)
+	assert_float(_rect(rails.rail_lookout_south.rect).end.y).is_equal(lookout.end.y)
+	# the foot bridge railed both sides, its near span ending on its pier
+	var bridge := _room(plan, "bridge")
+	assert_float(_rect(rails.rail_bridge_west.rect).position.x).is_equal(bridge.position.x)
+	assert_float(_rect(rails.rail_bridge_east.rect).end.x).is_equal(bridge.end.x)
+	assert_float(_rect(plan.bridge.pier).position.y).is_equal(bridge.end.y)
 	var rocket := zone.get_node("Actors/Pic_SignalPost/If_rocket") as Conditional
 	assert_bool(rocket.visible).is_true()
 	SaveGame.set_flag("folk:clack")
@@ -463,7 +510,12 @@ func test_the_yard_is_codexs_and_wakes_only_at_the_stairs_top() -> void:
 	assert_str(node.camp_id).is_equal("gorge_head")
 	assert_array(Camp.rooms_of("gorge_head")).is_empty()
 	var yard := _room(plan, "tipple_yard")
-	var below: Array[Rect2] = [_room(plan, "quay"), _room(plan, "towpath"), _room(plan, "lookout"), _room(plan, "bridge")]
+	var below: Array[Rect2] = [_room(plan, "gate"), _room(plan, "quay"), _room(plan, "towpath"), _room(plan, "lookout"), _room(plan, "bridge")]
+	# the stair below its top 8 px
+	var stair_low := _room(plan, "stair")
+	stair_low.position.y += 8.0 * PX
+	stair_low.size.y -= 8.0 * PX
+	below.append(stair_low)
 	var clack := (zone.get_node("Actors/If_clack_quay/ClackQuay") as Node2D).global_position
 	var roles := []
 	for c: SliceEnemy in _creatures(zone):
@@ -484,16 +536,17 @@ func test_the_yard_is_codexs_and_wakes_only_at_the_stairs_top() -> void:
 		assert_float(c.global_position.distance_to(clack)).override_failure_message("%s's leash reaches Clack" % c.name).is_greater(SliceEnemy.LEASH)
 	assert_array(roles).is_equal(["shooter", "shooter", "rusher", "elite"])
 	# the elite on the rim: the nearest of them to the Narrows
-	var rim := float(plan.low.rects[1][0]) * PX
+	var rim := float(plan.low.rects[2][0]) * PX
 	var elite: SliceEnemy = _creatures(zone).filter(func(c: SliceEnemy) -> bool: return c.role == "elite")[0]
 	for c: SliceEnemy in _creatures(zone):
 		assert_float(rim - elite.global_position.x).is_less_equal(rim - c.global_position.x)
+	# the elite stands clearly out of the lookout's notice, through the wall
+	assert_float(elite.global_position.distance_to(_nearest(_room(plan, "lookout"), elite.global_position))).is_greater(110.0 * PX)
 	# the stair's top does wake it
 	var stair := _room(plan, "stair")
-	var top := Vector2(stair.get_center().x, stair.position.y)
 	var woken := false
 	for c: SliceEnemy in _creatures(zone):
-		if c.global_position.distance_to(top) < SliceEnemy.NOTICE:
+		if c.global_position.distance_to(_nearest(Rect2(stair.position, Vector2(stair.size.x, 0.0)), c.global_position)) < SliceEnemy.NOTICE:
 			woken = true
 	assert_bool(woken).is_true()
 
@@ -541,6 +594,8 @@ func test_the_narrows_signal_from_the_tinkerer_to_clacks_rocket_with_its_own_rew
 	assert_bool(quay.visible).is_true()
 	assert_bool(post.visible).is_false()
 	assert_str(_said("clack")).contains("Clear the yard and I'll meet you at the lookout")
+	# he has met the player in his foundry's pattern shop: no stranger's greeting
+	assert_str(_said("clack")).starts_with("You again.")
 	assert_bool((zone.get_node("Actors/If_clack_quay/ClackQuay") as Interactable).wants_talk()).is_false()
 	assert_bool(Quests.notify("talk:clack")).is_false()
 	assert_bool(Quests.notify("talk:signal_post")).is_false()
@@ -565,6 +620,7 @@ func test_the_narrows_signal_from_the_tinkerer_to_clacks_rocket_with_its_own_rew
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("clack")
 	assert_bool(clack.wants_talk()).is_true()
 	assert_str(_said("clack")).contains("That's the first since the storm")
+	assert_str(_said("signal_post")).contains("Clack is waiting to fire")
 	# Clack fires his rocket and joins: 40 Glint, folk:clack, mover:journeyman and region_free:cogsworth
 	var glint := int(SaveGame.data.glint)
 	var flags_before: Dictionary = (SaveGame.data.flags as Dictionary).duplicate()
@@ -613,6 +669,38 @@ func test_a_yard_freed_stays_freed_and_clack_stays_at_his_post() -> void:
 	assert_bool((zone.get_node("Actors/If_clack_post") as Conditional).visible).is_true()
 	assert_bool((zone.get_node("Actors/If_clack_quay") as Conditional).visible).is_false()
 	assert_bool((zone.get_node("Actors/Pic_SignalPost/If_rocket") as Conditional).visible).is_false()
+
+## The buried bell can still be running when The Narrows signal is offered, while it runs and after it: its hand-in
+## at the tinkerer says the bell's own words in every one of those states, and the same talk ends it (the audit of
+## 8da52612, 1).
+func test_the_bells_hand_in_is_heard_whatever_the_narrows_signals_state() -> void:
+	const BELL := "a2_the_buried_bell"
+	for state: String in ["none", "active", "done"]:
+		_after_seam()
+		SaveGame.data.quests.erase(QUEST)
+		if state == "active":
+			SaveGame.data.quests[QUEST] = {"state": "active", "step": 1}
+		elif state == "done":
+			_finish([QUEST])
+			for f: String in Quests.defs[QUEST].rewards.flags:
+				SaveGame.set_flag(f)
+		SaveGame.data.quests[BELL] = {"state": "active", "step": 1}
+		SaveGame.data.glint = 0
+		assert_str(_said("tinkerer")).override_failure_message(state).contains("it's back in the belfry")
+		match state:
+			"none":
+				assert_str(_said("tinkerer")).contains("I've unbarred the east gate")
+			"active":
+				assert_str(_said("tinkerer")).contains("is that rocket up yet")
+			"done":
+				assert_str(_said("tinkerer")).contains("journeyman's packing")
+		Quests.notify("talk:tinkerer")
+		assert_str(Quests.state(BELL)).override_failure_message(state).is_equal("done")
+		assert_int(int(SaveGame.data.glint)).is_equal(15)
+		# the offer and the bell share the talk: the quest starts at it, and after it the tinkerer says his own lines
+		assert_str(Quests.state(QUEST)).is_equal("active" if state != "done" else "done")
+		assert_str(_said("tinkerer")).not_contains("belfry")
+		SaveGame.reset()
 
 # --- the leads ---------------------------------------------------------------------------------------
 ## The Deep Seam's last lead gives way to the Narrows in a build with the Towpath, keeping its words at the head
@@ -663,9 +751,9 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# the file's 5 names and 24 lines (the tinkerer's 7, Clack's 10, the post's 3, the bridge's 1, the gate's 3), the
+	# the file's 5 names and 32 lines (the tinkerer's 14, Clack's 10, the post's 4, the bridge's 1, the gate's 3), the
 	# beat's 2, the 2 leads' 4, the quest's title, summary and 3 steps, and Clack's two stand-in names
-	assert_int(texts.size()).is_equal(42)
+	assert_int(texts.size()).is_equal(50)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()

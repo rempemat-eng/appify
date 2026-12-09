@@ -70,8 +70,8 @@ expect enemies 4
 expect hp 5
 shot 04_stair_foot
 
-step up the stair into the tipple yard: two crows throwing, a crow on the ground and the elite on the rim
-goto 612 420 8
+step up to the stair's top, where the tipple yard wakes: two crows throwing, a crow on the ground and the elite on the rim
+goto 654 412 8
 ?fight 4
 fight 240
 expect flag camp_cleared:gorge_head
@@ -98,7 +98,7 @@ expect shown Actors/Pic_SignalPost/If_rocket yes
 shot 06_signal_post
 
 step Clack fires his first rocket since the storm and joins: The Narrows signal done
-goto 1188 620 6
+goto 1176 600 6
 expect focus ClackPost
 expect marker Actors/If_clack_post/ClackPost yes
 talk ClackPost
@@ -112,12 +112,12 @@ expect shown Actors/Pic_SignalPost/If_rocket no
 expect hud Clack has joined, and the tinkerer's journeyman is packing for Crossroads
 shot 07_rocket
 
-step the Cog foot bridge, its far span down
+step the Cog foot bridge, its middle span down
 goto 960 640 10
 goto 960 700 6
 expect prompt Look
 talk CogFoot
-expect said Its far span is down in the river
+expect said The middle span lies broken in the river below
 
 step quit and load: the quest done, Clack still at his post
 restart
