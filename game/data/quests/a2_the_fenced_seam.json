@@ -17,11 +17,16 @@
   "steps": [
     {
       "id": "pit_gate",
-      "text": "Open the Company's gate on the Deep Seam, at the pit head on the Foothill Road",
+      "text": "Unlock the Company's chain on the Deep Seam's door, at the pit head on the Foothill Road",
       "on": "talk:pit_gate",
       "set_flags": [
         "deep_seam_gate_open"
-      ]
+      ],
+      "done_if": {
+        "flags": [
+          "deep_seam_gate_open"
+        ]
+      }
     },
     {
       "id": "seam",
