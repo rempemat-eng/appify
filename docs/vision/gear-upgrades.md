@@ -1,6 +1,6 @@
 # Gear upgrades: what Glint buys (3 Dec 2026)
 
-**Status: the lines, tiers, prices and effects below are Matt's decision.** Matt, 3 Dec, answering Claude A's questions on the draft: prices and effects "Keep as drafted"; the coat as the third line "Coat is fine"; the bodkin heads' damage "Keep 2". Matt, 3 Dec: "Gear upgrades" (`decisions-2026-12-01.md`, "What Glint buys"). Claude A's reading of that answer: Glint buys tiers of the gear Bramble already carries, sold by act 1's cast, so that spending changes how the game plays; no new currency, and cosmetics and more restores are not the sink.
+**Status: the lines, tiers, prices and effects below are Matt's decision.** Act 2's third tiers: Matt, 9 Dec, "Yes, as listed" (`docs/story/act2.md`, "What Glint buys in act 2"). Matt, 3 Dec, answering Claude A's questions on the draft: prices and effects "Keep as drafted"; the coat as the third line "Coat is fine"; the bodkin heads' damage "Keep 2". Matt, 3 Dec: "Gear upgrades" (`decisions-2026-12-01.md`, "What Glint buys"). Claude A's reading of that answer: Glint buys tiers of the gear Bramble already carries, sold by act 1's cast, so that spending changes how the game plays; no new currency, and cosmetics and more restores are not the sink.
 
 The data is `game/data/gear.json`; the rules are `game/core/gear.gd`; `game/test/test_gear.gd` holds the numbers below.
 
@@ -20,8 +20,13 @@ What Bramble already has, audited in the code on 3 Dec: the bow (his primary: dr
 | Coat | 2 | Oiled wool | 80 | Seven hearts | The hut warden | the same |
 | Boots | 1 | Ice cleats | 40 | Three roll charges | The ice-cutter, by the tarn | *Under the snout* is done |
 | Boots | 2 | Cutter's soles | 70 | Each roll charge back after 0.8 s, not 1.2 | The ice-cutter | the same |
+| Bow | 3 | Geared draw | 120 | The draw plays 1.6 times as fast (about 0.44 s a shot) | The tinkerer, on Workshop Street in Cogsworth | *The cold foundry* is done |
+| Coat | 3 | Burner's leather | 110 | Eight hearts | The charcoal burner, in the burners' clearing on the Foothill Road | *The last stop* is done |
+| Boots | 3 | Hobnails | 100 | Each roll charge back after 0.6 s | The woodcutter, at Fernhollow on the Foothill Road | *The last stop* is done |
 
-Tier 2 keeps tier 1's effect; tiers are bought in order.
+Each tier keeps the effects of the ones before it (the geared draw keeps the bodkin heads); tiers are bought in order, so act 2's seller offers the third only to a player who owns the second. Act 2's three cost 330.
+
+In `gear.json` a tier 3 names its own `seller` and `if`, which stand in for the line's. *The cold foundry* (`a2_the_cold_foundry`) is being built on another branch: until its quest file lands its record is never done, so the geared draw stays off sale with nothing else to change.
 
 ### Who sells what, and why then
 
@@ -35,11 +40,11 @@ Tier 2 keeps tier 1's effect; tiers are bought in order.
 - **The ledger.** A purchase pays and records in one save transaction, as the forge's restore does: the tier in `gear.tiers`, and a receipt (`gear:<line>:t<tier>`, a forge or shop spend, eligible, with its tier) in `gear.receipts`. On disk or it did not happen. A save from before gear loads with none bought; a damaged gear record is set aside (`gear_quarantine`) and the rest of the save loads.
 - **The hearts.** A coat tier's new heart arrives filled, and the purchase's own save writes the hearts with it, so a crash before the next autosave cannot bring it back empty.
 - **The save check.** The tiers must agree with the receipts (each line's receipts are its tiers 1, 2 in order, as many as the tier owned) and stay within the line's tiers. A gear record that fails this is quarantined like a damaged one. A quarantined record keeps the Glint already spent, as the ledger's quarantine does: the purse is the save's, and nothing is refunded or replayed.
-- **The effect.** The owned tiers go on the player as the game starts, and at once on a purchase (a new roll charge from the cleats is there on the next frame). The HUD shows what is owned under the Glint count, left of the pause button so the button never moves ("Bow 1/2, Coat 1/2"), the hearts and the roll meter show the new counts.
+- **The effect.** The owned tiers go on the player as the game starts, and at once on a purchase (a new roll charge from the cleats is there on the next frame). The HUD shows what is owned under the Glint count, left of the pause button so the button never moves ("Bow 1/2, Coat 1/2"), the hearts and the roll meter show the new counts. An act 2 tier counts in the HUD once its condition holds or it is owned, so act 1 still reads "Bow 1/2" and act 2 "Bow 2/3".
 - In a lab or a picture mode a purchase is in memory only, as restores are there.
 
 ## Left for Matt
 
 - The look: no tier changes Bramble's drawing yet (a gold string, steel heads, a jersey collar, cleats would each be a small redraw of the cast sheet).
 - The feel of the quicker draw and the three rolls with real input (the combat auditor's check, Matt, 11 Nov).
-- What act 2's cast sells: this page covers act 1 only.
+- The feel of the 1.6 draw and the 0.6 s rolls, and whether eight hearts and those make act 1's fights too easy when a player walks back to them (`test_the_barrow*.gd` and `test_circle_trial_played.gd` still hold act 1's gear only).

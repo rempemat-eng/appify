@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "decided (Matt, 3 Dec 2026: \"Gear upgrades\"; on Claude A's draft, prices and effects \"Keep as drafted\", the coat \"Coat is fine\", the bodkins \"Keep 2\"; docs/vision/gear-upgrades.md)",
-  "why": "Glint buys tiers of the gear Bramble already carries, sold by act 1's cast; each tier changes how the game plays. Effects are cumulative: tier 2 keeps tier 1's. A full act 1 run ends with about 258 Glint; the six tiers cost 370, so a run buys about four of them and the player chooses which.",
+  "status": "decided (Matt, 3 Dec 2026: \"Gear upgrades\"; on Claude A's draft, prices and effects \"Keep as drafted\", the coat \"Coat is fine\", the bodkins \"Keep 2\"; act 2's third tiers, Matt, 9 Dec 2026: \"Yes, as listed\", docs/story/act2.md; docs/vision/gear-upgrades.md)",
+  "why": "Glint buys tiers of the gear Bramble already carries, sold by act 1's cast (tiers 1 and 2) and act 2's (tier 3, from the people its strands free); each tier changes how the game plays. Effects are cumulative: each tier keeps the ones before it, and tiers are bought in order. A full act 1 run ends with about 258 Glint; act 1's six tiers cost 370, so a run buys about four of them and the player chooses which. Act 2's three cost 330. A tier that names its own seller and condition (seller, if) is sold by them; otherwise the line's.",
   "lines": [
     {
       "id": "bow",
@@ -24,6 +24,16 @@
           "effect": {"arrow_damage": 2},
           "says": "Steel heads on every shaft. Each arrow strikes twice as hard.",
           "pitch": "Hale can forge steel bodkin heads: each arrow strikes twice as hard."
+        },
+        {
+          "name": "Geared draw",
+          "price": 120,
+          "seller": "tinkerer",
+          "if": {"done": ["a2_the_cold_foundry"]},
+          "why_if": "act 2's tier (Matt, 9 Dec: \"Yes, as listed\"): the tinkerer gears the bow once his foundry is lit again (The cold foundry). Until that quest exists in data/quests its record is never done, so the tier stays off sale",
+          "effect": {"draw_speed": 1.6},
+          "says": "Brass gearing at the grip takes the strain off your fingers. The draw comes quicker still.",
+          "pitch": "The tinkerer can gear the bow's draw: it plays 1.6 times as fast as the bare bow."
         }
       ]
     },
@@ -48,6 +58,16 @@
           "effect": {"max_hp": 7},
           "says": "Oiled through, like a shepherd's. Another heart, and the wet stays out.",
           "pitch": "The warden can oil the wool through: one heart more again."
+        },
+        {
+          "name": "Burner's leather",
+          "price": 110,
+          "seller": "charcoal_burner",
+          "if": {"done": ["a2_the_last_stop"]},
+          "why_if": "act 2's tier (Matt, 9 Dec: \"Yes, as listed\"): the burner faces the coat once the hog is out of his clearing and the line is quiet (The last stop)",
+          "effect": {"max_hp": 8},
+          "says": "Leather like my apron, cured over the clamp. Sparks and knocks slide off it. One more heart.",
+          "pitch": "The charcoal burner can face your coat with cured leather: an eighth heart."
         }
       ]
     },
@@ -72,6 +92,16 @@
           "effect": {"roll_recharge": 0.8},
           "says": "Thin soles, grooved like the tarn ice. Your wind comes back in two thirds the time.",
           "pitch": "The ice-cutter can sole your boots: each roll comes back in 0.8 s, not 1.2."
+        },
+        {
+          "name": "Hobnails",
+          "price": 100,
+          "seller": "woodcutter",
+          "if": {"done": ["a2_the_last_stop"]},
+          "why_if": "act 2's tier (Matt, 9 Dec: \"Yes, as listed\"): the woodcutter nails the boots once the line is quiet (The last stop)",
+          "effect": {"roll_recharge": 0.6},
+          "says": "Hobnails, like mine. They bite on wet logs and sleepers alike. Your wind comes back in half the time it first took.",
+          "pitch": "The woodcutter can hobnail your boots: each roll comes back in 0.6 s, not 0.8."
         }
       ]
     }
