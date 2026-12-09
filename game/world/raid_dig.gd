@@ -66,14 +66,14 @@ func telling() -> bool:
 func due() -> float:
 	return after + run + tell
 
-## Where each one comes up: the first at the spot, the next `spread` texels across the lane to its right (on
-## the diggers' lane, south: away from the well, whose stones would stop arrows aimed at a body beside it), then
-## the other side, and so on.
+## Where each one comes up: the first at the spot, the next `spread` texels across the lane to its right as
+## the lane runs (Vector2.orthogonal turns left on screen, so minus it: on the diggers' lane, south, away from the
+## well, whose stones would stop arrows aimed at a body beside it), then the other side, and so on.
 func places() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var across := night.direction_at(at_s).orthogonal()
 	for i in creatures.size():
-		var side := 0.0 if i == 0 else spread * (1.0 if i % 2 == 1 else -1.0) * ceilf(i / 2.0)
+		var side := 0.0 if i == 0 else spread * (-1.0 if i % 2 == 1 else 1.0) * ceilf(i / 2.0)
 		out.append(spot() + across * side)
 	return out
 
