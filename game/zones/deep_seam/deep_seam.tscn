@@ -1,0 +1,738 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://world/conditional.gd" id="cond"]
+[ext_resource type="Script" path="res://world/interactable.gd" id="talk"]
+[ext_resource type="Script" path="res://world/restore_site.gd" id="site"]
+[ext_resource type="Script" path="res://world/door.gd" id="door"]
+[ext_resource type="Script" path="res://world/camp.gd" id="camp"]
+[ext_resource type="PackedScene" path="res://actors/enemy.tscn" id="enemy"]
+[ext_resource type="Script" path="res://world/seal_lever.gd" id="lever"]
+[ext_resource type="Script" path="res://enemies/slice_enemy.gd" id="slice"]
+[ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
+[ext_resource type="Script" path="res://bosses/foreman_engine.gd" id="engine"]
+[ext_resource type="Script" path="res://world/coal_tub.gd" id="tub"]
+[ext_resource type="Script" path="res://world/camp_remains.gd" id="remains"]
+[ext_resource type="Script" path="res://world/camp_news.gd" id="news"]
+
+[sub_resource type="RectangleShape2D" id="s0"]
+size = Vector2(1008, 24)
+
+[sub_resource type="RectangleShape2D" id="s1"]
+size = Vector2(24, 2040)
+
+[sub_resource type="RectangleShape2D" id="s2"]
+size = Vector2(1008, 48)
+
+[sub_resource type="RectangleShape2D" id="s3"]
+size = Vector2(336, 144)
+
+[sub_resource type="RectangleShape2D" id="s4"]
+size = Vector2(456, 24)
+
+[sub_resource type="RectangleShape2D" id="s5"]
+size = Vector2(312, 72)
+
+[sub_resource type="RectangleShape2D" id="s6"]
+size = Vector2(96, 72)
+
+[sub_resource type="RectangleShape2D" id="s7"]
+size = Vector2(48, 72)
+
+[sub_resource type="RectangleShape2D" id="s8"]
+size = Vector2(360, 72)
+
+[sub_resource type="RectangleShape2D" id="s9"]
+size = Vector2(144, 384)
+
+[sub_resource type="RectangleShape2D" id="s10"]
+size = Vector2(192, 384)
+
+[sub_resource type="RectangleShape2D" id="s11"]
+size = Vector2(456, 72)
+
+[sub_resource type="RectangleShape2D" id="s12"]
+size = Vector2(144, 336)
+
+[sub_resource type="RectangleShape2D" id="s13"]
+size = Vector2(144, 216)
+
+[sub_resource type="RectangleShape2D" id="s14"]
+size = Vector2(24, 120)
+
+[sub_resource type="RectangleShape2D" id="s15"]
+size = Vector2(456, 48)
+
+[sub_resource type="RectangleShape2D" id="s16"]
+size = Vector2(168, 600)
+
+[sub_resource type="RectangleShape2D" id="s17"]
+size = Vector2(360, 240)
+
+[sub_resource type="RectangleShape2D" id="s18"]
+size = Vector2(96, 48)
+
+[sub_resource type="RectangleShape2D" id="s19"]
+size = Vector2(96, 24)
+
+[sub_resource type="CircleShape2D" id="s20"]
+radius = 30
+
+[sub_resource type="RectangleShape2D" id="s21"]
+size = Vector2(24, 96)
+
+[node name="DeepSeam" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("zone")
+zone_id = "deep_seam"
+bounds = Rect2(0, 0, 1008, 2040)
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = -10
+
+[node name="Void" type="Polygon2D" parent="Ground"]
+color = Color(0.055, 0.047, 0.047, 1.000)
+polygon = PackedVector2Array(-48, -48, 1056, -48, 1056, 2088, -48, 2088)
+
+[node name="Coal" type="Polygon2D" parent="Ground"]
+color = Color(0.129, 0.114, 0.114, 1.000)
+polygon = PackedVector2Array(0, 0, 1008, 0, 1008, 2040, 0, 2040)
+
+[node name="Floor_chamber" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(336, 48, 672, 48, 672, 192, 336, 192)
+
+[node name="Floor_arena" type="Polygon2D" parent="Ground"]
+color = Color(0.341, 0.314, 0.290, 1.000)
+polygon = PackedVector2Array(144, 288, 816, 288, 816, 672, 144, 672)
+
+[node name="Floor_pump" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(144, 744, 864, 744, 864, 1080, 144, 1080)
+
+[node name="Floor_cage" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(864, 960, 984, 960, 984, 1080, 864, 1080)
+
+[node name="Floor_gallery" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(168, 1128, 840, 1128, 840, 1728, 168, 1728)
+
+[node name="Floor_mouth" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(360, 1776, 648, 1776, 648, 2016, 360, 2016)
+
+[node name="Floor_chamber_to_arena" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(456, 192, 552, 192, 552, 288, 456, 288)
+
+[node name="Floor_notch_west" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(312, 216, 360, 216, 360, 288, 312, 288)
+
+[node name="Floor_notch_east" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(600, 216, 648, 216, 648, 288, 600, 288)
+
+[node name="Floor_arena_to_pump" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(456, 672, 552, 672, 552, 744, 456, 744)
+
+[node name="Floor_pump_to_gallery" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(456, 1080, 552, 1080, 552, 1128, 456, 1128)
+
+[node name="Floor_gallery_to_mouth" type="Polygon2D" parent="Ground"]
+color = Color(0.420, 0.376, 0.333, 1.000)
+polygon = PackedVector2Array(456, 1728, 552, 1728, 552, 1776, 456, 1776)
+
+[node name="Face_chamber" type="Polygon2D" parent="Ground"]
+color = Color(0.227, 0.196, 0.188, 1.000)
+polygon = PackedVector2Array(336, 48, 672, 48, 672, 66, 336, 66)
+
+[node name="Face_arena" type="Polygon2D" parent="Ground"]
+color = Color(0.227, 0.196, 0.188, 1.000)
+polygon = PackedVector2Array(144, 288, 816, 288, 816, 306, 144, 306)
+
+[node name="Face_pump" type="Polygon2D" parent="Ground"]
+color = Color(0.227, 0.196, 0.188, 1.000)
+polygon = PackedVector2Array(144, 744, 864, 744, 864, 762, 144, 762)
+
+[node name="Face_cage" type="Polygon2D" parent="Ground"]
+color = Color(0.227, 0.196, 0.188, 1.000)
+polygon = PackedVector2Array(864, 960, 984, 960, 984, 978, 864, 978)
+
+[node name="Face_gallery" type="Polygon2D" parent="Ground"]
+color = Color(0.227, 0.196, 0.188, 1.000)
+polygon = PackedVector2Array(168, 1128, 840, 1128, 840, 1146, 168, 1146)
+
+[node name="Face_mouth" type="Polygon2D" parent="Ground"]
+color = Color(0.227, 0.196, 0.188, 1.000)
+polygon = PackedVector2Array(360, 1776, 648, 1776, 648, 1794, 360, 1794)
+
+[node name="If_sump" type="Node2D" parent="Ground"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"camp_cleared:deep_seam_rooms\"]}"
+
+[node name="Sump" type="Polygon2D" parent="Ground/If_sump"]
+color = Color(0.173, 0.275, 0.322, 1.000)
+polygon = PackedVector2Array(456, 672, 552, 672, 552, 696, 456, 696)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="EdgeN" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeN"]
+position = Vector2(504, -12)
+shape = SubResource("s0")
+
+[node name="EdgeS" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeS"]
+position = Vector2(504, 2052)
+shape = SubResource("s0")
+
+[node name="EdgeW" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeW"]
+position = Vector2(-12, 1020)
+shape = SubResource("s1")
+
+[node name="EdgeE" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/EdgeE"]
+position = Vector2(1020, 1020)
+shape = SubResource("s1")
+
+[node name="Coal0" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal0"]
+position = Vector2(504, 24)
+shape = SubResource("s2")
+
+[node name="Coal1" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal1"]
+position = Vector2(168, 120)
+shape = SubResource("s3")
+
+[node name="Coal2" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal2"]
+position = Vector2(840, 120)
+shape = SubResource("s3")
+
+[node name="Coal3" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal3"]
+position = Vector2(228, 204)
+shape = SubResource("s4")
+
+[node name="Coal4" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal4"]
+position = Vector2(780, 204)
+shape = SubResource("s4")
+
+[node name="Coal5" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal5"]
+position = Vector2(156, 252)
+shape = SubResource("s5")
+
+[node name="Coal6" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal6"]
+position = Vector2(408, 252)
+shape = SubResource("s6")
+
+[node name="Coal7" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal7"]
+position = Vector2(576, 252)
+shape = SubResource("s7")
+
+[node name="Coal8" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal8"]
+position = Vector2(828, 252)
+shape = SubResource("s8")
+
+[node name="Coal9" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal9"]
+position = Vector2(72, 480)
+shape = SubResource("s9")
+
+[node name="Coal10" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal10"]
+position = Vector2(912, 480)
+shape = SubResource("s10")
+
+[node name="Coal11" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal11"]
+position = Vector2(228, 708)
+shape = SubResource("s11")
+
+[node name="Coal12" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal12"]
+position = Vector2(780, 708)
+shape = SubResource("s11")
+
+[node name="Coal13" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal13"]
+position = Vector2(72, 912)
+shape = SubResource("s12")
+
+[node name="Coal14" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal14"]
+position = Vector2(936, 852)
+shape = SubResource("s13")
+
+[node name="Coal15" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal15"]
+position = Vector2(996, 1020)
+shape = SubResource("s14")
+
+[node name="Coal16" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal16"]
+position = Vector2(228, 1104)
+shape = SubResource("s15")
+
+[node name="Coal17" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal17"]
+position = Vector2(780, 1104)
+shape = SubResource("s15")
+
+[node name="Coal18" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal18"]
+position = Vector2(84, 1428)
+shape = SubResource("s16")
+
+[node name="Coal19" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal19"]
+position = Vector2(924, 1428)
+shape = SubResource("s16")
+
+[node name="Coal20" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal20"]
+position = Vector2(228, 1752)
+shape = SubResource("s15")
+
+[node name="Coal21" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal21"]
+position = Vector2(780, 1752)
+shape = SubResource("s15")
+
+[node name="Coal22" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal22"]
+position = Vector2(180, 1896)
+shape = SubResource("s17")
+
+[node name="Coal23" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal23"]
+position = Vector2(828, 1896)
+shape = SubResource("s17")
+
+[node name="Coal24" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Coal24"]
+position = Vector2(504, 2028)
+shape = SubResource("s0")
+
+[node name="Props" type="Node2D" parent="."]
+z_index = -5
+
+[node name="PumpEngineBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 42
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/PumpEngineBody"]
+position = Vector2(240, 792)
+shape = SubResource("s18")
+
+[node name="CratesBody" type="StaticBody2D" parent="Props"]
+collision_mask = 0
+metadata/impact_face = 24
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/CratesBody"]
+position = Vector2(576, 96)
+shape = SubResource("s18")
+
+[node name="If_shard_gate" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"camp_cleared:foreman_engine\"]}"
+
+[node name="ShardGateBody" type="StaticBody2D" parent="Props/If_shard_gate"]
+collision_mask = 0
+metadata/impact_face = 48
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/If_shard_gate/ShardGateBody"]
+position = Vector2(504, 276)
+shape = SubResource("s19")
+
+[node name="If_sump" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"camp_cleared:deep_seam_rooms\"]}"
+
+[node name="SumpBody" type="StaticBody2D" parent="Props/If_sump"]
+collision_layer = 17
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Props/If_sump/SumpBody"]
+position = Vector2(504, 684)
+shape = SubResource("s19")
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Pic_PumpEngine" type="Node2D" parent="Actors"]
+position = Vector2(0, 816)
+
+[node name="PumpEngine" type="Polygon2D" parent="Actors/Pic_PumpEngine"]
+color = Color(0.235, 0.227, 0.251, 1.000)
+polygon = PackedVector2Array(192, -90, 288, -90, 288, 0, 192, 0)
+
+[node name="PumpEngineBeam" type="Polygon2D" parent="Actors/Pic_PumpEngine"]
+color = Color(0.416, 0.400, 0.447, 1.000)
+polygon = PackedVector2Array(180, -99, 300, -99, 300, -90, 180, -90)
+
+[node name="Pic_Crates" type="Node2D" parent="Actors"]
+position = Vector2(0, 120)
+
+[node name="Crates" type="Polygon2D" parent="Actors/Pic_Crates"]
+color = Color(0.478, 0.353, 0.235, 1.000)
+polygon = PackedVector2Array(528, -72, 624, -72, 624, 0, 528, 0)
+
+[node name="CratesLid0" type="Polygon2D" parent="Actors/Pic_Crates"]
+color = Color(0.659, 0.518, 0.353, 1.000)
+polygon = PackedVector2Array(534, -78, 570, -78, 570, -72, 534, -72)
+
+[node name="CratesLid1" type="Polygon2D" parent="Actors/Pic_Crates"]
+color = Color(0.659, 0.518, 0.353, 1.000)
+polygon = PackedVector2Array(582, -78, 618, -78, 618, -72, 582, -72)
+
+[node name="If_shard_gate" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"camp_cleared:foreman_engine\"]}"
+
+[node name="Pic_ShardGate" type="Node2D" parent="Actors/If_shard_gate"]
+position = Vector2(0, 288)
+
+[node name="ShardGate" type="Polygon2D" parent="Actors/If_shard_gate/Pic_ShardGate"]
+color = Color(0.235, 0.227, 0.251, 1.000)
+polygon = PackedVector2Array(456, -72, 552, -72, 552, 0, 456, 0)
+
+[node name="ShardGateBar1" type="Polygon2D" parent="Actors/If_shard_gate/Pic_ShardGate"]
+color = Color(0.416, 0.400, 0.447, 1.000)
+polygon = PackedVector2Array(477, -72, 483, -72, 483, 0, 477, 0)
+
+[node name="ShardGateBar2" type="Polygon2D" parent="Actors/If_shard_gate/Pic_ShardGate"]
+color = Color(0.416, 0.400, 0.447, 1.000)
+polygon = PackedVector2Array(501, -72, 507, -72, 507, 0, 501, 0)
+
+[node name="ShardGateBar3" type="Polygon2D" parent="Actors/If_shard_gate/Pic_ShardGate"]
+color = Color(0.416, 0.400, 0.447, 1.000)
+polygon = PackedVector2Array(525, -72, 531, -72, 531, 0, 525, 0)
+
+[node name="If_shard" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"shard_taken:cogsworth\"]}"
+
+[node name="Pic_Shard" type="Node2D" parent="Actors/If_shard"]
+position = Vector2(0, 117)
+
+[node name="Shard" type="Polygon2D" parent="Actors/If_shard/Pic_Shard"]
+color = Color(0.643, 0.549, 0.816, 1.000)
+polygon = PackedVector2Array(390, 0, 399, -45, 414, -51, 414, 0)
+
+[node name="ShardCut" type="Polygon2D" parent="Actors/If_shard/Pic_Shard"]
+color = Color(0.847, 0.800, 0.941, 1.000)
+polygon = PackedVector2Array(414, -51, 417, -51, 417, 0, 414, 0)
+
+[node name="Pic_Cage" type="Node2D" parent="Actors"]
+position = Vector2(0, 1068)
+
+[node name="Cage" type="Polygon2D" parent="Actors/Pic_Cage"]
+color = Color(0.235, 0.227, 0.251, 1.000)
+polygon = PackedVector2Array(936, -132, 984, -132, 984, 0, 936, 0)
+
+[node name="CageRoof" type="Polygon2D" parent="Actors/Pic_Cage"]
+color = Color(0.416, 0.400, 0.447, 1.000)
+polygon = PackedVector2Array(933, -138, 987, -138, 987, -129, 933, -129)
+
+[node name="If_cage_shut" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"deep_seam_cage_up\"]}"
+
+[node name="Pic_CageGate" type="Node2D" parent="Actors/If_cage_shut"]
+position = Vector2(0, 1068)
+
+[node name="CageGate" type="Polygon2D" parent="Actors/If_cage_shut/Pic_CageGate"]
+color = Color(0.416, 0.400, 0.447, 1.000)
+polygon = PackedVector2Array(933, -132, 939, -132, 939, 0, 933, 0)
+
+[node name="If_freed_engine" type="Node2D" parent="Actors"]
+script = ExtResource("remains")
+only_if = "{\"flags\":[\"camp_cleared:foreman_engine\"]}"
+camp_path = NodePath("../ForemanEngineCamp")
+
+[node name="Pic_FreedEngine" type="Node2D" parent="Actors/If_freed_engine"]
+position = Vector2(0, 480)
+
+[node name="FreedEngineFrame" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
+color = Color(0.235, 0.227, 0.251, 1.000)
+polygon = PackedVector2Array(720, -54, 816, -54, 816, -12, 720, -12)
+
+[node name="FreedEngineBoiler" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
+color = Color(0.235, 0.227, 0.251, 1.000)
+polygon = PackedVector2Array(723, -99, 771, -99, 771, -51, 723, -51)
+
+[node name="FreedEngineDoor" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
+color = Color(0.165, 0.149, 0.149, 1.000)
+polygon = PackedVector2Array(738, -81, 756, -81, 756, -63, 738, -63)
+
+[node name="FreedEngineDrum" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
+color = Color(0.165, 0.149, 0.149, 1.000)
+polygon = PackedVector2Array(804, -51, 846, -51, 846, -9, 804, -9)
+
+[node name="FreedEngineWheel0" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
+color = Color(0.165, 0.149, 0.149, 1.000)
+polygon = PackedVector2Array(726, -21, 750, -21, 750, 0, 726, 0)
+
+[node name="FreedEngineWheel1" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
+color = Color(0.165, 0.149, 0.149, 1.000)
+polygon = PackedVector2Array(756, -21, 780, -21, 780, 0, 756, 0)
+
+[node name="FreedEngineWheel2" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
+color = Color(0.165, 0.149, 0.149, 1.000)
+polygon = PackedVector2Array(786, -21, 810, -21, 810, 0, 786, 0)
+
+[node name="CompanyNotice" type="Area2D" parent="Actors"]
+position = Vector2(408, 1836)
+script = ExtResource("talk")
+speaker_id = "company_notice"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/CompanyNotice"]
+shape = SubResource("s20")
+
+[node name="Post" type="Polygon2D" parent="Actors/CompanyNotice"]
+color = Color(0.337, 0.251, 0.173, 1.000)
+polygon = PackedVector2Array(-3, -42, 3, -42, 3, 0, -3, 0)
+
+[node name="Board" type="Polygon2D" parent="Actors/CompanyNotice"]
+color = Color(0.847, 0.816, 0.722, 1.000)
+polygon = PackedVector2Array(-15, -48, 15, -48, 15, -30, -15, -30)
+
+[node name="TubTally" type="Area2D" parent="Actors"]
+position = Vector2(240, 1680)
+script = ExtResource("talk")
+speaker_id = "tub_tally"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/TubTally"]
+shape = SubResource("s20")
+
+[node name="Post" type="Polygon2D" parent="Actors/TubTally"]
+color = Color(0.337, 0.251, 0.173, 1.000)
+polygon = PackedVector2Array(-3, -42, 3, -42, 3, 0, -3, 0)
+
+[node name="Board" type="Polygon2D" parent="Actors/TubTally"]
+color = Color(0.847, 0.816, 0.722, 1.000)
+polygon = PackedVector2Array(-15, -48, 15, -48, 15, -30, -15, -30)
+
+[node name="If_seam_shard" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"past\":[\"a2_the_fenced_seam\",\"engine\"],\"not_flags\":[\"shard_taken:cogsworth\"]}"
+
+[node name="SeamShard" type="Area2D" parent="Actors/If_seam_shard"]
+position = Vector2(408, 144)
+script = ExtResource("talk")
+speaker_id = "seam_shard"
+verb = "Take"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_seam_shard/SeamShard"]
+shape = SubResource("s20")
+
+[node name="CompanyCrate" type="Area2D" parent="Actors"]
+position = Vector2(576, 144)
+script = ExtResource("talk")
+speaker_id = "company_crate"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/CompanyCrate"]
+shape = SubResource("s20")
+
+[node name="CageLever" type="Area2D" parent="Actors"]
+position = Vector2(828, 1032)
+script = ExtResource("lever")
+speaker_id = "deep_seam_cage"
+verb = "Pull"
+needs_flag = "visited:deep_seam"
+flag = "deep_seam_cage_up"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/CageLever"]
+shape = SubResource("s20")
+
+[node name="Post" type="Polygon2D" parent="Actors/CageLever"]
+color = Color(0.337, 0.251, 0.173, 1.000)
+polygon = PackedVector2Array(-3, -36, 3, -36, 3, 0, -3, 0)
+
+[node name="GalleryFar" type="AnimatableBody2D" parent="Actors"]
+position = Vector2(216, 1320)
+script = ExtResource("tub")
+rail = PackedVector2Array(216, 1320, 792, 1320)
+start_along = 288
+
+[node name="GalleryNear" type="AnimatableBody2D" parent="Actors"]
+position = Vector2(216, 1536)
+script = ExtResource("tub")
+rail = PackedVector2Array(216, 1536, 792, 1536)
+
+[node name="PumpTub" type="AnimatableBody2D" parent="Actors"]
+position = Vector2(192, 936)
+script = ExtResource("tub")
+rail = PackedVector2Array(192, 936, 816, 936)
+start_along = 624
+
+[node name="CrossWest" type="AnimatableBody2D" parent="Actors"]
+position = Vector2(336, 288)
+script = ExtResource("tub")
+rail = PackedVector2Array(336, 288, 336, 660)
+running = false
+
+[node name="CrossEast" type="AnimatableBody2D" parent="Actors"]
+position = Vector2(624, 288)
+script = ExtResource("tub")
+rail = PackedVector2Array(624, 288, 624, 660)
+running = false
+
+[node name="DeepSeamRoomsCamp" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+script = ExtResource("camp")
+camp_id = "deep_seam_rooms"
+
+[node name="Dresser" type="Node" parent="Actors/DeepSeamRoomsCamp"]
+script = ExtResource("dresser")
+with_den = false
+
+[node name="Rusher1" type="CharacterBody2D" parent="Actors/DeepSeamRoomsCamp"]
+position = Vector2(288, 852)
+script = ExtResource("slice")
+role = "rusher"
+
+[node name="Shooter2" type="CharacterBody2D" parent="Actors/DeepSeamRoomsCamp"]
+position = Vector2(672, 768)
+script = ExtResource("slice")
+role = "shooter"
+
+[node name="Shield3" type="CharacterBody2D" parent="Actors/DeepSeamRoomsCamp"]
+position = Vector2(504, 816)
+script = ExtResource("slice")
+role = "shield"
+
+[node name="ForemanEngineCamp" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+script = ExtResource("camp")
+camp_id = "foreman_engine"
+
+[node name="Engine" type="CharacterBody2D" parent="Actors/ForemanEngineCamp"]
+position = Vector2(768, 480)
+script = ExtResource("engine")
+arena = Rect2(144, 288, 672, 384)
+lanes = Array[PackedVector2Array]([PackedVector2Array(192, 360, 768, 360), PackedVector2Array(192, 480, 768, 480), PackedVector2Array(192, 600, 768, 600)])
+cross_tubs = Array[NodePath]([NodePath("../../CrossWest"), NodePath("../../CrossEast")])
+
+[node name="CampNews" type="Node" parent="."]
+script = ExtResource("news")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Spawns"]
+position = Vector2(504, 1896)
+
+[node name="foothill_road" type="Marker2D" parent="Spawns"]
+position = Vector2(504, 1896)
+
+[node name="gallery" type="Marker2D" parent="Spawns"]
+position = Vector2(504, 1704)
+
+[node name="pump" type="Marker2D" parent="Spawns"]
+position = Vector2(504, 1104)
+
+[node name="cage" type="Marker2D" parent="Spawns"]
+position = Vector2(888, 1020)
+
+[node name="arena_door" type="Marker2D" parent="Spawns"]
+position = Vector2(504, 720)
+
+[node name="chamber" type="Marker2D" parent="Spawns"]
+position = Vector2(504, 168)
+
+[node name="Doors" type="Node2D" parent="."]
+
+[node name="ToFoothillRoad" type="Area2D" parent="Doors"]
+position = Vector2(504, 2004)
+script = ExtResource("door")
+target_zone = "foothill_road"
+target_spawn = "deep_seam"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToFoothillRoad"]
+shape = SubResource("s19")
+
+[node name="ToPitHead" type="Area2D" parent="Doors"]
+position = Vector2(972, 1020)
+script = ExtResource("door")
+target_zone = "foothill_road"
+target_spawn = "deep_seam_cage"
+only_if = "{\"flags\":[\"deep_seam_cage_up\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToPitHead"]
+shape = SubResource("s21")

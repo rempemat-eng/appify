@@ -12,12 +12,14 @@ crossing, the line and its rails, the siding's platform, the yard, the clearing,
 that stands up is drawn in Actors at its foot line and y-sorts with the people); solids for
 every cell that is no floor (the forest a full wall, the pond low, so shots fly over it: tools/gen_physics.py); the
 train, the stop board, the cottages, the headframe, the burner's hut and the cover as blocks, each a solid; the
-Deep Seam's door drawn shut in the knoll's face; the things to look at (world/interactable.gd); the strand's
+Deep Seam's door in the knoll's face, drawn shut until The fenced seam opens it, and its cage at the headframe once
+sent up (zones/deep_seam, tools/gen_deep_seam.py); the things to look at (world/interactable.gd); the strand's
 people as stand-in figures with their names (world/interactable.gd, as the Brackens' shepherd); the three camps
 of Codex's creatures in the woodland looks (enemies/creature_dresser.gd), a creature with a run as a road runner
 (enemies/road_runner.gd), a camp with `dug_in` kept dug in until its waking by the cutting's rule
 (world/millrace_slip.gd, data/camps.json); a CampNews; spawns and the doors (the train back to the halt; the road
-on past the fallen pine to Cogsworth, once The last stop is done in a build with the town). No art: the test
+on past the fallen pine to Cogsworth, once The last stop is done in a build with the town; the Deep Seam's door and
+its cage, in a build with the seam, as The fenced seam and the cage's lever open them). No art: the test
 build tags the zone "unfinished art" (core/test_build.gd).
 """
 import json
@@ -184,10 +186,13 @@ def build(plan):
     bd = plan['siding_board']
     bx_, by_, bw_, bh_ = bd['board']
     s.solid('SidingBoardBody', 'Props', bd['foot'], face=((bh_ + bd['posts']) * B.DENSITY, 'timber'))
-    dx, dy, dw, dh = plan['seam_door']['rect']
+    seam = plan['seam_door']
+    dx, dy, dw, dh = seam['rect']
     s.polygon('SeamFace', 'Props', B.rect_points([dx - 8, dy - 4, dw + 16, dh + 4]), B.colour(col['stone']))
-    s.polygon('SeamDoor', 'Props', B.rect_points([dx, dy, dw, dh]), B.colour(col['plank_dark']))
-    s.polygon('SeamChain', 'Props', B.rect_points([dx, dy + dh / 2 - 1, dw, 2]), B.colour(col['iron']))
+    # the planks and the Company's chain, while the door is shut (The fenced seam opens it: `shut_if`)
+    shut = s.wrap('Props', {'if': seam['shut_if']} if 'shut_if' in seam else {}, 'If_seam_shut')
+    s.polygon('SeamDoor', shut, B.rect_points([dx, dy, dw, dh]), B.colour(col['plank_dark']))
+    s.polygon('SeamChain', shut, B.rect_points([dx, dy + dh / 2 - 1, dw, 2]), B.colour(col['iron']))
     fx, fy, fw, fh = plan['fallen_pine']['rect']
     s.polygon('FallenPine', 'Props', [[fx, fy + 2], [fx + fw, fy], [fx + fw, fy + fh - 2], [fx, fy + fh]], B.colour(col['plank_dark']))
     s.polygon('FallenPineCrown', 'Props', [[fx + fw - 16, fy - 6], [fx + fw + 8, fy + fh / 2], [fx + fw - 16, fy + fh + 6]], B.colour(col['tree']))
@@ -249,6 +254,20 @@ def build(plan):
         s.polygon('SidingBoardPost%d' % k, at, up(B.rect_points([px, by_ + bh_, 2, bd['posts']])), B.colour(col['plank_dark']))
     s.polygon('SidingBoard', at, up(B.rect_points(bd['board'])), B.colour(col['edge']))
     s.polygon('SidingBoardLetters', at, up(B.rect_points([bx_ + 3, by_ + 2, bw_ - 6, 2])), B.colour(col['iron']))
+    # the seam's door open: a dark mouth over the planks' place, drawn in Actors (at the zone's top, so behind the
+    # people) to keep Props as it was; and the cage at the headframe's foot once it has been sent up
+    if 'open_if' in seam:
+        mx, my, mw, mh = seam['rect']
+        mouth = s.wrap('Actors', {'if': seam['open_if']}, 'If_seam_open')
+        s.polygon('SeamMouth', mouth, B.rect_points([mx + 2, my + 2, mw - 4, mh - 2]), B.colour(col['coal']))
+    cage = plan.get('cage_up')
+    if cage:
+        cx, cy, cw, ch = cage['rect']
+        up_ = s.wrap('Actors', cage, 'If_cage_up')
+        s.node('Cage', 'Node2D', up_, {'position': B.vec(0, B.t(cy + ch))})
+        s.polygon('CageBody', up_ + '/Cage', [[qx, qy - cy - ch] for qx, qy in B.rect_points(cage['rect'])], B.colour(col['iron']))
+        s.polygon('CageRoof', up_ + '/Cage', [[qx, qy - cy - ch] for qx, qy in B.rect_points([cx - 1, cy - 2, cw + 2, 3])],
+                  B.colour(col['stone_top']))
     for p in plan.get('things', []):
         parent = s.wrap('Actors', p, 'If_' + p['id'])
         px, py = p['at']
