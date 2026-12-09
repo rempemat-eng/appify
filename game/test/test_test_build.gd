@@ -108,7 +108,8 @@ func test_the_test_build_lists_the_frostline_and_its_caves_and_no_shipped_zone()
 		"brackens": "res://zones/brackens/brackens.tscn",
 		"the_barrow": "res://zones/the_barrow/the_barrow.tscn",
 		"circle_trial": "res://zones/circle_trial/circle_trial.tscn",
-		"millrace_slip": "res://zones/millrace_slip/millrace_slip.tscn"})
+		"millrace_slip": "res://zones/millrace_slip/millrace_slip.tscn",
+		"driftwood": "res://zones/driftwood/driftwood.tscn"})
 	for id: String in TestBuild.zones():
 		assert_bool(listed.has(id)).override_failure_message("%s ships: take it out of data/test_build.json" % id).is_false()
 
@@ -154,7 +155,7 @@ func test_off_the_frostline_opened_by_name_is_still_a_lab() -> void:
 # --- switch on ----------------------------------------------------------------------------------
 func test_on_the_frostline_joins_the_table_and_is_no_lab() -> void:
 	TestBuild.forced = true
-	assert_array(Array(Zones.add_test_zones())).is_equal(["frostline", "ice_caves", "brackens", "the_barrow", "circle_trial", "millrace_slip"])
+	assert_array(Array(Zones.add_test_zones())).is_equal(["frostline", "ice_caves", "brackens", "the_barrow", "circle_trial", "millrace_slip", "driftwood"])
 	assert_array(Array(Zones.add_test_zones())).is_empty()
 	assert_bool(Quests.has_flag("zone_built:frostline")).is_true()
 	assert_bool(Zones.go_to("frostline", "woodland")).is_true()
@@ -202,6 +203,43 @@ func test_on_the_door_and_the_crows_wait_for_the_loaf() -> void:
 	assert_bool(SaveGame.has_flag("way_open:W2")).is_true()
 	assert_int(int(SaveGame.data.quests[BREAD].step)).is_equal(1)
 	assert_bool(door.is_open()).is_true()
+
+# A villager drawn from the cast is finished art (Matt, 8 Dec 2026: "Fix the tag rule"): a Conditional that waits
+# for a test zone and holds only cast people (their talk areas and collision too) leaves the plain tag; one
+# picture of anything else under it, or a villager with no character to draw, still counts as unfinished art.
+func test_on_a_villager_from_the_cast_who_waits_for_a_test_zone_is_no_unfinished_art() -> void:
+	TestBuild.forced = true
+	Zones.add_test_zones()
+	var zone := Node2D.new()
+	var holder := Conditional.new()
+	holder.only_if = JSON.stringify({"flags": ["zone_built:frostline"]})
+	zone.add_child(holder)
+	var talk := Area2D.new()
+	holder.add_child(talk)
+	talk.add_child(CollisionShape2D.new())
+	var body := Villager.new()
+	body.character = "velvet"
+	talk.add_child(body)
+	var post := StaticBody2D.new()
+	talk.add_child(post)
+	post.add_child(CollisionShape2D.new())
+	assert_bool(TestBuild.shows_piece(zone)).is_false()
+	# a stand-in picture beside her counts
+	var stand_in := Sprite2D.new()
+	talk.add_child(stand_in)
+	assert_bool(TestBuild.shows_piece(zone)).is_true()
+	stand_in.free()
+	assert_bool(TestBuild.shows_piece(zone)).is_false()
+	# so does a villager with nothing from the cast to draw
+	body.character = ""
+	assert_bool(TestBuild.shows_piece(zone)).is_true()
+	# and an empty Conditional is no villager either
+	body.character = "velvet"
+	var empty := Conditional.new()
+	empty.only_if = holder.only_if
+	zone.add_child(empty)
+	assert_bool(TestBuild.shows_piece(zone)).is_true()
+	zone.free()
 
 func test_on_the_loaf_starts_and_finishes_and_the_lead_and_closing_card_follow() -> void:
 	TestBuild.forced = true

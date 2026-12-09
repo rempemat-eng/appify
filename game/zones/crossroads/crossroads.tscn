@@ -1923,6 +1923,33 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_ada/Ada/Post"]
 shape = SubResource("s42")
 
+[node name="If_velvet" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"zone_built:driftwood\"],\"done\":[\"home_again\"],\"not_past\":[\"a1_the_dark_lighthouse\",\"quay\"]}"
+
+[node name="Velvet" type="Area2D" parent="Actors/If_velvet"]
+position = Vector2(1800, 1032)
+script = ExtResource("talk")
+speaker_id = "velvet"
+marker_height = 82.0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_velvet/Velvet"]
+shape = SubResource("s41")
+
+[node name="Body" type="AnimatedSprite2D" parent="Actors/If_velvet/Velvet"]
+script = ExtResource("villager")
+character = "velvet"
+facing_at_rest = "W"
+work = false
+centered = false
+offset = Vector2(-80, -136)
+
+[node name="Post" type="StaticBody2D" parent="Actors/If_velvet/Velvet"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_velvet/Velvet/Post"]
+shape = SubResource("s42")
+
 [node name="NoticeBoard" type="Area2D" parent="Actors"]
 position = Vector2(648, 696)
 script = ExtResource("talk")
@@ -2171,6 +2198,9 @@ position = Vector2(120, 900)
 [node name="millrace_slip" type="Marker2D" parent="Spawns"]
 position = Vector2(168, 900)
 
+[node name="driftwood" type="Marker2D" parent="Spawns"]
+position = Vector2(1812, 936)
+
 [node name="RaidPads" type="Node2D" parent="."]
 
 [node name="pad_halt_gate" type="Marker2D" parent="RaidPads"]
@@ -2242,3 +2272,13 @@ only_if = "{\"flags\":[\"zone_built:millrace_slip\"],\"started\":[\"a1_the_lands
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToMillraceSlip"]
 shape = SubResource("s48")
+
+[node name="ToDriftwood" type="Area2D" parent="Doors"]
+position = Vector2(1908, 936)
+script = ExtResource("door")
+target_zone = "driftwood"
+target_spawn = "crossroads"
+only_if = "{\"flags\":[\"zone_built:driftwood\"],\"started\":[\"a1_the_dark_lighthouse\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToDriftwood"]
+shape = SubResource("s47")
