@@ -1,0 +1,30 @@
+#! args: --try-zone=seam_lab --zone=seam_lab --spawn=start
+# The Deep Seam's parts on their lab (game/kit/zones/seam_lab.json; docs/story/act2.md; Matt, 9 Dec 2026:
+# "Yes, build tubs", "Yes, as described"), played with real input. The lab is in no build and nothing leads
+# to it, so the route opens it by name (--try-zone, core/zones.gd) from a fresh save. Across the tub gallery,
+# where two coal tubs run their rails (world/coal_tub.gd): their touch costs ground, never a heart. Into the
+# Foreman Engine's arena (bosses/foreman_engine.gd): it wakes. Out again: 3 s later it is home, cold and whole.
+# game/test/test_deep_seam_parts.gd holds the parts' rules; this route shows them in play. Commands:
+# tools/play_driver.gd.
+
+step the lab opens at the gallery's south end
+wait 1.0
+expect zone seam_lab
+waitfor 30 banner none
+expect hp 5
+expect enemies 0
+shot 01_gallery
+
+step across both tub rails to the arena's mouth: the tubs push, nothing hurts
+goto 480 600 20
+expect hp 5
+shot 02_past_the_tubs
+
+step into the arena: the engine wakes
+goto 480 480 16
+waitfor 4 enemies 1
+shot 03_engine_awake
+
+step back out past the faces: it goes home cold
+goto 480 640 20
+waitfor 8 enemies 0

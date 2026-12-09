@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/camp.gd" id="camp"]
+[ext_resource type="Script" path="res://bosses/foreman_engine.gd" id="engine"]
+[ext_resource type="Script" path="res://world/coal_tub.gd" id="tub"]
+
+[sub_resource type="RectangleShape2D" id="back"]
+size = Vector2(816, 24)
+
+[sub_resource type="RectangleShape2D" id="north"]
+size = Vector2(240, 60)
+
+[sub_resource type="RectangleShape2D" id="side"]
+size = Vector2(36, 384)
+
+[node name="SeamArena" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Faces" type="StaticBody2D" parent="."]
+
+[node name="Back" type="CollisionShape2D" parent="Faces"]
+position = Vector2(480, 48)
+shape = SubResource("back")
+
+[node name="NorthWest" type="CollisionShape2D" parent="Faces"]
+position = Vector2(192, 90)
+shape = SubResource("north")
+
+[node name="North" type="CollisionShape2D" parent="Faces"]
+position = Vector2(480, 90)
+shape = SubResource("north")
+
+[node name="NorthEast" type="CollisionShape2D" parent="Faces"]
+position = Vector2(768, 90)
+shape = SubResource("north")
+
+[node name="WestFace" type="CollisionShape2D" parent="Faces"]
+position = Vector2(90, 312)
+shape = SubResource("side")
+
+[node name="EastFace" type="CollisionShape2D" parent="Faces"]
+position = Vector2(870, 312)
+shape = SubResource("side")
+
+[node name="Coal" type="Polygon2D" parent="Faces"]
+color = Color(0.11, 0.1, 0.12, 1)
+polygon = PackedVector2Array(72, 36, 888, 36, 888, 504, 852, 504, 852, 120, 648, 120, 648, 60, 600, 60, 600, 120, 360, 120, 360, 60, 312, 60, 312, 120, 108, 120, 108, 504, 72, 504)
+
+[node name="Seam" type="Polygon2D" parent="Faces"]
+color = Color(0.24, 0.22, 0.27, 1)
+polygon = PackedVector2Array(72, 36, 888, 36, 888, 42, 72, 42)
+
+[node name="Camp" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("camp")
+camp_id = "foreman_engine"
+
+[node name="Engine" type="CharacterBody2D" parent="Camp"]
+position = Vector2(804, 312)
+script = ExtResource("engine")
+arena = Rect2(108, 120, 744, 384)
+lanes = Array[PackedVector2Array]([PackedVector2Array(156, 192, 804, 192), PackedVector2Array(156, 312, 804, 312), PackedVector2Array(156, 432, 804, 432)])
+cross_tubs = Array[NodePath]([NodePath("../../CrossTubWest"), NodePath("../../CrossTubEast")])
+
+[node name="CrossTubWest" type="AnimatableBody2D" parent="."]
+position = Vector2(336, 120)
+script = ExtResource("tub")
+rail = PackedVector2Array(336, 120, 336, 492)
+running = false
+
+[node name="CrossTubEast" type="AnimatableBody2D" parent="."]
+position = Vector2(624, 120)
+script = ExtResource("tub")
+rail = PackedVector2Array(624, 120, 624, 492)
+running = false
