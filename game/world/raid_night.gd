@@ -40,7 +40,9 @@ extends Node2D
 ## with the night, spawns its creatures where it says, and holds the wave open until they have come up and
 ## been freed. A night that ends or begins again takes the marks away and brings nothing up.
 ## A raid that becomes the current one while the player is in town (the diggers, once Hale asks) is taken
-## over by this node, while no night of its own runs (`follow_current`), so its bell is set out at once.
+## over by this node, while no night of its own runs (`follow_current`), so its bell is set out at once. A night
+## that ends tells its own cards first and only then lets the next raid in (a won first night makes the wolf
+## moon the current raid as its reward flag is told: the audit of #587, B1).
 
 const DENSITY := 3.0
 const STOP := 40.0            ## texels: a marching creature stops this far short of a standing hurdle
@@ -85,6 +87,7 @@ var _wait_t := 0.0                     ## seconds since the anvil, until wave 1 
 var _alive := 0
 var _started := false
 var _over := false
+var _ending := false                   ## true inside `_end`: the raid that ended keeps this node until its cards are out
 
 func _ready() -> void:
 	zone = get_parent() as Zone
@@ -135,7 +138,7 @@ func follow_current() -> bool:
 	var next := Raids.current()
 	if next.is_empty() or String(next.get("id", "")) == String(def.get("id", "")):
 		return false
-	if String(next.get("zone", "")) != String(def.get("zone", "")) or (_started and not _over):
+	if String(next.get("zone", "")) != String(def.get("zone", "")) or _ending or (_started and not _over):
 		return false
 	def = next
 	lane = PackedVector2Array()
@@ -424,23 +427,27 @@ func _end(won: bool) -> void:
 	if _over:
 		return
 	_over = true
+	_ending = true                     # Raids.win tells its flags (Village.changed): this raid's cards come first
+	var night_def := def
 	_queue.clear()
 	_clear_digs()
 	if won:
-		var relit := Raids.lantern_dark(def)
+		var relit := Raids.lantern_dark(night_def)
 		var purse := Raids.win()
-		_card(String(def.get("title", "")), "The shard lantern is lit again" if relit else "The shard lantern held",
-			String(def.win) if def.has("win") else "The village's purse: %d Glint. Hale has a word for you at her forge." % purse, 6.0)
+		_card(String(night_def.get("title", "")), "The shard lantern is lit again" if relit else "The shard lantern held",
+			String(night_def.win) if night_def.has("win") else "The village's purse: %d Glint. Hale has a word for you at her forge." % purse, 6.0)
 	else:
 		for c: RaidCreature in creatures():
 			c.leave()
 		Raids.lose("lantern")
 		Raids.loss_untold = ""
 		var card := told_loss("lantern", Raids.lost_while_dark)
-		_card(String(def.get("title", "")), card[0], card[1], 8.0)
+		_card(String(night_def.get("title", "")), card[0], card[1], 8.0)
 	_clear_defences()
 	_fall_dusk(false)
+	_ending = false
 	ended.emit(won)
+	_story_moved()                     # now the next raid, if the story has moved on to one
 
 ## The loss card of this raid: `loss_card`, ending as the raid's data says it comes back (`again`; a raid the
 ## player calls does not come on the next walk into town).

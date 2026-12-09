@@ -9,6 +9,7 @@ extends GdUnitTestSuite
 ## the night by hand (no physics frames, no input): they hold the rules, not the feel.
 
 const PATH := "user://test_diggers_save.json"
+const SLICE := ["woodland_stones", "road_to_crossroads", "cold_forge", "under_the_stones", "home_again"]
 const QUEST := "a2_the_diggers"
 const ROPE := "Actors/BellRope"
 
@@ -315,6 +316,8 @@ func test_hale_asks_on_the_square_and_the_bell_is_set_out_in_the_same_visit() ->
 	assert_str(String(night.def.id)).is_not_equal("diggers")
 	assert_object(_rope()).is_null()                                   # nobody has asked: the bell rings nothing
 	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("Their diggers are out on the halt road")
+	# the lead sends the player to her (the audit of #587, F1), not to a siege "not built yet"
+	assert_str(Quests.tracked_text()).is_equal("Crossroads: Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Company's diggers are on the halt road, and Hale wants a word on the square")
 	assert_bool(Quests.notify("talk:hale")).is_true()
 	assert_str(_step()).is_equal("ring")
 	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("Ring when you're ready")
@@ -337,6 +340,7 @@ func test_hale_asks_on_the_square_and_the_bell_is_set_out_in_the_same_visit() ->
 	assert_object(night.dusk).is_null()                                # no colour of its own: the square as it is
 	assert_str(Raids.tracker_text()).contains("The diggers: Hold the shard lantern (the shardstruck are coming)")
 	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("watch the setts behind my hurdles")
+	assert_str(" ".join(Dialogue.lines_for("hale"))).not_contains("Here they come")   # true with no night running too (N2)
 	await get_tree().process_frame
 	assert_object(_rope()).is_null()                                   # while it runs there is no prompt
 	assert_bool(Raids.call_raid("talk:bell_tower")).is_false()
@@ -582,3 +586,94 @@ func test_walking_out_or_quitting_mid_night_waits_for_the_bell() -> void:
 	assert_str(String(night.def.id)).is_equal("diggers")
 	Dialogue.talk("bell_tower")
 	assert_str(Raids.state()).is_equal("running")
+
+# --- the record real play leaves, and the cards of a night won ----------------------------------------
+## The record as real play leaves it after the wolf moon: its own, won (call_raid rewrote it at the bell), not
+## the first night's the routes' saves keep (the audit of #587, N4).
+func test_from_the_wolf_moons_own_record_won_hale_asks_and_the_night_is_held() -> void:
+	_after_the_seam()
+	SaveGame.data.raid = {"id": "wolf_moon", "state": "won", "postponed": 0, "wave": 4, "layout": {}, "repairs": false}
+	Raids._on_loaded()
+	assert_str(Raids.state()).is_equal("won")
+	assert_str(Quests.tracked_text()).contains("Hale wants a word on the square")
+	var night := _into_town()
+	assert_str(String(night.def.id)).is_equal("wolf_moon")
+	assert_bool(Quests.notify("talk:hale")).is_true()
+	assert_str(String(night.def.id)).is_equal("diggers")
+	assert_str(Raids.state()).is_equal("none")
+	await get_tree().process_frame
+	assert_object(_rope()).is_not_null()
+	Dialogue.talk("bell_tower")
+	assert_str(Raids.state()).is_equal("running")
+	assert_str(String(Raids.rec().id)).is_equal("diggers")
+	# lost mid-tell in wave 2, rung again in the same visit: one dig at a time, and it is held
+	_next_wave(night)
+	_free_all(night)
+	await get_tree().process_frame
+	_run(night, float(night.def.wave_gap) + float(night.def.surfacing.after) + 0.5)
+	assert_int(night.digs.size()).is_equal(1)
+	night.lantern.batter(night.lantern.max_hp)
+	assert_str(Raids.state()).is_equal("lost")
+	assert_array(night.digs).is_empty()
+	await get_tree().process_frame
+	Dialogue.talk("bell_tower")
+	assert_str(Raids.state()).is_equal("running")
+	var most := 0
+	for w in 6:
+		for i in 20:
+			night._physics_process(1.0)
+			most = maxi(most, night.digs.size())
+		_free_all(night)
+		await get_tree().process_frame
+	night._physics_process(0.1)
+	assert_int(most).is_equal(1)
+	assert_str(Raids.state()).is_equal("won")
+	assert_bool(SaveGame.has_flag("shard_lantern_dark")).is_false()
+	assert_str(_step()).is_equal("hale")
+	# the marks of both nights fade and go: nothing is left in the zone
+	await get_tree().create_timer(RaidDig.FADE + 0.2).timeout
+	assert_array(Zones.current.find_children("*", "RaidDig", true, false)).is_empty()
+
+## In the test build a won night makes the next raid the current one as its reward flag is told: the card is
+## still the night's own (the audit of #587, B1), and the square's node takes the next raid only after it.
+func test_a_night_won_in_the_test_build_shows_its_own_card() -> void:
+	# the first night: its title and the village's purse, though the wolf moon is current the moment it is won
+	for q: String in SLICE:
+		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
+	for f: String in ["shard_home:woodland", "hale_walked_home", "visited:crossroads", "visited:woodland"]:
+		SaveGame.set_flag(f)
+	SaveGame.data.village.restored = {"forge": 1, "fern_cottage": 1}
+	SaveGame.data.glint = 116
+	var hud := _hud()
+	var night := _into_town()
+	assert_str(Raids.state()).is_equal("announced")
+	assert_str(String(night.def.id)).is_equal("first_night")
+	assert_bool(Raids.ring()).is_true()
+	for w in 3:                                                         # its wave 1 may wait 25 s
+		for i in 30:
+			night._physics_process(1.0)
+		_free_all(night)
+		await get_tree().process_frame
+	night._physics_process(0.1)
+	assert_bool(Raids.won("first_night")).is_true()                      # (the state reads the wolf moon's now: "none")
+	var purse := int(GlintCache.balance().raids.first_night)
+	assert_array(hud.cards[hud.cards.size() - 1]).is_equal(["The first night", "The shard lantern held",
+		"The village's purse: %d Glint. Hale has a word for you at her forge." % purse])
+	assert_str(String(night.def.id)).is_equal("wolf_moon")                # after the card, the next raid
+	# the wolf moon, won while the diggers' quest runs (so the diggers are current the moment it is won): its own card
+	SaveGame.reset()
+	_after_the_seam()
+	SaveGame.set_flag("camp_cleared:wolf_moon", false)
+	SaveGame.set_flag("wolf_moon_held", false)
+	SaveGame.data.quests["a1_the_wolf_moon"] = {"state": "active", "step": 2}
+	SaveGame.data.quests[QUEST] = {"state": "active", "step": 0}
+	assert_bool(Zones.go_to("woodland", "crossroads")).is_true()
+	assert_bool(Zones.go_to("crossroads", "woodland")).is_true()
+	night = _night()
+	assert_str(String(night.def.id)).is_equal("wolf_moon")
+	assert_bool(Raids.call_raid("talk:bell_tower")).is_true()
+	await _hold(night)
+	assert_str(Raids.state()).is_not_equal("running")
+	assert_bool(Raids.won("wolf_moon")).is_true()
+	assert_array(hud.cards[hud.cards.size() - 1]).is_equal(["The wolf moon", "The shard lantern held", "The lantern held through the wolf moon. Find Hale on the square."])
+	assert_str(String(night.def.id)).is_equal("diggers")

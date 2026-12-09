@@ -196,7 +196,7 @@ expect quest a2_the_fenced_seam done
 expect flag shard_home:cogsworth
 expect flag foreman_engine_freed
 expect glint 845
-expect hud The Narrows and the diggers are next, and they are not built yet
+expect hud The Company's diggers are on the halt road, and Hale wants a word on the square
 shot 14_lantern
 
 step quit and load: the quest done, the cage still up
@@ -205,7 +205,7 @@ expect zone crossroads
 expect quest a2_the_fenced_seam done
 expect flag deep_seam_cage_up
 expect glint 845
-expect hud The Narrows and the diggers are next
+expect hud The Company's diggers are on the halt road
 
 step back down by the train and the cage: the engine stands cold at home, and the seam is quiet
 goto 600 888 12

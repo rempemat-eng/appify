@@ -11,7 +11,8 @@
       {
         "if": { "step": ["a2_the_diggers", "siege"] },
         "priority": 12,
-        "lines": ["Here they come. Some of them dig, so watch the setts behind my hurdles. If they crack, something's coming up."]
+        "lines": ["They're the Company's lot, and some of them dig, so watch the setts behind my hurdles. If they crack, something's coming up. If they've gone back down the road, the bell brings them out again."],
+        "why": "true whether a night runs or not: the quest stands at `siege` through a walk out or a quit too, with no night running (the audit of #587, N2)"
       },
       {
         "if": { "step": ["a2_the_diggers", "hale"] },

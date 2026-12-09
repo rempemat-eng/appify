@@ -495,13 +495,32 @@
     },
     {
       "if": {
+        "done": [
+          "a2_the_fenced_seam"
+        ],
+        "flags": [
+          "raid_built:diggers"
+        ],
+        "not_started": [
+          "a2_the_diggers"
+        ]
+      },
+      "title": "Crossroads",
+      "text": "Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Company's diggers are on the halt road, and Hale wants a word on the square",
+      "why": "With the diggers' siege in the build (the test build: docs/vision/regions/diggers.md, raid_built:diggers) The diggers starts at Hale (talk:hale) once The fenced seam is done, so the lead sends the player to her, as the wolf moon's lead does after the circle; once it has started the tracker shows the quest's own steps. Before The fenced seam's lead below, which holds in a build without the siege (a shipped build)"
+    },
+    {
+      "if": {
         "flags": [
           "foreman_engine_freed"
+        ],
+        "not_flags": [
+          "diggers_held"
         ]
       },
       "title": "Cogsworth",
       "text": "Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Narrows and the diggers are next, and they are not built yet",
-      "why": "After The fenced seam (docs/vision/regions/deep-seam.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The Narrows signal and The diggers being the next strands (docs/story/act2.md, build orders 6 and 7). It asks for the flag The fenced seam sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before every lead of act 2's earlier strands, whose conditions still hold after it (the foundry's lead on foundry_free, #581, among them)"
+      "why": "After The fenced seam (docs/vision/regions/deep-seam.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The Narrows signal and The diggers being the next strands (docs/story/act2.md, build orders 6 and 7). It asks for the flag The fenced seam sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before every lead of act 2's earlier strands, whose conditions still hold after it (the foundry's lead on foundry_free, #581, among them). In a build with the diggers' siege the lead above sends the player to Hale in its place, and once the diggers are held (diggers_held) it never holds again, so it never says they are not built after they were"
     },
     {
       "if": {

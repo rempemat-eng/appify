@@ -20,7 +20,7 @@ expect quest a2_the_fenced_seam done
 expect quest a2_the_diggers none
 expect raid won
 expect glint 845
-expect hud The Narrows and the diggers are next
+expect hud The Company's diggers are on the halt road
 
 step up by the cage to the pit head, the train down to the halt and east along the halt road to Crossroads
 door 972 1020 foothill_road

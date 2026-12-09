@@ -6,7 +6,8 @@ extends Node2D
 ## (bosses/rime_wyrm.gd): a line of cracks runs under the ground along the lane, then a ring of cracks fills
 ## where they will come up, and only then do they surface. The states, by `step(delta)`:
 ##   waiting  `after` seconds from the wave's card: nothing shows
-##   running  `run` seconds: the line of cracks runs along the lane from `from_s` to `at_s` (the Wyrm's under)
+##   running  `run` seconds: the line of cracks runs along the lane from `from_s` to `at_s` (the Wyrm's under),
+##            heard as the Thornback's charge tell (an existing cue: no new sound)
 ##   tell     `tell` seconds: the line stands and a ring of cracks fills at the spot (the Wyrm's tell)
 ##   up       they have come up (`step` returns true once, on that step): the night spawns them; the marks fade
 ##            over FADE seconds and go, or go at once under reduced motion
@@ -65,13 +66,14 @@ func telling() -> bool:
 func due() -> float:
 	return after + run + tell
 
-## Where each one comes up: the first at the spot, the next `spread` texels to one side, then the other.
+## Where each one comes up: across the lane, `spread` texels apart, centred on the spot (a pair stands
+## `spread` / 2 either side of it).
 func places() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var across := night.direction_at(at_s).orthogonal()
-	for i in creatures.size():
-		var side := 0.0 if i == 0 else spread * (1.0 if i % 2 == 1 else -1.0) * ceilf(i / 2.0)
-		out.append(spot() + across * side)
+	var n := creatures.size()
+	for i in n:
+		out.append(spot() + across * spread * (float(i) - float(n - 1) / 2.0))
 	return out
 
 ## Moves it on by `delta` seconds. Returns true on the step they come up.
@@ -87,6 +89,7 @@ func step(delta: float) -> bool:
 				if elapsed >= after:
 					elapsed -= after
 					state = "running"
+					Sound.boss_tell("charge")    # the Thornback's run of scuffs and pebbles: something moving under the setts
 					left = true
 			"running":
 				if elapsed >= run:
