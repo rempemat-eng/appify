@@ -69,6 +69,8 @@ def build(plan):
     for room in plan['rooms']:
         x, y, w, h = room['rect']
         s.polygon('Face_' + room['id'], 'Ground', B.rect_points([x, y, w, 6]), B.colour(col['coal_top']))
+    if plan.get('cage'):
+        s.polygon('Shaft', 'Ground', B.rect_points(plan['cage']['rect']), B.colour(col['void']))
     for seal in plan.get('seals', []):
         if seal.get('kind') == 'water':
             parent = s.wrap('Ground', seal, 'If_' + seal['id'])
@@ -138,16 +140,15 @@ def build(plan):
     cage = plan.get('cage')
     lever = plan.get('lever')
     if cage:
+        # one cage, drawn at the end where it rests: here, gate shut, until the lever sends it up to the pit head
+        # (zones/foothill_road If_cage_up); the shaft under it is drawn on the ground
         x, y, w, h = cage['rect']
-        at, up = pic('Actors', 'Cage', y + h)
+        down = s.wrap('Actors', {'if': {'not_flags': [lever['flag']]}} if lever else {}, 'If_cage_down')
+        at, up = pic(down, 'Cage', y + h)
         tall = cage.get('height', 12)
         s.polygon('Cage', at, up(I.block_points(cage['rect'], tall * B.DENSITY)), B.colour(col['iron']))
         s.polygon('CageRoof', at, up(B.rect_points([x - 1, y - tall - 2, w + 2, 3])), B.colour(col['iron_lit']))
-        if lever:
-            # the cage's gate on its west side, drawn shut until the lever is pulled
-            gp = s.wrap('Actors', {'if': {'not_flags': [lever['flag']]}}, 'If_cage_shut')
-            gat, gup = pic(gp, 'CageGate', y + h)
-            s.polygon('CageGate', gat, gup(B.rect_points([x - 1, y - tall, 2, h + tall])), B.colour(col['iron_lit']))
+        s.polygon('CageGate', at, up(B.rect_points([x - 1, y - tall, 2, h + tall])), B.colour(col['iron_lit']))
     freed = plan.get('freed_engine')
     if freed:
         # the bosses/foreman_engine.gd calm drawing (texels from its feet), as polygons in world px
@@ -159,10 +160,19 @@ def build(plan):
             'camp_path': 'NodePath("../%sCamp")' % B.pascal(engine_camp['id'])})
         at, up = pic('Actors/If_freed_engine', 'FreedEngine', fy)
         t = 1.0 / B.DENSITY
-        s.polygon('FreedEngineFrame', at, up(B.rect_points([fx - 48 * t, fy - 54 * t, 96 * t, 42 * t])), B.colour(col['iron']))
-        s.polygon('FreedEngineBoiler', at, up(B.rect_points([fx - 45 * t, fy - 99 * t, 48 * t, 48 * t])), B.colour(col['iron']))
-        s.polygon('FreedEngineDoor', at, up(B.rect_points([fx - 30 * t, fy - 81 * t, 18 * t, 18 * t])), B.colour(col['ink']))
-        s.polygon('FreedEngineDrum', at, up(B.rect_points([fx + 36 * t, fy - 51 * t, 42 * t, 42 * t])), B.colour(col['ink']))
+        # it faces as it slept: from its home, the lane's end, towards the lane's other end (ForemanEngine._ready)
+        home_lane = next(lane for lane in engine_camp['lanes'] if [fx, fy] in lane)
+        other = home_lane[1] if home_lane[0] == [fx, fy] else home_lane[0]
+        ahead = 1 if other[0] > fx else -1
+
+        def ahead_rect(cx, cy, w, h):
+            """A rect of the drawing by its centre (texels from the feet), turned the way the engine faces."""
+            return B.rect_points([fx + (ahead * cx - w / 2) * t, fy + (cy - h / 2) * t, w * t, h * t])
+
+        s.polygon('FreedEngineFrame', at, up(ahead_rect(0, -33, 96, 42)), B.colour(col['iron']))
+        s.polygon('FreedEngineBoiler', at, up(ahead_rect(-21, -75, 48, 48)), B.colour(col['iron']))
+        s.polygon('FreedEngineDoor', at, up(ahead_rect(-21, -72, 18, 18)), B.colour(col['ink']))
+        s.polygon('FreedEngineDrum', at, up(ahead_rect(57, -30, 42, 42)), B.colour(col['ink']))
         for k, wx in enumerate((-30, 0, 30)):
             s.polygon('FreedEngineWheel%d' % k, at, up(B.rect_points([fx + (wx - 12) * t, fy - 21 * t, 24 * t, 21 * t])), B.colour(col['ink']))
 

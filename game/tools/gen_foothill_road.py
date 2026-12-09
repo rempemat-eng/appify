@@ -194,6 +194,12 @@ def build(plan):
     s.polygon('SeamDoor', shut, B.rect_points([dx, dy, dw, dh]), B.colour(col['plank_dark']))
     s.polygon('SeamChain', shut, B.rect_points([dx, dy + dh / 2 - 1, dw, 2]), B.colour(col['iron']))
     fx, fy, fw, fh = plan['fallen_pine']['rect']
+    # the Deep Seam's cage at the headframe once sent up: its side posts are solids, so only a step in between rides
+    cage_posts = plan.get('cage_up', {}).get('posts', [])
+    if cage_posts:
+        posts_at = s.wrap('Props', plan['cage_up'], 'If_cage_up')
+        for i, r in enumerate(cage_posts):
+            s.solid('CagePost%d' % i, posts_at, r, face=(16 * B.DENSITY, 'stone'))
     s.polygon('FallenPine', 'Props', [[fx, fy + 2], [fx + fw, fy], [fx + fw, fy + fh - 2], [fx, fy + fh]], B.colour(col['plank_dark']))
     s.polygon('FallenPineCrown', 'Props', [[fx + fw - 16, fy - 6], [fx + fw + 8, fy + fh / 2], [fx + fw - 16, fy + fh + 6]], B.colour(col['tree']))
 

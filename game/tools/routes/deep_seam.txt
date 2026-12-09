@@ -3,7 +3,7 @@
 # Act 2's dungeon and its main quest in the test build (docs/vision/regions/deep-seam.md; docs/story/act2.md, build
 # orders 4 and 5; Matt, 9 Dec 2026: "Yes, build tubs", "Yes, as described"), played with real input: from the
 # Foothill Road up past the pine to the tinkerer (The fenced seam offered), back down to the pit head and the
-# Company's gate on the seam's door, into the mouth, the tub gallery (the tally board, then across both rails while
+# Company's chain on the seam's door, into the mouth, the tub gallery (the tally board, then across both rails while
 # the tubs run), the pump chamber's three with the driver's own pilot (the sump drains), the banksman's lever by the
 # cage, up the cage to the pit head and down again, into the Foreman Engine's gallery, where it wakes, and the
 # engine itself with the driver's own pilot from the middle of the arena's south side (no lane's roll reaches it
@@ -46,17 +46,17 @@ expect marker Actors/Tinkerer yes
 talk Tinkerer
 expect said Here's the key
 expect quest a2_the_fenced_seam active pit_gate
-expect hud Open the Company's gate on the Deep Seam
+expect hud Unlock the Company's chain on the Deep Seam's door
 shot 02_tinkerer
 
-step back down the road to the pit head: the Company's gate on the seam's door takes the key
+step back down the road to the pit head: the Company's chain on the seam's door takes the key
 door 12 624 foothill_road
 expect zone foothill_road
 expect at 636 144 24
 goto 636 600 12
 goto 336 570 8
 expect focus PitGate
-expect prompt Open
+expect prompt Unlock
 expect marker Actors/If_pit_gate/PitGate yes
 talk PitGate
 expect said The tinkerer's key turns in the Company's lock
@@ -105,13 +105,13 @@ shot 07_pump_freed
 caches
 expect glint 775
 
-step the banksman's lever by the cage: the cage's gate opens
+step the banksman's lever by the cage: the cage goes up to the pit head
 goto 828 1050 8
 expect prompt Pull
 talk CageLever
-expect said The cage's gate slides open
+expect said The cage goes up to the pit head
 expect flag deep_seam_cage_up
-expect shown Actors/If_cage_shut no
+expect shown Actors/If_cage_down no
 shot 08_cage
 
 step up in the cage to the pit head, and down again: the shortcut both ways
