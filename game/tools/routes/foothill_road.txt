@@ -4,8 +4,8 @@
 # reading of 8 Dec), played with real input: Moss on Valley Halt's platform after act 1, down to the line and east
 # along the cleared cutting to the train where the rails leave it, Fernhollow's siding, the woodcutter, the siding's
 # board, the eel-catcher (her two by the pond dug in until she asks, and woken out of her reach), then the reeds,
-# the burners' clearing and the runaway shunter in one fight with the driver's own pilot (its `fight` takes every
-# creature it can walk to), her trap and back (The eel-catcher's trap done), the pit head's shut door, the stop
+# the burners' clearing and the runaway shunter with the driver's own pilot (its `fight` takes every creature it
+# can walk to; a second fight from the crossing finishes the shunter), her trap and back (The eel-catcher's trap done), the pit head's shut door, the stop
 # board, the charcoal burner at his door (The last stop done), the fallen pine, the train back to the halt, Moss
 # again, a quit and a load, and the train out once more.
 #
@@ -102,8 +102,15 @@ wait 2.5
 shot 07_reeds_awake
 
 step the reeds, then up the road: the clearing's hog and her litter, and the runaway shunter on the line past the crossing
+# The shunter's line is walled from the road by forest all the way down; the crossing at the road's north end is the
+# only way onto it. Chasing it from the road, the fight pilot can stand at the trees beside the line for the rest of
+# its time (one run in six on 8 Dec: five of six beaten, 300 s by the trees). So the first fight is allowed to stop
+# with the shunter left, the player walks up the road and onto the crossing, and the second must finish it.
 ?fight 4
-fight 400
+?fight 240
+goto 636 120 12
+goto 792 96 12
+fight 300
 expect flag camp_cleared:eel_pond
 expect flag camp_cleared:coal_forest
 expect flag camp_cleared:runaway_shunter
