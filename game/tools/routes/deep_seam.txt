@@ -128,12 +128,12 @@ step up the drained way to the engine's gallery: it sleeps until the player step
 goto 504 720 10
 expect enemies 0
 shot 10_engine_asleep
-goto 480 690 4
+goto 504 640 4
 waitfor 4 enemies 1
-goto 480 655 3
+goto 504 600 3
 shot 11_engine_awake
 
-step the Foreman Engine: from the middle of the south side, off every lane, shot while it sticks in the coal face
+step the Foreman Engine: every spot is in reach of the lane it picks; the driver's pilot does not step out of its lane
 ?fight 6
 shot 11b_engine_fight
 fight 240
