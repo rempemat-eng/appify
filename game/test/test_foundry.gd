@@ -385,8 +385,18 @@ func test_every_standing_picture_sorts_with_the_people_and_props_draws_nothing()
 			assert_float(box.size.y).override_failure_message(String(n.name)).is_greater(0.0)
 			assert_float(absf(box.end.y - (n as Node2D).position.y)).override_failure_message("%s sorts at %s, its foot is %s" % [n.name, (n as Node2D).position.y, box.end.y]).is_less(0.01)
 	names.sort()
-	assert_array(names).is_equal(["Pic_BayDoor", "Pic_IngotStack", "Pic_MouldEast", "Pic_MouldWest"])
+	assert_array(names).is_equal(["Pic_IngotStack", "Pic_MouldEast", "Pic_MouldWest"])
 	assert_array(zone.get_node("Props").find_children("*", "Polygon2D", true, false)).is_empty()
+	# the bay door is drawn flat in the wall, as the gate is (the audit of de5b581b, 3): its plate is its doorway's
+	# rect exactly, hiding no walked floor beside it, and goes with the solid once the floor is cleared
+	var shut_pic := zone.get_node("Ground/If_bay_door_shut") as Conditional
+	assert_bool(shut_pic.visible).is_true()
+	assert_object(actors.find_child("*BayDoor*", true, false)).is_null()
+	var plate := _box(shut_pic)
+	var doorway := _room(plan, "bay_door")
+	assert_bool(plate.is_equal_approx(doorway)).override_failure_message("%s is not %s" % [plate, doorway]).is_true()
+	assert_dict(JSON.parse_string(shut_pic.only_if)).is_equal(plan.bay_door.if_shut)
+	assert_str((zone.get_node("Props/If_bay_door") as Conditional).only_if).is_equal(shut_pic.only_if)
 	# the flat pictures of the walls (the gate, the vents' grates) lie on no floor
 	var floors: Array[Rect2] = []
 	for room: Dictionary in plan.rooms:
@@ -434,10 +444,27 @@ func test_the_vents_are_the_ice_caves_draughts_with_a_steam_look() -> void:
 	# a gust: the exposed player is shoved downwind, keeps every heart; under a mould's lee he stays
 	var d := zone.get_node("Draughts/VentWest") as Draught
 	var mould: Array = plan.blocks[0].rect
-	var open := Vector2(164, 60) * PX           # east of the mould, more than a lee below the north wall
+	var open := Vector2(148, 24) * PX           # 8 px under the grate: the wall the steam comes out of gives no lee
 	var lee := Vector2(mould[0] + mould[2] * 0.5, mould[1] + mould[3] + 6) * PX
 	assert_bool(d.exposed(open, [_player.get_rid()])).is_true()
 	assert_bool(d.exposed(lee, [_player.get_rid()])).is_false()
+	# the steam is drawn where it shoves (the audit of de5b581b, 1): in each lane the west streak column
+	# (world/draught.gd draws them 15 and 45 texels in) is on open ground the whole lane down, the east one in its
+	# mould's lee below the mould; only the moulds give a lee (lee_mask: the low solids' layer)
+	for v: Node in vents:
+		var dv := v as Draught
+		assert_int(dv.lee_mask).is_equal(16)
+		var lane := dv.lane_rect()
+		var exposed := 0
+		var y := lane.position.y + 15.0
+		while y < lane.end.y:
+			if dv.exposed(Vector2(lane.position.x + 15.0, y), [_player.get_rid()]):
+				exposed += 1
+			y += STEP
+		assert_float(float(exposed) / floor((lane.size.y - 15.0) / STEP)).override_failure_message("%s: the open streak is sheltered" % v.name).is_greater(0.9)
+		var block: Array = plan.blocks[0 if v.name == "VentWest" else 1].rect
+		var below := Vector2(lane.position.x + 45.0, (float(block[1]) + float(block[3]) + 6.0) * PX)
+		assert_bool(dv.exposed(below, [_player.get_rid()])).override_failure_message("%s: the lee streak is not in the lee" % v.name).is_false()
 	var hp := _player.hp
 	_player.global_position = open
 	d.clock = d.calm + d.tell + 0.05
@@ -471,7 +498,7 @@ func test_the_rooms_are_codexs_and_each_home_is_ground_it_can_stand_on() -> void
 	assert_str(String(rooms[0].id)).is_equal(FLOOR_ROOM)
 	assert_str(String(rooms[1].id)).is_equal(BAY_ROOM)
 	assert_dict(rooms[0].wake_if).is_equal({"started": [QUEST]})
-	assert_dict(rooms[1].wake_if).is_equal({"flags": ["camp_cleared:" + FLOOR_ROOM]})
+	assert_dict(rooms[1].wake_if).is_equal({"started": [QUEST], "flags": ["camp_cleared:" + FLOOR_ROOM]})
 	var clack := (zone.get_node("Actors/Clack") as Node2D).global_position
 	var calm: Array[Vector2] = [zone.spawn_position("start"), zone.spawn_position(TOWN)]
 	# every spot within talk reach of Clack that a player stands on
@@ -550,7 +577,7 @@ func test_the_rooms_stand_still_until_the_tinkerer_asks_and_wake_one_after_the_o
 	for c: SliceEnemy in _room_creatures(zone, 1):
 		assert_int(c.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
 	var door := zone.get_node("Props/If_bay_door") as Conditional
-	var door_pic := zone.get_node("Actors/Pic_BayDoor/If_bay_door_shut") as Conditional
+	var door_pic := zone.get_node("Ground/If_bay_door_shut") as Conditional
 	assert_bool(door.visible).is_true()
 	assert_bool(door_pic.visible).is_true()
 	_free(_room_creatures(zone, 0))
@@ -604,7 +631,7 @@ func test_the_foundry_never_starts_at_the_talks_that_end_the_clock_or_the_bell()
 	SaveGame.data.quests[BELL] = {"state": "active", "step": 1}
 	SaveGame.set_flag("visited:" + ZONE)
 	assert_str(_said("tinkerer")).contains("back in the belfry")
-	assert_str(_said("tinkerer")).contains("Clack's in the pattern shop")
+	assert_str(_said("tinkerer")).contains("he'll be in his pattern shop")
 	Quests.notify("talk:tinkerer")
 	assert_str(Quests.state(BELL)).is_equal("done")
 	assert_str(Quests.state(QUEST)).is_equal("active")
@@ -683,6 +710,74 @@ func test_the_cold_foundry_from_the_tinkerer_to_clack_with_its_own_rewards() -> 
 	# the words are words: the tinkerer and Clack sell nothing
 	assert_dict(Gear.offer("clack")).is_empty()
 
+## The Draught's new knobs keep every other draught as it was: the ice caves' and the circle's leave the look and the
+## lee mask at their defaults (snow, and every solid on layer 1 a lee).
+func test_the_ice_caves_and_the_circles_draughts_keep_their_defaults() -> void:
+	var found := 0
+	for path: String in ["res://zones/ice_caves/ice_caves.tscn", "res://zones/circle_trial/circle_trial.tscn"]:
+		var scene: Node = auto_free((load(path) as PackedScene).instantiate())
+		for node: Node in scene.find_children("*", "Draught", true, false):
+			var d := node as Draught
+			found += 1
+			assert_int(d.lee_mask).override_failure_message(String(node.name)).is_equal(1)
+			assert_bool(d.streak_colour == Draught.STREAK).is_true()
+			assert_bool(d.tell_colour == Draught.TELL).is_true()
+		assert_bool(FileAccess.get_file_as_string(path).contains("lee_mask")).is_false()
+	assert_int(found).is_greater_equal(3)
+	assert_int((auto_free(Draught.new()) as Draught).lee_mask).is_equal(1)
+
+## The gate on Workshop Street reads against the wall shut and open (the audit of de5b581b, 2), and its Look says
+## who lifted the bar and why then (4).
+func test_the_gate_reads_against_the_wall_and_says_why_it_opened() -> void:
+	_after_town()
+	SaveGame.data.quests[CLOCK] = {"state": "active", "step": 3}
+	SaveGame.data.quests.erase(BELL)
+	var plan := _plan(TOWN)
+	var town := _go(TOWN, ZONE)
+	await _ticks(2)
+	var wall := Color(String(plan.colours.town))
+	var leaf := (town.get_node("Ground/FoundryGate") as Polygon2D).color
+	var opening := (town.get_node("Ground/If_foundry_gate_open/FoundryGateOpen") as Polygon2D).color
+	assert_float(leaf.get_luminance() - wall.get_luminance()).is_greater(0.15)
+	var setts := Color(String(plan.colours.setts))
+	# the scene keeps three decimals of each channel
+	assert_float(maxf(maxf(absf(opening.r - setts.r), absf(opening.g - setts.g)), absf(opening.b - setts.b))).is_less(0.002)
+	for n: String in ["FoundryGatePost0", "FoundryGatePost1", "FoundryGateLintel"]:
+		var post := town.get_node("Ground/" + n) as Polygon2D
+		assert_float(post.color.get_luminance() - wall.get_luminance()).override_failure_message(n).is_greater(0.2)
+		# drawn after the opening, so the frame shows either way, and on the wall, not the street
+		assert_int(post.get_index()).is_greater(town.get_node("Ground/If_foundry_gate_open").get_index())
+		assert_float(_box(post).position.y).is_greater_equal(_room(plan, "street").end.y - 0.01)
+	var look := town.get_node("Actors/If_foundry_gate/FoundryGate") as Interactable
+	assert_str(look.speaker_id).is_equal("foundry_gate")
+	assert_str(_said("foundry_gate")).contains("barred since the storm")
+	Quests.notify("talk:tinkerer")
+	assert_str(_said("foundry_gate")).contains("The tinkerer lifted it once the clock was going")
+	SaveGame.set_flag("foundry_free")
+	assert_str(_said("foundry_gate")).contains("stands open")
+	# only with the foundry built
+	Zones.table.erase(ZONE)
+	assert_bool((town.get_node("Actors/If_foundry_gate") as Conditional).shown()).is_false()
+	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
+	# a talk at the Look never starts or moves the quest
+	assert_bool(Quests.notify("talk:foundry_gate")).is_false()
+
+## A save whose casting floor was cleared and whose quest was shelved (a build without the foundry) keeps the bay
+## still until the tinkerer asks again (the audit of de5b581b, 7).
+func test_a_shelved_quest_leaves_the_bay_still_until_the_tinkerer_asks() -> void:
+	_after_town()
+	SaveGame.set_flag("visited:" + ZONE)
+	SaveGame.set_flag("camp_cleared:" + FLOOR_ROOM)
+	var zone := _go(ZONE, TOWN)
+	await _ticks(2)
+	var rooms := _rooms(zone)
+	rooms.step(30.0)
+	assert_bool(rooms.awake[1]).is_false()
+	assert_bool((zone.get_node("Props/If_bay_door") as Conditional).visible).is_false()
+	Quests.notify("talk:tinkerer")
+	rooms.step(2.2)
+	assert_bool(rooms.awake[1]).is_true()
+
 # --- the leads ---------------------------------------------------------------------------------------
 ## The second strand's last lead gives way to the foundry in a build with it, keeping its words at the head
 ## (routes/cogsworth.txt holds them); then the gate looked through, the quest, and after it a lead that promises
@@ -727,9 +822,9 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# 2 names and 22 lines of the file (the tinkerer's 13, Clack's 9), the 2 beats' 4, the 3 leads' 6, the title
-	# and summary, the 3 steps, Clack's stand-in name
-	assert_int(texts.size()).is_equal(40)
+	# 3 names and 25 lines of the file (the tinkerer's 13, Clack's 9, the gate's 3), the 2 beats' 4, the 3 leads' 6,
+	# the title and summary, the 3 steps, Clack's stand-in name
+	assert_int(texts.size()).is_equal(44)
 	for text: String in texts:
 		# nothing claims a sound the game does not play (the foundry has no sound of its own)
 		for sound: String in ["hear that", "hiss", "clang", "clank", "roar", "whistle", "ticking", "strikes", "rings", "bang"]:

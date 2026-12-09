@@ -52,7 +52,7 @@ expect tag test build: unfinished art
 expect at 168 168 24
 expect flag visited:foundry
 expect enemies 7
-expect shown Actors/Pic_BayDoor/If_bay_door_shut yes
+expect shown Ground/If_bay_door_shut yes
 waitfor 2 hud The foundry's machines stand still on the casting floor
 shot 03_yard
 
@@ -96,7 +96,7 @@ shot 07_floor_fight
 fight 240
 expect flag camp_cleared:foundry_casting_floor
 expect noflag camp_cleared:foundry_rooms
-waitfor 6 shown Actors/Pic_BayDoor/If_bay_door_shut no
+waitfor 6 shown Ground/If_bay_door_shut no
 expect enemies 4
 shot 08_floor_free
 
@@ -135,7 +135,7 @@ expect quest a2_the_cold_foundry done
 expect flag foundry_free
 expect enemies 0
 expect glint 787
-expect shown Actors/Pic_BayDoor/If_bay_door_shut no
+expect shown Ground/If_bay_door_shut no
 expect hud The foundry is warm again
 goto 168 120 8
 door 168 60 cogsworth

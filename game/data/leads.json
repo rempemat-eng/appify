@@ -73,12 +73,12 @@
     },
     "camp:foundry_casting_floor": {
       "title": "The casting floor is still",
-      "subtitle": "The splinters pop out of the machines' boilers and they sit down in the sand. The crane bay's door slides open",
+      "subtitle": "The splinters pop out of the machines' boilers and they sit down in the sand. The crane bay's door stands open",
       "seconds": 4
     },
     "camp:foundry_rooms": {
       "title": "The foundry is quiet",
-      "subtitle": "The last machine sits down under the crane, its Company cell dark. Clack is waiting in the pattern shop",
+      "subtitle": "The last machine sits down by the pig iron, its Company cell dark. Clack is waiting in the pattern shop",
       "seconds": 4
     },
     "camp:driftwood_quay": {

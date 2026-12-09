@@ -34,10 +34,10 @@
   },
   "foundry_rooms": {
     "zone": "foundry",
-    "why": "Cogsworth's foundry (docs/vision/regions/foundry.md; Claude A's reading, 8 Dec 2026): two rooms, the casting floor and then the crane bay, as the Millrace cutting's three. Going down in the crane bay does not bring back the casting floor, and the camp is cleared, which is The cold foundry's step, when the bay is. world/millrace_slip.gd (the node Rooms in zones/foundry) keeps a room's machines dug in (seen, still, switched off and solid) until its `wake_if` holds, and for `rest` seconds after, counted again on every load of the zone: the floor once the tinkerer has asked, the bay once the floor is cleared, when its iron door slides open",
+    "why": "Cogsworth's foundry (docs/vision/regions/foundry.md; Claude A's reading, 8 Dec 2026): two rooms, the casting floor and then the crane bay, as the Millrace cutting's three. Going down in the crane bay does not bring back the casting floor, and the camp is cleared, which is The cold foundry's step, when the bay is. world/millrace_slip.gd (the node Rooms in zones/foundry) keeps a room's machines dug in (seen, still, switched off and solid) until its `wake_if` holds, and for `rest` seconds after, counted again on every load of the zone: the floor once the tinkerer has asked, the bay once the floor is cleared (and the quest started, so a shelved and reloaded save does not wake it first), when its iron door opens",
     "rooms": [
       { "id": "foundry_casting_floor", "room": "casting_floor", "creatures": ["Rusher1", "Shooter2", "Shield3"], "wake_if": { "started": ["a2_the_cold_foundry"] }, "rest": 2.0 },
-      { "id": "foundry_crane_bay", "room": "crane_bay", "creatures": ["Shield4", "Rusher5", "Rusher6", "Elite7"], "wake_if": { "flags": ["camp_cleared:foundry_casting_floor"] }, "rest": 2.0 }
+      { "id": "foundry_crane_bay", "room": "crane_bay", "creatures": ["Shield4", "Rusher5", "Rusher6", "Elite7"], "wake_if": { "started": ["a2_the_cold_foundry"], "flags": ["camp_cleared:foundry_casting_floor"] }, "rest": 2.0 }
     ]
   }
 }

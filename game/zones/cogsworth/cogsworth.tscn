@@ -316,35 +316,35 @@ color = Color(0.784, 0.290, 0.227, 1.000)
 polygon = PackedVector2Array(768, 48, 792, 48, 792, 120, 768, 120)
 
 [node name="FoundryGate" type="Polygon2D" parent="Ground"]
-color = Color(0.200, 0.212, 0.227, 1.000)
+color = Color(0.361, 0.376, 0.408, 1.000)
 polygon = PackedVector2Array(1032, 696, 1128, 696, 1128, 744, 1032, 744)
 
 [node name="FoundryGateBar1" type="Polygon2D" parent="Ground"]
-color = Color(0.239, 0.227, 0.227, 1.000)
+color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(1044, 696, 1047, 696, 1047, 744, 1044, 744)
 
 [node name="FoundryGateBar2" type="Polygon2D" parent="Ground"]
-color = Color(0.239, 0.227, 0.227, 1.000)
+color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(1056, 696, 1059, 696, 1059, 744, 1056, 744)
 
 [node name="FoundryGateBar3" type="Polygon2D" parent="Ground"]
-color = Color(0.239, 0.227, 0.227, 1.000)
+color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(1068, 696, 1071, 696, 1071, 744, 1068, 744)
 
 [node name="FoundryGateBar4" type="Polygon2D" parent="Ground"]
-color = Color(0.239, 0.227, 0.227, 1.000)
+color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(1080, 696, 1083, 696, 1083, 744, 1080, 744)
 
 [node name="FoundryGateBar5" type="Polygon2D" parent="Ground"]
-color = Color(0.239, 0.227, 0.227, 1.000)
+color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(1092, 696, 1095, 696, 1095, 744, 1092, 744)
 
 [node name="FoundryGateBar6" type="Polygon2D" parent="Ground"]
-color = Color(0.239, 0.227, 0.227, 1.000)
+color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(1104, 696, 1107, 696, 1107, 744, 1104, 744)
 
 [node name="FoundryGateBar7" type="Polygon2D" parent="Ground"]
-color = Color(0.239, 0.227, 0.227, 1.000)
+color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(1116, 696, 1119, 696, 1119, 744, 1116, 744)
 
 [node name="If_foundry_gate_open" type="Node2D" parent="Ground"]
@@ -352,8 +352,20 @@ script = ExtResource("cond")
 only_if = "{\"done\":[\"a2_the_stopped_clock\"],\"flags\":[\"zone_built:foundry\"]}"
 
 [node name="FoundryGateOpen" type="Polygon2D" parent="Ground/If_foundry_gate_open"]
-color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(1038, 696, 1122, 696, 1122, 744, 1038, 744)
+color = Color(0.416, 0.392, 0.361, 1.000)
+polygon = PackedVector2Array(1032, 696, 1128, 696, 1128, 744, 1032, 744)
+
+[node name="FoundryGatePost0" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.431, 0.455, 1.000)
+polygon = PackedVector2Array(1026, 696, 1032, 696, 1032, 744, 1026, 744)
+
+[node name="FoundryGatePost1" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.431, 0.455, 1.000)
+polygon = PackedVector2Array(1128, 696, 1134, 696, 1134, 744, 1128, 744)
+
+[node name="FoundryGateLintel" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.431, 0.455, 1.000)
+polygon = PackedVector2Array(1026, 738, 1134, 738, 1134, 744, 1026, 744)
 
 [node name="Walls" type="Node2D" parent="."]
 
@@ -666,6 +678,19 @@ speaker_id = "cogsworth_board"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/StationBoard"]
+shape = SubResource("s16")
+
+[node name="If_foundry_gate" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"zone_built:foundry\"]}"
+
+[node name="FoundryGate" type="Area2D" parent="Actors/If_foundry_gate"]
+position = Vector2(1080, 648)
+script = ExtResource("talk")
+speaker_id = "foundry_gate"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_foundry_gate/FoundryGate"]
 shape = SubResource("s16")
 
 [node name="Tinkerer" type="Area2D" parent="Actors"]

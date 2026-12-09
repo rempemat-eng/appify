@@ -11,8 +11,8 @@ merge and blocks (tools/gen_ice_caves.py), as Cogsworth's generator does: stand-
 yard, the pattern shop, the casting floor's sand and the crane bay's plates, the vents' grates, the crane's rails
 and the gate, all flat on the ground; solids for every cell that is no floor (the brick, a full wall); the vents as
 the ice caves' draughts (world/draught.gd) with a steam look; the moulds and the pig iron as low blocks, each a
-solid, and the crane bay's door, a solid while it is shut (a Conditional); every picture that stands up (the
-blocks, the bay door's frame and the door itself) y-sorted with the people by its foot; Clack as a stand-in figure
+solid, and the crane bay's door, a solid while it is shut (a Conditional), drawn flat in the wall; every
+picture that stands up (the blocks) y-sorted with the people by its foot; Clack as a stand-in figure
 with his name (as Cogsworth's people); the one camp of two rooms in the woodland looks (enemies/creature_dresser.gd),
 each room dug in until its waking by the Millrace cutting's rule (world/millrace_slip.gd, data/camps.json); a
 CampNews; spawns and the door. No art: the test build tags the zone "unfinished art" (core/test_build.gd).
@@ -83,6 +83,15 @@ def build(plan):
     cr = plan['crane_rails']
     for i, y in enumerate(cr['ys']):
         s.polygon('CraneRail%d' % i, 'Ground', B.rect_points([cr['from'], y, cr['to'] - cr['from'], 2]), B.colour(col['rail']))
+    door = plan['bay_door']
+    # the bay door, flat in the wall's 16 px as the walls and the gate are: an iron plate with seams while it is
+    # shut (a Conditional), its slide track across the doorway always
+    x, y, w, h = door['rect']
+    shut_pic = s.wrap('Ground', {'if': door['if_shut']}, 'If_bay_door_shut')
+    s.polygon('BayDoor', shut_pic, B.rect_points(door['rect']), B.colour(col['iron']))
+    for k in range(1, w // 8):
+        s.polygon('BayDoorSeam%d' % k, shut_pic, B.rect_points([x + k * 8, y, 1, h]), B.colour(col['iron_dark']))
+    s.polygon('BayDoorTrack', 'Ground', B.rect_points(door['track']), B.colour(col['iron_dark']))
     gx, gy, gw, gh = plan['gate']['rect']
     s.polygon('Gate', 'Ground', B.rect_points([gx, gy, gw, gh]), B.colour(col['gate_dark']))
     for k, x in enumerate((gx - 4, gx + gw)):
@@ -104,9 +113,11 @@ def build(plan):
         s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], low=True, face=(b.get('height', 12) * B.DENSITY, tones[b['kind']][1]))
     door = plan['bay_door']
     shut = s.wrap('Props', {'if': door['if_shut']}, 'If_bay_door')
-    s.solid('BayDoorBody', shut, door['rect'], face=(door['height'] * B.DENSITY, 'stone'))
+    s.solid('BayDoorBody', shut, door['rect'])
 
-    # the vents: the ice caves' draughts with a steam look, over the floor and under everyone
+    # the vents: the ice caves' draughts with a steam look and the moulds as their only lee (`lee_mask`: the low
+    # solids' layer, so the grate's own wall gives none). Their streaks draw over the floor and, as the ice caves'
+    # do (world/draught.gd sets z_index 2), over everyone
     s.node('Draughts', 'Node2D', '.')
     for v in plan['vents']:
         x, y, w, h = v['rect']
@@ -114,9 +125,9 @@ def build(plan):
             'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("draught")',
             'lane': B.vec(B.t(w), B.t(h)), 'wind': B.vec(*v['wind']), 'calm': v['calm'], 'tell': v['tell'],
             'gust': v['gust'], 'phase': v.get('phase', 0.0), 'push': v.get('push', 450), 'lee': v.get('lee', 96),
-            'streak_colour': B.colour(col['steam']), 'tell_colour': B.colour(col['steam_tell'])})
+            'lee_mask': v.get('lee_mask', 1), 'streak_colour': B.colour(col['steam']), 'tell_colour': B.colour(col['steam_tell'])})
 
-    # actors: y-sorted with the player. Every picture that stands up out of the ground (the blocks, the bay door) is
+    # actors: y-sorted with the player. Every picture that stands up out of the ground (the blocks) is
     # one of them, a Pic_<Name> at its foot, so it sorts with the people by its foot line (game/test/test_foundry.gd)
     s.node('Actors', 'Node2D', '.', {'y_sort_enabled': 'true'})
 
@@ -131,17 +142,6 @@ def build(plan):
         at, up = pic(name, y + h)
         s.polygon(name, at, up(I.block_points(b['rect'], b.get('height', 12) * B.DENSITY)), B.colour(tones[b['kind']][0]))
         s.polygon(name + 'Top', at, up(B.rect_points([x + 2, y - b.get('height', 12) + 2, w - 4, 3])), B.colour(col['iron_dark']))
-    # the bay door: its frame always (two posts and a lintel on the wall either side), the door while it is shut
-    x, y, w, h = door['rect']
-    tall = door['height']
-    at, up = pic('BayDoor', y + h)
-    for k, qx in enumerate((x - 4, x + w)):
-        s.polygon('BayDoorPost%d' % k, at, up(B.rect_points([qx, y - tall, 4, tall + h])), B.colour(col['iron_dark']))
-    s.polygon('BayDoorLintel', at, up(B.rect_points([x - 4, y - tall - 4, w + 8, 4])), B.colour(col['iron_dark']))
-    shut_pic = s.wrap(at, {'if': door['if_shut']}, 'If_bay_door_shut')
-    s.polygon('BayDoor', shut_pic, up(I.block_points(door['rect'], tall * B.DENSITY)), B.colour(col['iron']))
-    for k in range(1, w // 8):
-        s.polygon('BayDoorSeam%d' % k, shut_pic, up(B.rect_points([x + k * 8, y - tall, 1, tall + h])), B.colour(col['iron_dark']))
 
     for p in plan.get('people', []):
         parent = s.wrap('Actors', p, 'If_' + p['id'])

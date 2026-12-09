@@ -13,9 +13,12 @@ extends Node2D
 ## draught never runs on another screen. Under reduced motion the streaks stand still; the timing and the
 ## shove are the same.
 ##
-## The look is the only thing a zone may change besides the numbers: `streak_colour` and `tell_colour` (the
-## ice caves' snow when left out). The foundry's steam vents are draughts with a steam look
-## (docs/vision/regions/foundry.md): the same rhythm, the same shove, never a heart.
+## Besides the numbers a zone may change the look, `streak_colour` and `tell_colour` (the ice caves' snow when
+## left out), and what gives a lee, `lee_mask` (the physics layers the lee ray meets; 1 when left out: every
+## solid, walls and low solids alike, as in the ice caves and the circle). The foundry's steam vents are
+## draughts with a steam look whose lee is the low moulds only (16, the low solids' layer), since the wall
+## the steam comes out of can give none (docs/vision/regions/foundry.md): the same rhythm, the same shove,
+## never a heart.
 
 signal gust_started
 signal pushed(who: Node2D)
@@ -34,6 +37,7 @@ const PLAYER_UP := 4.0          ## the player's body circle sits this far above 
 @export var lee := 96.0                   ## texels upwind of the feet that a solid shelters
 @export var streak_colour := STREAK       ## the gust's streaks (the ice caves' snow when left out)
 @export var tell_colour := TELL           ## the tell's streaks
+@export_flags_2d_physics var lee_mask := 1   ## the layers whose solids give a lee (1: every solid, as before)
 
 var clock := 0.0
 
@@ -73,12 +77,13 @@ func lane_rect() -> Rect2:
 func in_lane(at: Vector2) -> bool:
 	return lane_rect().has_point(at)
 
-## True when a solid stands within `lee` texels upwind of `feet` (the body's centre, PLAYER_UP above them).
+## True when a solid on `lee_mask` stands within `lee` texels upwind of `feet` (the body's centre, PLAYER_UP
+## above them).
 func sheltered(feet: Vector2, exclude: Array[RID] = []) -> bool:
 	if not is_inside_tree():
 		return false
 	var from := feet + Vector2(0, -PLAYER_UP)
-	var q := PhysicsRayQueryParameters2D.create(from, from - wind.normalized() * lee, 1, exclude)
+	var q := PhysicsRayQueryParameters2D.create(from, from - wind.normalized() * lee, lee_mask, exclude)
 	q.collide_with_areas = false
 	return not get_world_2d().direct_space_state.intersect_ray(q).is_empty()
 

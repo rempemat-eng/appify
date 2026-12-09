@@ -94,15 +94,19 @@ def build(plan):
         s.polygon('Rail%d' % i, 'Ground', B.rect_points([rails['from'], y, rails['to'] - rails['from'], 2]), B.colour(col['rail']))
     fx, fy, fw, fh = plan['buffers']['rect']
     s.polygon('Buffers', 'Ground', B.rect_points([fx, fy, fw, fh]), B.colour('#c84a3a'))
-    # the foundry's gate in the street's south wall, flat on the wall: shut iron, then a dark way down once its door
-    # opens (docs/vision/regions/foundry.md)
+    # the foundry's gate in the street's south wall, flat on the wall (docs/vision/regions/foundry.md): a shut iron
+    # leaf with bars, then, once its door opens, the setts of the foundry's yard seen through it; light iron posts
+    # and a lintel either way, so the gate reads against the wall shut or open
     gate = plan['foundry_gate']
     gx, gy, gw, gh = gate['rect']
-    s.polygon('FoundryGate', 'Ground', B.rect_points(gate['rect']), B.colour(col['iron']))
+    s.polygon('FoundryGate', 'Ground', B.rect_points(gate['rect']), B.colour(col['gate_leaf']))
     for k in range(1, gw // 4):
-        s.polygon('FoundryGateBar%d' % k, 'Ground', B.rect_points([gx + k * 4, gy, 1, gh]), B.colour(col['rail']))
+        s.polygon('FoundryGateBar%d' % k, 'Ground', B.rect_points([gx + k * 4, gy, 1, gh]), B.colour(col['iron']))
     opened = s.wrap('Ground', {'if': gate['if_open']}, 'If_foundry_gate_open')
-    s.polygon('FoundryGateOpen', opened, B.rect_points([gx + 2, gy, gw - 4, gh]), B.colour(col['window_dark']))
+    s.polygon('FoundryGateOpen', opened, B.rect_points(gate['rect']), B.colour(col['setts']))
+    for k, qx in enumerate((gx - 2, gx + gw)):
+        s.polygon('FoundryGatePost%d' % k, 'Ground', B.rect_points([qx, gy, 2, gh]), B.colour(col['gate_iron']))
+    s.polygon('FoundryGateLintel', 'Ground', B.rect_points([gx - 2, gy + gh - 2, gw + 4, 2]), B.colour(col['gate_iron']))
 
     s.node('Walls', 'Node2D', '.')
     edge = 8

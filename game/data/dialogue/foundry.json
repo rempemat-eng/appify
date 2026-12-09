@@ -46,7 +46,7 @@
         "lines": [
           "Under the pines, off the burners' clearing? My lads will have it hung in no time. There, look up: it's back in the belfry. That's for your trouble.",
           "And you've been through the foundry's gate? Then you've seen them: every machine on the floor standing still, a Company cell glowing in its boiler.",
-          "Go back in and free them for me. Clack's in the pattern shop off the yard, shut in with them since the storm."
+          "Go back in and free them for me. And if Clack's alive, he'll be in his pattern shop off the yard. He'd never leave his patterns."
         ]
       },
       {
@@ -69,7 +69,7 @@
         "priority": 20,
         "lines": [
           "You've been through the foundry's gate? Then you've seen them: every machine on the floor standing still, a Company cell glowing in its boiler.",
-          "Go back in and free them for me. Clack's in the pattern shop off the yard. The bell can wait in its moss, it's going nowhere."
+          "Go back in and free them for me. If Clack's alive, he'll be in his pattern shop off the yard. The bell can wait in its moss, it's going nowhere."
         ]
       },
       {
@@ -89,7 +89,7 @@
         "lines": [
           "You've been through the foundry's gate, then. Every machine on the floor standing still, a Company cell glowing in its boiler.",
           "The Company sold us those cells the winter before the storm. Cheaper than coal, the man said.",
-          "Go back in and free them for me. Clack's in the pattern shop off the yard, shut in with them since the storm."
+          "Go back in and free them for me. And if Clack's alive, he'll be in his pattern shop off the yard. He'd never leave his patterns."
         ]
       },
       {
@@ -110,8 +110,8 @@
         },
         "priority": 20,
         "lines": [
-          "The foundry's next on my list. It's stood cold since the storm, and none of my lads will go past its yard.",
-          "Its gate's on the south side of the street, just short of the stair. Go and have a look, then come and tell me what you saw."
+          "The foundry's next on my list. I lifted the bar off its gate once the clock was going: one job at a time.",
+          "None of my lads will go through it, mind, and nobody's seen Clack, who ran the place, since the storm. Go and have a look, then come and tell me what you saw."
         ]
       },
       {
@@ -143,7 +143,7 @@
         },
         "priority": 10,
         "lines": [
-          "Every one of them sitting down, and the cells out of their boilers? I watched it from the doorway.",
+          "Every one of them sitting down, and the cells out of their boilers? I felt the floor go still under my feet.",
           "I'm Clack. I made the railway's signal rockets, before the storm. Here, from the foundry's tin. You've earned it.",
           "I'll stay with my patterns a while and put the place to rights."
         ]
@@ -180,12 +180,44 @@
         "priority": 10,
         "lines": [
           "Valley folk? Mind those machines. They ran wild the night of the storm, every one, and the Company's cells are still in their boilers.",
-          "They're standing still for now. I'd not trust it. Tell the tinkerer Clack's alive, and his foundry needs him."
+          "They're standing still for now. I'd not trust it, and I'll not leave my patterns to them. Tell the tinkerer Clack's alive, and his foundry needs him."
         ]
       },
       {
         "lines": [
           "Clack. Patterns, moulds, rockets."
+        ]
+      }
+    ]
+  },
+  "foundry_gate": {
+    "name": "The foundry's gate",
+    "entries": [
+      {
+        "if": {
+          "flags": [
+            "foundry_free"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The foundry's gate stands open. Warm air comes up from the yard."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_stopped_clock"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The bar is off the foundry's gate. The tinkerer lifted it once the clock was going: one job at a time, he says."
+        ]
+      },
+      {
+        "lines": [
+          "The foundry's gate, barred since the storm. The tinkerer has the key, and a clock to see to first."
         ]
       }
     ]
