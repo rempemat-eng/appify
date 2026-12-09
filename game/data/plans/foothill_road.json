@@ -42,7 +42,8 @@
     { "id": "path_west", "rect": [56, 328, 16, 8], "grass": true, "why": "the west cottage's door (64, 328) onto the green" },
     { "id": "path_east", "rect": [128, 328, 16, 8], "grass": true, "why": "the east cottage's door (136, 328) onto the green" },
     { "id": "reeds", "rect": [24, 384, 152, 8], "grass": true, "why": "the pond's north bank, in the reeds" },
-    { "id": "east_bank", "rect": [136, 392, 40, 16], "grass": true, "why": "the pond's east bank, where the eel-catcher keeps her racks" }
+    { "id": "east_bank", "rect": [136, 392, 40, 16], "grass": true, "why": "the pond's east bank, where the eel-catcher keeps her racks" },
+    { "id": "pocket", "rect": [16, 112, 32, 48], "why": "a pocket in the coal forest off the clearing's south-west corner (the region plan's quest spot bell_forest, a pocket: the buried bell in the coal forest), where Cogsworth's clock bell came down in the storm (The buried bell, docs/story/act2.md; docs/vision/regions/cogsworth-town.md). Open to the clearing for 24 px" }
   ],
   "water": {
     "rects": [[40, 392, 96, 16]],
@@ -76,7 +77,8 @@
     { "id": "deep_seam_door", "speaker": "deep_seam_door", "verb": "Look", "at": [112, 180], "why": "the Deep Seam's door, shut: looked at from the yard below it" },
     { "id": "stop_board", "speaker": "stop_board", "verb": "Look", "at": [316, 248], "why": "the line's south end, at the stop board: the train stands past it" },
     { "id": "siding_board", "speaker": "siding_board", "verb": "Look", "at": [240, 364], "why": "the siding's name board, at the platform's south-west corner by the road" },
-    { "id": "eel_trap", "speaker": "eel_trap", "verb": "Take", "at": [120, 388], "if": { "step": ["a2_the_eel_catchers_trap", "trap"] }, "why": "the eel-catcher's trap in the reeds at the water's edge: there to take once the reeds are freed (the quest's step trap) and gone once taken" }
+    { "id": "eel_trap", "speaker": "eel_trap", "verb": "Take", "at": [120, 388], "if": { "step": ["a2_the_eel_catchers_trap", "trap"] }, "why": "the eel-catcher's trap in the reeds at the water's edge: there to take once the reeds are freed (the quest's step trap) and gone once taken" },
+    { "id": "bell_forest", "speaker": "bell_forest", "verb": "Look", "at": [32, 144], "if": { "active": ["a2_the_buried_bell"] }, "why": "Cogsworth's clock bell, half buried in the pocket's moss: there while The buried bell is under way (found at its step bell, waiting for the tinkerer's cart after) and gone once the quest is done and it hangs in the tower again (zones/cogsworth If_bell_hung). The quest asks for zone_built:cogsworth, so nothing of it shows in a build without the town" }
   ],
   "people": [
     { "id": "woodcutter", "speaker": "woodcutter", "name": "Woodcutter", "facing": "E", "at": [176, 360], "colour": "#7a6040", "why": "at the green's east end by his log store, where the road comes down: the first person met off the train" },
@@ -115,9 +117,12 @@
     { "id": "halt", "at": [256, 304], "why": "off the train from Valley Halt (zones/millrace_slip ToFoothillRoad), on the platform 20 px clear of the carriage door" },
     { "id": "green", "at": [152, 360], "why": "Fernhollow's green (tests and screenshots)" },
     { "id": "clearing", "at": [176, 128], "why": "the clearing's road side (tests and screenshots)" },
-    { "id": "crossing", "at": [256, 32], "why": "the crossing to the line (tests and screenshots)" }
+    { "id": "crossing", "at": [256, 32], "why": "the crossing to the line (tests and screenshots)" },
+    { "id": "cogsworth", "at": [212, 48], "why": "back down from Cogsworth's west gate (zones/cogsworth ToFoothillRoad): on the road below the fallen pine, 24 px clear of the door there. The door opens only once The last stop is done, so the clearing beside it is quiet by then" },
+    { "id": "pocket", "at": [32, 128], "why": "the pocket where the bell lies (tests and screenshots)" }
   ],
   "doors": [
-    { "id": "ToValleyHalt", "rect": [288, 320, 8, 24], "to": "millrace_slip", "spawn": "foothill_road", "why": "the train back to Valley Halt: the platform's east edge in front of the carriage door. Always open: a player who is here came on it" }
+    { "id": "ToValleyHalt", "rect": [288, 320, 8, 24], "to": "millrace_slip", "spawn": "foothill_road", "why": "the train back to Valley Halt: the platform's east edge in front of the carriage door. Always open: a player who is here came on it" },
+    { "id": "ToCogsworth", "rect": [192, 16, 40, 8], "to": "cogsworth", "spawn": "foothill_road", "if": { "flags": ["zone_built:cogsworth", "line_open:cogsworth"] }, "why": "the road's north end at the fallen pine, on to Cogsworth's west gate (docs/vision/regions/cogsworth-town.md). The climb past the pine is not built: the step past it is the walk, as the halt's line end is the ride. Open in a build with the town once The last stop is done (its reward sets line_open:cogsworth: the burner has put the player on the road); the pine stays across the road, drawn, and its words say the way past it is a step" }
   ]
 }

@@ -110,7 +110,8 @@ func test_the_test_build_lists_the_frostline_and_its_caves_and_no_shipped_zone()
 		"circle_trial": "res://zones/circle_trial/circle_trial.tscn",
 		"millrace_slip": "res://zones/millrace_slip/millrace_slip.tscn",
 		"driftwood": "res://zones/driftwood/driftwood.tscn",
-		"foothill_road": "res://zones/foothill_road/foothill_road.tscn"})
+		"foothill_road": "res://zones/foothill_road/foothill_road.tscn",
+		"cogsworth": "res://zones/cogsworth/cogsworth.tscn"})
 	for id: String in TestBuild.zones():
 		assert_bool(listed.has(id)).override_failure_message("%s ships: take it out of data/test_build.json" % id).is_false()
 
@@ -156,7 +157,7 @@ func test_off_the_frostline_opened_by_name_is_still_a_lab() -> void:
 # --- switch on ----------------------------------------------------------------------------------
 func test_on_the_frostline_joins_the_table_and_is_no_lab() -> void:
 	TestBuild.forced = true
-	assert_array(Array(Zones.add_test_zones())).is_equal(["frostline", "ice_caves", "brackens", "the_barrow", "circle_trial", "millrace_slip", "driftwood", "foothill_road"])
+	assert_array(Array(Zones.add_test_zones())).is_equal(["frostline", "ice_caves", "brackens", "the_barrow", "circle_trial", "millrace_slip", "driftwood", "foothill_road", "cogsworth"])
 	assert_array(Array(Zones.add_test_zones())).is_empty()
 	assert_bool(Quests.has_flag("zone_built:frostline")).is_true()
 	assert_bool(Zones.go_to("frostline", "woodland")).is_true()

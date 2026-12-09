@@ -66,6 +66,11 @@
       "subtitle": "The shardstruck slip away from the pond. Something is caught at the water's edge",
       "seconds": 4
     },
+    "camp:spoil_loop": {
+      "title": "The spoil loop is quiet",
+      "subtitle": "The splinters pop out of the porters' boilers and they sit down. The old one sets off for the clock",
+      "seconds": 4
+    },
     "camp:driftwood_quay": {
       "title": "The quay is clear",
       "subtitle": "The shardstruck slip off the stones into the bay. The way to the lighthouse is open",
@@ -450,6 +455,48 @@
       "title": "Fernhollow",
       "text": "The line is clear past Fernhollow. The eel-catcher at the pond has lost her trap in the reeds",
       "why": "After The last stop the side quest left at Fernhollow still has its say, as the leads of act 1's strands do: The last stop's reward sets line_open:cogsworth. Before the entry below"
+    },
+    {
+      "if": {
+        "flags": [
+          "line_open:cogsworth",
+          "zone_built:cogsworth"
+        ],
+        "not_started": [
+          "a2_the_stopped_clock"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet past its square and Workshop Street. The tinkerer there has news",
+      "why": "Act 2's second strand (docs/vision/regions/cogsworth-town.md; Claude A's reading, 8 Dec): in a build with the town, once The last stop is done, the tracker sends the player up the road past the fallen pine to the tinkerer, where The stopped clock starts. It keeps the first strand's words at its head and they stay true, since only the town's square, platform and Workshop Street are built (routes/foothill_road.txt holds those words). It asks for the flag The last stop sets, not its state, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the first strand's road lead, which holds in a build without the town"
+    },
+    {
+      "if": {
+        "flags": [
+          "met_company_buyer",
+          "zone_built:cogsworth"
+        ],
+        "not_started": [
+          "a2_the_buried_bell"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "The clock over the square runs again, but its bell is gone. The tinkerer on Workshop Street knows where it fell",
+      "why": "The guard after The stopped clock (whose reward sets met_company_buyer): the talk that ends it starts The buried bell, so in play this is not reached; a save where it is still has a line that points somewhere"
+    },
+    {
+      "if": {
+        "flags": [
+          "met_company_buyer",
+          "zone_built:cogsworth"
+        ],
+        "done": [
+          "a2_the_buried_bell"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "The clock's bell is back in the belfry. The tinkerer's foundry is cold, and it is not built yet",
+      "why": "After act 2's second strand the tracker is not blank and promises nothing: the foundry and its quest, The cold foundry, are the next strand (docs/story/act2.md, build order 3). Gated on the stopped clock's flag as well as the bell's state, so a fixture that marks every quest done and sets no flag still shows act 1's end"
     },
     {
       "if": {
