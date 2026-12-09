@@ -66,13 +66,14 @@ func telling() -> bool:
 func due() -> float:
 	return after + run + tell
 
-## Where each one comes up: on the lane, one behind the other, the first at the spot and each next `spread`
-## texels further back along it (towards the hurdles). On the lane, none stands under the well's stones or off
-## where the driver's pilot loses it (across the lane, a pair lost the lantern in three route runs of four, 9 Dec).
+## Where each one comes up: the first at the spot, the next `spread` texels across the lane (Vector2.orthogonal:
+## on the diggers' lane, north, towards the well), then the other side, and so on.
 func places() -> Array[Vector2]:
 	var out: Array[Vector2] = []
+	var across := night.direction_at(at_s).orthogonal()
 	for i in creatures.size():
-		out.append(night.point_at(at_s - spread * float(i)))
+		var side := 0.0 if i == 0 else spread * (1.0 if i % 2 == 1 else -1.0) * ceilf(i / 2.0)
+		out.append(spot() + across * side)
 	return out
 
 ## Moves it on by `delta` seconds. Returns true on the step they come up.
