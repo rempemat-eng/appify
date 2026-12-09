@@ -1117,8 +1117,8 @@
       "speaker": "journeyman",
       "name": "Journeyman",
       "at": [
-        78,
-        324
+        88,
+        340
       ],
       "colour": "#6a7a5a",
       "if": {
@@ -1127,7 +1127,7 @@
           "zone_built:millrace_slip"
         ]
       },
-      "why": "The tinkerer's journeyman, come down to Crossroads at the end of The Narrows signal (its reward mover:journeyman; docs/story/act2.md; docs/vision/regions/desert-line.md, Claude A's reading): at the north-east corner of the burnt lot he wants for the workshop, by the halt road, 40 px or more from the lot's Look and from the mark that takes its place, so no two talk areas meet. He offers The workshop and stays once it is open. Not drawn from the cast, so he is a stand-in figure with his name over him; his Conditional also waits for zone_built:millrace_slip (the halt road's line, the way he came down, which only the test build has), so while he stands here Crossroads' corner tag says unfinished art (core/test_build.gd shows_piece). The Narrows signal is built on another branch, so on this one he stands only in a save where its flags are written"
+      "why": "The tinkerer's journeyman, come down to Crossroads at the end of The Narrows signal (its reward mover:journeyman; docs/story/act2.md; docs/vision/regions/desert-line.md, Claude A's reading): at the east edge of the burnt lot he wants for the workshop, by the back lane, 40 px or more from the lot's Look, the workshop's mark and the restored workshop's Look, so no two talk areas meet. He offers The workshop and stays once it is open. Not drawn from the cast, so he is a stand-in figure with his name over him; his Conditional also waits for zone_built:millrace_slip (the halt road's line, the way he came down, which only the test build has), so while he stands here Crossroads' corner tag says unfinished art (core/test_build.gd shows_piece). The Narrows signal is built on another branch, so on this one he stands only in a save where its flags are written"
     }
   ],
   "things": [
@@ -1268,6 +1268,22 @@
       },
       "why": "the shut wicket says why it is shut, from either side (its talk area 14 px round the gate, so it is the gate you stand at)",
       "radius": 14
+    },
+    {
+      "id": "workshop",
+      "speaker": "restore_workshop",
+      "verb": "Look",
+      "at": [
+        48,
+        378
+      ],
+      "colour": "#00000000",
+      "if": {
+        "restored": [
+          "workshop"
+        ]
+      },
+      "why": "the restored workshop's Look, south of its bench, carrying the mark's restored line (data/dialogue/desert_line.json restore_workshop): once paid, the mark goes and this says the workshop is open. 40 px or more from the journeyman"
     }
   ],
   "restore_sites": [
@@ -1353,7 +1369,7 @@
       "restore": "workshop",
       "at": [
         48,
-        352
+        322
       ],
       "if": {
         "started": [
@@ -1363,7 +1379,7 @@
           "workshop"
         ]
       },
-      "why": "Where the burnt lot's Look stood (things burnt_workshop, hidden once the journeyman has asked), in the middle of the lot; shown once he has asked, gone once the workshop is paid for. Its restore, workshop (60 Glint), is kept in data/plans/cogsworth.json, not here: core/village.gd adds a test-build zone's restores only in the test build (add_test_restores), so a shipped build, where The workshop can never start, has no restore that can never be paid (game/test/story/test_story_model.gd holds that every site can be), as Valley Halt's platform is kept in millrace_slip.json. No new art"
+      "why": "On the burnt lot's road edge, paid from the halt road, north of where the workshop goes up (stand_ins workshop_standin), so nobody stands where its walls appear; the lot's Look (things burnt_workshop) is hidden once the journeyman has asked, so the two never show at once; shown once he has asked, gone once the workshop is paid for. Its restore, workshop (60 Glint), is kept in data/plans/cogsworth.json, not here: core/village.gd adds a test-build zone's restores only in the test build (add_test_restores), so a shipped build, where The workshop can never start, has no restore that can never be paid (game/test/story/test_story_model.gd holds that every site can be), as Valley Halt's platform is kept in millrace_slip.json. No new art"
     }
   ],
   "spawns": [
@@ -2746,5 +2762,108 @@
     ],
     "why_setts": "a ring of setts round the well, and one round the shard lantern across the square's axis (x 320): cx, cy, r0, r1 in world px. The lantern's is its own (`setts_spokes` names it by its middle): larger, older flags in three wide rings, each breaking bond with the next, in the well's own stone, a little smaller (the first pass ran the joints out like spokes in a cooler stone, which read bare as a cut pie and darker than the well's: audit of 13 Nov, G1); the well's is small setts in close rings",
     "why_puddles": "the two storm puddles (x, y, rx, ry in world px) re-fitted on 1 Dec to the square's re-laid setts (the green wall and ring changed the ground's random stream): each over two to three sett courses, at least main's size (round 1 audit of #553, D2)"
-  }
+  },
+  "stand_ins": [
+    {
+      "id": "workshop_standin",
+      "if": {
+        "restored": [
+          "workshop"
+        ],
+        "flags": [
+          "zone_built:millrace_slip"
+        ]
+      },
+      "blocks": [
+        {
+          "rect": [
+            26,
+            334,
+            40,
+            20
+          ],
+          "height": 18,
+          "colour": "#7a5a3a",
+          "solid": true,
+          "parts": [
+            [
+              [
+                [
+                  24,
+                  316
+                ],
+                [
+                  68,
+                  316
+                ],
+                [
+                  64,
+                  306
+                ],
+                [
+                  28,
+                  306
+                ]
+              ],
+              "#4a3a30"
+            ],
+            [
+              [
+                [
+                  58,
+                  298
+                ],
+                [
+                  64,
+                  298
+                ],
+                [
+                  64,
+                  310
+                ],
+                [
+                  58,
+                  310
+                ]
+              ],
+              "#5b5249"
+            ],
+            [
+              [
+                [
+                  40,
+                  342
+                ],
+                [
+                  50,
+                  342
+                ],
+                [
+                  50,
+                  354
+                ],
+                [
+                  40,
+                  354
+                ]
+              ],
+              "#3a2a20"
+            ]
+          ]
+        },
+        {
+          "rect": [
+            28,
+            360,
+            24,
+            4
+          ],
+          "height": 4,
+          "colour": "#8a6a40",
+          "solid": true
+        }
+      ],
+      "why": "The workshop restored on the halt lot (The workshop, restore workshop; the audit of #588, F3): a stand-in until its art is drawn, so paying 60 Glint visibly changes the lot, as Matt asked of the bell tower (13 Nov, decision (d)): plank walls under a roof slab over the old forge-pit, a chimney and a door, and the journeyman's bench in front, each a solid. In a Conditional that also waits for zone_built:millrace_slip (only the test build has the halt road's line, and only there can The workshop start), so while it shows Crossroads' corner tag says unfinished art (core/test_build.gd shows_piece). tools/gen_village.py draws `stand_ins` as flat blocks in Actors, each sorting at its foot"
+    }
+  ]
 }

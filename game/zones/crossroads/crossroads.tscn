@@ -266,12 +266,18 @@ radius = 16
 radius = 14
 
 [sub_resource type="RectangleShape2D" id="s46"]
-size = Vector2(24, 144)
+size = Vector2(120, 60)
 
 [sub_resource type="RectangleShape2D" id="s47"]
-size = Vector2(24, 120)
+size = Vector2(72, 12)
 
 [sub_resource type="RectangleShape2D" id="s48"]
+size = Vector2(24, 144)
+
+[sub_resource type="RectangleShape2D" id="s49"]
+size = Vector2(24, 120)
+
+[sub_resource type="RectangleShape2D" id="s50"]
 size = Vector2(12, 120)
 
 [node name="Crossroads" type="Node2D"]
@@ -1959,7 +1965,7 @@ script = ExtResource("cond")
 only_if = "{\"flags\":[\"mover:journeyman\",\"zone_built:millrace_slip\"]}"
 
 [node name="Journeyman" type="Area2D" parent="Actors/If_journeyman"]
-position = Vector2(234, 972)
+position = Vector2(264, 1020)
 script = ExtResource("talk")
 speaker_id = "journeyman"
 marker_height = 82.0
@@ -2119,6 +2125,20 @@ verb = "Look"
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_garden_gate/GardenGate"]
 shape = SubResource("s45")
 
+[node name="If_workshop" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"restored\":[\"workshop\"]}"
+
+[node name="Workshop" type="Area2D" parent="Actors/If_workshop"]
+position = Vector2(144, 1134)
+script = ExtResource("talk")
+speaker_id = "restore_workshop"
+marker_height = 40.0
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_workshop/Workshop"]
+shape = SubResource("s41")
+
 [node name="If_smithy_site" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
 only_if = "{\"not_restored\":[\"forge\"]}"
@@ -2189,13 +2209,57 @@ script = ExtResource("cond")
 only_if = "{\"started\":[\"a2_the_workshop\"],\"not_restored\":[\"workshop\"]}"
 
 [node name="WorkshopSite" type="Area2D" parent="Actors/If_workshop_site"]
-position = Vector2(144, 1056)
+position = Vector2(144, 966)
 script = ExtResource("site")
 restore_id = "workshop"
 verb = "Restore"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_workshop_site/WorkshopSite"]
 shape = SubResource("s41")
+
+[node name="If_workshop_standin" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"restored\":[\"workshop\"],\"flags\":[\"zone_built:millrace_slip\"]}"
+
+[node name="Pic_WorkshopStandin0" type="Node2D" parent="Actors/If_workshop_standin"]
+position = Vector2(0, 1062)
+
+[node name="Block" type="Polygon2D" parent="Actors/If_workshop_standin/Pic_WorkshopStandin0"]
+color = Color(0.478, 0.353, 0.227, 1.000)
+polygon = PackedVector2Array(78, -114, 198, -114, 198, 0, 78, 0)
+
+[node name="Part0" type="Polygon2D" parent="Actors/If_workshop_standin/Pic_WorkshopStandin0"]
+color = Color(0.290, 0.227, 0.188, 1.000)
+polygon = PackedVector2Array(72, -114, 204, -114, 192, -144, 84, -144)
+
+[node name="Part1" type="Polygon2D" parent="Actors/If_workshop_standin/Pic_WorkshopStandin0"]
+color = Color(0.357, 0.322, 0.286, 1.000)
+polygon = PackedVector2Array(174, -168, 192, -168, 192, -132, 174, -132)
+
+[node name="Part2" type="Polygon2D" parent="Actors/If_workshop_standin/Pic_WorkshopStandin0"]
+color = Color(0.227, 0.165, 0.125, 1.000)
+polygon = PackedVector2Array(120, -36, 150, -36, 150, 0, 120, 0)
+
+[node name="WorkshopStandinBody0" type="StaticBody2D" parent="Actors/If_workshop_standin"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_workshop_standin/WorkshopStandinBody0"]
+position = Vector2(138, 1032)
+shape = SubResource("s46")
+
+[node name="Pic_WorkshopStandin1" type="Node2D" parent="Actors/If_workshop_standin"]
+position = Vector2(0, 1092)
+
+[node name="Block" type="Polygon2D" parent="Actors/If_workshop_standin/Pic_WorkshopStandin1"]
+color = Color(0.541, 0.416, 0.251, 1.000)
+polygon = PackedVector2Array(84, -24, 156, -24, 156, 0, 84, 0)
+
+[node name="WorkshopStandinBody1" type="StaticBody2D" parent="Actors/If_workshop_standin"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_workshop_standin/WorkshopStandinBody1"]
+position = Vector2(120, 1086)
+shape = SubResource("s47")
 
 [node name="BuildingDoors" type="Node2D" parent="."]
 
@@ -2294,7 +2358,7 @@ target_zone = "woodland"
 target_spawn = "crossroads"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToWoodland"]
-shape = SubResource("s46")
+shape = SubResource("s48")
 
 [node name="ToHalt" type="Area2D" parent="Doors"]
 position = Vector2(12, 900)
@@ -2303,7 +2367,7 @@ target_zone = "halt"
 target_spawn = "crossroads"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToHalt"]
-shape = SubResource("s47")
+shape = SubResource("s49")
 
 [node name="ToBrackens" type="Area2D" parent="Doors"]
 position = Vector2(36, 900)
@@ -2313,7 +2377,7 @@ target_spawn = "crossroads"
 only_if = "{\"flags\":[\"zone_built:brackens\",\"first_night_won\"],\"done\":[\"home_again\"]}"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToBrackens"]
-shape = SubResource("s47")
+shape = SubResource("s49")
 
 [node name="ToMillraceSlip" type="Area2D" parent="Doors"]
 position = Vector2(54, 900)
@@ -2323,7 +2387,7 @@ target_spawn = "crossroads"
 only_if = "{\"flags\":[\"zone_built:millrace_slip\"],\"started\":[\"a1_the_landslip\"]}"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToMillraceSlip"]
-shape = SubResource("s48")
+shape = SubResource("s50")
 
 [node name="ToDriftwood" type="Area2D" parent="Doors"]
 position = Vector2(1908, 936)
@@ -2333,4 +2397,4 @@ target_spawn = "crossroads"
 only_if = "{\"flags\":[\"zone_built:driftwood\"],\"started\":[\"a1_the_dark_lighthouse\"]}"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToDriftwood"]
-shape = SubResource("s47")
+shape = SubResource("s49")

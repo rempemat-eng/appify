@@ -219,7 +219,9 @@ func test_moss_waits_on_the_halts_platform_after_act_1_and_offers_the_quest_only
 	var moss := halt.get_node(MOSS) as Interactable
 	assert_str(moss.speaker_id).is_equal("moss_halt")
 	assert_str(String(moss.get_node("Body").get("character"))).is_equal("moss")
-	assert_dict(JSON.parse_string(holder.only_if)).is_equal({"flags": ["seen:act1_end", "zone_built:foothill_road"]})
+	# from Cogsworth's freeing until act 2's card she stands on Cogsworth's platform instead (the second entry,
+	# If_moss_halt_back, brings her back after the card): game/test/test_desert_line.gd holds the one Moss
+	assert_dict(JSON.parse_string(holder.only_if)).is_equal({"flags": ["seen:act1_end", "zone_built:foothill_road"], "not_flags": ["region_free:cogsworth"]})
 	# before act 1 is done she is at her stall, not here
 	assert_bool(holder.visible).is_false()
 	# act 1 ends at the stall's Moss in Crossroads: her talk there offers nothing, before or after, and says act

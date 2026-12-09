@@ -160,7 +160,7 @@ func _box(node: Node) -> Rect2:
 ## Both quests start on the reward flags of the strands built on other branches (the quest validator holds every
 ## quest a condition names to exist), the desert line only in a build with the town.
 func test_both_start_on_the_flags_of_the_strands_built_elsewhere() -> void:
-	assert_dict(Quests.defs[WORKSHOP].start["if"]).is_equal({"flags": ["region_free:cogsworth"]})
+	assert_dict(Quests.defs[WORKSHOP].start["if"]).is_equal({"flags": ["region_free:cogsworth", "zone_built:cogsworth"]})
 	assert_dict(Quests.defs[DESERT].start["if"]).is_equal({"flags": ["region_free:cogsworth", "diggers_held", "zone_built:cogsworth"]})
 	assert_str(String(Quests.defs[WORKSHOP].start.on)).is_equal("talk:journeyman")
 	assert_str(String(Quests.defs[DESERT].start.on)).is_equal("talk:moss_cogsworth")
@@ -193,14 +193,44 @@ func test_both_start_on_the_flags_of_the_strands_built_elsewhere() -> void:
 	assert_array(Quests.defs[DESERT].rewards.flags).is_equal(["act2_done"])
 	assert_int(Village.cost("workshop")).is_equal(60)
 
-func test_a_save_with_the_desert_line_active_is_shelved_in_a_build_without_the_town() -> void:
+func test_a_save_with_either_quest_active_is_shelved_in_a_build_without_the_town() -> void:
 	_after_seam()
 	_narrows()
 	_diggers()
 	SaveGame.data.quests[DESERT] = {"state": "active", "step": 1}
+	SaveGame.data.quests[WORKSHOP] = {"state": "active", "step": 0}
 	Zones.table.erase(ZONE)
 	Quests.shelve_unbuilt()
 	assert_str(Quests.state(DESERT)).is_equal("none")
+	assert_str(Quests.state(WORKSHOP)).is_equal("none")
+
+## The workshop's restore is kept in the town's plan, so a shipped build has no such site, and its mark in
+## Crossroads, which only The workshop's start shows, is never out there: nothing to pay that can take nothing.
+func test_a_shipped_build_has_no_workshop_site_and_no_mark_for_it() -> void:
+	_after_seam()
+	_narrows()
+	_diggers()
+	SaveGame.data.glint = 500
+	SaveGame.data.quests[WORKSHOP] = {"state": "active", "step": 0}
+	TestBuild.forced = false
+	for id: String in TestBuild.zones():
+		Zones.table.erase(id)
+	for id: String in _restores:
+		Village.sites.erase(id)
+	assert_bool(Village.sites.has("workshop")).is_false()
+	Village.sites.clear()
+	Village.load_dir(Village.DIR)
+	assert_bool(Village.sites.has("workshop")).is_false()
+	assert_bool(Village.sites.has("forge")).is_true()
+	Quests.shelve_unbuilt()
+	assert_str(Quests.state(WORKSHOP)).is_equal("none")
+	assert_bool(Quests.notify("talk:journeyman")).is_false()
+	assert_bool(Village.can_restore("workshop")).is_false()
+	var zone := _go(TOWN)
+	await _ticks(2)
+	for holder: String in ["Actors/If_workshop_site", "Actors/If_journeyman", "Actors/If_workshop_standin", "Actors/If_workshop"]:
+		assert_bool((zone.get_node(holder) as Conditional).visible).override_failure_message(holder).is_false()
+	assert_bool((zone.get_node("Actors/If_burnt_workshop") as Conditional).visible).is_true()
 
 # --- Crossroads: the journeyman and the workshop -------------------------------------------------------
 ## The journeyman stands on the burnt lot once The Narrows signal has sent him down, in the test build only; while
@@ -221,9 +251,9 @@ func test_the_journeyman_stands_on_the_lot_in_the_test_build_and_the_tag_says_so
 	assert_str(TestBuild.tag(zone)).is_equal(TestBuild.TAG_UNFINISHED)
 	var man := zone.get_node(JOURNEYMAN) as Interactable
 	assert_bool(man.wants_talk()).is_true()
-	# on the burnt lot, and not a body of the cast: a stand-in with his name
+	# at the burnt lot's east edge, by the back lane, and not a body of the cast: a stand-in with his name
 	var lot: Dictionary = _plan(TOWN).lots.filter(func(l: Dictionary) -> bool: return String(l.id) == "halt_lot")[0]
-	assert_bool(_rect(lot.rect).has_point(man.global_position)).is_true()
+	assert_bool(_rect(lot.rect).grow(12.0 * PX).has_point(man.global_position)).is_true()
 	assert_str(String((man.get_node("Name") as Label).text)).is_equal("Journeyman")
 	# the lot's Look until he asks; then the mark in its place, the Look gone
 	var site_holder := zone.get_node("Actors/If_workshop_site") as Conditional
@@ -238,12 +268,17 @@ func test_the_journeyman_stands_on_the_lot_in_the_test_build_and_the_tag_says_so
 	var site := zone.get_node("Actors/If_workshop_site/WorkshopSite") as RestoreSite
 	assert_bool(site.visible).is_true()
 	assert_bool(_rect(lot.rect).has_point(site.global_position)).is_true()
-	assert_vector(site.global_position).is_equal(look.global_position)
-	# each is walked to from where the player gets up, and the journeyman's talk area meets neither
+	# each is walked to from where the player gets up, and the journeyman's talk area meets neither the lot's Look,
+	# the mark nor the restored workshop's Look
 	var seen := _reach(zone, zone.spawn_position("start"))
+	var after := zone.get_node("Actors/If_workshop/Workshop") as Node2D
 	for node: Node2D in [man, site, look]:
 		assert_bool(_reached(seen, node.global_position, Interactable.REACH * 0.6)).override_failure_message(String(node.name)).is_true()
-	assert_float(man.global_position.distance_to(site.global_position)).is_greater_equal(2.0 * Interactable.REACH)
+	for other: Node2D in [site, look, after]:
+		assert_float(man.global_position.distance_to(other.global_position)).override_failure_message(String(other.name)).is_greater_equal(2.0 * Interactable.REACH)
+	# nobody stands where the workshop's walls go up: the mark is paid from outside its solid
+	var shed := _rect(_plan(TOWN).stand_ins[0].blocks[0].rect)
+	assert_bool(shed.grow(PLAYER_R + PLAYER_UP).has_point(site.global_position)).is_false()
 
 func test_the_workshop_from_the_journeyman_to_the_journeyman_for_its_60_glint() -> void:
 	_after_seam()
@@ -265,10 +300,30 @@ func test_the_workshop_from_the_journeyman_to_the_journeyman_for_its_60_glint() 
 	assert_int(int(SaveGame.data.glint)).is_equal(40)
 	assert_str(Quests.current_step(WORKSHOP).get("id", "")).is_equal("journeyman")
 	await _ticks(1)
-	# the mark is gone and the burnt lot's Look stays gone; the journeyman stays
+	# the mark is gone and the burnt lot's Look stays gone; the journeyman stays; the stand-in workshop stands on the
+	# lot, roof, chimney, door and bench, each sorting at its foot, and the corner tag says unfinished art
 	assert_bool((zone.get_node("Actors/If_workshop_site") as Conditional).visible).is_false()
 	assert_bool((zone.get_node("Actors/If_burnt_workshop") as Conditional).visible).is_false()
 	assert_bool((zone.get_node("Actors/If_journeyman") as Conditional).visible).is_true()
+	var standin := zone.get_node("Actors/If_workshop_standin") as Conditional
+	assert_bool(standin.visible).is_true()
+	assert_dict(JSON.parse_string(standin.only_if)).is_equal({"restored": ["workshop"], "flags": ["zone_built:millrace_slip"]})
+	assert_str(TestBuild.tag(zone)).is_equal(TestBuild.TAG_UNFINISHED)
+	var lot := _rect(_plan(TOWN).lots.filter(func(l: Dictionary) -> bool: return String(l.id) == "halt_lot")[0].rect)
+	var pics := standin.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Pic_"))
+	assert_int(pics.size()).is_equal(2)
+	for pic: Node2D in pics:
+		var b := _box(pic)
+		assert_float(absf(b.end.y - pic.position.y)).override_failure_message(String(pic.name)).is_less(0.01)
+		assert_bool(lot.grow(24.0 * PX).encloses(b)).override_failure_message(String(pic.name)).is_true()
+	# its Look carries the mark's restored line, and is walked to
+	var after := zone.get_node("Actors/If_workshop/Workshop") as Interactable
+	assert_bool((zone.get_node("Actors/If_workshop") as Conditional).visible).is_true()
+	assert_str(after.speaker_id).is_equal("restore_workshop")
+	assert_str(_said("restore_workshop")).contains("The workshop on the halt road is open")
+	var seen := _reach(zone, zone.spawn_position("start"))
+	assert_bool(_reached(seen, after.global_position, Interactable.REACH * 0.6)).is_true()
+	assert_bool(_reached(seen, (zone.get_node(JOURNEYMAN) as Node2D).global_position, Interactable.REACH * 0.6)).is_true()
 	assert_str(_said("journeyman")).contains("forge-pit drawing again")
 	Quests.notify("talk:journeyman")
 	assert_str(Quests.state(WORKSHOP)).is_equal("done")
@@ -276,6 +331,7 @@ func test_the_workshop_from_the_journeyman_to_the_journeyman_for_its_60_glint() 
 	assert_int(int(SaveGame.data.glint)).is_equal(40)
 	assert_str(_said("journeyman")).contains("My own bench")
 	assert_str(_said("restore_workshop")).contains("is open")
+	assert_bool(after.visible).is_true()
 	# paid before he asks is impossible: the mark's own condition waits for the quest
 	SaveGame.reset()
 	_after_seam()
@@ -290,8 +346,9 @@ func test_the_scene_is_what_its_plan_writes() -> void:
 	assert_int(code).override_failure_message("\n".join(output)).is_equal(0)
 
 ## The train is drawn on the wall north of the platform, under everything that stands on it (Ground), with no solid
-## of its own; its Look is on the platform. The stationmaster and Moss (drawn from the cast) come once the town is
-## free; every talk on the platform is walked to and none meets another.
+## of its own, wholly inside the zone, east of the HUD's corner and of the clock tower's picture; its Look is on the
+## platform. The stationmaster and Moss (drawn from the cast) come once the town is free; every talk on and below
+## the platform is walked to, none meets another, and none lies inside a picture that sorts in front of it.
 func test_the_train_stands_behind_the_platform_and_its_people_come_once_the_town_is_free() -> void:
 	_after_seam()
 	var plan := _plan()
@@ -306,8 +363,21 @@ func test_the_train_stands_behind_the_platform_and_its_people_come_once_the_town
 			parts += 1
 			var b := _box(n)
 			assert_float(b.end.y).override_failure_message(String(n.name)).is_less_equal(platform.position.y)
-			assert_float(b.position.x).is_greater_equal(0.0)
+			assert_bool(zone.bounds.encloses(b)).override_failure_message("%s is drawn outside the zone" % n.name).is_true()
 	assert_int(parts).is_greater(4)
+	# to the size guide's lower end: the engine at least 96 long with its tender and 52 tall, a carriage at least 64
+	# long and 36 tall, an adult 25 (docs/vision/size-guide.md); clear of the HUD's corner and the clock tower
+	var engine := _box(ground.get_node("TrainEngine")).merge(_box(ground.get_node("TrainTender")))
+	assert_float(engine.size.x).is_greater_equal(96.0 * PX)
+	assert_float(_box(ground.get_node("TrainEngine")).size.y).is_greater_equal(52.0 * PX)
+	var carriage := _box(ground.get_node("TrainCarriage0"))
+	assert_float(carriage.size.x).is_greater_equal(64.0 * PX)
+	assert_float(carriage.size.y).is_greater_equal(36.0 * PX)
+	assert_float(_box(ground.get_node("TrainChimney")).position.x).is_greater_equal(80.0 * PX)
+	var tower := _box(zone.get_node("Actors/Pic_ClockTower"))
+	for n: Node in ground.get_children():
+		if String(n.name).begins_with("Train"):
+			assert_bool(_box(n).intersects(tower)).override_failure_message("the tower hides %s" % n.name).is_false()
 	assert_object(zone.get_node_or_null("Props/DesertTrainBody")).is_null()
 	var train := zone.get_node("Actors/DesertTrain") as Interactable
 	assert_str(train.speaker_id).is_equal("desert_train")
@@ -335,9 +405,16 @@ func test_the_train_stands_behind_the_platform_and_its_people_come_once_the_town
 	var talks: Array[Node2D] = [zone.get_node("Actors/StationBoard"), zone.get_node("Actors/DesertTrain"), moss,
 		zone.get_node(STATIONMASTER), zone.get_node("Actors/CompanyBuyer")]
 	var seen := _reach(zone, zone.spawn_position("start"))
+	var square := _room(plan, "square")
+	var pictures: Array = zone.get_node("Actors").get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Pic_"))
 	for t: Node2D in talks:
-		assert_bool(platform.has_point(t.global_position)).override_failure_message(String(t.name)).is_true()
+		assert_bool(platform.has_point(t.global_position) or square.has_point(t.global_position)).override_failure_message(String(t.name)).is_true()
 		assert_bool(_reached(seen, t.global_position, Interactable.REACH * 0.6)).override_failure_message(String(t.name)).is_true()
+		# no picture that sorts in front of it (its foot further south) is drawn over the spot (the audit of #588, F1:
+		# the clock tower hid the train's Look and the player at it)
+		for pic: Node2D in pictures:
+			if pic.position.y > t.global_position.y:
+				assert_bool(_box(pic).has_point(t.global_position)).override_failure_message("%s stands behind %s" % [t.name, pic.name]).is_false()
 	for i in talks.size():
 		for j in range(i + 1, talks.size()):
 			var d := talks[i].global_position.distance_to(talks[j].global_position)
@@ -392,6 +469,38 @@ func test_the_desert_line_from_moss_to_moss_ends_act_2() -> void:
 	await _ticks(2)
 	assert_bool((zone.get_node("Actors/If_moss_cogsworth") as Conditional).visible).is_false()
 	assert_bool((zone.get_node("Actors/If_stationmaster") as Conditional).visible).is_true()
+
+## Exactly one Moss stands anywhere (Matt, 8 Dec 2026, as Claude A reads it; decided for act 2 at the audit of #588,
+## N2): on the halt's platform after act 1, on Cogsworth's once the town is free, and back on the halt's after act 2's
+## card, the halt's two entries' conditions disjoint.
+func _mosses() -> Array:
+	var seen := []
+	for pair: Array in [["crossroads", "Actors/If_moss"], ["millrace_slip", "Actors/If_moss_halt"],
+			["millrace_slip", "Actors/If_moss_halt_back"], [ZONE, "Actors/If_moss_cogsworth"]]:
+		var zone := _go(String(pair[0]))
+		await _ticks(1)
+		if (zone.get_node(String(pair[1])) as Conditional).visible:
+			seen.append(pair[1])
+	return seen
+
+func test_exactly_one_moss_stands_anywhere_through_act_2() -> void:
+	_after_seam()
+	var halt := _go("millrace_slip")
+	assert_dict(JSON.parse_string((halt.get_node("Actors/If_moss_halt") as Conditional).only_if)).is_equal(
+		{"flags": ["seen:act1_end", "zone_built:foothill_road"], "not_flags": ["region_free:cogsworth"]})
+	assert_dict(JSON.parse_string((halt.get_node("Actors/If_moss_halt_back") as Conditional).only_if)).is_equal(
+		{"flags": ["seen:act1_end", "zone_built:foothill_road", "seen:act2_end"]})
+	assert_str((halt.get_node("Actors/If_moss_halt_back/MossHaltBack") as Interactable).speaker_id).is_equal("moss_halt")
+	assert_array(await _mosses()).is_equal(["Actors/If_moss_halt"])
+	_narrows()
+	assert_array(await _mosses()).is_equal(["Actors/If_moss_cogsworth"])
+	_diggers()
+	assert_array(await _mosses()).is_equal(["Actors/If_moss_cogsworth"])
+	_finish([DESERT])
+	SaveGame.set_flag("act2_done")
+	assert_array(await _mosses()).is_equal(["Actors/If_moss_cogsworth"])
+	SaveGame.set_flag("seen:act2_end")
+	assert_array(await _mosses()).is_equal(["Actors/If_moss_halt_back"])
 
 # --- in the test build only ----------------------------------------------------------------------------
 ## The platform's people and the train's Look are in a zone of the test build; Crossroads' journeyman waits for a

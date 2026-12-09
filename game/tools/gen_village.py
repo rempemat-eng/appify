@@ -287,6 +287,23 @@ def build(plan: dict, kit: dict) -> str:
         s.node(name, 'Area2D', parent, {'position': vec(t(x), t(y)), 'script': 'ExtResource("site")',
                                          'restore_id': '"%s"' % site['restore'], 'verb': '"Restore"'})
         s.node('Shape', 'CollisionShape2D', parent + '/' + name, {'shape': 'SubResource("%s")' % s.circle_shape(30)})
+    # stand-ins for a repair not drawn yet (the workshop on the halt lot): flat blocks in a Conditional, each its own
+    # picture at its foot line so it y-sorts with the people, and the solids under them; waiting for a zone of the
+    # test build, so the corner tag says unfinished art while they show (core/test_build.gd shows_piece)
+    for st in plan.get('stand_ins', []):
+        parent = s.wrap('Actors', st, 'If_' + st['id'])
+        for k, b in enumerate(st['blocks']):
+            x, y, w, h = b['rect']
+            up = b['height']
+            foot = y + h
+            at = parent + '/Pic_%s%d' % (pascal(st['id']), k)
+            s.node('Pic_%s%d' % (pascal(st['id']), k), 'Node2D', parent, {'position': vec(0, t(foot))})
+            rel = lambda pts, f=foot: [[qx, qy - f] for qx, qy in pts]
+            s.polygon('Block', at, rel([[x, y - up], [x + w, y - up], [x + w, y + h], [x, y + h]]), GB.colour(b['colour']))
+            for m, (part, col) in enumerate(b.get('parts', [])):
+                s.polygon('Part%d' % m, at, rel(part), GB.colour(col))
+            if b.get('solid'):
+                s.solid('%sBody%d' % (pascal(st['id']), k), parent, b['rect'])
     for camp in plan.get('camps', []):
         name = pascal(camp['id']) + 'Camp'
         s.node(name, 'Node2D', 'Actors', {'script': 'ExtResource("camp")', 'camp_id': '"%s"' % camp['id']})

@@ -64,15 +64,17 @@ def build(plan):
     s = B.Scene()
     col = plan['colours']
     bx, by, bw, bh = plan['box']
+    # the view runs `north_margin` px north of the box, over the town's wall, so the train is seen whole
+    north = plan.get('north_margin', 0)
     s.node('Cogsworth', 'Node2D', None, {
         'y_sort_enabled': 'true', 'script': 'ExtResource("zone")', 'zone_id': '"%s"' % plan['id'],
-        'bounds': 'Rect2(0, 0, %g, %g)' % (B.t(bw), B.t(bh))})
+        'bounds': 'Rect2(0, %g, %g, %g)' % (B.t(by - north), B.t(bw), B.t(bh + north))})
 
     # the ground: the town everywhere (past the box's edges too), the hill under the loop, the heap, the floors
     # over them, the stair's steps, the platform's planks and edge, then the line's sleepers and rails on the wall
     s.node('Ground', 'Node2D', '.', {'z_index': -10})
-    s.polygon('Town', 'Ground', B.rect_points([bx - 64, by - 64, bw + 128, bh + 128]), B.colour(col['town']))
-    s.polygon('Hill', 'Ground', B.rect_points([304, by - 64, bw - 304 + 64, 200]), B.colour(col['hill']))
+    s.polygon('Town', 'Ground', B.rect_points([bx - 64, by - north - 64, bw + 128, bh + north + 128]), B.colour(col['town']))
+    s.polygon('Hill', 'Ground', B.rect_points([304, by - north - 64, bw - 304 + 64, 200 + north]), B.colour(col['hill']))
     for i, w in enumerate(plan['low']['rects']):
         s.polygon('Heap%d' % i, 'Ground', B.rect_points(w), B.colour(col['heap']))
     for item in plan['rooms']:
@@ -95,26 +97,39 @@ def build(plan):
     fx, fy, fw, fh = plan['buffers']['rect']
     s.polygon('Buffers', 'Ground', B.rect_points([fx, fy, fw, fh]), B.colour('#c84a3a'))
     # the desert line's train on the rails, where it stopped on the Starfall night: drawn on the wall north of the
-    # platform, under everything that stands on it, as the rails are (nobody walks behind it); the engine at the
-    # west end with its chimney, each carriage with its windows and the board that says WEST
+    # platform, under everything that stands on it, as the rails are (nobody walks behind it); headed west, the
+    # engine with its chimney at the front and its cab at the back, the tender, then the carriage with its windows
+    # and the board that says WEST, each with its wheels along its foot
     tr = plan['desert_train']
-    tall = tr['height']
     ex, ey, ew, eh = tr['engine']
-    s.polygon('TrainEngine', 'Ground', I.block_points(tr['engine'], tall * B.DENSITY), B.colour(col['engine']))
-    s.polygon('TrainChimney', 'Ground', B.rect_points([ex + 6, ey - tall - 8, 6, 8]), B.colour(col['iron']))
-    s.polygon('TrainCab', 'Ground', B.rect_points([ex + ew - 14, ey + eh - tall - 2, 10, 8]), B.colour(col['window_dark']))
+    etall = tr['engine_height']
+    s.polygon('TrainEngine', 'Ground', I.block_points(tr['engine'], etall * B.DENSITY), B.colour(col['engine']))
+    s.polygon('TrainBoiler', 'Ground', B.rect_points([ex, ey + eh - 22, ew - 22, 14]), B.colour(col['iron']))
+    s.polygon('TrainChimney', 'Ground', B.rect_points([ex + 8, ey - etall - 10, 8, 10]), B.colour(col['iron']))
+    s.polygon('TrainCab', 'Ground', B.rect_points([ex + ew - 20, ey + eh - etall + 4, 16, 14]), B.colour(col['window_dark']))
+    s.polygon('TrainLamp', 'Ground', B.rect_points([ex + 2, ey + eh - 16, 4, 4]), B.colour(col['window_lit']))
+    tx, ty, tw, th = tr['tender']
+    tall = tr['height']
+    s.polygon('TrainTender', 'Ground', I.block_points(tr['tender'], (tall - 2) * B.DENSITY), B.colour(col['engine']))
+    s.polygon('TrainCoal', 'Ground', B.rect_points([tx + 2, ty - tall + 2, tw - 4, 6]), B.colour(col['heap']))
     for k, c in enumerate(tr['carriages']):
         cx_, cy_, cw_, ch_ = c
         s.polygon('TrainCarriage%d' % k, 'Ground', I.block_points(c, tall * B.DENSITY), B.colour(col['carriage']))
-        s.polygon('TrainBoard%d' % k, 'Ground', B.rect_points([cx_ + cw_ / 2 - 10, cy_ + ch_ - tall + 1, 20, 3]), B.colour(col['edge']))
-        for j, wx in enumerate(range(cx_ + 4, cx_ + cw_ - 4, 12)):
-            s.polygon('TrainWindow%d_%d' % (k, j), 'Ground', B.rect_points([wx, cy_ + ch_ - tall + 6, 6, 5]), B.colour(col['window_dark']))
+        s.polygon('TrainBoard%d' % k, 'Ground', B.rect_points([cx_ + cw_ / 2 - 12, cy_ + ch_ - tall + 2, 24, 4]), B.colour(col['edge']))
+        for j_, wx in enumerate(range(cx_ + 6, cx_ + cw_ - 6, 14)):
+            s.polygon('TrainWindow%d_%d' % (k, j_), 'Ground', B.rect_points([wx, cy_ + ch_ - tall + 9, 8, 6]), B.colour(col['window_dark']))
+    for k, (wx0, wx1) in enumerate([(ex, ex + ew), (tx, tx + tw)] + [(c[0], c[0] + c[2]) for c in tr['carriages']]):
+        for m, wx in enumerate(range(wx0 + 4, wx1 - 6, 12)):
+            s.polygon('TrainWheel%d_%d' % (k, m), 'Ground', B.rect_points([wx, ey + eh - 4, 6, 4]), B.colour(col['iron']))
 
     s.node('Walls', 'Node2D', '.')
     edge = 8
-    for name, r in (('EdgeN', [bx, by - edge, bw, edge]), ('EdgeS', [bx, by + bh, bw, edge]),
-                    ('EdgeW', [bx - edge, by, edge, bh]), ('EdgeE', [bx + bw, by, edge, bh])):
+    for name, r in (('EdgeN', [bx, by - north - edge, bw, edge]), ('EdgeS', [bx, by + bh, bw, edge]),
+                    ('EdgeW', [bx - edge, by - north, edge, bh + north]), ('EdgeE', [bx + bw, by - north, edge, bh + north])):
         s.solid(name, 'Walls', r)
+    if north:
+        # the margin north of the box is the town's wall, as every cell of the box that is no floor is
+        s.solid('TownNorth', 'Walls', [bx, by - north, bw, north])
     low, walls = solids(plan)
     for i, r in enumerate(walls):
         s.solid('Town%d' % i, 'Walls', r)

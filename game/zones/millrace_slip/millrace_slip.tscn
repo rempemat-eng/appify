@@ -703,7 +703,7 @@ polygon = PackedVector2Array(-12, -3, 12, -3, 12, 3, -12, 3)
 
 [node name="If_moss_halt" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
-only_if = "{\"flags\":[\"seen:act1_end\",\"zone_built:foothill_road\"]}"
+only_if = "{\"flags\":[\"seen:act1_end\",\"zone_built:foothill_road\"],\"not_flags\":[\"region_free:cogsworth\"]}"
 
 [node name="MossHalt" type="Area2D" parent="Actors/If_moss_halt"]
 position = Vector2(192, 396)
@@ -726,6 +726,33 @@ offset = Vector2(-80, -136)
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_moss_halt/MossHalt/Post"]
+shape = SubResource("s15")
+
+[node name="If_moss_halt_back" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"seen:act1_end\",\"zone_built:foothill_road\",\"seen:act2_end\"]}"
+
+[node name="MossHaltBack" type="Area2D" parent="Actors/If_moss_halt_back"]
+position = Vector2(192, 396)
+script = ExtResource("talk")
+speaker_id = "moss_halt"
+marker_height = 82.0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_moss_halt_back/MossHaltBack"]
+shape = SubResource("s14")
+
+[node name="Body" type="AnimatedSprite2D" parent="Actors/If_moss_halt_back/MossHaltBack"]
+script = ExtResource("villager")
+character = "moss"
+facing_at_rest = "S"
+work = false
+centered = false
+offset = Vector2(-80, -136)
+
+[node name="Post" type="StaticBody2D" parent="Actors/If_moss_halt_back/MossHaltBack"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_moss_halt_back/MossHaltBack/Post"]
 shape = SubResource("s15")
 
 [node name="MillraceSlipCamp" type="Node2D" parent="Actors"]

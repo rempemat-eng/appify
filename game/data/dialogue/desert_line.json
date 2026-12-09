@@ -76,13 +76,13 @@
       {
         "if": { "step": ["a2_the_desert_line", "train"] },
         "lines": [
-          "The desert line's train, cold at the platform where it stopped the night the star fell. WEST, says the board on every carriage.",
+          "The desert line's train, cold at the platform where it stopped the night the star fell. WEST, says the board on its carriage.",
           "Its tender is still full of coal. Nobody has driven it since."
         ]
       },
       {
         "lines": [
-          "A train stands cold at the platform, as it has since the storm. WEST, says the board on every carriage."
+          "A train stands cold at the platform, as it has since the storm. WEST, says the board on its carriage."
         ]
       }
     ]
@@ -121,12 +121,12 @@
     ]
   },
   "restore_workshop": {
-    "name": "The burnt workshop",
+    "name": "The workshop",
     "entries": [
       {
         "if": { "restored": ["workshop"] },
         "lines": [
-          "The workshop on the halt road is open."
+          "The workshop on the halt road is open: a roof over the old forge-pit, and the journeyman's bench out in front."
         ]
       },
       {
