@@ -65,6 +65,11 @@
       "title": "The reeds are still",
       "subtitle": "The shardstruck slip away from the pond. Something is caught at the water's edge",
       "seconds": 4
+    },
+    "camp:driftwood_quay": {
+      "title": "The quay is clear",
+      "subtitle": "The shardstruck slip off the stones into the bay. The way to the lighthouse is open",
+      "seconds": 4
     }
   },
   "cards": [
@@ -528,6 +533,22 @@
       "title": "The stone circle",
       "text": "The circle is awake and Cairn has joined. The moor has noticed the lantern's light. The story goes on when the wolf moon rises",
       "why": "After the circle the tracker never goes blank (the audit of #563, 10). The wolf moon is next, and it cannot start yet: in a build without its siege (a shipped build) its start waits for raid_built:wolf_moon (data/quests/a1_the_wolf_moon.json, 7 Dec) and Hale's talk offers nothing. So the lead says where the story stands, in the words of the sealed ice caves' lead, and sends the player nowhere. It holds only while The wolf moon is not started. Change it with the wolf moon"
+    },
+    {
+      "if": {
+        "done": [
+          "home_again"
+        ],
+        "not_started": [
+          "a1_the_dark_lighthouse"
+        ],
+        "flags": [
+          "zone_built:driftwood"
+        ]
+      },
+      "title": "The harbour road",
+      "text": "Velvet is waiting where the harbour road leaves Crossroads. Her lighthouse at Driftwood is dark",
+      "why": "With Driftwood in the build (the test build: docs/vision/regions/driftwood.md) The dark lighthouse starts at Velvet, who stands at the east end of Crossroads' harbour road from Home again on. It is the last entry, so it takes nothing from any lead above it: it shows when no strand's lead has anything to say and no quest is active (the Brackens done before the Frostline's ring, say). Every later stage of the act has a lead of its own above it (the circle, the wolf moon, the landslip, act 1's end), so after the three great shards are home the tracker names those and only Velvet's '!' points at her. In a build without Driftwood it never holds; Velvet's own words say the road down is closed"
     }
   ]
 }

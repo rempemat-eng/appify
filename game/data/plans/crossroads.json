@@ -1086,6 +1086,30 @@
         ]
       },
       "why": "placeholder villager: the first household home"
+    },
+    {
+      "id": "velvet",
+      "face": "W",
+      "speaker": "velvet",
+      "name": "Velvet",
+      "at": [
+        600,
+        344
+      ],
+      "colour": "#5a4a6a",
+      "if": {
+        "flags": [
+          "zone_built:driftwood"
+        ],
+        "done": [
+          "home_again"
+        ],
+        "not_past": [
+          "a1_the_dark_lighthouse",
+          "quay"
+        ]
+      },
+      "why": "the keeper of the Driftwood light, come up to town for help (docs/story/act1.md: Velvet stands in Crossroads; docs/vision/regions/driftwood.md): where the harbour road leaves town for the coast: on its south side, outside the burnt glassworks' lot and clear of the road, the anvil yard (north of the road) and the door's arrival (28 px), facing the square. She is here once Home again is done, as her quest's start asks, and until she has gone down to Driftwood with the player (the quest past its step quay: the zone's plan has her there from then on). She waits for zone_built:driftwood, so she stands here in the test build only. Drawn from the cast, as Moss and Morel are, so she is not unfinished art and Crossroads keeps the plain tag (core/test_build.gd shows_piece; Matt, 8 Dec 2026: \"Fix the tag rule\")"
     }
   ],
   "things": [
@@ -1355,6 +1379,14 @@
         300
       ],
       "why": "arriving from Valley Halt along the halt road (the test build's door to_millrace_slip): 36 px inside that door"
+    },
+    {
+      "id": "driftwood",
+      "at": [
+        604,
+        312
+      ],
+      "why": "arriving from Driftwood up the harbour road (the test build's door to_driftwood): 28 px inside that door, on the road"
     }
   ],
   "doors": [
@@ -1421,6 +1453,26 @@
         ]
       },
       "why": "the halt road to Valley Halt (Claude A's reading, 7 Dec; docs/vision/regions/millrace-slip.md): the half cell inside the Brackens door on the same road (4 px wide, so the arrival from the moor at x 40 keeps 20 px clear of every door, as it had), open only once The Millrace landslip has started in a build with the halt (the test build, data/test_build.json), so until then the road leads to the moor as it did and a shipped build still meets the refused halt door. On the world plan the halt is the next place west of Crossroads and the Drover's Road runs on past it to the gap: from then on the moor is reached through the halt (its door ToBrackens), and the moor's door back still leads here. The door draws nothing"
+    },
+    {
+      "id": "to_driftwood",
+      "rect": [
+        632,
+        292,
+        8,
+        40
+      ],
+      "to": "driftwood",
+      "spawn": "crossroads",
+      "if": {
+        "flags": [
+          "zone_built:driftwood"
+        ],
+        "started": [
+          "a1_the_dark_lighthouse"
+        ]
+      },
+      "why": "the harbour road down to Driftwood (Claude A's reading, 7 Dec; docs/vision/regions/driftwood.md; where it sits is open for Matt): the east end of the harbour road, where the road already leaves the zone and the burnt glassworks' line says it runs on to the coast (docs/vision/regions/crossroads-layout.md: 'A door there waits on the harbour zone'). On the world plan Driftwood is south of town and the road bends down to it past the square (docs/vision/regions/valley-plan.md). Open only once The dark lighthouse has started in a build with Driftwood (the test build, data/test_build.json), so a shipped build meets the zone's edge as before. It stands on no raid's lane that a night uses (raid_lanes harbour_road is not the first night's, and the wolf moon walks the halt road). The door draws nothing"
     }
   ],
   "raid_pads": [

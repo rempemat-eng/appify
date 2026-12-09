@@ -9,8 +9,12 @@
     "if": {
       "done": [
         "home_again"
+      ],
+      "flags": [
+        "zone_built:driftwood"
       ]
-    }
+    },
+    "why_if": "zone_built:driftwood holds once a zone with that id is in the build, as The Millrace landslip waits for zone_built:millrace_slip. Driftwood's quay and lighthouse are built in the test build (data/test_build.json, zones/driftwood; docs/vision/regions/driftwood.md, Claude A's reading of 7 Dec), so there Velvet offers this quest once Home again is done. A shipped build has no Driftwood until its art is approved: without this flag Velvet offered the quest and it waited at its first step for a quay nobody can reach"
   },
   "steps": [
     {
