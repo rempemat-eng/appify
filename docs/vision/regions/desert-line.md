@@ -46,7 +46,7 @@ Matt's rule (8 Dec, as Claude A reads it) is that exactly one Moss stands anywhe
 
 - `game/test/test_desert_line.gd`: both quests start on the other strands' flags and not before, the desert line only with the town; a save with it active is shelved without the town; the journeyman stands on the lot in the test build only and the tag says unfinished art while he does; the Look gives way to the mark, which takes 60 Glint and goes; every talk on the lot and on the platform is walked to, and no two on the platform meet; the train is drawn behind the platform with no solid; the stationmaster and Moss come once the town is free and Moss offers nothing until the diggers are held; the quest from Moss to Moss with its own rewards, the card and the lead, and Moss gone after the card; switching the test build off changes nothing; the leads hand on; no dash in any word added and no word claiming a sound; and, in the whole game scene, the tag in Crossroads, the card's banner and the save file.
 - `game/tools/routes/desert_line.txt` plays both quests end to end with real input in the test build, from a save with the other strands' flags written in by hand (its header lists them).
-- `test_menu_model.gd` counts 27 quests; `test_cogsworth.gd` counts the plan's two new names.
+- `test_menu_model.gd` counts 27 quests; `test_cogsworth.gd` counts the plan's two new names; `test_millrace_slip.gd` lists the test build's restores as the halt's and the workshop's.
 - **Not checked:** anything by a person's hands or on a pad; touch; the two branches' quests themselves.
 
 ## What is stand-in

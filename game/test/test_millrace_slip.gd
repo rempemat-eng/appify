@@ -375,14 +375,15 @@ func test_the_doors_meet_and_none_leads_back_into_another() -> void:
 func test_the_platform_costs_what_its_lines_quote_and_does_not_gate_the_cutting() -> void:
 	_after_the_wolf_moon()
 	# the restore is this plan's, with the 60 Glint the mark's lines and the story quote; it is a site in the
-	# test build only (core/village.gd add_test_restores): a shipped build has no halt and no such site
-	assert_array(Array(_restores)).is_equal(["halt"])
+	# test build only (core/village.gd add_test_restores): a shipped build has no halt and no such site. The test
+	# build's other restore is act 2's workshop, kept in data/plans/cogsworth.json for the same reason
+	assert_array(Array(_restores)).is_equal(["halt", "workshop"])
 	assert_str(String(Village.sites.halt.plan)).is_equal(ZONE)
 	Village.sites.clear()
 	Village.load_dir(Village.DIR)
 	assert_bool(Village.sites.has("halt")).is_false()
 	assert_bool(Village.sites.has("forge")).is_true()
-	assert_array(Array(Village.add_test_restores())).is_equal(["halt"])
+	assert_array(Array(Village.add_test_restores())).is_equal(["halt", "workshop"])
 	assert_int(Village.cost("halt")).is_equal(60)
 	assert_str(" ".join(Dialogue.lines_for("restore_halt"))).contains("60 Glint")
 	# not offered before Moss has asked, however much Glint there is
