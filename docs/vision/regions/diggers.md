@@ -9,26 +9,26 @@ Act 2's story siege, and the whole of _The diggers_ (`game/data/quests/a2_the_di
 
 ## What it is
 
-The wolf moon a step up, as the wolf moon was the first night's. Same lane, same two pads with Hale's hurdles, same lantern and stake, same bell at the library door. The file names the first night as `like` and gives only what differs.
+The wolf moon a step up, as the wolf moon was the first night's: one more wave and the diggers, with the wolf moon's number of creatures. Same lane, same two pads with Hale's hurdles, same lantern and stake, same bell at the library door. The file names the first night as `like` and gives only what differs.
 
 | | The wolf moon | The diggers |
 | --- | --- | --- |
 | Waves | 5 | 6 |
-| Creatures | 16, all down the road | 20 down the road, 4 more that come up mid-lane |
+| Creatures | 16, all down the road | 16: 12 down the road, 4 that come up mid-lane |
 | Lantern | 24 health (twelve lights), three shards | 32 health (sixteen lights), four shards |
 | Light | a moonlit blue | the square as it is |
 | Reward | the quest's 60 Glint, `wolf_moon_held` | the quest's 60 Glint, `diggers_held` |
 
 | Wave | Down the road | Up mid-lane |
 | --- | --- | --- |
-| 1 | two rushers, a shield bearer | |
-| 2 | a rusher, a shooter, a rusher | two rushers |
-| 3 | four rushers | |
-| 4 | a rusher, a shield bearer, a rusher | |
-| 5 | a rusher, a shooter, two rushers | two rushers |
+| 1 | a rusher, a shield bearer | |
+| 2 | a rusher, a shooter | two rushers |
+| 3 | a rusher | |
+| 4 | a rusher, a shield bearer | |
+| 5 | a rusher, a shooter | two rushers |
 | 6 | a rusher, the elite, a rusher | |
 
-Every card says "the Company's diggers", as the roles keep the woodland's looks. The wolf moon's rules are kept: one elite, last in the last wave and second in its line, and no wave with a shield bearer and a shooter together. **Every count, and which waves dig, is a placeholder** for Matt to tune by playing.
+Every card says "the Company's diggers", as the roles keep the woodland's looks. The wolf moon's rules are kept: one elite, last in the last wave and second in its line, and no wave with a shield bearer and a shooter together. The night was first drafted with 20 down the road (3, 3, 4, 3, 4 and 3), 24 in all; the driver's pilot lost the lantern in 6 route runs of 14 with that (9 Dec), so it was eased to the wolf moon's total of 16, taking from the road waves, wave 3's four rushers first. What it adds over the wolf moon is a sixth wave and the diggers, not more creatures. **Every count, and which waves dig, is a placeholder** for Matt to tune by playing.
 
 ## The one new idea: diggers that come up behind the hurdles
 

@@ -198,11 +198,11 @@ func test_it_is_the_wolf_moon_a_step_up_with_two_pairs_that_dig() -> void:
 	assert_bool((GlintCache.balance().raids as Dictionary).has("diggers")).is_false()
 	assert_array(dig.reward.flags).is_equal(["camp_cleared:diggers"])
 	assert_array(dig.reward.notify).is_equal(["camp:diggers"])
-	# a step up from the wolf moon: six waves, more creatures, only the four roles, every card the Company's diggers
+	# the wolf moon's 16 in six waves, 4 of them coming up mid-lane; only the four roles, every card the Company's diggers
 	assert_int((dig.waves as Array).size()).is_equal(6)
-	assert_int(_count(dig, "creatures")).is_equal(20)
+	assert_int(_count(dig, "creatures")).is_equal(12)
 	assert_int(_count(dig, "surfaces")).is_equal(4)
-	assert_int(_count(dig, "creatures") + _count(dig, "surfaces")).is_greater(_count(moon, "creatures"))
+	assert_int(_count(dig, "creatures") + _count(dig, "surfaces")).is_equal(_count(moon, "creatures"))   # eased to the wolf moon's 16 (9 Dec)
 	var said := ""
 	for w: Dictionary in dig.waves:
 		for role: String in (w.creatures as Array) + (w.get("surfaces", []) as Array):
@@ -372,7 +372,7 @@ func test_six_waves_and_two_pairs_come_up_behind_the_hurdles_and_the_quest_ends_
 			night.lantern.batter(3)                                    # they reach its light, and it holds
 		_free_all(night)
 		await get_tree().process_frame
-	assert_array(counts).is_equal([3, 5, 4, 3, 6, 3])
+	assert_array(counts).is_equal([2, 4, 1, 2, 4, 3])
 	var wave_cards := hud.cards.slice(1)
 	assert_int(wave_cards.size()).is_equal(6)
 	for w in 6:
@@ -415,7 +415,7 @@ func test_the_line_of_cracks_runs_and_the_ring_fills_before_they_come_up() -> vo
 	var night := _ready_to_ring()
 	var player := get_tree().get_first_node_in_group("player") as Player
 	Dialogue.talk("bell_tower")
-	assert_int(_next_wave(night).size()).is_equal(3)
+	assert_int(_next_wave(night).size()).is_equal(2)
 	assert_array(night.digs).is_empty()                                # wave 1 digs nothing
 	_free_all(night)
 	await get_tree().process_frame
@@ -446,7 +446,7 @@ func test_the_line_of_cracks_runs_and_the_ring_fills_before_they_come_up() -> vo
 	_run(night, 0.5)
 	assert_str(dig.state).is_equal("tell")
 	assert_float(dig.head_s(false)).is_equal(dig.at_s)
-	# held open: the three on the road freed, the wave still waits for the two under it
+	# held open: the two on the road freed, the wave still waits for the two under it
 	_free_all(night)
 	await get_tree().process_frame
 	_run(night, 0.75)
@@ -526,7 +526,7 @@ func test_a_lost_night_follows_the_first_nights_rule_and_the_bell_calls_it_again
 	SaveGame.data.settings.reduced_motion = true
 	var night := _ready_to_ring()
 	Dialogue.talk("bell_tower")
-	assert_int(_next_wave(night).size()).is_equal(3)
+	assert_int(_next_wave(night).size()).is_equal(2)
 	var glint := int(SaveGame.data.glint)
 	night.lantern.batter(night.lantern.max_hp)
 	assert_str(Raids.state()).is_equal("lost")
@@ -556,7 +556,7 @@ func test_a_lost_night_follows_the_first_nights_rule_and_the_bell_calls_it_again
 	assert_bool(night.lantern.dark).is_true()
 	# held: the lantern is lit again and the square mended
 	var counts: Array = await _hold(night)
-	assert_array(counts).is_equal([3, 5, 4, 3, 6, 3])
+	assert_array(counts).is_equal([2, 4, 1, 2, 4, 3])
 	assert_str(Raids.state()).is_equal("won")
 	assert_bool(SaveGame.has_flag("shard_lantern_dark")).is_false()
 	assert_bool(bool(Raids.rec().repairs)).is_false()
