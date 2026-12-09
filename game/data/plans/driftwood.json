@@ -1,0 +1,385 @@
+{
+  "_about": "Driftwood's quay and its lighthouse (Claude A's reading, 7 Dec 2026; docs/vision/regions/driftwood.md). The dark lighthouse (data/quests/a1_the_dark_lighthouse.json) is played here. In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_driftwood.py writes zones/driftwood/driftwood.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `floor` is every rectangle of `rooms`; every other cell of the box is solid: low where `sea` says it is water (shots fly over it), a full wall elsewhere (the quay face, the cove's rock, the headland). `buildings` stand on the floor as solids of their own. `lighthouse` is the tower on its rock: a solid, its lamp room drawn dark until the flag `lighthouse_lit` and lit, with a still beam over the bay, after it. `camp` is the one camp of the quay (Codex's creatures, the woodland looks): no rule, price or reward here; the quest is a1_the_dark_lighthouse.json as written.",
+  "id": "driftwood",
+  "owner": "claude-a",
+  "tool": "game/tools/gen_driftwood.py",
+  "stand_in": true,
+  "box": [
+    0,
+    0,
+    448,
+    320
+  ],
+  "colours": {
+    "sea": "#2f5470",
+    "sea_deep": "#24435c",
+    "foam": "#c8dce4",
+    "grass": "#6f8f52",
+    "road": "#a39474",
+    "path": "#9c8c6c",
+    "cliff": "#5c5448",
+    "cliff_top": "#7d735f",
+    "quay": "#8c8a80",
+    "quay_edge": "#b8b4a8",
+    "steps": "#a8a294",
+    "rock": "#6a6660",
+    "rock_top": "#77735f",
+    "plank": "#9a7a50",
+    "plank_dark": "#6e5434",
+    "wall": "#d8d0bc",
+    "roof": "#7a4a3a",
+    "window_dark": "#2a2a30",
+    "tower": "#e4ddcc",
+    "tower_band": "#a84a3a",
+    "lamp_dark": "#4a5058",
+    "lamp_lit": "#f8dc8c",
+    "beam": "#f8e8b066"
+  },
+  "rooms": [
+    {
+      "id": "hamlet",
+      "rect": [
+        0,
+        0,
+        352,
+        144
+      ],
+      "why": "the ground above the quay: the harbour road comes down it from Crossroads (the zone's north edge) between the keeper's cottage and the net loft"
+    },
+    {
+      "id": "steps",
+      "rect": [
+        96,
+        144,
+        40,
+        32
+      ],
+      "why": "the quay steps: the harbour road's way down the 32 px quay face (docs/vision/world-plan.md: Driftwood's 32 px quay face), 40 px open, on the road's line"
+    },
+    {
+      "id": "quay",
+      "rect": [
+        16,
+        176,
+        336,
+        64
+      ],
+      "why": "the quay, along the foot of the face: the stone the shardstruck have taken. Its west end turns against the cove's rock; its east end runs onto the lighthouse's rock"
+    },
+    {
+      "id": "jetty",
+      "rect": [
+        176,
+        240,
+        16,
+        56
+      ],
+      "why": "the jetty, off the quay's south edge into the cove: it ends at a ladder down to the keeper's boat, tied up at its foot"
+    },
+    {
+      "id": "rock",
+      "rect": [
+        352,
+        152,
+        72,
+        80
+      ],
+      "why": "the lighthouse's rock at the cove's east horn: on the shore, joined to the quay's east end, the sea on its south and east sides. The tower stands on it"
+    }
+  ],
+  "sea": {
+    "rects": [
+      [
+        0,
+        240,
+        448,
+        80
+      ],
+      [
+        424,
+        152,
+        24,
+        88
+      ],
+      [
+        352,
+        232,
+        72,
+        8
+      ]
+    ],
+    "why": "the cells of the box that are water, not cliff: no floor, so solid to feet, but low (layers 1 and 5, tools/gen_physics.py: water is low terrain), so an arrow or a shot flies over the cove as it does over any water. The rest of what is no floor (the quay face, the cove's west rock, the headland's cliff) is a full wall"
+  },
+  "road": {
+    "id": "harbour_road",
+    "rect": [
+      96,
+      0,
+      40,
+      144
+    ],
+    "why": "the harbour road from Crossroads (its door at the north edge) straight down to the head of the quay steps: nothing stands between its ends, so it does not bend"
+  },
+  "paths": [
+    {
+      "id": "cottage_path",
+      "rect": [
+        136,
+        80,
+        64,
+        16
+      ],
+      "why": "the harbour road to the keeper's cottage door (192, 80)"
+    },
+    {
+      "id": "loft_path",
+      "rect": [
+        56,
+        88,
+        40,
+        16
+      ],
+      "why": "the net loft's door (64, 88) to the harbour road"
+    }
+  ],
+  "buildings": [
+    {
+      "id": "keepers_cottage",
+      "name": "the keeper's cottage",
+      "rect": [
+        160,
+        40,
+        64,
+        40
+      ],
+      "door": [
+        192,
+        80
+      ],
+      "height": 26,
+      "why": "Velvet's cottage, east of the road, facing it across its path"
+    },
+    {
+      "id": "net_loft",
+      "name": "the net loft",
+      "rect": [
+        24,
+        48,
+        56,
+        40
+      ],
+      "door": [
+        64,
+        88
+      ],
+      "height": 30,
+      "why": "a net loft west of the road, its door on a path to it"
+    }
+  ],
+  "lighthouse": {
+    "rect": [
+      376,
+      160,
+      32,
+      24
+    ],
+    "height": 44,
+    "door": [
+      392,
+      184
+    ],
+    "why": "the tower on its rock, a solid 32 x 24 px, drawn 44 px tall; its door faces the quay and the lamp is reached through it (the lamp's prompt, `things` lighthouse_lamp). The lamp room is dark until `lighthouse_lit`; lit, it glows and a still beam lies across the bay (no loop: effects are finite)"
+  },
+  "boat": {
+    "rect": [
+      194,
+      280,
+      22,
+      12
+    ],
+    "why": "the keeper's boat, tied up in the water at the jetty's foot: what the jetty and its ladder lead to"
+  },
+  "things": [
+    {
+      "id": "lamp_before",
+      "speaker": "lighthouse_lamp",
+      "verb": "Look",
+      "at": [
+        392,
+        196
+      ],
+      "if": {
+        "not_past": [
+          "a1_the_dark_lighthouse",
+          "gulls"
+        ]
+      },
+      "why": "the lamp, through the tower's door, 12 px in front of it on the rock, while the quay is not yet freed: its lines only look at it (data/dialogue/a1_valley.json lighthouse_lamp)"
+    },
+    {
+      "id": "lamp_ready",
+      "speaker": "lighthouse_lamp",
+      "verb": "Light",
+      "at": [
+        392,
+        196
+      ],
+      "if": {
+        "step": [
+          "a1_the_dark_lighthouse",
+          "lamp"
+        ]
+      },
+      "why": "the same prompt once the quay is freed: the quest's step lamp (talk:lighthouse_lamp, which sets lighthouse_lit), with the brazier's verb"
+    },
+    {
+      "id": "lamp_after",
+      "speaker": "lighthouse_lamp",
+      "verb": "Look",
+      "at": [
+        392,
+        196
+      ],
+      "if": {
+        "past": [
+          "a1_the_dark_lighthouse",
+          "lamp"
+        ]
+      },
+      "why": "the same prompt once the lamp is lit: its lines look at the beam. The three conditions part every state of the quest between them"
+    },
+    {
+      "id": "jetty_ladder",
+      "speaker": "jetty_ladder",
+      "verb": "Look",
+      "at": [
+        184,
+        288
+      ],
+      "why": "the jetty's end: a ladder down to the keeper's boat. Decorative: no reward, cost or chore"
+    },
+    {
+      "id": "keepers_door",
+      "speaker": "keepers_door",
+      "verb": "Look",
+      "at": [
+        192,
+        92
+      ],
+      "why": "the keeper's cottage door, at the end of its path. Decorative"
+    }
+  ],
+  "people": [
+    {
+      "id": "velvet",
+      "speaker": "velvet",
+      "character": "velvet",
+      "facing": "S",
+      "at": [
+        152,
+        128
+      ],
+      "if": {
+        "past": [
+          "a1_the_dark_lighthouse",
+          "quay"
+        ]
+      },
+      "why": "Velvet at the head of the quay steps, looking down at her quay and out to the light, once she has come down from Crossroads with the player (the quest past its step quay); she stays here when it is done. In Crossroads she waits by the harbour road until then (data/plans/crossroads.json velvet)"
+    }
+  ],
+  "camp": {
+    "id": "driftwood_quay",
+    "enemies": [
+      {
+        "at": [
+          64,
+          208
+        ],
+        "role": "rusher",
+        "why": "the quay's west end, below the loft"
+      },
+      {
+        "at": [
+          152,
+          224
+        ],
+        "role": "rusher",
+        "why": "east of the steps' foot: with the one at the west end, the first two the player meets coming down"
+      },
+      {
+        "at": [
+          184,
+          284
+        ],
+        "role": "shooter",
+        "why": "at the jetty's end, shooting up the jetty"
+      },
+      {
+        "at": [
+          288,
+          208
+        ],
+        "role": "rusher",
+        "why": "the quay's east half"
+      },
+      {
+        "at": [
+          328,
+          216
+        ],
+        "role": "shield",
+        "why": "at the foot of the lighthouse's rock: the last one between the player and the lamp"
+      }
+    ],
+    "why": "the shardstruck that came out of the bay and took the quay (Velvet: 'the quay is overrun'): five of Codex's creatures in two groups out of each other's alert of a hit (enemies/slice_enemy.gd ALERT, 100 px), met one after the other along the quay: the two rushers either side of the steps' foot with the shooter at the jetty's end, then a rusher and the shield bearer at the foot of the lighthouse's rock. No kind, number or rule is new"
+  },
+  "spawns": [
+    {
+      "id": "start",
+      "at": [
+        116,
+        40
+      ],
+      "why": "where a downed player gets up: at the top of the harbour road, out of every creature's notice (100 px)"
+    },
+    {
+      "id": "crossroads",
+      "at": [
+        116,
+        40
+      ],
+      "why": "arriving from Crossroads down the harbour road, 32 px inside the door"
+    },
+    {
+      "id": "quay",
+      "at": [
+        116,
+        192
+      ],
+      "why": "the foot of the quay steps (tests and screenshots)"
+    },
+    {
+      "id": "rock",
+      "at": [
+        372,
+        212
+      ],
+      "why": "on the rock before the tower's door (tests and screenshots)"
+    }
+  ],
+  "doors": [
+    {
+      "id": "ToCrossroads",
+      "rect": [
+        96,
+        0,
+        40,
+        8
+      ],
+      "to": "crossroads",
+      "spawn": "driftwood",
+      "why": "the harbour road up to Crossroads, which it enters at the east end of its own harbour road (data/plans/crossroads.json to_driftwood). Always open: a player who is here came that way"
+    }
+  ]
+}

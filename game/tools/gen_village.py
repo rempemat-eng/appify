@@ -41,7 +41,7 @@ t, vec, pascal = GB.t, GB.vec, GB.pascal
 
 # people drawn from the cast (game/assets/characters/<id>) as Villagers (world/villager.gd): idle or
 # their work loop, turning to talk when the player is near. Plan people may set "face" and "work".
-CAST = {'morel': 'morel', 'hale': 'hale', 'moss': 'moss', 'ada_fern': 'ada'}
+CAST = {'morel': 'morel', 'hale': 'hale', 'moss': 'moss', 'ada_fern': 'ada', 'velvet': 'velvet'}
 # looping effect strips (tools/gen_village_fx.py) that replace a kit picture: id -> (strip, drawings, fps)
 LOOPS = {'forge_fire': ('fx/forge_fire_8.png', 8, 9.0)}
 # chimney smoke over a building's pot while a condition holds: building id -> condition
