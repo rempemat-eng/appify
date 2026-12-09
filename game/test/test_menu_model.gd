@@ -137,7 +137,7 @@ func test_inventory_malformed_rows_never_become_empty_success() -> void:
 func test_every_authored_quest_and_step_project_without_mutating_live_state() -> void:
 	var before: Dictionary = SaveGame.data.duplicate(true)
 	var defs_before: Dictionary = Quests.defs.duplicate(true)
-	assert_int(Quests.defs.size()).is_equal(24)
+	assert_int(Quests.defs.size()).is_equal(25)
 	assert_array(Model.journal(Quests.defs, {}).rows).is_empty()
 	for id in Quests.defs:
 		var def: Dictionary = Quests.defs[id]

@@ -12,6 +12,10 @@ extends Node2D
 ## node enters the tree and only runs while the zone is in the tree and the game is not paused, so a
 ## draught never runs on another screen. Under reduced motion the streaks stand still; the timing and the
 ## shove are the same.
+##
+## The look is the only thing a zone may change besides the numbers: `streak_colour` and `tell_colour` (the
+## ice caves' snow when left out). The foundry's steam vents are draughts with a steam look
+## (docs/vision/regions/foundry.md): the same rhythm, the same shove, never a heart.
 
 signal gust_started
 signal pushed(who: Node2D)
@@ -28,6 +32,8 @@ const PLAYER_UP := 4.0          ## the player's body circle sits this far above 
 @export var phase := 0.0                  ## seconds into the cycle at the start
 @export var push := 450.0                 ## texels a second while the gust blows
 @export var lee := 96.0                   ## texels upwind of the feet that a solid shelters
+@export var streak_colour := STREAK       ## the gust's streaks (the ice caves' snow when left out)
+@export var tell_colour := TELL           ## the tell's streaks
 
 var clock := 0.0
 
@@ -109,7 +115,7 @@ func _draw() -> void:
 	var width := absf(lane.dot(across))
 	var origin := Vector2.ZERO if along.x >= 0.0 and along.y >= 0.0 else lane * Vector2(1.0 if along.x < 0.0 else 0.0, 1.0 if along.y < 0.0 else 0.0)
 	var reach := length * (tell_progress() if st == "tell" else 1.0)
-	var colour := TELL if st == "tell" else STREAK
+	var colour := tell_colour if st == "tell" else streak_colour
 	var alpha := 0.5 if st == "tell" else 0.75
 	if st == "tell" and tell_progress() >= 0.8:
 		alpha = 0.85                          # the last fifth: brighter, once, no blinking

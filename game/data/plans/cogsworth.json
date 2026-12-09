@@ -45,6 +45,7 @@
   },
   "rails": { "ys": [20, 32], "from": 0, "to": 264, "sleeper_every": 12, "why": "the line along the platform's north side, from the west edge to the buffers: drawn on the wall, not walked (nothing runs on it since the storm)" },
   "buffers": { "rect": [256, 16, 8, 24], "why": "the buffers at the line's east end, past the platform" },
+  "foundry_gate": { "rect": [344, 232, 32, 16], "if_open": { "done": ["a2_the_stopped_clock"], "flags": ["zone_built:foundry"] }, "why": "the foundry's gate in Workshop Street's south wall, just short of the stair (docs/vision/regions/foundry.md; the town plan's foundry lies south of the street): drawn flat on the wall, shut iron until it opens with the door ToFoundry, then a dark way down" },
   "buildings": [
     { "id": "workshop", "name": "the tinkerer's workshop", "rect": [248, 136, 64, 48], "door": [280, 184], "height": 32, "why": "the tinkerer's workshop on Workshop Street's north side (the town plan's stand `workshop`), its front and door on the street. Its picture (roof included) covers only wall: the square ends at x 240 and the loop starts at x 320" }
   ],
@@ -83,9 +84,11 @@
     { "id": "foothill_road", "at": [40, 208], "why": "up the Foothill Road (zones/foothill_road ToCogsworth): at the west gate, 32 px clear of the door there" },
     { "id": "square", "at": [160, 168], "why": "the square (tests and screenshots)" },
     { "id": "platform", "at": [144, 56], "why": "the platform (tests and screenshots)" },
-    { "id": "stair", "at": [420, 168], "why": "the stair's foot (tests and screenshots)" }
+    { "id": "stair", "at": [420, 168], "why": "the stair's foot (tests and screenshots)" },
+    { "id": "foundry", "at": [360, 200], "why": "up from the foundry (zones/foundry ToCogsworth): on Workshop Street before its gate, 24 px clear of the door there" }
   ],
   "doors": [
-    { "id": "ToFoothillRoad", "rect": [0, 184, 8, 48], "to": "foothill_road", "spawn": "cogsworth", "why": "the west gate, back down the Foothill Road to the fallen pine. Always open: a player who is here came up it" }
+    { "id": "ToFoothillRoad", "rect": [0, 184, 8, 48], "to": "foothill_road", "spawn": "cogsworth", "why": "the west gate, back down the Foothill Road to the fallen pine. Always open: a player who is here came up it" },
+    { "id": "ToFoundry", "rect": [344, 224, 32, 8], "to": "foundry", "spawn": "cogsworth", "if": { "done": ["a2_the_stopped_clock"], "flags": ["zone_built:foundry"] }, "why": "the foundry's gate on Workshop Street's south side, down to its yard (docs/vision/regions/foundry.md). Open in a build with the foundry once The stopped clock is done; the tinkerer offers The cold foundry once the player has looked through it. On the street's south edge, 11 px or more from the line the street is walked along" }
   ]
 }

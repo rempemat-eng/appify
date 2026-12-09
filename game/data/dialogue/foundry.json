@@ -1,0 +1,193 @@
+{
+  "tinkerer": {
+    "name": "Tinkerer",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_cold_foundry",
+            "clack"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "All quiet in there? Then go and tell Clack. He'll want to have it from you, not from me."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_cold_foundry"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "The gate's on the south side of the street, just short of the stair. Mind the vents on the casting floor: the steam won't scald you, but it shoves."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_buried_bell",
+            "back"
+          ],
+          "done": [
+            "a2_the_stopped_clock"
+          ],
+          "not_started": [
+            "a2_the_cold_foundry"
+          ],
+          "flags": [
+            "zone_built:foundry",
+            "visited:foundry"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time. There, look up: it's back in the belfry. That's for your trouble.",
+          "And you've been through the foundry's gate? Then you've seen them: every machine on the floor standing still, a Company cell glowing in its boiler.",
+          "Go back in and free them for me. Clack's in the pattern shop off the yard, shut in with them since the storm."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_buried_bell",
+            "bell"
+          ],
+          "done": [
+            "a2_the_stopped_clock"
+          ],
+          "not_started": [
+            "a2_the_cold_foundry"
+          ],
+          "flags": [
+            "zone_built:foundry",
+            "visited:foundry"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "You've been through the foundry's gate? Then you've seen them: every machine on the floor standing still, a Company cell glowing in its boiler.",
+          "Go back in and free them for me. Clack's in the pattern shop off the yard. The bell can wait in its moss, it's going nowhere."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_stopped_clock"
+          ],
+          "not_started": [
+            "a2_the_cold_foundry"
+          ],
+          "flags": [
+            "zone_built:foundry",
+            "visited:foundry"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "You've been through the foundry's gate, then. Every machine on the floor standing still, a Company cell glowing in its boiler.",
+          "The Company sold us those cells the winter before the storm. Cheaper than coal, the man said.",
+          "Go back in and free them for me. Clack's in the pattern shop off the yard, shut in with them since the storm."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_stopped_clock",
+            "a2_the_buried_bell"
+          ],
+          "not_started": [
+            "a2_the_cold_foundry"
+          ],
+          "flags": [
+            "zone_built:foundry"
+          ],
+          "not_flags": [
+            "visited:foundry"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "The foundry's next on my list. It's stood cold since the storm, and none of my lads will go past its yard.",
+          "Its gate's on the south side of the street, just short of the stair. Go and have a look, then come and tell me what you saw."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_cold_foundry",
+            "a2_the_buried_bell"
+          ],
+          "flags": [
+            "foundry_free"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "The foundry's warm again and Clack's back at his patterns. Cogsworth owes you twice over, valley folk."
+        ]
+      }
+    ]
+  },
+  "clack": {
+    "name": "Clack",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_cold_foundry",
+            "clack"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Every one of them sitting down, and the cells out of their boilers? I watched it from the doorway.",
+          "I'm Clack. I made the railway's signal rockets, before the storm. Here, from the foundry's tin. You've earned it.",
+          "I'll stay with my patterns a while and put the place to rights."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_cold_foundry"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The casting floor first, then the crane bay. The bay's door won't open while the floor's machines are up.",
+          "I'll be here with my patterns."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_cold_foundry"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The foundry's warm again. I'll be at my patterns a while yet."
+        ]
+      },
+      {
+        "if": {
+          "not_started": [
+            "a2_the_cold_foundry"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Valley folk? Mind those machines. They ran wild the night of the storm, every one, and the Company's cells are still in their boilers.",
+          "They're standing still for now. I'd not trust it. Tell the tinkerer Clack's alive, and his foundry needs him."
+        ]
+      },
+      {
+        "lines": [
+          "Clack. Patterns, moulds, rockets."
+        ]
+      }
+    ]
+  }
+}
