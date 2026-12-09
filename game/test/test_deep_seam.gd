@@ -265,14 +265,14 @@ func test_a_save_with_the_quest_active_is_shelved_in_a_build_without_the_seam() 
 	Quests.notify("enter:deep_seam")
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("engine")
 
-## The tinkerer offers the quest only once The cold foundry is done (on its own branch, #581: by its record here),
-## in a build with the seam.
+## The tinkerer offers the quest only once The cold foundry is done (on its own branch, #581: by its reward's flag,
+## foundry_free), in a build with the seam.
 func test_the_tinkerer_offers_it_only_after_the_foundry_in_a_build_with_the_seam() -> void:
 	_after_foundry()
-	SaveGame.data.quests.erase(FOUNDRY)
+	SaveGame.set_flag("foundry_free", false)
 	Quests.notify("talk:tinkerer")
 	assert_str(Quests.state(QUEST)).is_equal("none")
-	SaveGame.data.quests[FOUNDRY] = {"state": "done", "step": 3}
+	SaveGame.set_flag("foundry_free")
 	Zones.table.erase(ZONE)
 	Quests.notify("talk:tinkerer")
 	assert_str(Quests.state(QUEST)).is_equal("none")

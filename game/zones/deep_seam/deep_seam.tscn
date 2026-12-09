@@ -590,7 +590,7 @@ polygon = PackedVector2Array(-15, -48, 15, -48, 15, -30, -15, -30)
 
 [node name="If_seam_shard" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
-only_if = "{\"past\":[\"a2_the_fenced_seam\",\"engine\"],\"not_flags\":[\"shard_taken:cogsworth\"]}"
+only_if = "{\"flags\":[\"camp_cleared:foreman_engine\"],\"not_flags\":[\"shard_taken:cogsworth\"]}"
 
 [node name="SeamShard" type="Area2D" parent="Actors/If_seam_shard"]
 position = Vector2(408, 144)

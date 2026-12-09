@@ -1255,7 +1255,7 @@ polygon = PackedVector2Array(264, 444, 408, 444, 408, 504, 264, 504)
 
 [node name="If_seam_shut" type="Node2D" parent="Props"]
 script = ExtResource("cond")
-only_if = "{\"not_past\":[\"a2_the_fenced_seam\",\"pit_gate\"]}"
+only_if = "{\"not_flags\":[\"deep_seam_gate_open\"]}"
 
 [node name="SeamDoor" type="Polygon2D" parent="Props/If_seam_shut"]
 color = Color(0.431, 0.329, 0.204, 1.000)
@@ -1446,7 +1446,7 @@ polygon = PackedVector2Array(711, -36, 753, -36, 753, -30, 711, -30)
 
 [node name="If_seam_open" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
-only_if = "{\"past\":[\"a2_the_fenced_seam\",\"pit_gate\"]}"
+only_if = "{\"flags\":[\"deep_seam_gate_open\"]}"
 
 [node name="SeamMouth" type="Polygon2D" parent="Actors/If_seam_open"]
 color = Color(0.165, 0.149, 0.149, 1.000)
@@ -1766,7 +1766,7 @@ position = Vector2(336, 516)
 script = ExtResource("door")
 target_zone = "deep_seam"
 target_spawn = "foothill_road"
-only_if = "{\"flags\":[\"zone_built:deep_seam\"],\"past\":[\"a2_the_fenced_seam\",\"pit_gate\"]}"
+only_if = "{\"flags\":[\"zone_built:deep_seam\",\"deep_seam_gate_open\"]}"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToDeepSeam"]
 shape = SubResource("s24")

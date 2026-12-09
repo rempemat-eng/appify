@@ -33,9 +33,8 @@
       },
       {
         "if": {
-          "done": ["a2_the_cold_foundry"],
           "not_started": ["a2_the_fenced_seam"],
-          "flags": ["zone_built:deep_seam"]
+          "flags": ["foundry_free", "zone_built:deep_seam"]
         },
         "priority": 30,
         "lines": [
@@ -66,7 +65,7 @@
     "name": "The Deep Seam",
     "entries": [
       {
-        "if": { "past": ["a2_the_fenced_seam", "pit_gate"] },
+        "if": { "flags": ["deep_seam_gate_open"] },
         "priority": 10,
         "lines": [
           "The Deep Seam's door stands open, the Company's chain lying on the step. Cold air comes up out of the dark."

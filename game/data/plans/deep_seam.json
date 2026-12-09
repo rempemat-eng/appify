@@ -57,7 +57,7 @@
   "things": [
     { "id": "company_notice", "speaker": "company_notice", "verb": "Look", "at": [136, 612], "why": "pillar 2 in the mouth: the Company's notice on a pit prop" },
     { "id": "tub_tally", "speaker": "tub_tally", "verb": "Look", "at": [80, 560], "why": "the gallery's teacher, at its foot before the rails: the tally board says the tubs have run on alone since the storm, and a tub's touch shoves" },
-    { "id": "seam_shard", "speaker": "seam_shard", "verb": "Take", "at": [136, 48], "if": { "past": ["a2_the_fenced_seam", "engine"], "not_flags": ["shard_taken:cogsworth"] }, "why": "The fenced seam, step shard: the great shard, there to take once the engine is freed" },
+    { "id": "seam_shard", "speaker": "seam_shard", "verb": "Take", "at": [136, 48], "if": { "flags": ["camp_cleared:foreman_engine"], "not_flags": ["shard_taken:cogsworth"] }, "why": "The fenced seam, step shard: the great shard, there to take once the engine is freed" },
     { "id": "company_crate", "speaker": "company_crate", "verb": "Look", "at": [192, 48], "why": "The fenced seam, step crates: the Company's crates, south of them" }
   ],
   "shard": { "at": [136, 36], "if": { "not_flags": ["shard_taken:cogsworth"] }, "why": "the great shard in the coal (a stand-in drawing), one face cut flat" },
