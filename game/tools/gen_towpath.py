@@ -96,7 +96,7 @@ def build(plan):
     s.node('Props', 'Node2D', '.', {'z_index': -5})
     for b in plan['buildings']:
         s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], face=(b.get('height', 16) * B.DENSITY, 'timber'))
-    tones = {'stone': (col['stone'], 'stone'), 'spoil': (col['spoil'], 'stone'), 'timber': (col['timber'], 'timber')}
+    tones = {'stone': (col['stone'], 'stone'), 'spoil': (col['heap'], 'stone'), 'timber': (col['timber'], 'timber')}
     for b in plan['blocks']:
         s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], low=True, face=(b.get('height', 12) * B.DENSITY, tones[b['kind']][1]))
     sp = plan['signal_post']

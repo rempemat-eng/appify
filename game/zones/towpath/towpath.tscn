@@ -434,7 +434,7 @@ polygon = PackedVector2Array(588, -78, 612, -78, 618, 0, 582, 0)
 position = Vector2(0, 192)
 
 [node name="TippleSpoil" type="Polygon2D" parent="Actors/Pic_TippleSpoil"]
-color = Color(0.290, 0.251, 0.220, 1.000)
+color = Color(0.180, 0.157, 0.141, 1.000)
 polygon = PackedVector2Array(816, -78, 888, -78, 888, 0, 816, 0)
 
 [node name="Pic_ViaductStone" type="Node2D" parent="Actors"]
