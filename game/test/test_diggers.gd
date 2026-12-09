@@ -274,8 +274,10 @@ func test_the_spot_they_come_up_at_is_mid_lane_behind_both_hurdles() -> void:
 		q.collision_mask = 1
 		assert_array(space.intersect_shape(q)).override_failure_message("something solid where a digger comes up, at %s" % at).is_empty()
 	assert_int(dig.places().size()).is_equal(2)
-	for at: Vector2 in dig.places():                                    # none on the well's side of the lane (N5)
-		assert_float(at.y).is_greater_equal(dig.spot().y - 0.5)
+	for at: Vector2 in dig.places():                                    # on the lane, one behind the other (N5)
+		assert_float(night.point_at(night.progress(at)).distance_to(at)).is_less(1.0)
+		assert_float(night.progress(at)).is_greater(night.progress((pads[1].at as Vector2) * 3.0) + RaidNight.STOP)
+		assert_float(at.distance_to(Vector2(640, 930))).is_greater(night.notice())
 	assert_float(dig.places()[0].distance_to(dig.places()[1])).is_equal_approx(float(night.def.surfacing.spread), 0.01)
 
 # --- the order ----------------------------------------------------------------------------------
