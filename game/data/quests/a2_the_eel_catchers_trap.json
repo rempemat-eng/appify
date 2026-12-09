@@ -1,0 +1,41 @@
+{
+  "id": "a2_the_eel_catchers_trap",
+  "title": "The eel-catcher's trap",
+  "kind": "side",
+  "region": "cogsworth",
+  "summary": "Shardstruck creatures have taken the reeds round Fernhollow's eel pond, and the eel-catcher's trap is somewhere among them.",
+  "start": {
+    "on": "talk:eel_catcher",
+    "if": {
+      "flags": [
+        "zone_built:foothill_road"
+      ]
+    },
+    "why_if": "The eel-catcher stands at Fernhollow's pond in the Foothill Road (docs/story/act2.md; docs/vision/regions/foothill-road.md), which is in the test build only. As The last stop, the quest waits for zone_built:foothill_road, so a save that holds it active is shelved in a build without the zone"
+  },
+  "steps": [
+    {
+      "id": "reeds",
+      "text": "Free the reeds round Fernhollow's eel pond",
+      "on": "camp:eel_pond",
+      "done_if": {
+        "flags": [
+          "camp_cleared:eel_pond"
+        ]
+      }
+    },
+    {
+      "id": "trap",
+      "text": "Find the eel-catcher's trap in the reeds",
+      "on": "talk:eel_trap"
+    },
+    {
+      "id": "back",
+      "text": "Take the trap back to the eel-catcher",
+      "on": "talk:eel_catcher"
+    }
+  ],
+  "rewards": {
+    "glint": 20
+  }
+}

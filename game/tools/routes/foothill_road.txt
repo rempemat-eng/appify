@@ -1,0 +1,207 @@
+#! args: --test-build
+#! save: foothill_road.save.json
+# Act 2's first strand in the test build (docs/vision/regions/foothill-road.md; docs/story/act2.md; Claude A's
+# reading of 8 Dec), played with real input: Moss on Valley Halt's platform after act 1, down to the line and east
+# along the cleared cutting to the train where the rails leave it, Fernhollow's siding, the woodcutter, the siding's
+# board, the eel-catcher (her two by the pond dug in until she asks, and woken out of her reach), then the reeds,
+# the burners' clearing and the runaway shunter with the driver's own pilot (its `fight` takes every creature it
+# can walk to; a second fight from the crossing finishes the shunter), her trap and back (The eel-catcher's trap done), the pit head's shut door, the stop
+# board, the charcoal burner at his door (The last stop done), the fallen pine, the train back to the halt, Moss
+# again, a quit and a load, and the train out once more.
+#
+# foothill_road.save.json is the test build's save that routes/millrace_slip.txt leaves behind, unchanged (act 1
+# done, standing on the halt road at Valley Halt's east end, 581 Glint, The last stop never offered). Nothing in it
+# is written by hand for this route. It inherits what millrace_slip.save.json says of itself: THE WOLF MOON WAS
+# WRITTEN INTO THAT SAVE BY HAND (its header lists every field), because its siege was built on another branch;
+# everything since was played.
+# In that save act 1's card has shown, so the tracker's lead is act 2's (data/leads.json): it keeps act 1's end at
+# its head and sends the player to Moss on the platform.
+# Commands: tools/play_driver.gd.
+
+step at Valley Halt after act 1: the lead names Moss on the platform
+wait 1.0
+expect zone millrace_slip
+expect tag test build: unfinished art
+expect quest a1_the_landslip done
+expect quest a2_the_last_stop none
+expect glint 581
+expect hud Moss is waiting on Valley Halt's platform
+expect hud Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet
+shot 01_lead
+
+step Moss on the mended platform, with her "!": she offers The last stop
+goto 378 318 12
+goto 252 396 8
+expect prompt Talk
+expect focus MossHalt
+expect marker Actors/If_moss_halt/MossHalt yes
+shot 02_moss_on_the_platform
+talk MossHalt
+expect said that's a train, standing past the far end of the cutting
+expect said as far as Fernhollow's siding
+expect quest a2_the_last_stop active ride
+expect hud Take the train from the end of the Millrace cutting to Fernhollow
+expect marker Actors/If_moss_halt/MossHalt no
+
+step the name board has a line on its timetable now
+goto 378 318 10
+talk HaltBoard
+expect said chalked one line on the timetable: Fernhollow siding
+
+step down to the line and east along the cleared cutting to where the rails leave it
+goto 372 396 10
+goto 1680 540 12
+expect enemies 0
+talk MillraceLine
+expect said A train stands where they leave it
+shot 03_the_line_east
+
+step the train to Fernhollow's siding: the hog's family in the clearing, the shunter on the line, and two shardstruck dug in by the pond, dim and still
+door 1812 516 foothill_road
+expect zone foothill_road
+expect tag test build: unfinished art
+expect at 768 912 24
+expect quest a2_the_last_stop active woodcutter
+expect hud Ask the woodcutter at Fernhollow
+expect enemies 6
+shot 04_fernhollow_siding
+
+step the woodcutter at the foot of the road: why the train stops here
+goto 690 960 12
+goto 580 1080 8
+expect prompt Talk
+expect marker Actors/Woodcutter yes
+talk Woodcutter
+expect said the line belongs to a shunter
+expect said won't stir from his doorstep
+expect quest a2_the_last_stop active clearing
+expect hud Free the burners' clearing
+shot 05_woodcutter
+
+step the siding's name board on its posts
+goto 690 960 12
+goto 720 1104 8
+expect prompt Look
+talk SidingBoard
+expect said FERNHOLLOW SIDING
+
+step the eel-catcher above her pond offers The eel-catcher's trap: the two by the bank are 120 px off and wake after her talk, not on it
+goto 690 960 12
+goto 576 1080 12
+goto 300 1110 12
+goto 168 1044 8
+expect prompt Talk
+expect marker Actors/EelCatcher yes
+shot 06_eel_catcher_dug_in
+talk EelCatcher
+expect said Something's moved into the reeds
+expect said Free the reeds and fetch it
+expect quest a2_the_eel_catchers_trap active reeds
+expect hp 5
+wait 2.5
+shot 07_reeds_awake
+
+step the reeds, then up the road: the clearing's hog and her litter, and the runaway shunter on the line past the crossing
+# The shunter's line is walled from the road by forest all the way down; the crossing at the road's north end is the
+# only way onto it. Chasing it from the road, the fight pilot can stand at the trees beside the line for the rest of
+# its time (one run in six on 8 Dec: five of six beaten, 300 s by the trees). So the first fight is allowed to stop
+# with the shunter left, the player walks up the road and onto the crossing, and the second must finish it.
+?fight 4
+?fight 240
+goto 636 120 12
+goto 792 96 12
+fight 300
+expect flag camp_cleared:eel_pond
+expect flag camp_cleared:coal_forest
+expect flag camp_cleared:runaway_shunter
+expect enemies 0
+expect quest a2_the_eel_catchers_trap active trap
+expect quest a2_the_last_stop active burner
+shot 08_all_freed
+
+step the trap at the water's edge, and back to the eel-catcher: 20 Glint
+caches
+goto 636 960 12
+goto 576 1080 12
+goto 360 1136 8
+expect shown Actors/If_eel_trap yes
+expect prompt Take
+talk EelTrap
+expect said three eels look up at you
+expect quest a2_the_eel_catchers_trap active back
+expect shown Actors/If_eel_trap no
+goto 168 1044 8
+talk EelCatcher
+expect said My trap
+expect quest a2_the_eel_catchers_trap done
+expect glint 619
+shot 09_eels
+
+step the shut door of the Deep Seam at the pit head
+goto 576 1080 12
+goto 636 600 12
+goto 336 570 8
+talk DeepSeamDoor
+expect said a Company chain runs through the planks
+shot 10_pit_head
+
+step the stop board at the line's south end: the line north is clear
+goto 636 600 12
+goto 636 100 12
+goto 948 708 12
+talk StopBoard
+expect said The line north is clear now
+
+step the charcoal burner at his hut's door: The last stop done, 30 Glint and the line open
+goto 948 120 12
+goto 636 120 12
+goto 252 252 8
+expect prompt Talk
+expect marker Actors/CharcoalBurner yes
+talk CharcoalBurner
+expect said my clamp can breathe again
+expect quest a2_the_last_stop done
+expect flag line_open:cogsworth
+expect glint 649
+expect hud Cogsworth is up the Foothill Road, and the town is not built yet
+shot 11_burner
+
+step the fallen pine at the road's north end: past it the road to Cogsworth is not built
+goto 636 120 12
+goto 636 100 8
+talk FallenPine
+expect said That part of the way is not built yet
+shot 12_fallen_pine
+
+step the train back to Valley Halt
+goto 576 1080 12
+goto 690 960 12
+goto 820 996 8
+door 876 996 millrace_slip
+expect zone millrace_slip
+expect at 1656 564 24
+
+step Moss on the platform, and the board
+goto 372 396 12
+goto 252 396 8
+talk MossHalt
+expect said The line's clear past Fernhollow
+goto 378 318 10
+talk HaltBoard
+expect said Fernhollow siding, and back
+shot 13_moss_after
+
+step quit and load: both quests done, the train still runs, and Fernhollow's camps are quiet
+restart
+expect zone millrace_slip
+expect quest a2_the_last_stop done
+expect quest a2_the_eel_catchers_trap done
+expect flag line_open:cogsworth
+expect hud The Foothill Road
+goto 372 396 12
+goto 1680 540 12
+door 1812 516 foothill_road
+expect zone foothill_road
+expect enemies 0
+expect glint 649
+end

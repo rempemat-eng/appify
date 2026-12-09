@@ -1,0 +1,499 @@
+{
+  "moss_halt": {
+    "name": "Moss",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "ride"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The train's standing where the rails leave the cutting, past the slip. Fernhollow's siding is as far as it goes.",
+          "Walk on from there. Go and tell the tinkerers we're still here."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Up the Foothill Road from Fernhollow, through the coal forest. Tinkerers always have news."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_last_stop"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The line's clear past Fernhollow? Then the tinkerers can come down to us for a change.",
+          "I've started a list of things to order. It's a long list."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a1_the_landslip"
+          ],
+          "not_started": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
+            "zone_built:foothill_road"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "There you are. Listen: that's a train, standing past the far end of the cutting. The first since the storm.",
+          "The driver says it runs as far as Fernhollow's siding and no further. Something's loose on the line beyond.",
+          "Ride it, then walk the Foothill Road up to Cogsworth. Go and tell the tinkerers we're still here."
+        ]
+      },
+      {
+        "lines": [
+          "The platform's mended, and the timetable under the board is still blank."
+        ]
+      }
+    ]
+  },
+  "woodcutter": {
+    "name": "Woodcutter",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "woodcutter"
+          ],
+          "flags": [
+            "camp_cleared:coal_forest",
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Off the train? It stops here now. The hog's out of the burners' clearing and the shunter's quiet on the line, I hear, so somebody's been busy.",
+          "Go up and see the charcoal burner at his hut in the clearing. He'll put you on the road to Cogsworth."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "woodcutter"
+          ],
+          "flags": [
+            "camp_cleared:coal_forest"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Off the train? It stops here now. Past the stop board the line belongs to a shunter.",
+          "It ran wild the night of the storm and it's been up and down the rails since, charging anyone who sets foot on them. The way onto the line is the burners' crossing, past the clearing.",
+          "The clearing's quiet, I hear, but the burner won't stir from his doorstep while that shunter's loose. Free the line, and he'll put you on the road to Cogsworth."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "woodcutter"
+          ],
+          "flags": [
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Off the train? It stops here now. The shunter's quiet on the line, I hear.",
+          "But the burners' clearing's still full of hog, drawn by the smoke, and the burner won't stir from his doorstep. Free the clearing, and he'll put you on the road to Cogsworth."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "woodcutter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Off the train? It stops here now. Past the stop board the line belongs to a shunter.",
+          "It ran wild the night of the storm and it's been up and down the rails since, charging anyone who sets foot on them. The way onto the line is the burners' crossing, past the clearing.",
+          "And the clearing's full of hog, drawn by the smoke. The burner won't stir from his doorstep. Free the clearing and the line, and he'll put you on the road to Cogsworth."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ],
+          "not_flags": [
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clearing's up the road on the left, the crossing to the line past it. Mind the shunter: it comes at you along the rails."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
+            "camp_cleared:coal_forest"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The line's quiet now. The burner's at his hut in the clearing, up the road on the left."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The line's quiet now, but the clearing up the road's still full of hog."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_last_stop"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Hear that? Nothing on the line. First quiet night since the storm, this will be."
+        ]
+      },
+      {
+        "lines": [
+          "Fernhollow. Timber and eels, mostly."
+        ]
+      }
+    ]
+  },
+  "charcoal_burner": {
+    "name": "Charcoal burner",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "burner"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The hog's gone and the line's quiet? Then my clamp can breathe again.",
+          "Cogsworth's up the Foothill Road, through the trees. A pine came down across it in the storm, mind. Tell the tinkerers the charcoal's coming again."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
+            "camp_cleared:coal_forest",
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The hog's gone and the line's quiet, thank you. Have a word with the woodcutter down at Fernhollow, then come back and I'll tell you the way."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
+            "camp_cleared:coal_forest"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clearing's quiet, thank you. Now that shunter on the line: hear it? Up and down all night. The crossing's at the end of the road."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The line's gone quiet, I'll give you that. But I'm not stepping off this doorstep while that hog's in my clearing."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_last_stop"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "I'm not stepping out of this doorway while that hog's in my clearing."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_last_stop"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The clamp's drawing well again. Tell them in Cogsworth the charcoal's coming."
+        ]
+      },
+      {
+        "lines": [
+          "The burners' clearing. Mind the clamp, it bites."
+        ]
+      }
+    ]
+  },
+  "eel_catcher": {
+    "name": "Eel-catcher",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_eel_catchers_trap",
+            "back"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "My trap! Not a hole in it, and three eels for supper. Here, for your trouble."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a2_the_eel_catchers_trap",
+            "trap"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The reeds are clear? Then my trap's at the water's edge, below the logs. Bring it here."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a2_the_eel_catchers_trap"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "They're in the reeds, the shardstruck, and one's on the bank shooting at anything that moves. My trap's in there with them."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a2_the_eel_catchers_trap"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Eels in the pond and a trap to catch them. Fernhollow's nearly itself again."
+        ]
+      },
+      {
+        "if": {
+          "not_started": [
+            "a2_the_eel_catchers_trap"
+          ],
+          "flags": [
+            "zone_built:foothill_road"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Since the storm I can't get near my own pond. Something's moved into the reeds, and it bites back.",
+          "My trap's out there, the last one I have. Free the reeds and fetch it for me, will you?"
+        ]
+      },
+      {
+        "lines": [
+          "Eels, if you're asking. Not today, though."
+        ]
+      }
+    ]
+  },
+  "eel_trap": {
+    "name": "Eel trap",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_eel_catchers_trap",
+            "trap"
+          ]
+        },
+        "lines": [
+          "You lift the trap out of the reeds. It's whole, and three eels look up at you, offended."
+        ]
+      },
+      {
+        "lines": [
+          "Reeds and water."
+        ]
+      }
+    ]
+  },
+  "fallen_pine": {
+    "name": "Fallen pine",
+    "entries": [
+      {
+        "lines": [
+          "A pine the storm brought down lies across the road and the crossing.",
+          "Past it the Foothill Road climbs on through the trees to Cogsworth. That part of the way is not built yet."
+        ]
+      }
+    ]
+  },
+  "deep_seam_door": {
+    "name": "The Deep Seam",
+    "entries": [
+      {
+        "lines": [
+          "The Deep Seam's door, under the headframe. Planks are nailed across it, and a Company chain runs through the planks.",
+          "Cold air comes out round the edges, and a faint light, like a lamp left burning far below."
+        ]
+      }
+    ]
+  },
+  "stop_board": {
+    "name": "Stop board",
+    "entries": [
+      {
+        "if": {
+          "flags": [
+            "camp_cleared:runaway_shunter"
+          ]
+        },
+        "lines": [
+          "A stop board across the line. Past it the train from Valley Halt waits, as far as it goes.",
+          "The line north is clear now. The board stays until somebody in Cogsworth says otherwise."
+        ]
+      },
+      {
+        "lines": [
+          "A stop board across the line. Past it the train from Valley Halt waits, as far as it goes.",
+          "North of the board the rails rattle: something is running up and down them."
+        ]
+      }
+    ]
+  },
+  "siding_board": {
+    "name": "Fernhollow",
+    "entries": [
+      {
+        "lines": [
+          "FERNHOLLOW SIDING, says the board. The train from Valley Halt stops here and goes back."
+        ]
+      }
+    ]
+  },
+  "halt_board": {
+    "name": "Valley Halt",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "ride"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "VALLEY HALT. Under the board someone has chalked one line on the timetable: Fernhollow siding."
+        ]
+      },
+      {
+        "if": {
+          "flags": [
+            "visited:foothill_road"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "VALLEY HALT. One line is chalked on the timetable: Fernhollow siding, and back."
+        ]
+      }
+    ]
+  },
+  "millrace_line": {
+    "name": "The line to Cogsworth",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a2_the_last_stop",
+            "ride"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The rails run on east out of the cutting. A train stands where they leave it, bound for Fernhollow's siding."
+        ]
+      },
+      {
+        "if": {
+          "flags": [
+            "visited:foothill_road"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The rails run on east out of the cutting, to the train for Fernhollow's siding."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a1_the_landslip"
+          ],
+          "not_started": [
+            "a2_the_last_stop"
+          ],
+          "flags": [
+            "act1_done",
+            "zone_built:foothill_road"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The rails run on east out of the cutting. Something stands where they leave it, past the slip: a train, by the look of it."
+        ]
+      }
+    ]
+  }
+}

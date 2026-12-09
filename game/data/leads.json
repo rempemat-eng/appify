@@ -51,6 +51,21 @@
       "subtitle": "The boars trot off up the bank. A Company pay tin lies where the slip was, split open",
       "seconds": 4
     },
+    "camp:coal_forest": {
+      "title": "The clearing is quiet",
+      "subtitle": "The hog and her litter trot off into the coal forest. The burner steps out from his door",
+      "seconds": 4
+    },
+    "camp:runaway_shunter": {
+      "title": "The shunter rolls to a stop",
+      "subtitle": "The splinter pops out of its boiler and it settles on the rails. The line north is clear",
+      "seconds": 4
+    },
+    "camp:eel_pond": {
+      "title": "The reeds are still",
+      "subtitle": "The shardstruck slip away from the pond. Something is caught at the water's edge",
+      "seconds": 4
+    },
     "camp:driftwood_quay": {
       "title": "The quay is clear",
       "subtitle": "The shardstruck slip off the stones into the bay. The way to the lighthouse is open",
@@ -407,6 +422,44 @@
       "title": "Crossroads",
       "text": "Iona has joined. Set the Brackens' shard in the lantern on the square",
       "why": "After the strand the tracker never goes blank (the audit of #563, 10). By the quest files this state is not reached in play (The road west needs The cut rope done, and its last step sets the shard in the lantern); the lead is the guard for a save where it is"
+    },
+    {
+      "if": {
+        "flags": [
+          "act1_done",
+          "seen:act1_end",
+          "zone_built:foothill_road"
+        ],
+        "not_started": [
+          "a2_the_last_stop"
+        ]
+      },
+      "title": "The last stop",
+      "text": "Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet past the coal forest. Moss is waiting on Valley Halt's platform",
+      "why": "Act 2's first strand (docs/vision/regions/foothill-road.md; Claude A's reading, 8 Dec): in a build with the Foothill Road, once act 1's card has shown, the tracker sends the player to Moss on the halt's platform, where The last stop starts. It keeps act 1's end in its first words, and they stay true: only the first leg of the way to Cogsworth is built. It waits for the card (seen:act1_end), so the moment act 1 ends the tracker still shows act 1's own lead (game/test/test_millrace_slip.gd holds that lead word for word), and it asks for the flags the quests set (act1_done, and below line_open:cogsworth), not their states, so a fixture that marks every quest done shows neither. Before act 1's end, which would otherwise hide it"
+    },
+    {
+      "if": {
+        "flags": [
+          "line_open:cogsworth"
+        ],
+        "not_started": [
+          "a2_the_eel_catchers_trap"
+        ]
+      },
+      "title": "Fernhollow",
+      "text": "The line is clear past Fernhollow. The eel-catcher at the pond has lost her trap in the reeds",
+      "why": "After The last stop the side quest left at Fernhollow still has its say, as the leads of act 1's strands do: The last stop's reward sets line_open:cogsworth. Before the entry below"
+    },
+    {
+      "if": {
+        "flags": [
+          "line_open:cogsworth"
+        ]
+      },
+      "title": "The Foothill Road",
+      "text": "The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet",
+      "why": "After act 2's first strand the tracker is not blank and promises nothing: the road beyond the fallen pine and the town are later strands (docs/story/act2.md, build order 2). Before act 1's end, which would otherwise hide it"
     },
     {
       "if": {

@@ -1008,7 +1008,13 @@
         384,
         262
       ],
-      "colour": "#c9a050"
+      "colour": "#c9a050",
+      "if": {
+        "not_flags": [
+          "seen:act1_end"
+        ]
+      },
+      "why": "Moss at her stall, the one thing open, until act 1 is over (Matt, 8 Dec 2026: hide Moss's stall after act 1): from the first load after act 1's card (seen:act1_end) she is on Valley Halt's platform instead (data/plans/millrace_slip.json moss_halt, the same flag), so exactly one Moss stands anywhere in every state. She stays for the talk that ends act 1 and the one after it, which routes/millrace_slip.txt hears; the stall stands empty after. The flag is set only by act 1's card, which a build without the halt never shows, so in a shipped build she is always here"
     },
     {
       "id": "hale_square",

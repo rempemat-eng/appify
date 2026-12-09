@@ -355,14 +355,14 @@ func test_a_mark_only_stands_where_talking_moves_a_quest() -> void:
 	var zone: Zone = made[0]
 	await _ticks(2)
 	# a fresh save: Morel's roof, Moss's well and the lantern's circle cannot start yet
-	for path: String in ["Actors/Morel", "Actors/Moss", "Actors/ShardLantern", "Actors/NoticeBoard"]:
+	for path: String in ["Actors/Morel", "Actors/If_moss/Moss", "Actors/ShardLantern", "Actors/NoticeBoard"]:
 		assert_bool((zone.get_node(path) as Interactable).wants_talk()).override_failure_message(path).is_false()
 	# once Home again is done, Morel has something to say
 	for q: String in ["road_to_crossroads", "cold_forge", "under_the_stones", "home_again"]:
 		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
 	assert_bool((zone.get_node("Actors/Morel") as Interactable).wants_talk()).is_true()
 	# Moss's loaf waits for the Frostline to be built, and her well for the loaf: no mark over her
-	assert_bool((zone.get_node("Actors/Moss") as Interactable).wants_talk()).is_false()
+	assert_bool((zone.get_node("Actors/If_moss/Moss") as Interactable).wants_talk()).is_false()
 
 func test_overlapping_talk_areas_share_the_prompt_by_rule() -> void:
 	# Home again, the Ferns' door still to clear: the restore mark (1440, 1308) and Ada (1500, 1296)
