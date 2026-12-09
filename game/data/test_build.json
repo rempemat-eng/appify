@@ -14,6 +14,7 @@
     "driftwood": "res://zones/driftwood/driftwood.tscn",
     "foothill_road": "res://zones/foothill_road/foothill_road.tscn",
     "cogsworth": "res://zones/cogsworth/cogsworth.tscn",
-    "deep_seam": "res://zones/deep_seam/deep_seam.tscn"
+    "deep_seam": "res://zones/deep_seam/deep_seam.tscn",
+    "towpath": "res://zones/towpath/towpath.tscn"
   }
 }

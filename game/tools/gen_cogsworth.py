@@ -14,7 +14,8 @@ tools/gen_physics.py); the rails and buffers drawn on the wall; the workshop, th
 station board's foot, each a solid; every picture that stands up (the workshop, the clock tower with its clock's
 hands, stopped and going, and the bell in the belfry, each in its Conditional, the blocks and the station board)
 y-sorted with the people by its foot; the things to look at (world/interactable.gd); the strand's people as
-stand-in figures with their names (as the Foothill Road's); the spoil loop's creatures in the woodland looks (enemies/creature_dresser.gd); a CampNews; spawns and the door. No
+stand-in figures with their names (as the Foothill Road's); the spoil loop's creatures in the woodland looks (enemies/creature_dresser.gd); the
+east gate past the stair, its leaf a solid and drawn flat while it is shut (a Conditional); a CampNews; spawns and the doors. No
 art: the test build tags the zone "unfinished art" (core/test_build.gd).
 """
 import json
@@ -93,6 +94,16 @@ def build(plan):
         s.polygon('Rail%d' % i, 'Ground', B.rect_points([rails['from'], y, rails['to'] - rails['from'], 2]), B.colour(col['rail']))
     fx, fy, fw, fh = plan['buffers']['rect']
     s.polygon('Buffers', 'Ground', B.rect_points([fx, fy, fw, fh]), B.colour('#c84a3a'))
+    # the east gate at the end of the street past the stair (docs/vision/regions/towpath.md): its two posts on the
+    # walls either side, and its iron leaf with bars, drawn flat across the gate's room while it is shut
+    eg = plan['east_gate']
+    for k, r in enumerate(eg['posts']):
+        s.polygon('EastGatePost%d' % k, 'Ground', B.rect_points(r), B.colour(col['stone']))
+    shut_pic = s.wrap('Ground', {'if': eg['if_shut']}, 'If_east_gate_shut')
+    lx, ly, lw, lh = eg['leaf']
+    s.polygon('EastGateLeaf', shut_pic, B.rect_points(eg['leaf']), B.colour(col['iron']))
+    for k in range(1, lh // 8):
+        s.polygon('EastGateBar%d' % k, shut_pic, B.rect_points([lx, ly + k * 8, lw, 1]), B.colour(col['stone']))
 
     s.node('Walls', 'Node2D', '.')
     edge = 8
@@ -117,6 +128,9 @@ def build(plan):
         s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], face=(b.get('height', 12) * B.DENSITY, tones[b['kind']][1]))
     bd = plan['station_board']
     s.solid('StationBoardBody', 'Props', bd['foot'], face=((bd['board'][3] + bd['posts']) * B.DENSITY, 'timber'))
+    # the east gate's leaf while it is shut
+    shut = s.wrap('Props', {'if': eg['if_shut']}, 'If_east_gate')
+    s.solid('EastGateBody', shut, eg['leaf'])
 
     # actors: y-sorted with the player. Every picture that stands up out of the ground (the workshop, the clock
     # tower, the blocks, the station board) is one of them, a Pic_<Name> at its foot, so it sorts with the people

@@ -1,0 +1,135 @@
+{
+  "tinkerer": {
+    "name": "Tinkerer",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_narrows_signal", "camp"] },
+        "priority": 40,
+        "lines": [
+          "The east gate's at the far end of the street, past the stair. Clack's waiting on the quay outside it."
+        ]
+      },
+      {
+        "if": { "active": ["a2_the_narrows_signal"] },
+        "priority": 40,
+        "lines": [
+          "Is that rocket up yet? Clack won't rest till it is."
+        ]
+      },
+      {
+        "if": { "done": ["a2_the_narrows_signal"], "flags": ["folk:clack"] },
+        "priority": 40,
+        "lines": [
+          "Clack's going down the line with you, he says. And my journeyman's packing his tools for Crossroads.",
+          "Your valley needs a workshop more than this street needs two. He'll follow you down once he's packed."
+        ]
+      },
+      {
+        "if": {
+          "done": ["a2_the_fenced_seam"],
+          "not_started": ["a2_the_narrows_signal"],
+          "flags": ["zone_built:towpath"]
+        },
+        "priority": 40,
+        "lines": [
+          "Clack was by while you were down the seam. Before the storm he fired a signal rocket off the Narrows lookout every evening, so the barges knew Cogsworth was lit.",
+          "Nobody's fired one since. He means to, tonight. But the crows on the tipple yard over the lookout went wild the night the star fell, and something bigger sits on the rim with them.",
+          "I've unbarred the east gate. Go out with him, and keep those crows off him."
+        ]
+      }
+    ]
+  },
+  "clack": {
+    "name": "Clack",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_narrows_signal", "camp"] },
+        "priority": 20,
+        "lines": [
+          "Valley folk. The tinkerer said you'd come.",
+          "Those crows came down off the tipple yard the night of the storm and never went back up. There's one on the rim twice the size of the rest.",
+          "I'll not fire under them. A rocket would bring the lot down on the towpath. The stair's halfway along. Clear the yard and I'll meet you at the lookout."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_narrows_signal", "signal_post"] },
+        "priority": 20,
+        "lines": [
+          "That's my post. Have a look at the rail for me, my eyes aren't what they were.",
+          "If the storm's bent it, the rocket goes where it likes."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_narrows_signal", "clack"] },
+        "priority": 20,
+        "lines": [
+          "True, is it? Then stand back.",
+          "There she goes, up over the Narrows. Green for all's well. They'll see that from every barge down the Lull.",
+          "That's the first since the storm. I've stood at this rail too long to stop now, but somebody ought to put one up over your valley as well.",
+          "I'm coming down the line with you. Here, from the signal box's tin. And the tinkerer's lad has a mind to come too."
+        ]
+      },
+      {
+        "if": { "done": ["a2_the_narrows_signal"] },
+        "priority": 20,
+        "lines": [
+          "I'll see the post put to rights, then follow you down to Crossroads. A rocket off your square, now there's a thought."
+        ]
+      }
+    ]
+  },
+  "signal_post": {
+    "name": "Signal post",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_narrows_signal", "signal_post"] },
+        "lines": [
+          "Clack's signal post: an iron rail on a post, a rocket standing on it, pointing up the Narrows. You wipe the soot off the rail and sight along it. It's true."
+        ]
+      },
+      {
+        "if": { "flags": ["folk:clack"] },
+        "lines": [
+          "Clack's signal post. The rail is black from the rocket, and it still points up the Narrows."
+        ]
+      },
+      {
+        "lines": [
+          "A signal post on the lookout, an iron rail with a rocket standing on it, pointing up the Narrows. The crows on the yard above are watching it."
+        ]
+      }
+    ]
+  },
+  "cog_foot": {
+    "name": "The Cog foot bridge",
+    "entries": [
+      {
+        "lines": [
+          "The Cog foot bridge. Its far span is down in the river since the storm, and the towpath on the other bank goes on down the Lull without you."
+        ]
+      }
+    ]
+  },
+  "east_gate": {
+    "name": "The east gate",
+    "entries": [
+      {
+        "if": { "active": ["a2_the_narrows_signal"] },
+        "lines": [
+          "The east gate stands open. The towpath runs out of it down the Cog to the Narrows."
+        ]
+      },
+      {
+        "if": { "done": ["a2_the_narrows_signal"] },
+        "lines": [
+          "The east gate stands open. The towpath runs out of it down the Cog to the Narrows."
+        ]
+      },
+      {
+        "lines": [
+          "The east gate, barred since the storm. The towpath runs out of it down the Cog to the Narrows, and the tinkerer keeps the key."
+        ]
+      }
+    ]
+  }
+}

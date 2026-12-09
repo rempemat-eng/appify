@@ -81,6 +81,11 @@
       "subtitle": "The splinter pops out of its boiler and it rolls home cold. The Company's gate drops open",
       "seconds": 4
     },
+    "camp:gorge_head": {
+      "title": "The tipple yard is quiet",
+      "subtitle": "The splinters drop out of the crows and they settle on the tipple's rail. Clack sets off for the lookout",
+      "seconds": 4
+    },
     "camp:driftwood_quay": {
       "title": "The quay is clear",
       "subtitle": "The shardstruck slip off the stones into the bay. The way to the lighthouse is open",
@@ -479,6 +484,32 @@
       "title": "Cogsworth",
       "text": "The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet past its square and Workshop Street. The tinkerer there has news",
       "why": "Act 2's second strand (docs/vision/regions/cogsworth-town.md; Claude A's reading, 8 Dec): in a build with the town, once The last stop is done, the tracker sends the player up the road past the fallen pine to the tinkerer, where The stopped clock starts. It keeps the first strand's words at its head and they stay true, since only the town's square, platform and Workshop Street are built (routes/foothill_road.txt holds those words). It asks for the flag The last stop sets, not its state, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the first strand's road lead, which holds in a build without the town"
+    },
+    {
+      "if": {
+        "flags": [
+          "folk:clack"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "Clack has joined, and the tinkerer's journeyman is packing for Crossroads. The diggers and the workshop are next, and they are not built yet",
+      "why": "After The Narrows signal (docs/vision/regions/towpath.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The diggers and The workshop being the next strands (docs/story/act2.md, build orders 7 and 8). It asks for a flag the quest sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the lead after The fenced seam, which still holds"
+    },
+    {
+      "if": {
+        "done": [
+          "a2_the_fenced_seam"
+        ],
+        "flags": [
+          "zone_built:towpath"
+        ],
+        "not_started": [
+          "a2_the_narrows_signal"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Narrows and the diggers are next, and they are not built yet past the towpath to the Narrows lookout. The tinkerer on Workshop Street has news of Clack",
+      "why": "Act 2's sixth strand (docs/vision/regions/towpath.md; Claude A's reading, 8 Dec): in a build with the Towpath, once The fenced seam is done, the tracker sends the player to the tinkerer, where The Narrows signal starts. It keeps the words of the lead after The fenced seam at its head (routes/deep_seam.txt holds them, and test_deep_seam.gd holds that lead in a build without the Towpath). It asks for what the quest's start asks for, The fenced seam done in a build with the Towpath, and The Narrows signal not started, so a fixture that marks every quest done still shows act 1's end. Before that lead, which holds in a build without the Towpath"
     },
     {
       "if": {

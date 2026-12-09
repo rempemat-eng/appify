@@ -1,0 +1,82 @@
+{
+  "_about": "The Towpath out of Cogsworth's east gate, cut down (Claude A's reading, 8 Dec 2026; docs/vision/regions/towpath.md; docs/story/act2.md, build order 6). Act 2's sixth strand is played here: The Narrows signal (data/quests/a2_the_narrows_signal.json), the tinkerer's third chapter, where Clack joins. A block-out of four of the region plan's places (art/regions/cogsworth.json: the route towpath, the screens cog_foot and gorge_head, the camp gorge_head, the tram tipple and the Narrows lookout): the riverside quay inside the east gate, the towpath along the Cog, the stair up to the tipple yard above the Narrows, the lookout with Clack's signal post on the gorge's rim and the Cog foot bridge, its far span down. Not the plan's whole route to the Lull belt. In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_towpath.py writes zones/towpath/towpath.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `rooms` are the floor; every other cell of the box is the coal hills (a full wall) or, inside `low`, the Cog and the Narrows (low: they stop feet and let shots over, tools/gen_physics.py, as water does). `blocks` are low too. `camps` are Codex's creatures (enemies/slice_enemy.gd) in the woodland's looks. `people` are stand-in figures with their name over them, until the cast draws them. No rule, price or reward here: the quest is as written.",
+  "id": "towpath",
+  "owner": "claude-a",
+  "tool": "game/tools/gen_towpath.py",
+  "stand_in": true,
+  "box": [0, 0, 448, 280],
+  "colours": {
+    "hill": "#3a332c",
+    "town": "#2c2a2e",
+    "brick": "#8a4a3a",
+    "setts": "#6a645c",
+    "road": "#8c7e66",
+    "spoil": "#4a4038",
+    "plank": "#a8845a",
+    "plank_dark": "#6e5434",
+    "step": "#5a544c",
+    "water": "#3a5a6a",
+    "water_light": "#5a7e8c",
+    "gorge": "#1e1c1c",
+    "rapids": "#d8e4e6",
+    "iron": "#33363a",
+    "iron_light": "#6a6e74",
+    "stone": "#8a8aa0",
+    "timber": "#6e5434",
+    "roof": "#3e3a40",
+    "rocket": "#c84a3a"
+  },
+  "rooms": [
+    { "id": "quay", "rect": [0, 168, 96, 56], "setts": true, "why": "the riverside quay just outside Cogsworth's east gate (cogsworth-plan.md: the Towpath leaves the east gate on the riverside quay). The door back is on its west edge; Clack waits here until the tipple yard is quiet. Out of every creature's notice and leash" },
+    { "id": "towpath", "rect": [96, 184, 288, 40], "road": true, "why": "the towpath east along the Cog's north bank (the region plan's route towpath, 32 px; 40 here): every point of it is out of the tipple yard's notice, so the yard wakes at the stair's top and not on the path" },
+    { "id": "stair", "rect": [184, 136, 40, 48], "stair": true, "why": "the stair up from the towpath to the tipple yard: 40 px open (cogsworth-plan.md: stairs 34 px or wider, no ramps; every change of tier a stair on a north-south leg, the upper tier north)" },
+    { "id": "tipple_yard", "rect": [160, 40, 256, 96], "spoil": true, "why": "the tipple yard above the Narrows (the region plan's screen gorge_head and its camp gorge_head, arena 240 x 96, here 256 x 96): the tram tipple at its north-west corner, the gorge's rim at its east edge" },
+    { "id": "lookout", "rect": [384, 168, 32, 56], "plank": true, "why": "the Narrows lookout at the towpath's east end, out over the gorge (the region plan's narrows_lookout): Clack's signal post stands on it. Walls between it and the yard" },
+    { "id": "bridge", "rect": [304, 224, 32, 32], "plank": true, "why": "the Cog foot bridge's near span, off the towpath's south side over the Cog (the region plan's screen cog_foot): its far span is down in the river, so it ends over the water" }
+  ],
+  "low": {
+    "rects": [[0, 224, 416, 56], [416, 0, 32, 280]],
+    "why": "the Cog along the zone's south side, and the Narrows down the east side below the yard's rim and the lookout: no floor, so solid to feet, but low, so a shot flies over it (tools/gen_physics.py LOW_LAYER, as the Foothill Road's eel pond). Every other cell that is no floor is the coal hills, a full wall"
+  },
+  "rapids": { "rect": [428, 0, 8, 280], "why": "the white water at the bottom of the Narrows, drawn on the gorge (the region plan: 44 px of white water in the Narrows), not walked" },
+  "town_wall": { "rect": [0, 0, 16, 168], "arch": [0, 160, 24, 8], "why": "Cogsworth's town wall along the zone's west edge above the quay, and the east gate's arch over the door back, drawn flat" },
+  "buildings": [
+    { "id": "tipple", "name": "the tram tipple", "rect": [176, 24, 48, 16], "height": 16, "why": "the tram tipple at the yard's north-west corner (the region plan's tram_tipple): a timber trestle with a chute, where the tubs off the hill were tipped into the barges. Its picture covers only wall" }
+  ],
+  "signal_post": { "foot": [402, 172, 4, 4], "height": 24, "rocket_if": { "not_flags": ["folk:clack"] }, "why": "Clack's signal post on the lookout: an iron post with a launching rail on top, pointing up the Narrows. A rocket stands on the rail until Clack has fired it (his talk ends the quest and sets folk:clack); a small solid at its foot" },
+  "blocks": [
+    { "id": "tipple_spoil", "rect": [272, 48, 24, 16], "height": 10, "kind": "spoil", "why": "cover in the yard: the tipple's spoil (the region plan's camp cover)" },
+    { "id": "viaduct_stone", "rect": [320, 96, 32, 16], "height": 12, "kind": "stone", "why": "cover in the yard: a fallen viaduct stone (the region plan's camp cover)" },
+    { "id": "boulders", "rect": [376, 88, 24, 16], "height": 12, "kind": "stone", "why": "cover in the yard: boulders off the rim (the region plan's camp cover)" },
+    { "id": "bench", "rect": [120, 184, 24, 8], "height": 6, "kind": "timber", "why": "the lock-keeper's bench on the towpath's north edge (the region plan's screen cog_foot), out of the way of anyone walking the path" }
+  ],
+  "things": [
+    { "id": "signal_post", "speaker": "signal_post", "verb": "Check", "at": [404, 184], "why": "Clack's signal post (docs/story/act2.md: talk:signal_post), checked from the lookout just south of its foot" },
+    { "id": "cog_foot", "speaker": "cog_foot", "verb": "Look", "at": [320, 244], "why": "the Cog foot bridge's broken end: the far span is down in the river since the storm" }
+  ],
+  "people": [
+    { "id": "clack_quay", "speaker": "clack", "name": "Clack", "at": [72, 192], "colour": "#7a5a3a", "if": { "started": ["a2_the_narrows_signal"], "not_past": ["a2_the_narrows_signal", "camp"] }, "why": "Clack on the quay inside the east gate while the tipple yard is wild: he will not fire a rocket under the crows. Out of every creature's notice and beyond a leash" },
+    { "id": "clack_post", "speaker": "clack", "name": "Clack", "at": [396, 216], "colour": "#7a5a3a", "if": { "past": ["a2_the_narrows_signal", "camp"] }, "why": "Clack at his signal post on the lookout once the yard is quiet (docs/story/act2.md: Clack fires his first rocket since the storm, talk:clack, and joins). He stays there afterwards and says he will follow to Crossroads, as Iona does at the gap" }
+  ],
+  "camps": [
+    {
+      "id": "gorge_head",
+      "enemies": [
+        { "at": [264, 72], "role": "shooter", "why": "a crow by the tipple's spoil, throwing clinker across the yard" },
+        { "at": [360, 56], "role": "shooter", "why": "a crow at the yard's north-east, throwing across it" },
+        { "at": [312, 80], "role": "rusher", "why": "a crow on the ground by the viaduct stone" },
+        { "at": [400, 64], "role": "elite", "why": "the Starfall's elite on the rim (the region plan's camp gorge_head)" }
+      ],
+      "why": "the tipple yard (the region plan's camp gorge_head and its roles: shooter, shooter, rusher, elite): the Narrows' crows gone wild with the Starfall's elite on the rim. Codex's creatures unchanged, in the woodland's looks. Every home is more than 100 px from every point of the towpath, the quay and the lookout, so the yard wakes at the stair's top and nowhere else, and more than 140 px from Clack on the quay. Nothing new"
+    }
+  ],
+  "spawns": [
+    { "id": "start", "at": [56, 200], "why": "where a downed player gets up: on the quay, out of every creature's notice" },
+    { "id": "cogsworth", "at": [40, 196], "why": "out through the east gate (zones/cogsworth ToTowpath): on the quay, 32 px clear of the door there" },
+    { "id": "yard", "at": [204, 128], "why": "the stair's top, in the yard (tests and screenshots)" },
+    { "id": "lookout", "at": [400, 204], "why": "the lookout (tests and screenshots)" }
+  ],
+  "doors": [
+    { "id": "ToCogsworth", "rect": [0, 176, 8, 40], "to": "cogsworth", "spawn": "towpath", "why": "the east gate, back into Cogsworth at Workshop Street's east end. Always open: a player who is here came out through it" }
+  ]
+}
