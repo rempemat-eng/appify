@@ -62,8 +62,7 @@ func _finish(ids: Array) -> void:
 	for q: String in ids:
 		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
 
-## Act 2's first three strands done, as routes/deep_seam.txt's save holds them: every quest before this one done
-## (The cold foundry, built on another branch, by its record alone), with the flags they set.
+## Act 2's first three strands done: every quest before this one done, with the flags they set.
 func _after_foundry() -> void:
 	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return id != QUEST))
 	SaveGame.data.quests[FOUNDRY] = {"state": "done", "step": 3}
@@ -267,8 +266,8 @@ func test_a_save_with_the_quest_active_is_shelved_in_a_build_without_the_seam() 
 	Quests.notify("enter:deep_seam")
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("engine")
 
-## The tinkerer offers the quest only once The cold foundry is done (on its own branch, #581: by its reward's flag,
-## foundry_free), in a build with the seam.
+## The tinkerer offers the quest only once The cold foundry is done (by its reward's flag, foundry_free), in a build
+## with the seam.
 func test_the_tinkerer_offers_it_only_after_the_foundry_in_a_build_with_the_seam() -> void:
 	_after_foundry()
 	SaveGame.set_flag("foundry_free", false)
@@ -540,6 +539,16 @@ func test_the_tubs_run_their_rails_on_the_floor() -> void:
 			for corner: Vector2 in [b.position, Vector2(b.end.x, b.position.y), b.end, Vector2(b.position.x, b.end.y)]:
 				assert_bool(_on_floor(floors, corner)).override_failure_message("%s's box leaves the floor at %s" % [t.id, corner / PX]).is_true()
 			s += 6.0
+		# at each end of a running tub's rail its box stops more than a body short of the wall, or meets it: nothing is
+		# ever squeezed between a tub and a wall out of reach (the pump chamber's last creature was, twice in five runs)
+		if t.get("running", true):
+			for s_end: float in [0.0, tub.rail_length()]:
+				var b := Rect2(tub.point_at(s_end) + Vector2(-tub.box_size().x * 0.5, -tub.box_size().y), tub.box_size())
+				var ahead := (tub.point_at(s_end) - tub.point_at(tub.rail_length() * 0.5)).normalized()
+				var gap := 0.0
+				while gap < 60.0 and _on_floor(floors, b.get_center() + ahead * (b.size.x * 0.5 + gap + 1.0)):
+					gap += 1.0
+				assert_bool(gap < 1.0 or gap > 2.0 * (PLAYER_R + 1.0)).override_failure_message("%s leaves a gap of %.0f texels at its rail's end" % [t.id, gap]).is_true()
 		var cross: bool = (t.id as String).begins_with("cross_")
 		assert_bool(tub.running).is_equal(not cross)
 		if cross:
