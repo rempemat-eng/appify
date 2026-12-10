@@ -1,32 +1,35 @@
 #! args: --test-build
 #! save: diggers.save.json
 # The diggers, act 2's story siege, in the test build (docs/vision/regions/diggers.md; docs/story/act2.md, build
-# order 7; Matt, 9 Dec 2026: yes to the mid-lane diggers), played with real input from the Deep Seam's cage: up to
-# the pit head, the train down to the halt and the halt road to Crossroads, Hale's word, the bell by the library
-# door, six waves held at the lantern (in waves 2 and 5 a pair comes up behind the hurdles after a line of
-# cracks), and Hale again.
+# order 7; Matt, 9 Dec 2026: yes to the mid-lane diggers), played with real input from Cogsworth after The Narrows
+# signal: down the Foothill Road, the train to the halt and the halt road to Crossroads, a rest at the hut, Hale's
+# word, the bell by the library door, six waves held at the lantern (in waves 2 and 5 a pair comes up behind the
+# hurdles after a line of cracks), and Hale again. Act 2's routes run as one chain: deep_seam, towpath, diggers.
 #
-# diggers.save.json is the test build's save exactly as routes/deep_seam.txt leaves it, copied byte for byte from its
+# diggers.save.json is the test build's save that routes/towpath.txt leaves behind, copied byte for byte from its
 # profile after a passing run on the head that merges the Towpath and the Deep Seam into this branch (10 Dec;
-# nothing in it is written by hand): The fenced seam done, The Narrows signal never offered, 866 Glint and
-# 2 hearts of 5, in the Deep Seam at the cage. It inherits what deep_seam.save.json says of itself (it is the
-# save routes/foundry.txt leaves; the wolf moon was written into an ancestor by hand). The hearts are filled at the
-# hut's door in Crossroads before Hale is asked, as a player would before a siege.
+# nothing in it is written by hand): The fenced seam and The Narrows signal done, Clack joined, The diggers never
+# offered, 918 Glint and 2 hearts of 5, in Cogsworth by the east gate. It inherits what towpath.save.json says of
+# itself (it is the save routes/deep_seam.txt leaves; the wolf moon was written into an ancestor by hand). The hearts
+# are filled at the hut's door in Crossroads before Hale is asked, as a player would before a siege.
 # The tell's timing, where they come up, a lost night and a walk out are held by game/test/test_diggers.gd, not
 # played here: the driver's `defend` holds the whole night, so nothing can be looked at mid-night.
 # Commands: tools/play_driver.gd.
 
-step in the Deep Seam after The fenced seam: the record is the first night's, won, and nothing waits on the bell
+step in Cogsworth after The Narrows signal: Clack has joined, the lead sends the player to Hale, and nothing waits on the bell
 wait 1.0
-expect zone deep_seam
-expect quest a2_the_fenced_seam done
+expect zone cogsworth
+expect quest a2_the_narrows_signal done
+expect flag folk:clack
 expect quest a2_the_diggers none
 expect raid won
-expect glint 866
-expect hud The Company's diggers are on the halt road
+expect glint 918
+expect hp 2
+expect hud Clack has joined, and the tinkerer's journeyman is packing for Crossroads. The Company's diggers are on the halt road, and Hale wants a word on the square
 
-step up by the cage to the pit head, the train down to the halt and east along the halt road to Crossroads
-door 972 1020 foothill_road
+step down the Foothill Road to the halt, and east along the halt road to Crossroads
+goto 800 620 10
+door 12 624 foothill_road
 expect zone foothill_road
 goto 636 600 12
 goto 690 960 12
@@ -68,7 +71,7 @@ expect said if the ground cracks behind my hurdles
 expect raid none
 shot 01_hale_asks
 
-step ring the bell: the night begins at once, with no screen, Hale's hurdles on both pads and the lantern at 32
+step ring the bell: the night begins at once, with no screen, Hale's hurdles on both pads and the lantern at 40
 goto 744 690 10
 expect prompt Ring
 expect marker Actors/BellRope yes
@@ -95,7 +98,7 @@ expect raid won
 expect flag camp_cleared:diggers
 expect noflag shard_lantern_dark
 expect quest a2_the_diggers active hale
-expect glint 866
+expect glint 918
 expect defences 0
 expect lantern gone
 expect dimmed no
@@ -103,14 +106,14 @@ expect repairs no
 expect hud Find Hale on the square
 shot 04_held
 
-step Hale ends it: the quest's 60 Glint, and the lead says the Narrows is next
+step Hale ends it: the quest's 60 Glint, and the lead says the workshop is next
 goto 1530 936 10
 talk HaleForge
 expect said the lantern's still burning
 expect quest a2_the_diggers done
 expect flag diggers_held
-expect glint 926
-expect hud The diggers are held, and the lantern burns with four lights
+expect glint 978
+expect hud Clack has joined and the diggers are held, and the tinkerer's journeyman is packing for Crossroads. The workshop is next, and it is not built yet
 talk HaleForge
 expect said not one of them the Company's
 shot 05_done
@@ -123,7 +126,7 @@ restart
 expect zone crossroads
 expect quest a2_the_diggers done
 expect raid won
-expect glint 926
+expect glint 978
 expect noflag shard_lantern_dark
 door 12 210 woodland
 door 951 1356 crossroads
@@ -131,5 +134,5 @@ wait 1.0
 expect raid won
 expect raidscreen no
 expect enemies 0
-expect hud The diggers are held
+expect hud Clack has joined and the diggers are held
 end

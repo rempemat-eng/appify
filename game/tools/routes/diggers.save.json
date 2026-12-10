@@ -20,6 +20,7 @@
 		"camp_cleared:foundry_crane_bay": true,
 		"camp_cleared:foundry_rooms": true,
 		"camp_cleared:gap_flock": true,
+		"camp_cleared:gorge_head": true,
 		"camp_cleared:ice_caves_rooms": true,
 		"camp_cleared:meadow": true,
 		"camp_cleared:millrace_slip": true,
@@ -44,6 +45,7 @@
 		"first_night_announced": true,
 		"first_night_won": true,
 		"folk:cairn": true,
+		"folk:clack": true,
 		"folk:iona": true,
 		"folk:morel": true,
 		"folk:tam": true,
@@ -62,8 +64,10 @@
 		"met_moss": true,
 		"mover:bothy_keeper": true,
 		"mover:drover_niece": true,
+		"mover:journeyman": true,
 		"old_fang_freed": true,
 		"region_free:brackens": true,
+		"region_free:cogsworth": true,
 		"region_free:frostline": true,
 		"rime_wyrm_freed": true,
 		"ring_open:frostline": true,
@@ -95,6 +99,7 @@
 		"visited:ice_caves": true,
 		"visited:millrace_slip": true,
 		"visited:the_barrow": true,
+		"visited:towpath": true,
 		"visited:undercroft": true,
 		"visited:woodland": true,
 		"way_open:W2": true,
@@ -107,7 +112,7 @@
 		"receipts": [],
 		"tiers": {}
 	},
-	"glint": 866,
+	"glint": 918,
 	"ledger": {
 		"opening": {
 			"from_version": 2,
@@ -162,6 +167,10 @@
 		"gap_flock/Rusher2": true,
 		"gap_flock/Rusher3": true,
 		"gap_flock/Rusher4": true,
+		"gorge_head/Elite4": true,
+		"gorge_head/Rusher3": true,
+		"gorge_head/Shooter1": true,
+		"gorge_head/Shooter2": true,
 		"ice_caves_rooms/Rusher1": true,
 		"ice_caves_rooms/Shield3": true,
 		"ice_caves_rooms/Shooter2": true,
@@ -263,6 +272,10 @@
 			"state": "done",
 			"step": 5
 		},
+		"a2_the_narrows_signal": {
+			"state": "done",
+			"step": 3
+		},
 		"a2_the_stopped_clock": {
 			"state": "done",
 			"step": 4
@@ -303,8 +316,8 @@
 		"reduced_motion": false,
 		"sound_effects": true
 	},
-	"spawn": "cage",
-	"tracked": "a2_the_fenced_seam",
+	"spawn": "towpath",
+	"tracked": "a2_the_narrows_signal",
 	"version": 3,
 	"village": {
 		"restored": {
@@ -316,5 +329,5 @@
 			"training_yard": 1
 		}
 	},
-	"zone": "deep_seam"
+	"zone": "cogsworth"
 }

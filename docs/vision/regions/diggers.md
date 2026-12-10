@@ -46,7 +46,7 @@ It is built as a raid feature any raid can use, not as a one-off: a raid's `surf
 
 ## Checks
 
-`game/test/test_diggers.gd` holds the data, the order, the bell, the six waves, the tell's timing and where they come up, the marks under reduced motion, a loss and a walk out. `game/tools/routes/diggers.txt` plays it from the save `routes/deep_seam.txt` leaves.
+`game/test/test_diggers.gd` holds the data, the order, the bell, the six waves, the tell's timing and where they come up, the marks under reduced motion, a loss and a walk out. `game/tools/routes/diggers.txt` plays it from the save `routes/towpath.txt` leaves (The Narrows signal done, Clack joined), so act 2's routes run as one chain: `deep_seam.txt`, `towpath.txt`, `diggers.txt`.
 
 ## Open for Matt
 
