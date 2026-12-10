@@ -34,6 +34,15 @@ extends Node2D
 ## night runs, by a CanvasModulate that fades in and out, or is set at once under reduced motion), a wave's
 ## `from` (what its card says after "Wave n of m"), `win` (the card of a night held) and `again` (how the
 ## loss cards say the raid comes back).
+##
+## A raid with `surfacing` (the diggers, data/test_raids/diggers.json) brings a wave's `surfaces` up mid-lane,
+## behind the hurdles, after the Rime Wyrm's line of cracks (world/raid_dig.gd): this node steps each RaidDig
+## with the night, spawns its creatures where it says, and holds the wave open until they have come up and
+## been freed. A night that ends or begins again takes the marks away and brings nothing up.
+## A raid that becomes the current one while the player is in town (the diggers, once Hale asks) is taken
+## over by this node, while no night of its own runs (`follow_current`), so its bell is set out at once. A night
+## that ends tells its own cards first and only then lets the next raid in (a won first night makes the wolf
+## moon the current raid as its reward flag is told: the audit of #587, B1).
 
 const DENSITY := 3.0
 const STOP := 40.0            ## texels: a marching creature stops this far short of a standing hurdle
@@ -68,6 +77,7 @@ var dimmed: Node2D                     ## the dark glass over the lit lantern's 
 var anvil_call: RaidSignal             ## the sparks of Hale's three blows, while they last
 var caller: Interactable               ## what the player calls this raid at (data `call`), while it shows
 var dusk: CanvasModulate               ## the night's colour over the zone, while the night runs (data `night`)
+var digs: Array[RaidDig] = []          ## creatures coming up mid-lane (data `surfacing`) that have not come up yet
 var wave := -1
 var _queue: Array = []                 ## roles still to come in this wave
 var _spawned := 0
@@ -77,6 +87,7 @@ var _wait_t := 0.0                     ## seconds since the anvil, until wave 1 
 var _alive := 0
 var _started := false
 var _over := false
+var _ending := false                   ## true inside `_end`: the raid that ended keeps this node until its cards are out
 
 func _ready() -> void:
 	zone = get_parent() as Zone
@@ -86,10 +97,10 @@ func _ready() -> void:
 	for i in lane.size():
 		_cum[i] = 0.0 if i == 0 else _cum[i - 1] + lane[i - 1].distance_to(lane[i])
 	Raids.changed.connect(_on_raids_changed)
-	Village.changed.connect(func(_what: String) -> void: _set_out_caller())
-	Quests.advanced.connect(func(_id: String, _step: int) -> void: _set_out_caller())
-	Quests.started.connect(func(_id: String) -> void: _set_out_caller())
-	Quests.completed.connect(func(_id: String) -> void: _set_out_caller())
+	Village.changed.connect(func(_what: String) -> void: _story_moved())
+	Quests.advanced.connect(func(_id: String, _step: int) -> void: _story_moved())
+	Quests.started.connect(func(_id: String) -> void: _story_moved())
+	Quests.completed.connect(func(_id: String) -> void: _story_moved())
 	_show_repairs()
 	_set_out_offer()
 	_show_dimmed()
@@ -114,6 +125,32 @@ func _on_raids_changed(st: String) -> void:
 
 func actors() -> Node:
 	return zone.actors if zone != null else get_parent()
+
+func _story_moved() -> void:
+	follow_current()
+	_set_out_caller()
+
+## The current raid changed while this node stands in its zone (core/raids.gd `only_while`: the diggers become
+## the current raid when Hale starts their quest on the square). With no night of this node's own running, it
+## plays that raid from now on: its lane, its repairs and stake, its offer and its caller. Returns true when
+## it changed.
+func follow_current() -> bool:
+	var next := Raids.current()
+	if next.is_empty() or String(next.get("id", "")) == String(def.get("id", "")):
+		return false
+	if String(next.get("zone", "")) != String(def.get("zone", "")) or _ending or (_started and not _over):
+		return false
+	def = next
+	lane = PackedVector2Array()
+	for p: Vector2 in Raids.lane(def):
+		lane.append(p * DENSITY)
+	_cum.resize(lane.size())
+	for i in lane.size():
+		_cum[i] = 0.0 if i == 0 else _cum[i - 1] + lane[i - 1].distance_to(lane[i])
+	_show_repairs()
+	_set_out_offer()
+	_show_dimmed()
+	return true
 
 # --- the lane -------------------------------------------------------------------------------
 func length() -> float:
@@ -214,6 +251,7 @@ func start() -> void:
 
 ## A night begun again in the same visit: the last night's camp (its raiders are fading out) and slots go.
 func _clear_last_night() -> void:
+	_clear_digs()
 	if is_instance_valid(camp):
 		camp.name = "RaidCampGone"
 		camp.queue_free()
@@ -258,13 +296,14 @@ func _physics_process(delta: float) -> void:
 		# lost elsewhere (the player went down): the zone reloads; nothing more happens here
 		_over = true
 		return
+	_step_digs(delta)
 	if not _queue.is_empty():
 		_spawn_t -= delta
 		if _spawn_t <= 0.0:
 			_spawn(String(_queue.pop_front()))
 			_spawn_t = float(def.get("spawn_spacing", 1.0))
 		return
-	if _alive > 0:
+	if _alive > 0 or not digs.is_empty():
 		return
 	if wave < 0:
 		# wave 1 waits for the player to reach the square (or a while), so the hurdles can be held
@@ -316,6 +355,7 @@ func _next_wave() -> void:
 	var waves: Array = def.get("waves", [])
 	_queue = (waves[wave].get("creatures", []) as Array).duplicate()
 	_spawned = 0
+	_start_dig(waves[wave])
 	_spawn_t = 0.0
 	_gap_t = float(def.get("wave_gap", 3.0))
 	Raids.wave_started(wave)
@@ -324,7 +364,8 @@ func _next_wave() -> void:
 		lantern.swell()                # they have come for its light: it shows which thing that is
 	_card(String(def.get("title", "")), "Wave %d of %d, %s" % [wave + 1, waves.size(), String(waves[wave].get("from", "down the halt road"))], "", CARD)
 
-func _spawn(role: String) -> void:
+## A creature of the wave, `role`, at the lane's start, or at `at` (texels) when it comes up mid-lane.
+func _spawn(role: String, at := Vector2.INF) -> void:
 	var c := RaidCreature.new()
 	c.role = role
 	c.night = self
@@ -332,7 +373,10 @@ func _spawn(role: String) -> void:
 	c.name = "%s_%d_%d" % [role.capitalize(), wave + 1, _spawned + 1]
 	var s := SPAWN_IN * DENSITY
 	var side := direction_at(s).orthogonal() * SPREAD * (1.0 if _spawned % 2 == 0 else -1.0)
-	c.position = point_at(s) + (side if _spawned > 0 else Vector2.ZERO) - camp.global_position
+	if at != Vector2.INF:
+		c.position = at - camp.global_position
+	else:
+		c.position = point_at(s) + (side if _spawned > 0 else Vector2.ZERO) - camp.global_position
 	_spawned += 1
 	_alive += 1
 	c.died.connect(_on_freed)
@@ -340,6 +384,35 @@ func _spawn(role: String) -> void:
 
 func _on_freed() -> void:
 	_alive = maxi(_alive - 1, 0)
+
+# --- coming up mid-lane (data `surfacing`, a wave's `surfaces`) -------------------------------------
+## The wave `w` brings creatures up mid-lane: their RaidDig starts counting from its card.
+func _start_dig(w: Dictionary) -> void:
+	var roles: Array = w.get("surfaces", [])
+	var table: Variant = def.get("surfacing")
+	if roles.is_empty() or not table is Dictionary:
+		return
+	var d := RaidDig.make(self, table, roles)
+	actors().add_child(d)
+	digs.append(d)
+
+func _step_digs(delta: float) -> void:
+	for d: RaidDig in digs.duplicate():
+		if not is_instance_valid(d):
+			digs.erase(d)
+			continue
+		if d.step(delta):
+			var at := d.places()
+			for i in d.creatures.size():
+				_spawn(String(d.creatures[i]), at[i])
+			digs.erase(d)
+
+## The marks of every dig not yet come up go, and nothing comes up (a night over, or begun again).
+func _clear_digs() -> void:
+	for d: RaidDig in digs:
+		if is_instance_valid(d):
+			d.clear()
+	digs.clear()
 
 ## The creatures of this night still on their feet.
 func creatures() -> Array:
@@ -354,22 +427,27 @@ func _end(won: bool) -> void:
 	if _over:
 		return
 	_over = true
+	_ending = true                     # Raids.win tells its flags (Village.changed): this raid's cards come first
+	var night_def := def
 	_queue.clear()
+	_clear_digs()
 	if won:
-		var relit := Raids.lantern_dark(def)
+		var relit := Raids.lantern_dark(night_def)
 		var purse := Raids.win()
-		_card(String(def.get("title", "")), "The shard lantern is lit again" if relit else "The shard lantern held",
-			String(def.win) if def.has("win") else "The village's purse: %d Glint. Hale has a word for you at her forge." % purse, 6.0)
+		_card(String(night_def.get("title", "")), "The shard lantern is lit again" if relit else "The shard lantern held",
+			String(night_def.win) if night_def.has("win") else "The village's purse: %d Glint. Hale has a word for you at her forge." % purse, 6.0)
 	else:
 		for c: RaidCreature in creatures():
 			c.leave()
 		Raids.lose("lantern")
 		Raids.loss_untold = ""
 		var card := told_loss("lantern", Raids.lost_while_dark)
-		_card(String(def.get("title", "")), card[0], card[1], 8.0)
+		_card(String(night_def.get("title", "")), card[0], card[1], 8.0)
 	_clear_defences()
 	_fall_dusk(false)
+	_ending = false
 	ended.emit(won)
+	_story_moved()                     # now the next raid, if the story has moved on to one
 
 ## The loss card of this raid: `loss_card`, ending as the raid's data says it comes back (`again`; a raid the
 ## player calls does not come on the next walk into town).

@@ -45,7 +45,7 @@
   "crane_rails": { "ys": [168, 248], "from": 160, "to": 352, "why": "a gantry crane's floor rails along the bay, drawn flat on the plates; the gantry itself is not drawn yet (stand-in), and nothing runs on them" },
   "gate": { "rect": [32, 4, 48, 12], "why": "the foundry's gate in the yard's north wall, the way back up to Workshop Street (the door ToCogsworth stands on the yard's floor below it), drawn flat on the wall" },
   "people": [
-    { "id": "clack", "speaker": "clack", "name": "Clack", "at": [56, 140], "colour": "#7a5a3a", "why": "Clack in the pattern shop (docs/story/act2.md: The cold foundry's last step, talk:clack). He made the railway's signal rockets (world-and-cast.md); he does not join here (he joins at the end of the tinkerer's third chapter, a later strand). Out of every creature's notice and leash" }
+    { "id": "clack", "speaker": "clack", "name": "Clack", "at": [56, 140], "colour": "#7a5a3a", "if": { "not_started": ["a2_the_narrows_signal"] }, "why": "Clack in the pattern shop, until The Narrows signal starts (he waits for the player on the Towpath's quay from then on, zones/towpath, so he is in one place at a time and a talk here cannot answer that quest's step talk:clack: docs/vision/regions/towpath.md). (docs/story/act2.md: The cold foundry's last step, talk:clack). He made the railway's signal rockets (world-and-cast.md); he does not join here (he joins at the end of the tinkerer's third chapter, a later strand). Out of every creature's notice and leash" }
   ],
   "camp": {
     "id": "foundry_rooms",

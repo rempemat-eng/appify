@@ -39,6 +39,9 @@ func before_test() -> void:
 	Zones.current = null
 	Zones.attach(_holder, _player)
 	Zones.add_test_zones()
+	# this strand as main has it: no Towpath (act 2's sixth strand, The Narrows signal) in the build, so the tinkerer
+	# never offers it here and the foundry's Clack, who leaves his shop once it starts, stays in it
+	Zones.table.erase("towpath")
 	_restores = Village.add_test_restores()
 
 func after_test() -> void:
@@ -65,7 +68,8 @@ func _finish(ids: Array) -> void:
 ## The second strand done, as routes/cogsworth.txt leaves it: every quest before this strand done, with the flags
 ## act 1's end and the first two strands set and the camps they freed. The foundry not yet looked into.
 func _after_town() -> void:
-	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return id != QUEST))
+	# The Narrows signal (act 2's sixth strand) comes after this strand: not started, so Clack is in his pattern shop
+	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return id != QUEST and id != "a2_the_narrows_signal"))
 	for f: String in ["first_night_won", "shard_home:woodland", "shard_home:frostline", "shard_home:brackens",
 			"seen:opening", "seen:act1_end", "act1_done", "camp_cleared:millrace_slip", "found:millrace_pay_tin",
 			"visited:foothill_road", "camp_cleared:coal_forest", "camp_cleared:runaway_shunter", "camp_cleared:eel_pond",
@@ -355,7 +359,7 @@ func test_the_place_is_closed_and_every_way_leads_somewhere() -> void:
 	assert_bool(_reached(seen, (zone.get_node("Doors/ToCogsworth") as Node2D).global_position, 12.0)).is_true()
 	# Clack in the pattern shop, the shop off the yard; the floor off the yard, the bay off the floor
 	var shop := _room(plan, "pattern_shop")
-	assert_bool(shop.has_point((zone.get_node("Actors/Clack") as Node2D).global_position)).is_true()
+	assert_bool(shop.has_point((zone.get_node("Actors/If_clack/Clack") as Node2D).global_position)).is_true()
 	assert_bool(_room(plan, "shop_door").grow(1.0).intersects(_room(plan, "yard"))).is_true()
 	assert_bool(_room(plan, "shop_door").grow(1.0).intersects(shop)).is_true()
 	assert_bool(_room(plan, "floor_door").grow(1.0).intersects(_room(plan, "yard"))).is_true()
@@ -499,7 +503,7 @@ func test_the_rooms_are_codexs_and_each_home_is_ground_it_can_stand_on() -> void
 	assert_str(String(rooms[1].id)).is_equal(BAY_ROOM)
 	assert_dict(rooms[0].wake_if).is_equal({"started": [QUEST]})
 	assert_dict(rooms[1].wake_if).is_equal({"started": [QUEST], "flags": ["camp_cleared:" + FLOOR_ROOM]})
-	var clack := (zone.get_node("Actors/Clack") as Node2D).global_position
+	var clack := (zone.get_node("Actors/If_clack/Clack") as Node2D).global_position
 	var calm: Array[Vector2] = [zone.spawn_position("start"), zone.spawn_position(TOWN)]
 	# every spot within talk reach of Clack that a player stands on
 	var r := Interactable.REACH
@@ -660,7 +664,7 @@ func test_the_cold_foundry_from_the_tinkerer_to_clack_with_its_own_rewards() -> 
 	await _ticks(2)
 	assert_bool(SaveGame.has_flag("visited:" + ZONE)).is_true()
 	assert_str(Quests.state(QUEST)).is_equal("none")
-	var clack := zone.get_node("Actors/Clack") as Interactable
+	var clack := zone.get_node("Actors/If_clack/Clack") as Interactable
 	assert_str(_said("clack")).contains("Tell the tinkerer Clack's alive")
 	clack.interact()
 	assert_str(Quests.state(QUEST)).is_equal("none")
@@ -690,7 +694,7 @@ func test_the_cold_foundry_from_the_tinkerer_to_clack_with_its_own_rewards() -> 
 	assert_int(int(SaveGame.data.glint)).is_equal(7 * GlintCache.fight_glint("creature"))
 	assert_int(GlintCache.pay_once("foundry_rooms/Elite7", "creature")).is_equal(0)
 	# Clack: 50 Glint and foundry_free, and he does not join
-	clack = zone.get_node("Actors/Clack") as Interactable
+	clack = zone.get_node("Actors/If_clack/Clack") as Interactable
 	assert_bool(clack.wants_talk()).is_true()
 	assert_str(_said("clack")).contains("I'm Clack")
 	var glint := int(SaveGame.data.glint)
