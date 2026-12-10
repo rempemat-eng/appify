@@ -3,7 +3,9 @@ extends RefCounted
 ## Gear upgrades: what Glint buys (Matt, 3 Dec: "Gear upgrades"; docs/vision/gear-upgrades.md). Tiers of the
 ## gear Bramble already carries (the bow, his coat, his boots), sold by act 1's cast at the end of their talk
 ## (core/dialogue.gd asks, ui/dialogue_box.gd shows Buy and Not now). Lines, tiers, prices, sellers and
-## effects are data (data/gear.json): Claude A's draft, kept by Matt on 3 Dec ("Keep as drafted").
+## effects are data (data/gear.json): Claude A's draft, kept by Matt on 3 Dec ("Keep as drafted"). Act 2's
+## third tiers (Matt, 9 Dec: "Yes, as listed") are sold by act 2's cast: a tier may name its own "seller" and
+## "if", which then stand in for the line's.
 ##
 ## The save holds `gear.tiers` (line id -> tier owned, 0 when none) and `gear.receipts`, one ledger receipt per
 ## tier bought (core/glint_economy.gd validates them: kind spend, category forge or shop, eligible, with its
@@ -61,6 +63,26 @@ static func next_tier(id: String) -> Dictionary:
 static func price(id: String) -> int:
 	return int(next_tier(id).get("price", 0))
 
+## Who sells the next tier of `id`, and on what condition: the tier's own "seller" and "if" where it names them
+## (act 2's tier 3s), else the line's. A condition on a quest that does not exist yet is never met (its record is
+## never done), so such a tier stays off sale until the quest lands.
+static func seller(id: String) -> String:
+	return String(next_tier(id).get("seller", line(id).get("seller", "")))
+
+static func on_sale(id: String) -> bool:
+	var next := next_tier(id)
+	return Quests.check(next.get("if", line(id).get("if"))) if not next.is_empty() else false
+
+## The tiers of `id` the player has heard of, for the HUD: a tier with its own condition (act 2's) counts once
+## that condition holds or it is owned, so act 1 still shows "Bow 1/2" before act 2's seller exists.
+static func known_tiers(id: String) -> int:
+	var tiers: Array = line(id).get("tiers", [])
+	var known := 0
+	for i in tiers.size():
+		if i < tier(id) or not (tiers[i] as Dictionary).has("if") or Quests.check(tiers[i].get("if")):
+			known = i + 1
+	return known
+
 ## The effects of everything owned: BASE, with each owned tier's effect laid over it in order.
 static func effects() -> Dictionary:
 	var out := BASE.duplicate()
@@ -110,7 +132,7 @@ static func line_on_offer(speaker: String) -> String:
 	if Raids.state() in RAID_BUSY or story_waits(speaker):
 		return ""
 	for l: Dictionary in lines():
-		if l.get("seller") == speaker and Quests.check(l.get("if")) and not next_tier(l.id).is_empty():
+		if not next_tier(l.id).is_empty() and seller(l.id) == speaker and on_sale(l.id):
 			return l.id
 	return ""
 
@@ -138,7 +160,7 @@ static func buy(id: String, tree: SceneTree = null) -> Dictionary:
 	var next := next_tier(id)
 	if next.is_empty():
 		return {"ok": true, "applied": false, "code": "complete"}
-	if not Quests.check(l.get("if")):
+	if not on_sale(id):
 		return {"ok": false, "applied": false, "code": "not_offered"}
 	var event := {"id": "gear:%s:t%d" % [id, int(next.tier)], "kind": "spend", "amount": int(next.price),
 		"source": "gear:" + id, "category": l.category, "item": id, "eligible": true}
@@ -181,10 +203,11 @@ static func _writes_allowed(tree: SceneTree) -> bool:
 			return false
 	return true
 
-## The owned tiers for the HUD: "Bow 1/2, Coat 2/2", owned lines only ("" with none).
+## The owned tiers for the HUD: "Bow 1/2, Coat 2/2", owned lines only ("" with none), out of the tiers the
+## player has heard of (known_tiers): "Bow 2/3" once act 2's seller has the third.
 static func summary() -> String:
 	var parts: PackedStringArray = []
 	for l: Dictionary in lines():
 		if tier(l.id) > 0:
-			parts.append("%s %d/%d" % [l.name, tier(l.id), max_tier(l.id)])
+			parts.append("%s %d/%d" % [l.name, tier(l.id), known_tiers(l.id)])
 	return ", ".join(parts)
