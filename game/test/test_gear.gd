@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## Gear upgrades (core/gear.gd, data/gear.json, docs/vision/gear-upgrades.md): the prices as drafted, buying
 ## through the real SaveGame transaction, persistence across a save and a load, the effects on a real player,
 ## nothing bought without the Glint, the offer at the end of a seller's talk, and the ice caves' gallery
-## still asking for its icicle while cleats cannot be bought.
+## still asking for its icicle while cleats cannot be bought. Act 2's third tiers (Matt, 9 Dec: "Yes, as
+## listed"; docs/story/act2.md): their prices, sellers, conditions and effects.
 ## Files are disposable user://test_* paths, never a player's save.
 
 const PATH := "user://test_gear.json"
@@ -44,6 +45,12 @@ func _all_open() -> void:
 	_done(["road_to_crossroads", "cold_forge", "under_the_stones", "home_again", "a1_bread_for_the_bothy",
 		"a1_the_ring_is_shut", "a1_the_training_yard", "a1_under_the_snout", "a1_a_cup_by_the_stove"])
 
+## Act 2's sellers' conditions hold too: the last stop, and the cold foundry (a2_the_cold_foundry, built on
+## another branch; its save record is set here whether or not its quest file exists yet).
+func _act2_open() -> void:
+	_all_open()
+	_done(["a2_the_last_stop", "a2_the_stopped_clock", "a2_the_buried_bell", "a2_the_cold_foundry"])
+
 func _player() -> Player:
 	var p: Player = auto_free(preload("res://actors/player.tscn").instantiate())
 	return p
@@ -64,7 +71,7 @@ func test_the_draft_prices_sellers_and_effects() -> void:
 		assert_str(l.seller).is_equal(want[l.id][0])
 		assert_str(l.category).is_equal(want[l.id][1])
 		assert_array(GlintEconomy.CATEGORIES).contains([l.category])
-		assert_int(l.tiers.size()).is_equal(2)
+		assert_int(l.tiers.size()).is_equal(3)
 		for i in 2:
 			assert_int(int(l.tiers[i].price)).is_equal(want[l.id][2][i])
 			assert_bool(l.tiers[i].effect.is_empty()).is_false()
@@ -77,6 +84,28 @@ func test_the_draft_prices_sellers_and_effects() -> void:
 	var cheapest_four := [40, 40, 50, 70]
 	assert_int(cheapest_four.reduce(func(a: int, b: int) -> int: return a + b, 0)).is_less_equal(258)
 	assert_bool(Gear.doc().status.contains("Keep as drafted")).is_true()
+
+func test_act_2s_third_tiers_as_listed() -> void:
+	var want := {"bow": ["Geared draw", 120, "tinkerer", "a2_the_cold_foundry", {"draw_speed": 1.6}],
+		"coat": ["Burner's leather", 110, "charcoal_burner", "a2_the_last_stop", {"max_hp": 8}],
+		"boots": ["Hobnails", 100, "woodcutter", "a2_the_last_stop", {"roll_recharge": 0.6}]}
+	var total := 0
+	for l: Dictionary in Gear.lines():
+		var t: Dictionary = l.tiers[2]
+		assert_str(t.name).is_equal(want[l.id][0])
+		assert_int(int(t.price)).is_equal(want[l.id][1])
+		assert_str(t.seller).is_equal(want[l.id][2])
+		assert_dict(t["if"]).is_equal({"done": [want[l.id][3]]})
+		var effect: Dictionary = want[l.id][4]
+		assert_array(t.effect.keys()).is_equal(effect.keys())
+		assert_float(float(t.effect.values()[0])).is_equal(float(effect.values()[0]))
+		assert_bool(Dialogue.speakers.has(t.seller)).is_true()
+		# act 1's tiers keep the line's seller and condition
+		for i in 2:
+			assert_bool(l.tiers[i].has("seller") or l.tiers[i].has("if")).is_false()
+		total += int(t.price)
+	assert_int(total).is_equal(330)
+	assert_bool(Gear.doc().status.contains("Yes, as listed")).is_true()
 
 func test_effects_are_the_players_own_values_retuned_and_cumulative() -> void:
 	var p := _player()
@@ -91,6 +120,14 @@ func test_effects_are_the_players_own_values_retuned_and_cumulative() -> void:
 	assert_int(int(fx.max_hp)).is_equal(6)
 	assert_int(int(fx.roll_charges)).is_equal(3)
 	assert_float(float(fx.roll_recharge)).is_equal(0.8)
+	# the third tiers keep everything below them
+	SaveGame.data.gear.tiers = {"bow": 3, "coat": 3, "boots": 3}
+	fx = Gear.effects()
+	assert_float(float(fx.draw_speed)).is_equal(1.6)
+	assert_int(int(fx.arrow_damage)).is_equal(2)          # the bodkin heads stay on
+	assert_int(int(fx.max_hp)).is_equal(8)
+	assert_int(int(fx.roll_charges)).is_equal(3)          # and the cleats
+	assert_float(float(fx.roll_recharge)).is_equal(0.6)
 
 # --- buying ------------------------------------------------------------------------------------------------
 
@@ -145,14 +182,21 @@ func test_nothing_is_sold_before_the_sellers_condition_and_nothing_past_the_last
 	_all_open()
 	for i in 2:
 		assert_bool(Gear.buy("coat").applied).is_true()
+	# act 1 ends the warden's line at two; the third waits for act 2's burner
+	assert_dict(Gear.offer("hut_warden")).is_empty()
+	assert_str(Gear.buy("coat").code).is_equal("not_offered")
+	assert_int(SaveGame.data.glint).is_equal(1000 - 50 - 80)
+	_act2_open()
+	assert_bool(Gear.buy("coat").applied).is_true()
 	var again := Gear.buy("coat")
 	assert_bool(again.ok and not again.applied).is_true()
 	assert_str(again.code).is_equal("complete")
-	assert_int(SaveGame.data.glint).is_equal(1000 - 50 - 80)
+	assert_int(SaveGame.data.glint).is_equal(1000 - 50 - 80 - 110)
 	assert_dict(Gear.offer("hut_warden")).is_empty()
-	assert_int(int(SaveGame.data.player.max_hp)).is_equal(7)
+	assert_dict(Gear.offer("charcoal_burner")).is_empty()
+	assert_int(int(SaveGame.data.player.max_hp)).is_equal(8)
 	assert_array(SaveGame.data.gear.receipts.map(func(r: Dictionary) -> String: return r.id)) \
-		.is_equal(["gear:coat:t1", "gear:coat:t2"])
+		.is_equal(["gear:coat:t1", "gear:coat:t2", "gear:coat:t3"])
 
 func test_no_offer_while_the_story_waits_on_the_talk_or_a_raid_is_on() -> void:
 	_done(["a1_the_ring_is_shut"])
@@ -184,6 +228,96 @@ func test_a_lab_buys_in_memory_only() -> void:
 class LabGround:
 	extends Node
 	var lab := true
+
+# --- act 2's sellers ---------------------------------------------------------------------------------------
+
+func test_act_2s_sellers_offer_the_third_tier_once_their_strand_is_done_and_the_second_is_owned() -> void:
+	_all_open()
+	SaveGame.data.glint = 1000
+	# nothing from act 2's cast before the last stop, whatever is owned
+	SaveGame.data.gear.tiers = {"bow": 2, "coat": 2, "boots": 2}
+	for speaker: String in ["tinkerer", "charcoal_burner", "woodcutter"]:
+		assert_str(Gear.line_on_offer(speaker)).is_equal("")
+	SaveGame.data.gear.tiers = {}
+	_done(["a2_the_last_stop", "a2_the_stopped_clock", "a2_the_buried_bell"])
+	# tiers are bought in order: with no second tier owned, act 2's sellers have nothing yet, act 1's do
+	for speaker: String in ["tinkerer", "charcoal_burner", "woodcutter"]:
+		assert_str(Gear.line_on_offer(speaker)).is_equal("")
+	assert_str(Gear.line_on_offer("hut_warden")).is_equal("coat")
+	SaveGame.data.gear.tiers = {"bow": 2, "coat": 2, "boots": 2}
+	assert_str(Gear.line_on_offer("charcoal_burner")).is_equal("coat")
+	assert_str(Gear.line_on_offer("woodcutter")).is_equal("boots")
+	# and act 1's sellers have sold their last
+	for speaker: String in ["hale", "hut_warden", "ice_cutter"]:
+		assert_str(Gear.line_on_offer(speaker)).is_equal("")
+	var offer := Gear.offer("woodcutter")
+	assert_int(offer.tier).is_equal(3)
+	assert_int(offer.price).is_equal(100)
+	assert_str(offer.text).starts_with("Hobnails, for your boots. Hobnails, like mine.")
+	assert_str(Gear.offer("charcoal_burner").text).starts_with("Burner's leather, for your coat. Leather like my apron")
+	# no raid talk, no story talk: the same rules as act 1's sellers
+	SaveGame.data.raid.state = "announced"
+	assert_str(Gear.line_on_offer("woodcutter")).is_equal("")
+	SaveGame.data.raid.state = "won"
+	assert_str(Gear.line_on_offer("woodcutter")).is_equal("boots")
+
+## The geared draw waits for The cold foundry (a2_the_cold_foundry), built on another branch. Until that quest
+## is done (and while its file does not exist, its record never is) the tinkerer sells nothing.
+func test_the_geared_draw_waits_for_the_cold_foundry() -> void:
+	_all_open()
+	_done(["a2_the_last_stop", "a2_the_stopped_clock", "a2_the_buried_bell"])
+	SaveGame.data.glint = 1000
+	SaveGame.data.gear.tiers = {"bow": 2}
+	SaveGame.data.gear.receipts = [
+		{"id": "gear:bow:t1", "kind": "spend", "amount": 40, "source": "gear:bow", "category": "forge", "item": "bow", "eligible": true, "tier": 1},
+		{"id": "gear:bow:t2", "kind": "spend", "amount": 90, "source": "gear:bow", "category": "forge", "item": "bow", "eligible": true, "tier": 2}]
+	assert_str(Quests.state("a2_the_cold_foundry")).is_not_equal("done")
+	assert_str(Gear.line_on_offer("tinkerer")).is_equal("")
+	assert_str(Gear.buy("bow").code).is_equal("not_offered")
+	assert_int(Gear.tier("bow")).is_equal(2)
+	assert_str(Gear.summary()).is_equal("Bow 2/2")
+	_done(["a2_the_cold_foundry"])
+	assert_str(Gear.summary()).is_equal("Bow 2/3")
+	assert_str(Gear.line_on_offer("tinkerer")).is_equal("bow")
+	assert_str(Gear.offer("tinkerer").text).starts_with("Geared draw, for your bow. Brass gearing at the grip")
+	var result := Gear.buy("bow")
+	assert_bool(result.applied).is_true()
+	assert_dict(result.receipt).is_equal({"id": "gear:bow:t3", "kind": "spend", "amount": 120, "source": "gear:bow",
+		"category": "forge", "item": "bow", "eligible": true, "tier": 3})
+	assert_int(SaveGame.data.glint).is_equal(880)
+	assert_str(Gear.summary()).is_equal("Bow 3/3")
+	# the third tier's receipt passes the save check and survives a load
+	assert_int(SaveGame._gear_error(SaveGame.data.gear)).is_equal(OK)
+	SaveGame.data = SaveGame.fresh()
+	assert_int(SaveGame.load_save()).is_equal(OK)
+	assert_int(Gear.tier("bow")).is_equal(3)
+	assert_float(float(Gear.effects().draw_speed)).is_equal(1.6)
+
+func test_the_hud_counts_act_2s_tier_only_once_it_is_heard_of() -> void:
+	SaveGame.data.gear.tiers = {"coat": 1, "boots": 2}
+	assert_str(Gear.summary()).is_equal("Coat 1/2, Boots 2/2")      # act 1 reads as it always has
+	_done(["a2_the_last_stop"])
+	assert_str(Gear.summary()).is_equal("Coat 1/3, Boots 2/3")
+	assert_int(Gear.max_tier("bow")).is_equal(3)
+
+func test_the_woodcutter_offers_hobnails_at_the_end_of_his_talk() -> void:
+	_act2_open()
+	SaveGame.data.glint = 150
+	SaveGame.data.gear.tiers = {"boots": 2}
+	SaveGame.data.gear.receipts = [
+		{"id": "gear:boots:t1", "kind": "spend", "amount": 40, "source": "gear:boots", "category": "shop", "item": "boots", "eligible": true, "tier": 1},
+		{"id": "gear:boots:t2", "kind": "spend", "amount": 70, "source": "gear:boots", "category": "shop", "item": "boots", "eligible": true, "tier": 2}]
+	SaveGame.data.settings.reduced_motion = true
+	var box: PanelContainer = auto_free(preload("res://ui/dialogue_box.gd").new())
+	add_child(box)
+	await _to_the_offer(box, "woodcutter")
+	assert_str(box.shown_line()).starts_with("Hobnails, for your boots.")
+	assert_array(Array(box.shown_choices())).is_equal(["Buy, 100 Glint", "Not now"])
+	assert_str(String(get_viewport().gui_get_focus_owner().name)).is_equal("Choice1")
+	(box.find_child("Choice0", true, false) as Button).pressed.emit()
+	await get_tree().create_timer(0.3).timeout
+	assert_int(Gear.tier("boots")).is_equal(3)
+	assert_int(SaveGame.data.glint).is_equal(50)
 
 # --- the save ----------------------------------------------------------------------------------------------
 
@@ -261,6 +395,65 @@ func test_cleats_give_a_third_roll_and_soles_bring_it_back_sooner() -> void:
 	for i in 9:
 		p._physics_process(0.1)
 	assert_int(p.roll_charges).is_equal(1)
+	p.queue_free()
+
+func test_hobnails_bring_a_roll_back_after_0_6_s() -> void:
+	var p := _player()
+	SaveGame.data.gear.tiers = {"boots": 3}
+	Gear.apply(p)
+	add_child(p)
+	await _frames(1)
+	assert_int(p.max_rolls).is_equal(3)                    # the cleats stay on
+	assert_float(p.roll_recharge).is_equal(0.6)
+	assert_bool(p.start_roll(Vector2.RIGHT)).is_true()
+	p._roll_t = 0.0
+	assert_int(p.roll_charges).is_equal(2)
+	for i in 5:
+		p._physics_process(0.1)
+	assert_int(p.roll_charges).is_equal(2)                 # not back after 0.5 s
+	for i in 2:
+		p._physics_process(0.1)
+	assert_int(p.roll_charges).is_equal(3)                 # back by 0.7 s (the soles needed 0.9)
+	p.queue_free()
+
+func test_the_geared_draw_plays_1_6_times_as_fast() -> void:
+	var times := []
+	for tiers: Dictionary in [{}, {"bow": 3}]:
+		SaveGame.data.gear.tiers = tiers
+		var p := _player()
+		Gear.apply(p)
+		add_child(p)
+		await _frames(1)
+		assert_bool(p.start_shot()).is_true()
+		var t := 0.0
+		while p.is_shooting() and t < 3.0:
+			p._physics_process(1.0 / 60.0)
+			t += 1.0 / 60.0
+		times.append(t)
+		p.queue_free()
+	# 1 / 1.6 = 0.625 of the bare bow's time (the waxed string's 1 / 1.3 is 0.77)
+	assert_float(times[1]).is_less(times[0] * 0.67)
+	assert_float(times[1]).is_greater(times[0] * 0.58)
+
+func test_the_burners_leather_brings_an_eighth_heart_filled() -> void:
+	_act2_open()
+	SaveGame.data.glint = 110
+	SaveGame.data.gear.tiers = {"coat": 2}
+	SaveGame.data.gear.receipts = [
+		{"id": "gear:coat:t1", "kind": "spend", "amount": 50, "source": "gear:coat", "category": "shop", "item": "coat", "eligible": true, "tier": 1},
+		{"id": "gear:coat:t2", "kind": "spend", "amount": 80, "source": "gear:coat", "category": "shop", "item": "coat", "eligible": true, "tier": 2}]
+	var p := _player()
+	Gear.apply(p)
+	add_child(p)
+	await _frames(1)
+	assert_int(p.max_hp).is_equal(7)
+	p.hp = 4
+	assert_bool(Gear.buy("coat", get_tree()).applied).is_true()
+	assert_int(p.max_hp).is_equal(8)
+	assert_int(p.hp).is_equal(5)
+	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	assert_int(int(on_disk.player.max_hp)).is_equal(8)
+	assert_int(int(on_disk.player.hp)).is_equal(5)
 	p.queue_free()
 
 func test_the_waxed_string_draws_a_third_faster() -> void:
