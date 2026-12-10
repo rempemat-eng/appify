@@ -6,9 +6,12 @@
 # door, six waves held at the lantern (in waves 2 and 5 a pair comes up behind the hurdles after a line of
 # cracks), and Hale again.
 #
-# diggers.save.json is the test build's save exactly as routes/deep_seam.txt leaves it (The fenced seam done, 845
-# Glint, in the Deep Seam at the cage); no field is written by hand here. It inherits what deep_seam.save.json says
-# of itself (The cold foundry's record written in by hand; the wolf moon written into an ancestor by hand).
+# diggers.save.json is the test build's save exactly as routes/deep_seam.txt leaves it, copied byte for byte from its
+# profile after a passing run on the head that merges the Towpath and the Deep Seam into this branch (10 Dec;
+# nothing in it is written by hand): The fenced seam done, The Narrows signal never offered, 866 Glint and
+# 2 hearts of 5, in the Deep Seam at the cage. It inherits what deep_seam.save.json says of itself (it is the
+# save routes/foundry.txt leaves; the wolf moon was written into an ancestor by hand). The hearts are filled at the
+# hut's door in Crossroads before Hale is asked, as a player would before a siege.
 # The tell's timing, where they come up, a lost night and a walk out are held by game/test/test_diggers.gd, not
 # played here: the driver's `defend` holds the whole night, so nothing can be looked at mid-night.
 # Commands: tools/play_driver.gd.
@@ -19,7 +22,7 @@ expect zone deep_seam
 expect quest a2_the_fenced_seam done
 expect quest a2_the_diggers none
 expect raid won
-expect glint 845
+expect glint 866
 expect hud The Company's diggers are on the halt road
 
 step up by the cage to the pit head, the train down to the halt and east along the halt road to Crossroads
@@ -40,6 +43,13 @@ expect raid won
 expect raidscreen no
 expect noflag diggers_announced
 expect enemies 0
+
+step a rest on the hut's doorstep before the siege: full hearts and a save, for nothing
+goto 600 888 12
+goto 960 250 10
+expect prompt Rest
+talk HutBed
+expect hp 5
 
 step the bell hangs, and there is no prompt by the library door until Hale has asked
 goto 744 690 10
@@ -85,7 +95,7 @@ expect raid won
 expect flag camp_cleared:diggers
 expect noflag shard_lantern_dark
 expect quest a2_the_diggers active hale
-expect glint 845
+expect glint 866
 expect defences 0
 expect lantern gone
 expect dimmed no
@@ -99,7 +109,7 @@ talk HaleForge
 expect said the lantern's still burning
 expect quest a2_the_diggers done
 expect flag diggers_held
-expect glint 905
+expect glint 926
 expect hud The diggers are held, and the lantern burns with four lights
 talk HaleForge
 expect said not one of them the Company's
@@ -113,7 +123,7 @@ restart
 expect zone crossroads
 expect quest a2_the_diggers done
 expect raid won
-expect glint 905
+expect glint 926
 expect noflag shard_lantern_dark
 door 12 210 woodland
 door 951 1356 crossroads

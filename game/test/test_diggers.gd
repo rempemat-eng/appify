@@ -47,7 +47,7 @@ func after_test() -> void:
 ## won, as the routes' saves have it.
 func _after_the_seam() -> void:
 	for q: String in Quests.defs:
-		if q != QUEST:
+		if q != QUEST and q != "a2_the_narrows_signal":                 # never offered, as the route's save has it
 			SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
 	for f: String in ["shard_home:woodland", "shard_home:frostline", "shard_home:brackens", "shard_home:cogsworth",
 			"hale_walked_home", "visited:crossroads", "visited:woodland", "first_night_announced", "first_night_won",
@@ -321,7 +321,7 @@ func test_hale_asks_on_the_square_and_the_bell_is_set_out_in_the_same_visit() ->
 	assert_object(_rope()).is_null()                                   # nobody has asked: the bell rings nothing
 	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("Their diggers are out on the halt road")
 	# the lead sends the player to her (the audit of #587, F1), not to a siege "not built yet"
-	assert_str(Quests.tracked_text()).is_equal("Crossroads: Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Company's diggers are on the halt road, and Hale wants a word on the square")
+	assert_str(Quests.tracked_text()).is_equal("Cogsworth: Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The tinkerer on Workshop Street has news of Clack. The Company's diggers are on the halt road, and Hale wants a word on the square")
 	assert_bool(Quests.notify("talk:hale")).is_true()
 	assert_str(_step()).is_equal("ring")
 	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("Ring when you're ready")
@@ -399,7 +399,7 @@ func test_six_waves_and_two_pairs_come_up_behind_the_hurdles_and_the_quest_ends_
 	assert_int(int(SaveGame.data.glint)).is_equal(glint + 60)
 	assert_bool(SaveGame.has_flag("diggers_held")).is_true()
 	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("not one of them the Company's")
-	assert_str(Quests.tracked_text()).is_equal("Crossroads: The diggers are held, and the lantern burns with four lights. The Narrows is next, and it is not built yet")
+	assert_str(Quests.tracked_text()).is_equal("Cogsworth: The diggers are held, and the lantern burns with four lights. The tinkerer on Workshop Street has news of Clack")
 	# it does not come again, through a save and a load
 	Dialogue.talk("bell_tower")
 	assert_str(Raids.state()).is_equal("won")

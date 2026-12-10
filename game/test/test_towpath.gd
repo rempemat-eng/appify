@@ -815,8 +815,10 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
 	# the file's 5 names and 39 lines (the tinkerer's 21, Clack's 10, the post's 4, the bridge's 1, the gate's 3), the
-	# beat's 2, the 2 leads' 4, the quest's title, summary and 3 steps, and Clack's two stand-in names
-	assert_int(texts.size()).is_equal(57)
+	# beat's 2, the 2 leads' 4, the quest's title, summary and 3 steps, and Clack's two stand-in names; and the 10 of
+	# the diggers' 5 leads that name the Towpath or Clack in their conditions (docs/vision/regions/diggers.md), held to
+	# the same rules
+	assert_int(texts.size()).is_equal(67)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()
