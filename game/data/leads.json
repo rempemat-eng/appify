@@ -71,6 +71,16 @@
       "subtitle": "The splinters pop out of the porters' boilers and they sit down. The old one sets off for the clock",
       "seconds": 4
     },
+    "camp:foundry_casting_floor": {
+      "title": "The casting floor is still",
+      "subtitle": "The splinters pop out of the machines' boilers and they sit down in the sand. The crane bay's door stands open",
+      "seconds": 4
+    },
+    "camp:foundry_rooms": {
+      "title": "The foundry is quiet",
+      "subtitle": "The last machine sits down by the pig iron, its Company cell dark. Clack is waiting in the pattern shop",
+      "seconds": 4
+    },
     "camp:driftwood_quay": {
       "title": "The quay is clear",
       "subtitle": "The shardstruck slip off the stones into the bay. The way to the lighthouse is open",
@@ -483,6 +493,50 @@
       "title": "Cogsworth",
       "text": "The clock over the square runs again, but its bell is gone. The tinkerer on Workshop Street knows where it fell",
       "why": "The guard after The stopped clock (whose reward sets met_company_buyer): the talk that ends it starts The buried bell, so in play this is not reached; a save where it is still has a line that points somewhere"
+    },
+    {
+      "if": {
+        "flags": [
+          "foundry_free",
+          "zone_built:foundry"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "The foundry is warm again and Clack is back at his patterns. The Company's fence at the Deep Seam is next, and it is not built yet",
+      "why": "After act 2's third strand (docs/vision/regions/foundry.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The fenced seam being the next strand (docs/story/act2.md, build order 4). It asks for the flag The cold foundry sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the leads below, whose conditions still hold after the foundry"
+    },
+    {
+      "if": {
+        "flags": [
+          "zone_built:foundry",
+          "visited:foundry"
+        ],
+        "done": [
+          "a2_the_stopped_clock"
+        ],
+        "not_started": [
+          "a2_the_cold_foundry"
+        ]
+      },
+      "title": "The foundry",
+      "text": "The foundry's machines stand still on the casting floor, a Company cell in every boiler. Tell the tinkerer on Workshop Street",
+      "why": "Act 2's third strand (docs/vision/regions/foundry.md): once the player has looked through the foundry's gate the tinkerer offers The cold foundry (its start asks for visited:foundry, the region page's first open question), and the tracker sends the player to him"
+    },
+    {
+      "if": {
+        "flags": [
+          "zone_built:foundry"
+        ],
+        "done": [
+          "a2_the_buried_bell"
+        ],
+        "not_started": [
+          "a2_the_cold_foundry"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "The clock's bell is back in the belfry. The tinkerer's foundry is cold, and it is not built yet past its casting floor, crane bay and pattern shop. Its gate is open on the south side of Workshop Street",
+      "why": "Act 2's third strand (docs/vision/regions/foundry.md; Claude A's reading, 8 Dec): in a build with the foundry, once the bell is hung, the tracker sends the player through the foundry's gate. It keeps the second strand's words at its head and they stay true, since only the foundry's yard, its pattern shop, its casting floor and its crane bay are built (routes/cogsworth.txt holds those words). Before the second strand's last lead, which holds in a build without the foundry"
     },
     {
       "if": {
