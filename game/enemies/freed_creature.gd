@@ -29,11 +29,16 @@ func _ready() -> void:
 ## The shard leaves the creature as its own finite effect: it rises from where it was lodged,
 ## tumbles and fades (the drawings only show it working loose).
 func _pop_shard() -> void:
+	pop_shard(self, sprite.anchor("shard", 1))
+
+## The same pop on any `host` (a machine freed: bosses/foreman_engine.gd), from `at` in its coordinates. The
+## caller skips it under reduced motion, as `_ready` does.
+static func pop_shard(host: Node2D, at: Vector2) -> void:
 	var s := Sprite2D.new()
 	s.texture = SHARD
-	s.position = sprite.anchor("shard", 1)
-	add_child(s)
-	var t := create_tween().set_parallel(true)
+	s.position = at
+	host.add_child(s)
+	var t := s.create_tween().set_parallel(true)
 	t.tween_property(s, "position", s.position + Vector2(10, -42), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.tween_property(s, "rotation", 2.6, 0.55)
 	t.tween_property(s, "modulate:a", 0.0, 0.25).set_delay(0.35)

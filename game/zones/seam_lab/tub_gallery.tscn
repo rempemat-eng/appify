@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/coal_tub.gd" id="tub"]
+
+[node name="TubGallery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="TubFar" type="AnimatableBody2D" parent="."]
+position = Vector2(480, 720)
+script = ExtResource("tub")
+rail = PackedVector2Array(120, 720, 840, 720)
+start_along = 360.0
+
+[node name="TubNear" type="AnimatableBody2D" parent="."]
+position = Vector2(120, 840)
+script = ExtResource("tub")
+rail = PackedVector2Array(120, 840, 840, 840)
