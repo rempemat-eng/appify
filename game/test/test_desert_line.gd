@@ -44,6 +44,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	TestBuild.forced = null
+	Raids.reload()                          # the build's own raids again
 	for id: String in _restores:
 		Village.sites.erase(id)
 	for id: String in TestBuild.zones():
@@ -545,6 +546,7 @@ func test_switching_the_test_build_off_changes_nothing_a_player_can_reach() -> v
 ## The tracker always names the next real step: the strands' own leads until The Narrows signal and The diggers are
 ## both done; then the journeyman, Moss and act 2's end, before the merged lead that said the workshop was not built.
 func test_the_leads_hand_on_to_the_journeyman_moss_and_the_end() -> void:
+	Raids.add_test_raids()                  # the diggers' siege, a raid of the test build (after_test reloads)
 	_after_seam()
 	assert_str(String(Quests.lead().text)).contains("Cogsworth's great shard is home in the lantern")
 	_narrows()
