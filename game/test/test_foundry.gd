@@ -706,12 +706,7 @@ func test_the_cold_foundry_from_the_tinkerer_to_clack_with_its_own_rewards() -> 
 	assert_int((SaveGame.data.flags as Dictionary).size() - (folk_before.flags as Dictionary).size()).is_equal(1)
 	assert_str(_said("clack")).contains("at my patterns")
 	assert_str(_said("tinkerer")).contains("Clack's back at his patterns")
-	# in a build without the Deep Seam the lead promises nothing; with it (act 2's main line, The fenced seam) the
-	# tracker sends the player to the tinkerer with these words still at its head (game/test/test_deep_seam.gd)
-	Zones.table.erase("deep_seam")
 	assert_str(Quests.tracked_text()).is_equal("Cogsworth: The foundry is warm again and Clack is back at his patterns. The Company's fence at the Deep Seam is next, and it is not built yet")
-	Zones.table["deep_seam"] = String(TestBuild.zones()["deep_seam"])
-	assert_str(Quests.tracked_text()).starts_with("The Deep Seam: The foundry is warm again and Clack is back at his patterns.")
 	# the words are words: the tinkerer and Clack sell nothing
 	assert_dict(Gear.offer("clack")).is_empty()
 

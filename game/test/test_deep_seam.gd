@@ -757,9 +757,9 @@ func test_going_down_in_the_seam_costs_a_little_glint_never_progress() -> void:
 func test_the_leads_hand_on_from_the_foundry() -> void:
 	_after_foundry()
 	assert_str(Quests.tracked_text()).is_equal("The Deep Seam: The foundry is warm again and Clack is back at his patterns. The tinkerer on Workshop Street has a key to the Company's chain on the Deep Seam")
-	# without the seam it says nothing of it
+	# without the seam the foundry's own last lead speaks, and promises nothing (game/test/test_foundry.gd)
 	Zones.table.erase(ZONE)
-	assert_str(Quests.tracked_text()).not_contains("Deep Seam")
+	assert_str(Quests.tracked_text()).is_equal("Cogsworth: The foundry is warm again and Clack is back at his patterns. The Company's fence at the Deep Seam is next, and it is not built yet")
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
 	Quests.notify("talk:tinkerer")
 	assert_str(Quests.tracked_text()).starts_with("The fenced seam: ")
