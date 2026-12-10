@@ -1124,10 +1124,11 @@
       "if": {
         "flags": [
           "mover:journeyman",
+          "diggers_held",
           "zone_built:millrace_slip"
         ]
       },
-      "why": "The tinkerer's journeyman, come down to Crossroads at the end of The Narrows signal (its reward mover:journeyman; docs/story/act2.md; docs/vision/regions/desert-line.md, Claude A's reading): at the east edge of the burnt lot he wants for the workshop, by the back lane, 40 px or more from the lot's Look, the workshop's mark and the restored workshop's Look, so no two talk areas meet. He offers The workshop and stays once it is open. Not drawn from the cast, so he is a stand-in figure with his name over him; his Conditional also waits for zone_built:millrace_slip (the halt road's line, the way he came down, which only the test build has), so while he stands here Crossroads' corner tag says unfinished art (core/test_build.gd shows_piece). The Narrows signal is built on another branch, so on this one he stands only in a save where its flags are written"
+      "why": "The tinkerer's journeyman, come down to Crossroads at the end of The Narrows signal (its reward mover:journeyman), standing on the lot once the diggers are held too (The diggers' reward diggers_held), so he is never in their siege on the halt road; docs/story/act2.md; docs/vision/regions/desert-line.md, Claude A's reading): at the east edge of the burnt lot he wants for the workshop, by the back lane, 40 px or more from the lot's Look, the workshop's mark and the restored workshop's Look, so no two talk areas meet. He offers The workshop and stays once it is open. Not drawn from the cast, so he is a stand-in figure with his name over him; his Conditional also waits for zone_built:millrace_slip (the halt road's line, the way he came down, which only the test build has), so while he stands here Crossroads' corner tag says unfinished art (core/test_build.gd shows_piece)."
     }
   ],
   "things": [

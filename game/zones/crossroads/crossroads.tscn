@@ -1962,7 +1962,7 @@ shape = SubResource("s42")
 
 [node name="If_journeyman" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
-only_if = "{\"flags\":[\"mover:journeyman\",\"zone_built:millrace_slip\"]}"
+only_if = "{\"flags\":[\"mover:journeyman\",\"diggers_held\",\"zone_built:millrace_slip\"]}"
 
 [node name="Journeyman" type="Area2D" parent="Actors/If_journeyman"]
 position = Vector2(264, 1020)

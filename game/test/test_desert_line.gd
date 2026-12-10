@@ -13,6 +13,8 @@ extends GdUnitTestSuite
 const SAVE := "user://test_desert_line_save.json"
 const WORKSHOP := "a2_the_workshop"
 const DESERT := "a2_the_desert_line"
+const NARROWS := "a2_the_narrows_signal"
+const DIGGERS := "a2_the_diggers"
 const ZONE := "cogsworth"
 const TOWN := "crossroads"
 const JOURNEYMAN := "Actors/If_journeyman/Journeyman"
@@ -61,11 +63,10 @@ func _finish(ids: Array) -> void:
 	for q: String in ids:
 		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
 
-## Every quest before these two done, as routes/desert_line.txt's save holds them, with the flags act 1 and act 2's
-## built strands set; The cold foundry (another branch) by its record alone.
+## Every quest before The Narrows signal and The diggers done, with the flags act 1 and act 2's strands to the Deep
+## Seam set.
 func _after_seam() -> void:
-	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return id != WORKSHOP and id != DESERT))
-	SaveGame.data.quests["a2_the_cold_foundry"] = {"state": "done", "step": 3}
+	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return not [WORKSHOP, DESERT, NARROWS, DIGGERS].has(id)))
 	for f: String in ["first_night_won", "shard_home:woodland", "shard_home:frostline", "shard_home:brackens",
 			"shard_home:cogsworth", "seen:opening", "seen:act1_end", "act1_done", "line_open:cogsworth",
 			"met_company_buyer", "foundry_free", "foreman_engine_freed", "visited:foothill_road", "visited:cogsworth",
@@ -73,13 +74,15 @@ func _after_seam() -> void:
 		SaveGame.set_flag(f)
 	SaveGame.data.village.restored["halt"] = 1
 
-## The Narrows signal's reward flags, as that quest (on another branch) sets them.
+## The Narrows signal done, with its reward flags.
 func _narrows() -> void:
+	_finish([NARROWS])
 	for f: String in ["folk:clack", "mover:journeyman", "region_free:cogsworth"]:
 		SaveGame.set_flag(f)
 
-## The diggers' reward flag, as that quest (on another branch) sets it.
+## The diggers done, with its reward flag.
 func _diggers() -> void:
+	_finish([DIGGERS])
 	SaveGame.set_flag("diggers_held")
 
 func _go(zone_id: String, spawn := "start") -> Zone:
@@ -157,11 +160,10 @@ func _box(node: Node) -> Rect2:
 	return out
 
 # --- the starts ----------------------------------------------------------------------------------------
-## Both quests start on the reward flags of the strands built on other branches (the quest validator holds every
-## quest a condition names to exist), the desert line only in a build with the town.
-func test_both_start_on_the_flags_of_the_strands_built_elsewhere() -> void:
-	assert_dict(Quests.defs[WORKSHOP].start["if"]).is_equal({"flags": ["region_free:cogsworth", "zone_built:cogsworth"]})
-	assert_dict(Quests.defs[DESERT].start["if"]).is_equal({"flags": ["region_free:cogsworth", "diggers_held", "zone_built:cogsworth"]})
+## Both quests start once The Narrows signal and The diggers are done, only in a build with the town.
+func test_both_start_once_the_narrows_and_the_diggers_are_done() -> void:
+	for q: String in [WORKSHOP, DESERT]:
+		assert_dict(Quests.defs[q].start["if"]).is_equal({"done": [NARROWS, DIGGERS], "flags": ["zone_built:cogsworth"]})
 	assert_str(String(Quests.defs[WORKSHOP].start.on)).is_equal("talk:journeyman")
 	assert_str(String(Quests.defs[DESERT].start.on)).is_equal("talk:moss_cogsworth")
 	_after_seam()
@@ -170,19 +172,23 @@ func test_both_start_on_the_flags_of_the_strands_built_elsewhere() -> void:
 		Quests.notify(e)
 	assert_str(Quests.state(WORKSHOP)).is_equal("none")
 	assert_str(Quests.state(DESERT)).is_equal("none")
-	# the Narrows done, the diggers not: the workshop, not the desert line
+	# the Narrows done, the diggers not: neither
 	_narrows()
 	Quests.notify("talk:moss_cogsworth")
-	assert_str(Quests.state(DESERT)).is_equal("none")
-	assert_str(_said("moss_cogsworth")).contains("I'll be here on the platform")
 	Quests.notify("talk:journeyman")
-	assert_str(Quests.current_step(WORKSHOP).get("id", "")).is_equal("restore")
+	assert_str(Quests.state(DESERT)).is_equal("none")
+	assert_str(Quests.state(WORKSHOP)).is_equal("none")
+	assert_str(_said("moss_cogsworth")).contains("I'll be here on the platform")
 	# the diggers held too, but no town in the build: still not
 	_diggers()
 	var path := String(Zones.table[ZONE])
 	Zones.table.erase(ZONE)
 	assert_bool(Quests.notify("talk:moss_cogsworth")).is_false()
+	assert_bool(Quests.notify("talk:journeyman")).is_false()
 	Zones.table[ZONE] = path
+	Quests.notify("talk:journeyman")
+	assert_str(Quests.current_step(WORKSHOP).get("id", "")).is_equal("restore")
+	assert_str(_said("moss_cogsworth")).contains("Clack's put a green rocket up over the Narrows")
 	assert_str(_said("moss_cogsworth")).contains("Ask the stationmaster where it was bound")
 	assert_bool(Quests.notify("talk:moss_cogsworth")).is_true()
 	assert_str(Quests.current_step(DESERT).get("id", "")).is_equal("stationmaster")
@@ -240,10 +246,15 @@ func test_the_journeyman_stands_on_the_lot_in_the_test_build_and_the_tag_says_so
 	var zone := _go(TOWN)
 	await _ticks(2)
 	var holder := zone.get_node("Actors/If_journeyman") as Conditional
-	assert_dict(JSON.parse_string(holder.only_if)).is_equal({"flags": ["mover:journeyman", "zone_built:millrace_slip"]})
+	assert_dict(JSON.parse_string(holder.only_if)).is_equal({"flags": ["mover:journeyman", "diggers_held", "zone_built:millrace_slip"]})
 	assert_bool(holder.visible).is_false()
 	assert_str(TestBuild.tag(zone)).is_equal(TestBuild.TAG)
+	# packed and on his way with Clack after the Narrows, but not on the lot while the diggers' siege is to come
 	_narrows()
+	zone = _go(TOWN)
+	await _ticks(2)
+	assert_bool((zone.get_node("Actors/If_journeyman") as Conditional).visible).is_false()
+	_diggers()
 	zone = _go(TOWN)
 	await _ticks(2)
 	holder = zone.get_node("Actors/If_journeyman") as Conditional
@@ -283,6 +294,7 @@ func test_the_journeyman_stands_on_the_lot_in_the_test_build_and_the_tag_says_so
 func test_the_workshop_from_the_journeyman_to_the_journeyman_for_its_60_glint() -> void:
 	_after_seam()
 	_narrows()
+	_diggers()
 	SaveGame.data.glint = 59
 	var zone := _go(TOWN)
 	await _ticks(2)
@@ -336,6 +348,7 @@ func test_the_workshop_from_the_journeyman_to_the_journeyman_for_its_60_glint() 
 	SaveGame.reset()
 	_after_seam()
 	_narrows()
+	_diggers()
 	SaveGame.data.glint = 100
 	assert_bool(Village.can_restore("workshop")).is_false()
 
@@ -512,7 +525,7 @@ func test_switching_the_test_build_off_changes_nothing_a_player_can_reach() -> v
 		if not path.ends_with(".tscn"):
 			continue
 		var text := FileAccess.get_file_as_string(path)
-		for word: String in ["moss_cogsworth", "stationmaster", "desert_train", DESERT, "diggers_held", "act2_done"]:
+		for word: String in ["moss_cogsworth", "stationmaster", "desert_train", DESERT, "act2_done"]:
 			assert_bool(text.contains(word)).override_failure_message("%s names %s" % [id, word]).is_false()
 	_after_seam()
 	_narrows()
@@ -529,14 +542,26 @@ func test_switching_the_test_build_off_changes_nothing_a_player_can_reach() -> v
 	assert_str(TestBuild.tag(zone)).is_equal("")
 
 # --- the leads -----------------------------------------------------------------------------------------
+## The tracker always names the next real step: the strands' own leads until The Narrows signal and The diggers are
+## both done; then the journeyman, Moss and act 2's end, before the merged lead that said the workshop was not built.
 func test_the_leads_hand_on_to_the_journeyman_moss_and_the_end() -> void:
 	_after_seam()
-	assert_str(String(Quests.lead().text)).contains("The Narrows and the diggers are next")
+	assert_str(String(Quests.lead().text)).contains("Cogsworth's great shard is home in the lantern")
 	_narrows()
-	assert_str(Quests.tracked_text()).is_equal("Crossroads: The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road")
+	assert_str(String(Quests.lead().text)).contains("Hale wants a word on the square")
 	_diggers()
 	# the side quest left over has its say first, as act 1's do
-	assert_str(String(Quests.lead().text)).contains("journeyman")
+	assert_str(Quests.tracked_text()).is_equal("Crossroads: The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road")
+	# the merged lead from before the workshop was built stands after all three of these and is never reached
+	var texts: Array = Quests.leads.map(func(l: Dictionary) -> String: return String(l.text))
+	var stale := texts.find("Clack has joined and the diggers are held, and the tinkerer's journeyman is packing for Crossroads. The workshop is next, and it is not built yet")
+	assert_int(stale).is_greater(-1)
+	for mine: String in ["The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road",
+			"Act 2 is done. The desert line west is the way on, and the journey there is not built yet",
+			"Cogsworth is free and the diggers are held. Moss is waiting on Cogsworth's platform"]:
+		assert_int(texts.find(mine)).override_failure_message(mine).is_between(0, stale - 1)
+	SaveGame.data.quests[WORKSHOP] = {"state": "active", "step": 0}
+	assert_str(Quests.tracked_text()).starts_with("The workshop: ")
 	_finish([WORKSHOP])
 	assert_str(Quests.tracked_text()).is_equal("Cogsworth: Cogsworth is free and the diggers are held. Moss is waiting on Cogsworth's platform")
 	Quests.notify("talk:moss_cogsworth")
@@ -576,7 +601,7 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 			texts.append_array([String(card.title), String(card.subtitle), String(card.text)])
 	for lead: Dictionary in Quests.leads:
 		var cond := JSON.stringify(lead.get("if", {}))
-		if cond.contains("region_free:cogsworth") or cond.contains("act2_done"):
+		if cond.contains(WORKSHOP) or cond.contains(DESERT) or cond.contains("act2_done"):
 			texts.append_array([String(lead.title), String(lead.text)])
 	for q: String in [WORKSHOP, DESERT]:
 		texts.append_array([String(Quests.defs[q].title), String(Quests.defs[q].summary)])

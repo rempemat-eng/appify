@@ -32,10 +32,10 @@
         ]
       },
       {
-        "if": { "not_started": ["a2_the_desert_line"], "flags": ["region_free:cogsworth", "diggers_held"] },
+        "if": { "not_started": ["a2_the_desert_line"], "done": ["a2_the_narrows_signal", "a2_the_diggers"] },
         "priority": 10,
         "lines": [
-          "There you are. The diggers are seen off the square, Clack's rocket is up over the Narrows, and Cogsworth is quiet at last. I had to come up the Foothill Road and see it for myself.",
+          "There you are. The Company's diggers are gone back down their holes on the halt road, Clack's put a green rocket up over the Narrows, they tell me, and Cogsworth is quiet at last. I had to come up the Foothill Road and see it for myself.",
           "That train at the platform hasn't moved since the night the star fell. Ask the stationmaster where it was bound."
         ]
       },
@@ -91,7 +91,7 @@
     "name": "Journeyman",
     "entries": [
       {
-        "if": { "not_started": ["a2_the_workshop"], "flags": ["region_free:cogsworth"] },
+        "if": { "not_started": ["a2_the_workshop"], "done": ["a2_the_narrows_signal", "a2_the_diggers"] },
         "priority": 10,
         "lines": [
           "The tinkerer sent me down with a box of his spare tools. Cogsworth's quiet now, and he says the valley wants a workshop more than he wants an apprentice.",

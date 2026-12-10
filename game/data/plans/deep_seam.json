@@ -48,9 +48,9 @@
     { "id": "crates", "rect": [176, 24, 32, 16], "height": 8, "kind": "timber", "why": "the Company's crates beside the shard, prised open and empty (talk:company_crate)" }
   ],
   "tubs": [
-    { "id": "gallery_far", "rail": [[72, 440], [264, 440]], "start_along": 96, "why": "the gallery's north rail: its tub starts half way along" },
-    { "id": "gallery_near", "rail": [[72, 512], [264, 512]], "start_along": 0, "why": "the gallery's south rail, out of step with the north one" },
-    { "id": "pump_tub", "rail": [[64, 312], [272, 312]], "start_along": 208, "why": "the tub crossing the pump chamber's floor between the way in and the three (docs/story/act2.md): moving cover, both ways" },
+    { "id": "gallery_far", "rail": [[80, 440], [256, 440]], "start_along": 88, "why": "the gallery's north rail: its tub starts half way along. Each rail stops its tub more than a body short of the walls" },
+    { "id": "gallery_near", "rail": [[80, 512], [256, 512]], "start_along": 0, "why": "the gallery's south rail, out of step with the north one" },
+    { "id": "pump_tub", "rail": [[72, 312], [264, 312]], "start_along": 192, "why": "the tub crossing the pump chamber's floor between the way in and the three (docs/story/act2.md): moving cover, both ways. At each end of its rail it stops more than a body short of the wall, so nothing is squeezed between it and the wall (a creature caught there ended the route's fight out of the pilot's reach: game/test/test_deep_seam.gd)" },
     { "id": "cross_west", "rail": [[112, 96], [112, 220]], "running": false, "why": "the arena's west cross rail: it stands in its notch until the engine is below half strength" },
     { "id": "cross_east", "rail": [[208, 96], [208, 220]], "running": false, "why": "the arena's east cross rail" }
   ],

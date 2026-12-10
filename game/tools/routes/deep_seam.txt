@@ -2,51 +2,40 @@
 #! save: deep_seam.save.json
 # Act 2's dungeon and its main quest in the test build (docs/vision/regions/deep-seam.md; docs/story/act2.md, build
 # orders 4 and 5; Matt, 9 Dec 2026: "Yes, build tubs", "Yes, as described"), played with real input: from the
-# Foothill Road up past the pine to the tinkerer (The fenced seam offered), back down to the pit head and the
-# Company's chain on the seam's door, into the mouth, the tub gallery (the tally board, then across both rails while
-# the tubs run), the pump chamber's three with the driver's own pilot (the sump drains), the banksman's lever by the
-# cage, up the cage to the pit head and down again, into the Foreman Engine's gallery, where it wakes, and the
-# engine itself with the driver's own pilot from the middle of the arena's south side (no lane's roll reaches it
-# there, and the pilot shoots on: every arrow glances but those that land while the engine sticks in the coal face:
-# game/test/test_deep_seam.gd holds the spot), the shard and the Company's crates, up by the cage, down the line to
-# Crossroads and the shard into the lantern (The fenced seam done), a quit and a load, and back down by the cage to
-# the engine standing cold at home.
+# tinkerer on Workshop Street (The fenced seam offered at the talk that ends routes/foundry.txt), down the road to
+# the pit head and the Company's chain on the seam's door, into the mouth, the tub gallery (the tally board, then
+# across both rails while the tubs run), the pump chamber's three with the driver's own pilot (the sump drains), the
+# banksman's lever by the cage, up the cage to the pit head and down again, into the Foreman Engine's gallery, where
+# it wakes, and the engine itself with the driver's own pilot from the middle of the arena's south side (no lane's
+# roll reaches it there, and the pilot shoots on: every arrow glances but those that land while the engine sticks in
+# the coal face: game/test/test_deep_seam.gd holds the spot), the shard and the Company's crates, up by the cage, down
+# the line to Crossroads and the shard into the lantern (The fenced seam done), a quit and a load, and back down by
+# the cage to the engine standing cold at home.
 #
-# deep_seam.save.json is the test build's save that routes/cogsworth.txt leaves behind (both of the second strand's
-# quests done, standing on the Foothill Road below the pine), as the foundry's branch keeps it byte for byte in
-# routes/foundry.save.json (#581), WITH FOUR FIELDS WRITTEN BY HAND, because The cold foundry is built on that other
-# branch and this quest starts only once it is done: quests.a2_the_cold_foundry {"state": "done", "step": 3}, the
-# flag foundry_free (its reward), glint 766 (716 and its reward of 50), and player.hp 5 (the save has 3). Nothing
-# else of the foundry is written: none of its visits, camps or creatures' pay. It inherits what cogsworth.save.json
-# says of itself: THE WOLF MOON WAS WRITTEN INTO ITS ANCESTOR millrace_slip.save.json BY HAND (that route's header
-# lists every field); everything else since was played.
+# deep_seam.save.json is the test build's save that routes/foundry.txt leaves behind, copied byte for byte from its
+# profile after a passing run on the merged head (10 Dec; nothing in it is written by hand): The cold foundry done,
+# its last talk with the tinkerer having offered The fenced seam (active at its first step, tracked), standing in
+# Cogsworth by the foundry's gate with 787 Glint and 2 hearts of 5. It inherits what foundry.save.json says of itself:
+# THE WOLF MOON WAS WRITTEN INTO ITS ANCESTOR millrace_slip.save.json BY HAND (that route's header lists every field);
+# everything since was played.
 # Commands: tools/play_driver.gd.
 
-step on the Foothill Road after the foundry: the lead sends the player to the tinkerer, the seam's door shut
+step in Cogsworth after the foundry: The fenced seam is offered and tracked, the key given
 wait 1.0
-expect zone foothill_road
+expect zone cogsworth
 expect tag test build: unfinished art
 expect quest a2_the_cold_foundry done
-expect quest a2_the_fenced_seam none
-expect glint 766
-expect hp 5
-expect hud The tinkerer on Workshop Street has a key to the Company's chain on the Deep Seam
-expect shown Props/If_seam_shut yes
-expect shown Actors/If_seam_open no
+expect quest a2_the_fenced_seam active pit_gate
+expect glint 787
+expect hp 2
+expect hud Unlock the Company's chain on the Deep Seam's door
 shot 01_lead
 
-step up past the pine to the tinkerer, with his "!": he offers The fenced seam
-goto 636 120 12
-goto 636 100 8
-door 636 60 cogsworth
-expect zone cogsworth
+step the tinkerer again: the pit head is down the Foothill Road
 goto 800 620 8
 expect focus Tinkerer
-expect marker Actors/Tinkerer yes
 talk Tinkerer
-expect said Here's the key
-expect quest a2_the_fenced_seam active pit_gate
-expect hud Unlock the Company's chain on the Deep Seam's door
+expect said My key fits the Company's lock
 shot 02_tinkerer
 
 step back down the road to the pit head: the Company's chain on the seam's door takes the key
@@ -88,7 +77,7 @@ expect said the tubs run on by themselves
 shot 05_gallery
 goto 504 1700 10
 goto 504 1150 16
-expect hp 5
+expect hp 2
 expect enemies 3
 shot 06_past_the_tubs
 
@@ -103,7 +92,7 @@ expect hud Free the Foreman Engine
 expect shown Props/If_sump no
 shot 07_pump_freed
 caches
-expect glint 775
+expect glint 796
 
 step the banksman's lever by the cage: the cage goes up to the pit head
 goto 828 1050 8
@@ -146,7 +135,7 @@ expect shown Props/If_shard_gate no
 expect shown Actors/If_freed_engine no
 shot 12_engine_freed
 caches
-expect glint 785
+expect glint 806
 
 step the Company's gate has dropped: the great shard, cut short, and the Company's crates beside it
 goto 504 300 10
@@ -195,8 +184,8 @@ expect said You lift Cogsworth's shard into a cradle
 expect quest a2_the_fenced_seam done
 expect flag shard_home:cogsworth
 expect flag foreman_engine_freed
-expect glint 845
-expect hud The Narrows and the diggers are next, and they are not built yet
+expect glint 866
+expect hud The Company's diggers are on the halt road, and Hale wants a word on the square
 shot 14_lantern
 
 step quit and load: the quest done, the cage still up
@@ -204,8 +193,8 @@ restart
 expect zone crossroads
 expect quest a2_the_fenced_seam done
 expect flag deep_seam_cage_up
-expect glint 845
-expect hud The Narrows and the diggers are next
+expect glint 866
+expect hud The Company's diggers are on the halt road
 
 step back down by the train and the cage: the engine stands cold at home, and the seam is quiet
 goto 600 888 12

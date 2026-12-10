@@ -46,7 +46,7 @@ size = Vector2(240, 192)
 size = Vector2(480, 144)
 
 [sub_resource type="RectangleShape2D" id="s11"]
-size = Vector2(120, 288)
+size = Vector2(120, 144)
 
 [sub_resource type="RectangleShape2D" id="s12"]
 size = Vector2(144, 168)
@@ -63,17 +63,20 @@ size = Vector2(48, 48)
 [sub_resource type="RectangleShape2D" id="s16"]
 size = Vector2(60, 6)
 
-[sub_resource type="CircleShape2D" id="s17"]
-radius = 30
+[sub_resource type="RectangleShape2D" id="s17"]
+size = Vector2(24, 144)
 
 [sub_resource type="CircleShape2D" id="s18"]
-radius = 40
+radius = 30
 
 [sub_resource type="CircleShape2D" id="s19"]
+radius = 40
+
+[sub_resource type="CircleShape2D" id="s20"]
 radius = 5
 
-[sub_resource type="RectangleShape2D" id="s20"]
-size = Vector2(24, 144)
+[sub_resource type="RectangleShape2D" id="s21"]
+size = Vector2(96, 24)
 
 [node name="Cogsworth" type="Node2D"]
 y_sort_enabled = true
@@ -127,6 +130,10 @@ polygon = PackedVector2Array(960, 144, 1128, 144, 1128, 312, 960, 312)
 [node name="Floor_loop_e" type="Polygon2D" parent="Ground"]
 color = Color(0.290, 0.251, 0.220, 1.000)
 polygon = PackedVector2Array(1272, 144, 1416, 144, 1416, 312, 1272, 312)
+
+[node name="Floor_east_gate" type="Polygon2D" parent="Ground"]
+color = Color(0.549, 0.494, 0.400, 1.000)
+polygon = PackedVector2Array(1320, 552, 1440, 552, 1440, 696, 1320, 696)
 
 [node name="Step1" type="Polygon2D" parent="Ground"]
 color = Color(0.353, 0.329, 0.298, 1.000)
@@ -436,6 +443,94 @@ polygon = PackedVector2Array(768, 96, 786, 96, 786, 108, 768, 108)
 color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(804, 96, 822, 96, 822, 108, 804, 108)
 
+[node name="FoundryGate" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.376, 0.408, 1.000)
+polygon = PackedVector2Array(1032, 696, 1128, 696, 1128, 744, 1032, 744)
+
+[node name="FoundryGateBar1" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1044, 696, 1047, 696, 1047, 744, 1044, 744)
+
+[node name="FoundryGateBar2" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1056, 696, 1059, 696, 1059, 744, 1056, 744)
+
+[node name="FoundryGateBar3" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1068, 696, 1071, 696, 1071, 744, 1068, 744)
+
+[node name="FoundryGateBar4" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1080, 696, 1083, 696, 1083, 744, 1080, 744)
+
+[node name="FoundryGateBar5" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1092, 696, 1095, 696, 1095, 744, 1092, 744)
+
+[node name="FoundryGateBar6" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1104, 696, 1107, 696, 1107, 744, 1104, 744)
+
+[node name="FoundryGateBar7" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1116, 696, 1119, 696, 1119, 744, 1116, 744)
+
+[node name="If_foundry_gate_open" type="Node2D" parent="Ground"]
+script = ExtResource("cond")
+only_if = "{\"done\":[\"a2_the_stopped_clock\"],\"flags\":[\"zone_built:foundry\"]}"
+
+[node name="FoundryGateOpen" type="Polygon2D" parent="Ground/If_foundry_gate_open"]
+color = Color(0.416, 0.392, 0.361, 1.000)
+polygon = PackedVector2Array(1032, 696, 1128, 696, 1128, 744, 1032, 744)
+
+[node name="FoundryGatePost0" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.431, 0.455, 1.000)
+polygon = PackedVector2Array(1026, 696, 1032, 696, 1032, 744, 1026, 744)
+
+[node name="FoundryGatePost1" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.431, 0.455, 1.000)
+polygon = PackedVector2Array(1128, 696, 1134, 696, 1134, 744, 1128, 744)
+
+[node name="FoundryGateLintel" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.431, 0.455, 1.000)
+polygon = PackedVector2Array(1026, 738, 1134, 738, 1134, 744, 1026, 744)
+
+[node name="EastGatePost0" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.541, 0.627, 1.000)
+polygon = PackedVector2Array(1392, 528, 1416, 528, 1416, 552, 1392, 552)
+
+[node name="EastGatePost1" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.541, 0.627, 1.000)
+polygon = PackedVector2Array(1392, 696, 1416, 696, 1416, 720, 1392, 720)
+
+[node name="If_east_gate_shut" type="Node2D" parent="Ground"]
+script = ExtResource("cond")
+only_if = "{\"not_started\":[\"a2_the_narrows_signal\"]}"
+
+[node name="EastGateLeaf" type="Polygon2D" parent="Ground/If_east_gate_shut"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1392, 552, 1416, 552, 1416, 696, 1392, 696)
+
+[node name="EastGateBar1" type="Polygon2D" parent="Ground/If_east_gate_shut"]
+color = Color(0.541, 0.541, 0.627, 1.000)
+polygon = PackedVector2Array(1392, 576, 1416, 576, 1416, 579, 1392, 579)
+
+[node name="EastGateBar2" type="Polygon2D" parent="Ground/If_east_gate_shut"]
+color = Color(0.541, 0.541, 0.627, 1.000)
+polygon = PackedVector2Array(1392, 600, 1416, 600, 1416, 603, 1392, 603)
+
+[node name="EastGateBar3" type="Polygon2D" parent="Ground/If_east_gate_shut"]
+color = Color(0.541, 0.541, 0.627, 1.000)
+polygon = PackedVector2Array(1392, 624, 1416, 624, 1416, 627, 1392, 627)
+
+[node name="EastGateBar4" type="Polygon2D" parent="Ground/If_east_gate_shut"]
+color = Color(0.541, 0.541, 0.627, 1.000)
+polygon = PackedVector2Array(1392, 648, 1416, 648, 1416, 651, 1392, 651)
+
+[node name="EastGateBar5" type="Polygon2D" parent="Ground/If_east_gate_shut"]
+color = Color(0.541, 0.541, 0.627, 1.000)
+polygon = PackedVector2Array(1392, 672, 1416, 672, 1416, 675, 1392, 675)
+
 [node name="Walls" type="Node2D" parent="."]
 
 [node name="EdgeN" type="StaticBody2D" parent="Walls"]
@@ -533,7 +628,7 @@ shape = SubResource("s10")
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Town8"]
-position = Vector2(1380, 552)
+position = Vector2(1380, 480)
 shape = SubResource("s11")
 
 [node name="Town9" type="StaticBody2D" parent="Walls"]
@@ -607,6 +702,17 @@ metadata/impact_material = "timber"
 [node name="Shape" type="CollisionShape2D" parent="Props/StationBoardBody"]
 position = Vector2(138, 165)
 shape = SubResource("s16")
+
+[node name="If_east_gate" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"not_started\":[\"a2_the_narrows_signal\"]}"
+
+[node name="EastGateBody" type="StaticBody2D" parent="Props/If_east_gate"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Props/If_east_gate/EastGateBody"]
+position = Vector2(1404, 624)
+shape = SubResource("s17")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -736,7 +842,7 @@ speaker_id = "town_clock"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/TownClock"]
-shape = SubResource("s17")
+shape = SubResource("s18")
 
 [node name="Waystone" type="Area2D" parent="Actors"]
 position = Vector2(540, 456)
@@ -745,7 +851,7 @@ speaker_id = "cogsworth_waystone"
 verb = "Touch"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/Waystone"]
-shape = SubResource("s17")
+shape = SubResource("s18")
 
 [node name="StationBoard" type="Area2D" parent="Actors"]
 position = Vector2(138, 192)
@@ -754,7 +860,7 @@ speaker_id = "cogsworth_board"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/StationBoard"]
-shape = SubResource("s17")
+shape = SubResource("s18")
 
 [node name="DesertTrain" type="Area2D" parent="Actors"]
 position = Vector2(444, 138)
@@ -763,7 +869,33 @@ speaker_id = "desert_train"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/DesertTrain"]
-shape = SubResource("s17")
+shape = SubResource("s18")
+
+[node name="If_foundry_gate" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"zone_built:foundry\"]}"
+
+[node name="FoundryGate" type="Area2D" parent="Actors/If_foundry_gate"]
+position = Vector2(1080, 648)
+script = ExtResource("talk")
+speaker_id = "foundry_gate"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_foundry_gate/FoundryGate"]
+shape = SubResource("s18")
+
+[node name="If_east_gate" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"zone_built:towpath\"]}"
+
+[node name="EastGate" type="Area2D" parent="Actors/If_east_gate"]
+position = Vector2(1344, 600)
+script = ExtResource("talk")
+speaker_id = "east_gate"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_east_gate/EastGate"]
+shape = SubResource("s18")
 
 [node name="Tinkerer" type="Area2D" parent="Actors"]
 position = Vector2(840, 612)
@@ -772,7 +904,7 @@ speaker_id = "tinkerer"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/Tinkerer"]
-shape = SubResource("s18")
+shape = SubResource("s19")
 
 [node name="Body" type="Polygon2D" parent="Actors/Tinkerer"]
 color = Color(0.353, 0.416, 0.478, 1.000)
@@ -794,7 +926,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/Tinkerer/Post"]
-shape = SubResource("s19")
+shape = SubResource("s20")
 
 [node name="If_porter" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
@@ -807,7 +939,7 @@ speaker_id = "clock_tower"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_porter/Porter"]
-shape = SubResource("s18")
+shape = SubResource("s19")
 
 [node name="Body" type="Polygon2D" parent="Actors/If_porter/Porter"]
 color = Color(0.541, 0.478, 0.353, 1.000)
@@ -829,7 +961,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_porter/Porter/Post"]
-shape = SubResource("s19")
+shape = SubResource("s20")
 
 [node name="CompanyBuyer" type="Area2D" parent="Actors"]
 position = Vector2(624, 168)
@@ -838,7 +970,7 @@ speaker_id = "company_buyer"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CompanyBuyer"]
-shape = SubResource("s18")
+shape = SubResource("s19")
 
 [node name="Body" type="Polygon2D" parent="Actors/CompanyBuyer"]
 color = Color(0.227, 0.227, 0.322, 1.000)
@@ -860,7 +992,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CompanyBuyer/Post"]
-shape = SubResource("s19")
+shape = SubResource("s20")
 
 [node name="If_stationmaster" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
@@ -873,7 +1005,7 @@ speaker_id = "stationmaster"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_stationmaster/Stationmaster"]
-shape = SubResource("s18")
+shape = SubResource("s19")
 
 [node name="Body" type="Polygon2D" parent="Actors/If_stationmaster/Stationmaster"]
 color = Color(0.290, 0.353, 0.416, 1.000)
@@ -895,7 +1027,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_stationmaster/Stationmaster/Post"]
-shape = SubResource("s19")
+shape = SubResource("s20")
 
 [node name="If_moss_cogsworth" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
@@ -908,7 +1040,7 @@ speaker_id = "moss_cogsworth"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_moss_cogsworth/MossCogsworth"]
-shape = SubResource("s18")
+shape = SubResource("s19")
 
 [node name="Body" type="AnimatedSprite2D" parent="Actors/If_moss_cogsworth/MossCogsworth"]
 script = ExtResource("villager")
@@ -922,7 +1054,7 @@ offset = Vector2(-80, -136)
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_moss_cogsworth/MossCogsworth/Post"]
-shape = SubResource("s19")
+shape = SubResource("s20")
 
 [node name="SpoilLoopCamp" type="Node2D" parent="Actors"]
 y_sort_enabled = true
@@ -973,6 +1105,12 @@ position = Vector2(432, 168)
 [node name="stair" type="Marker2D" parent="Spawns"]
 position = Vector2(1260, 504)
 
+[node name="foundry" type="Marker2D" parent="Spawns"]
+position = Vector2(1080, 600)
+
+[node name="towpath" type="Marker2D" parent="Spawns"]
+position = Vector2(1320, 648)
+
 [node name="Doors" type="Node2D" parent="."]
 
 [node name="ToFoothillRoad" type="Area2D" parent="Doors"]
@@ -982,4 +1120,24 @@ target_zone = "foothill_road"
 target_spawn = "cogsworth"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToFoothillRoad"]
-shape = SubResource("s20")
+shape = SubResource("s17")
+
+[node name="ToFoundry" type="Area2D" parent="Doors"]
+position = Vector2(1080, 684)
+script = ExtResource("door")
+target_zone = "foundry"
+target_spawn = "cogsworth"
+only_if = "{\"done\":[\"a2_the_stopped_clock\"],\"flags\":[\"zone_built:foundry\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToFoundry"]
+shape = SubResource("s21")
+
+[node name="ToTowpath" type="Area2D" parent="Doors"]
+position = Vector2(1428, 624)
+script = ExtResource("door")
+target_zone = "towpath"
+target_spawn = "cogsworth"
+only_if = "{\"started\":[\"a2_the_narrows_signal\"],\"flags\":[\"zone_built:towpath\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToTowpath"]
+shape = SubResource("s17")

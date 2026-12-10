@@ -627,21 +627,21 @@ color = Color(0.337, 0.251, 0.173, 1.000)
 polygon = PackedVector2Array(-3, -36, 3, -36, 3, 0, -3, 0)
 
 [node name="GalleryFar" type="AnimatableBody2D" parent="Actors"]
-position = Vector2(216, 1320)
+position = Vector2(240, 1320)
 script = ExtResource("tub")
-rail = PackedVector2Array(216, 1320, 792, 1320)
-start_along = 288
+rail = PackedVector2Array(240, 1320, 768, 1320)
+start_along = 264
 
 [node name="GalleryNear" type="AnimatableBody2D" parent="Actors"]
-position = Vector2(216, 1536)
+position = Vector2(240, 1536)
 script = ExtResource("tub")
-rail = PackedVector2Array(216, 1536, 792, 1536)
+rail = PackedVector2Array(240, 1536, 768, 1536)
 
 [node name="PumpTub" type="AnimatableBody2D" parent="Actors"]
-position = Vector2(192, 936)
+position = Vector2(216, 936)
 script = ExtResource("tub")
-rail = PackedVector2Array(192, 936, 816, 936)
-start_along = 624
+rail = PackedVector2Array(216, 936, 792, 936)
+start_along = 576
 
 [node name="CrossWest" type="AnimatableBody2D" parent="Actors"]
 position = Vector2(336, 288)

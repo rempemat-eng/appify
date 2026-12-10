@@ -12,11 +12,16 @@
 		"camp_cleared:coal_forest": true,
 		"camp_cleared:col_crows": true,
 		"camp_cleared:deep_seam_rooms": true,
+		"camp_cleared:diggers": true,
 		"camp_cleared:eel_pond": true,
 		"camp_cleared:eel_pond_reeds": true,
 		"camp_cleared:fells_ibex": true,
 		"camp_cleared:foreman_engine": true,
+		"camp_cleared:foundry_casting_floor": true,
+		"camp_cleared:foundry_crane_bay": true,
+		"camp_cleared:foundry_rooms": true,
 		"camp_cleared:gap_flock": true,
+		"camp_cleared:gorge_head": true,
 		"camp_cleared:ice_caves_rooms": true,
 		"camp_cleared:meadow": true,
 		"camp_cleared:millrace_slip": true,
@@ -91,10 +96,12 @@
 		"visited:crossroads": true,
 		"visited:deep_seam": true,
 		"visited:foothill_road": true,
+		"visited:foundry": true,
 		"visited:frostline": true,
 		"visited:ice_caves": true,
 		"visited:millrace_slip": true,
 		"visited:the_barrow": true,
+		"visited:towpath": true,
 		"visited:undercroft": true,
 		"visited:woodland": true,
 		"way_open:W2": true,
@@ -107,7 +114,7 @@
 		"receipts": [],
 		"tiers": {}
 	},
-	"glint": 945,
+	"glint": 978,
 	"ledger": {
 		"opening": {
 			"from_version": 2,
@@ -151,10 +158,21 @@
 		"fells_ibex/Rusher2": true,
 		"fells_ibex/Shooter3": true,
 		"foreman_engine/Engine": true,
+		"foundry_rooms/Elite7": true,
+		"foundry_rooms/Rusher1": true,
+		"foundry_rooms/Rusher5": true,
+		"foundry_rooms/Rusher6": true,
+		"foundry_rooms/Shield3": true,
+		"foundry_rooms/Shield4": true,
+		"foundry_rooms/Shooter2": true,
 		"gap_flock/Rusher1": true,
 		"gap_flock/Rusher2": true,
 		"gap_flock/Rusher3": true,
 		"gap_flock/Rusher4": true,
+		"gorge_head/Elite4": true,
+		"gorge_head/Rusher3": true,
+		"gorge_head/Shooter1": true,
+		"gorge_head/Shooter2": true,
 		"ice_caves_rooms/Rusher1": true,
 		"ice_caves_rooms/Shield3": true,
 		"ice_caves_rooms/Shooter2": true,
@@ -176,7 +194,7 @@
 		"stray_dog/Rusher1": true
 	},
 	"player": {
-		"hp": 4,
+		"hp": 5,
 		"max_hp": 5
 	},
 	"quests": {
@@ -244,6 +262,10 @@
 			"state": "done",
 			"step": 3
 		},
+		"a2_the_diggers": {
+			"state": "done",
+			"step": 3
+		},
 		"a2_the_eel_catchers_trap": {
 			"state": "done",
 			"step": 3
@@ -255,6 +277,10 @@
 		"a2_the_last_stop": {
 			"state": "done",
 			"step": 5
+		},
+		"a2_the_narrows_signal": {
+			"state": "done",
+			"step": 3
 		},
 		"a2_the_stopped_clock": {
 			"state": "done",
@@ -282,12 +308,12 @@
 		}
 	},
 	"raid": {
-		"id": "first_night",
+		"id": "diggers",
 		"layout": {},
-		"postponed": 2,
+		"postponed": 0,
 		"repairs": false,
 		"state": "won",
-		"wave": 2
+		"wave": 5
 	},
 	"settings": {
 		"ambience": true,
@@ -296,8 +322,8 @@
 		"reduced_motion": false,
 		"sound_effects": true
 	},
-	"spawn": "cage",
-	"tracked": "a2_the_fenced_seam",
+	"spawn": "woodland",
+	"tracked": "a2_the_diggers",
 	"version": 3,
 	"village": {
 		"restored": {
@@ -309,5 +335,5 @@
 			"training_yard": 1
 		}
 	},
-	"zone": "deep_seam"
+	"zone": "crossroads"
 }

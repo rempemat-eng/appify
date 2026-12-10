@@ -1,53 +1,32 @@
 #! args: --test-build
 #! save: desert_line.save.json
 # Act 2's last strand in the test build (docs/vision/regions/desert-line.md; docs/story/act2.md, build order 8),
-# played with real input: out of the Deep Seam by the cage, down the line to the halt and along the halt road to
-# Crossroads, the tinkerer's journeyman on the burnt lot (The workshop offered), the workshop's mark and its 60
-# Glint and the stand-in workshop it puts up, the journeyman again (The workshop done) and the workshop's Look, back down the halt road and up the Foothill Road past the pine to
+# played with real input: in Crossroads after the diggers' siege, the tinkerer's journeyman on the burnt lot (The
+# workshop offered), the workshop's mark and its 60 Glint and the stand-in workshop it puts up, the journeyman again
+# (The workshop done) and the workshop's Look, down the halt road and up the Foothill Road past the pine to
 # Cogsworth's platform, Moss there (The desert line offered), the stationmaster, the desert line's train, Moss again:
 # 40 Glint, act 2 done, the card and the lead; a quit and a load, and Moss gone from the platform after the card.
 #
-# desert_line.save.json is the test build's save that routes/deep_seam.txt leaves behind (The fenced seam done,
-# in the Deep Seam, loaded at the cage, 845 Glint), WITH FIVE FIELDS WRITTEN BY HAND, because The
-# Narrows signal and The diggers are built on other branches and these two quests start on their reward flags:
-#   flags.folk:clack = true                 The Narrows signal's reward
-#   flags.mover:journeyman = true           The Narrows signal's reward (the journeyman stands in Crossroads)
-#   flags.region_free:cogsworth = true      The Narrows signal's reward
-#   flags.diggers_held = true               The diggers' reward
-#   glint 845 -> 945                        their rewards' 40 and 60 Glint
-# Nothing else of those quests is written: no quest record, visit, camp or creature's pay. It inherits what
-# deep_seam.save.json says of itself (The cold foundry's record written in by hand, and THE WOLF MOON WRITTEN
-# INTO ITS ANCESTOR millrace_slip.save.json BY HAND: those routes' headers list every field); everything else since
-# was played. When those strands can be played, replace this save with the one their last route leaves.
+# desert_line.save.json is the test build's save that routes/diggers.txt leaves behind, copied byte for byte from a
+# passing run on the integrated chain (deep_seam.txt, towpath.txt, diggers.txt, each from the last's end save): The
+# Narrows signal and The diggers done, in Crossroads at the woodland's arrival, 978 Glint, five hearts. Nothing is
+# written in by hand for these two quests. It inherits what its ancestors' headers say of themselves (The wolf moon
+# written into millrace_slip.save.json by hand); everything since was played.
 # Commands: tools/play_driver.gd.
 
-step in the Deep Seam after the Narrows and the diggers: the lead sends the player to the journeyman in Crossroads
+step in Crossroads after the diggers' siege: the lead sends the player to the journeyman on the burnt lot
 wait 1.0
-expect zone deep_seam
+expect zone crossroads
 expect tag test build: unfinished art
-expect quest a2_the_fenced_seam done
+expect quest a2_the_diggers done
+expect quest a2_the_narrows_signal done
 expect quest a2_the_workshop none
 expect quest a2_the_desert_line none
-expect glint 945
+expect glint 978
+expect hp 5
 expect hud The tinkerer's journeyman has come down to Crossroads
 shot 01_lead
-
-step up by the cage to the pit head, down the line to the halt, along the halt road to Crossroads
-goto 900 1030 8
-door 972 1020 foothill_road
-expect zone foothill_road
-goto 636 600 12
-goto 690 960 12
-goto 820 996 8
-door 876 996 millrace_slip
-expect zone millrace_slip
-goto 372 396 12
-goto 264 300 12
-goto 1650 132 12
-door 1812 132 crossroads
-expect zone crossroads
-expect at 168 900 24
-expect tag test build: unfinished art
+goto 600 888 12
 
 step the journeyman on the burnt lot, with his "!": he offers The workshop and the lot's Look gives way to its mark
 expect shown Actors/If_journeyman yes
@@ -71,7 +50,7 @@ expect marker Actors/If_workshop_site/WorkshopSite yes
 talk WorkshopSite
 expect said You pay 60 Glint
 expect restored workshop
-expect glint 885
+expect glint 918
 expect quest a2_the_workshop active journeyman
 expect hud Show the journeyman his workshop
 expect shown Actors/If_workshop_site no
@@ -86,7 +65,7 @@ talk Journeyman
 expect said forge-pit drawing again
 expect quest a2_the_workshop done
 expect flag workshop_open
-expect glint 885
+expect glint 918
 expect hud Moss is waiting on Cogsworth's platform
 shot 04_workshop_open
 goto 170 1110 6
@@ -150,7 +129,7 @@ talk MossCogsworth
 expect said everything on this line was going west
 expect quest a2_the_desert_line done
 expect flag act2_done
-expect glint 925
+expect glint 958
 waitfor 4 banner The way west
 expect hud Act 2 is done. The desert line west is the way on, and the journey there is not built yet
 shot 08_act2_done
@@ -164,7 +143,7 @@ expect quest a2_the_desert_line done
 expect quest a2_the_workshop done
 expect flag seen:act2_end
 expect restored workshop
-expect glint 925
+expect glint 958
 expect hud Act 2 is done
 expect shown Actors/If_moss_cogsworth no
 expect shown Actors/If_stationmaster yes

@@ -8,16 +8,9 @@ Act 2's build order 8 of `docs/story/act2.md`, built together: _The workshop_ (`
 - Matt, 22 Nov: "Yes, test build first".
 - The outline's rows "The workshop" and "The desert line", its End paragraph, build order 8 and its open question 10 (`docs/story/act2.md`, Claude A's reading, 8 Dec).
 
-## Keyed on flags, for now
+## When they start
 
-The Narrows signal (build order 6) and The diggers (build order 7) are built on other branches and do not exist on this one, and the quest validator (`npm run check:quests`) holds every quest a condition names to exist. So both quests start on those quests' reward flags, not their states:
-
-| Quest | Starts | On this branch keyed on | Once the strands meet, may become |
-| --- | --- | --- | --- |
-| The workshop | `talk:journeyman` | `region_free:cogsworth` (The Narrows signal's reward) | `done: [a2_the_narrows_signal]` |
-| The desert line | `talk:moss_cogsworth` | `region_free:cogsworth`, `diggers_held` (The diggers' reward), `zone_built:cogsworth` | `done: [a2_the_narrows_signal, a2_the_diggers]`, `zone_built:cogsworth` |
-
-The journeyman stands in Crossroads on `mover:journeyman` (The Narrows signal's other reward flag); the stationmaster and Moss stand on Cogsworth's platform on `region_free:cogsworth`. The leads ask for the same flags. The integrator can switch any of these to quest states once the three branches are on one; flags work either way, since each quest sets its flag as its reward.
+Integrated on 10 Dec with The Narrows signal (build order 6) and The diggers (build order 7), both quests start once those two are done, in a build with the town (`done: [a2_the_narrows_signal, a2_the_diggers]`, `zone_built:cogsworth`); until then they were keyed on those quests' reward flags. The journeyman stands on Crossroads' burnt lot on The Narrows signal's `mover:journeyman` and The diggers' `diggers_held` together, so he is never in the diggers' siege on the halt road; the stationmaster and Moss stand on Cogsworth's platform on `region_free:cogsworth`. The leads ask for the quests' states.
 
 ## The workshop
 
@@ -36,7 +29,7 @@ The journeyman stands in Crossroads on `mover:journeyman` (The Narrows signal's 
 
 ## The leads
 
-In order, before every lead of act 2's earlier strands: the journeyman (once The Narrows signal's flags are set and The workshop is not started: "The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road"), then act 2's end (`act2_done`), then Moss ("Cogsworth is free and the diggers are held. Moss is waiting on Cogsworth's platform"). A side quest left over has its say first, as act 1's do. Each asks for flags, so a fixture that marks every quest done and sets no flag still shows act 1's end. **For the integrator**: between `region_free:cogsworth` and `diggers_held` (or the other way round), once the workshop is done, the tracker falls through to The fenced seam's lead ("The Narrows and the diggers are next, and they are not built yet"); the other branches' own leads should stand before it.
+In order, before every lead of the strands before them: the journeyman (once The Narrows signal and The diggers are done and The workshop is not started: "The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road"), then act 2's end (`act2_done`), then Moss ("Cogsworth is free and the diggers are held. Moss is waiting on Cogsworth's platform"). A side quest left over has its say first, as act 1's do. They stand before the integrated lead "Clack has joined and the diggers are held, and the tinkerer's journeyman is packing for Crossroads. The workshop is next, and it is not built yet", which they replace: with the workshop built it is never reached. Before both strands are done, those strands' own leads have their say (Hale on the square for the diggers, the tinkerer for Clack). The journeyman and Moss leads ask for quest states, so a fixture that marks every quest done shows none of them.
 
 ## One Moss
 
@@ -44,8 +37,8 @@ Exactly one Moss stands anywhere (Matt's rule of 8 Dec as Claude A reads it; dec
 
 ## How it is checked, and what is not
 
-- `game/test/test_desert_line.gd`: both quests start on the other strands' flags and not before, only with the town; a save with either active is shelved without the town; a shipped build has no workshop site and shows no mark, stand-in or Look for it; the journeyman stands on the lot in the test build only and the tag says unfinished art while he does; the Look gives way to the mark, which takes 60 Glint and goes, and the stand-in workshop and its Look come; every talk on the lot and on the platform is walked to, and no two meet; no talk on the platform stands behind a picture that sorts in front of it; the train is drawn behind the platform with no solid, inside the zone, to the size guide's lower end and clear of the HUD's corner and the clock tower; exactly one Moss through act 2; the stationmaster and Moss come once the town is free and Moss offers nothing until the diggers are held; the quest from Moss to Moss with its own rewards, the card and the lead, and Moss gone after the card; switching the test build off changes nothing; the leads hand on; no dash in any word added and no word claiming a sound; and, in the whole game scene, the tag in Crossroads, the card's banner and the save file.
-- `game/tools/routes/desert_line.txt` plays both quests end to end with real input in the test build, from a save with the other strands' flags written in by hand (its header lists them).
+- `game/test/test_desert_line.gd`: both quests start once The Narrows signal and The diggers are done and not before, only with the town; a save with either active is shelved without the town; a shipped build has no workshop site and shows no mark, stand-in or Look for it; the journeyman stands on the lot in the test build only and the tag says unfinished art while he does; the Look gives way to the mark, which takes 60 Glint and goes, and the stand-in workshop and its Look come; every talk on the lot and on the platform is walked to, and no two meet; no talk on the platform stands behind a picture that sorts in front of it; the train is drawn behind the platform with no solid, inside the zone, to the size guide's lower end and clear of the HUD's corner and the clock tower; exactly one Moss through act 2; the stationmaster and Moss come once the town is free and Moss offers nothing until the diggers are held; the quest from Moss to Moss with its own rewards, the card and the lead, and Moss gone after the card; switching the test build off changes nothing; the leads hand on; no dash in any word added and no word claiming a sound; and, in the whole game scene, the tag in Crossroads, the card's banner and the save file.
+- `game/tools/routes/desert_line.txt` plays both quests end to end with real input in the test build, from the save `diggers.txt` leaves, copied unchanged.
 - `test_menu_model.gd` counts 27 quests; `test_cogsworth.gd` counts the plan's two new names; `test_millrace_slip.gd` lists the test build's restores as the halt's and the workshop's; `test_foothill_road.gd` asserts the halt's Moss's new condition.
 - **Not checked:** anything by a person's hands or on a pad; touch; the two branches' quests themselves.
 

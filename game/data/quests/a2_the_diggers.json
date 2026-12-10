@@ -1,0 +1,47 @@
+{
+  "id": "a2_the_diggers",
+  "title": "The diggers",
+  "kind": "main",
+  "region": "cogsworth",
+  "summary": "With four great shards in the lantern the Company wants it, and its diggers are out on the halt road. Hale says they don't all keep to the road.",
+  "start": {
+    "on": "talk:hale",
+    "if": {
+      "done": [
+        "a2_the_fenced_seam"
+      ],
+      "flags": [
+        "raid_built:diggers"
+      ]
+    },
+    "why_if": "act 2's story siege (docs/story/act2.md, The diggers; docs/vision/regions/diggers.md): a raid on Crossroads, not a zone, data/test_raids/diggers.json, which only the test build reads (data/test_build.json `raids`, core/raids.gd). raid_built:diggers holds while that raid is in the build (core/quests.gd has_flag), as The wolf moon waits for raid_built:wolf_moon: in a shipped build Hale does not offer it, and a save that holds it active from a test build is shelved there (shelve_unbuilt). The bell it is rung with is the wolf moon's, hung by then (act 2 starts after act 1's end, which comes after the wolf moon)"
+  },
+  "steps": [
+    {
+      "id": "ring",
+      "text": "Ring the bell when you're ready",
+      "on": "talk:bell_tower"
+    },
+    {
+      "id": "siege",
+      "text": "Hold the lantern against the Company's diggers",
+      "on": "camp:diggers",
+      "done_if": {
+        "flags": [
+          "camp_cleared:diggers"
+        ]
+      }
+    },
+    {
+      "id": "hale",
+      "text": "Find Hale on the square",
+      "on": "talk:hale"
+    }
+  ],
+  "rewards": {
+    "glint": 60,
+    "flags": [
+      "diggers_held"
+    ]
+  }
+}
