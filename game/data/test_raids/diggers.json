@@ -25,8 +25,8 @@
   "signal": { "card": "The bell rings out over the square", "text": "The Company's diggers are on the halt road. Hold the shard lantern." },
   "first_wave": { "near": "square", "within": 60, "at_least": 4.0, "or_after": 12.0,
     "why": "the wolf moon's: the bell is in the square, so wave 1 comes `at_least` seconds after it, time to walk from the library door to the street's mouth. Not a combat number" },
-  "lantern": { "hp": 32, "hp_placeholder": true,
-    "why_hp": "four great shards are home in it now (Cogsworth's, cut short, joins the three): the wolf moon's 24 for three, 8 a shard, makes 32, sixteen lights over its roof. Everything else about the lantern, its plinth, its reach and its stake, is the first night's" },
+  "lantern": { "hp": 40, "hp_placeholder": true,
+    "why_hp": "four great shards are home in it now (Cogsworth's, cut short, joins the three): 40, twenty lights over its roof. First 32 (the wolf moon's 24 for three, 8 a shard); with the night eased to 16 the driver's pilot still lost it in its last wave in two route runs of ten (10 Dec), so it was raised to 40 and the last wave cut to two, for a margin. A placeholder for Matt. Everything else about the lantern, its plinth, its reach and its stake, is the first night's" },
   "wave_gap": 4.0,
   "waves": [
     { "creatures": ["rusher", "shield"], "from": "the Company's diggers, down the halt road", "why": "a boarlet and a mossback" },
@@ -34,10 +34,10 @@
     { "creatures": ["rusher"], "from": "the Company's diggers, down the halt road", "why": "one boarlet: the wolf moon's four rushers cut first, to bring the night to the wolf moon's 16 (9 Dec)" },
     { "creatures": ["rusher", "shield"], "from": "the Company's diggers, down the halt road", "why": "a boarlet behind a shield bearer" },
     { "creatures": ["rusher", "shooter"], "surfaces": ["rusher", "rusher"], "from": "the Company's diggers, down the halt road and under it", "why": "the second pair, with a toad spitting from the street" },
-    { "creatures": ["rusher", "elite", "rusher"], "from": "and the last of them", "why": "the horned elite in the last wave, second in its line between two boarlets, as the wolf moon ends (its why_elite_second)" }
+    { "creatures": ["rusher", "elite"], "from": "and the last of them", "why": "the horned elite in the last wave, second in its line behind one boarlet (the wolf moon ends with it between two: its why_elite_second)" }
   ],
   "waves_placeholder": true,
-  "why_waves": "as many creatures as the wolf moon (16), in one more wave and with the one new idea: 6 waves of 12 down the road and 4 that surface, waves of 2, 2 (and a pair up), 1, 2, 2 (and a pair up) and 3. First drafted as 20 down the road and 24 in all, a step up from the wolf moon (3, 3, 4, 3, 4 and 3 down the road): the driver's pilot lost the lantern in 6 route runs of 14 with that (9 Dec), the hurdles down by wave 2 and the lantern drained from there, so the night was eased to the wolf moon's total, taking from the road waves, wave 3's four rushers first. Its rules are kept: one elite, second in the last wave between two boarlets; no wave with a shield bearer and a shooter together (the wolf moon's why_elite_second and why_no_shield_with_a_shooter); both pairs still come up, in waves 2 and 5. Every count, and which waves dig, is a placeholder open for Matt",
+  "why_waves": "one fewer creature than the wolf moon (15 to its 16), in one more wave and with the one new idea: 6 waves of 11 down the road and 4 that surface, waves of 2, 2 (and a pair up), 1, 2, 2 (and a pair up) and 2. First drafted as 20 down the road and 24 in all, a step up from the wolf moon (3, 3, 4, 3, 4 and 3 down the road): the driver's pilot lost the lantern in 6 route runs of 14 with that (9 Dec), the hurdles down by wave 2 and the lantern drained from there, so the night was eased to the wolf moon's total, taking from the road waves, wave 3's four rushers first (2, 2, 1, 2, 2 and 3: 16). With that it still lost the lantern or the pilot in its last wave in two runs of ten (10 Dec), so the last wave is the elite behind one rusher (15) and the lantern 40. Its rules are kept: one elite, second in the last wave; no wave with a shield bearer and a shooter together (the wolf moon's why_elite_second and why_no_shield_with_a_shooter); both pairs still come up, in waves 2 and 5. Every count, and which waves dig, is a placeholder open for Matt",
   "surfacing": {
     "from": [96, 300],
     "at": [284, 332],

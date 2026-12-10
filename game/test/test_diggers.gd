@@ -184,10 +184,10 @@ func test_it_is_the_wolf_moon_a_step_up_with_two_pairs_that_dig() -> void:
 	for key: String in first.lantern:
 		if not key in ["hp", "hp_placeholder"]:
 			assert_that(dig.lantern[key]).override_failure_message("the lantern's %s differs from the first night's" % key).is_equal(first.lantern[key])
-	# four great shards: 32 health, the wolf moon's 24 for three, sixteen lights
-	assert_int(int(dig.lantern.hp)).is_equal(32)
-	assert_int(int(dig.lantern.hp)).is_equal(int(moon.lantern.hp) / 3 * 4)
-	assert_int(RaidLantern.lights(32, 32).size()).is_equal(16)
+	# four great shards: 40 health, twenty lights (32 at first, eased 10 Dec), more than the wolf moon's 24
+	assert_int(int(dig.lantern.hp)).is_equal(40)
+	assert_int(int(dig.lantern.hp)).is_greater(int(moon.lantern.hp))
+	assert_int(RaidLantern.lights(40, 40).size()).is_equal(20)
 	assert_str(Raids.dark_flag(dig)).is_equal("shard_lantern_dark")
 	# called at the wolf moon's bell; no announcement, no purse, no restore offered
 	assert_bool(Raids.called(dig)).is_true()
@@ -198,11 +198,12 @@ func test_it_is_the_wolf_moon_a_step_up_with_two_pairs_that_dig() -> void:
 	assert_bool((GlintCache.balance().raids as Dictionary).has("diggers")).is_false()
 	assert_array(dig.reward.flags).is_equal(["camp_cleared:diggers"])
 	assert_array(dig.reward.notify).is_equal(["camp:diggers"])
-	# the wolf moon's 16 in six waves, 4 of them coming up mid-lane; only the four roles, every card the Company's diggers
+	# 15 in six waves, 4 of them coming up mid-lane; only the four roles, every card the Company's diggers
 	assert_int((dig.waves as Array).size()).is_equal(6)
-	assert_int(_count(dig, "creatures")).is_equal(12)
+	assert_int(_count(dig, "creatures")).is_equal(11)
 	assert_int(_count(dig, "surfaces")).is_equal(4)
-	assert_int(_count(dig, "creatures") + _count(dig, "surfaces")).is_equal(_count(moon, "creatures"))   # eased to the wolf moon's 16 (9 Dec)
+	assert_int(_count(dig, "creatures") + _count(dig, "surfaces")).is_equal(15)                           # eased from 24, then 16 (9 and 10 Dec)
+	assert_int(_count(dig, "creatures") + _count(dig, "surfaces")).is_less(_count(moon, "creatures"))
 	var said := ""
 	for w: Dictionary in dig.waves:
 		for role: String in (w.creatures as Array) + (w.get("surfaces", []) as Array):
@@ -217,7 +218,7 @@ func test_it_is_the_wolf_moon_a_step_up_with_two_pairs_that_dig() -> void:
 	# one elite, last in the last wave, second in its line (the wolf moon's why_elite_second)
 	for w in 6:
 		assert_array((dig.waves[w].creatures as Array).filter(func(r: String) -> bool: return r == "elite")).has_size(1 if w == 5 else 0)
-	assert_array(dig.waves[5].creatures).is_equal(["rusher", "elite", "rusher"])
+	assert_array(dig.waves[5].creatures).is_equal(["rusher", "elite"])
 	# exactly two waves bring a pair up mid-lane, never the first or the last
 	var pairs := []
 	for w in 6:
@@ -339,7 +340,7 @@ func test_hale_asks_on_the_square_and_the_bell_is_set_out_in_the_same_visit() ->
 	assert_int(int(SaveGame.data.glint)).is_equal(glint)
 	assert_bool(SaveGame.has_flag("diggers_announced")).is_false()
 	assert_int(night.barricades.size()).is_equal(2)                    # Hale's hurdles, on both pads
-	assert_int(night.lantern.hp).is_equal(32)
+	assert_int(night.lantern.hp).is_equal(40)
 	assert_object(night.dusk).is_null()                                # no colour of its own: the square as it is
 	assert_str(Raids.tracker_text()).contains("The diggers: Hold the shard lantern (the shardstruck are coming)")
 	assert_str(" ".join(Dialogue.lines_for("hale"))).contains("watch the setts behind my hurdles")
@@ -372,7 +373,7 @@ func test_six_waves_and_two_pairs_come_up_behind_the_hurdles_and_the_quest_ends_
 			night.lantern.batter(3)                                    # they reach its light, and it holds
 		_free_all(night)
 		await get_tree().process_frame
-	assert_array(counts).is_equal([2, 4, 1, 2, 4, 3])
+	assert_array(counts).is_equal([2, 4, 1, 2, 4, 2])
 	var wave_cards := hud.cards.slice(1)
 	assert_int(wave_cards.size()).is_equal(6)
 	for w in 6:
@@ -556,7 +557,7 @@ func test_a_lost_night_follows_the_first_nights_rule_and_the_bell_calls_it_again
 	assert_bool(night.lantern.dark).is_true()
 	# held: the lantern is lit again and the square mended
 	var counts: Array = await _hold(night)
-	assert_array(counts).is_equal([2, 4, 1, 2, 4, 3])
+	assert_array(counts).is_equal([2, 4, 1, 2, 4, 2])
 	assert_str(Raids.state()).is_equal("won")
 	assert_bool(SaveGame.has_flag("shard_lantern_dark")).is_false()
 	assert_bool(bool(Raids.rec().repairs)).is_false()

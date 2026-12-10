@@ -14,8 +14,8 @@ The wolf moon a step up, as the wolf moon was the first night's: one more wave a
 | | The wolf moon | The diggers |
 | --- | --- | --- |
 | Waves | 5 | 6 |
-| Creatures | 16, all down the road | 16: 12 down the road, 4 that come up mid-lane |
-| Lantern | 24 health (twelve lights), three shards | 32 health (sixteen lights), four shards |
+| Creatures | 16, all down the road | 15: 11 down the road, 4 that come up mid-lane |
+| Lantern | 24 health (twelve lights), three shards | 40 health (twenty lights), four shards |
 | Light | a moonlit blue | the square as it is |
 | Reward | the quest's 60 Glint, `wolf_moon_held` | the quest's 60 Glint, `diggers_held` |
 
@@ -26,9 +26,9 @@ The wolf moon a step up, as the wolf moon was the first night's: one more wave a
 | 3 | a rusher | |
 | 4 | a rusher, a shield bearer | |
 | 5 | a rusher, a shooter | two rushers |
-| 6 | a rusher, the elite, a rusher | |
+| 6 | a rusher, the elite | |
 
-Every card says "the Company's diggers", as the roles keep the woodland's looks. The wolf moon's rules are kept: one elite, last in the last wave and second in its line, and no wave with a shield bearer and a shooter together. The night was first drafted with 20 down the road (3, 3, 4, 3, 4 and 3), 24 in all; the driver's pilot lost the lantern in 6 route runs of 14 with that (9 Dec), so it was eased to the wolf moon's total of 16, taking from the road waves, wave 3's four rushers first. What it adds over the wolf moon is a sixth wave and the diggers, not more creatures. **Every count, and which waves dig, is a placeholder** for Matt to tune by playing.
+Every card says "the Company's diggers", as the roles keep the woodland's looks. The wolf moon's rules are kept: one elite, last in the last wave and second in its line, and no wave with a shield bearer and a shooter together. The night was first drafted with 20 down the road (3, 3, 4, 3, 4 and 3), 24 in all; the driver's pilot lost the lantern in 6 route runs of 14 with that (9 Dec), so it was eased to the wolf moon's total of 16, taking from the road waves, wave 3's four rushers first. That still lost in its last wave in two runs of ten (10 Dec), so the last wave is now the elite behind one rusher (15 in all) and the lantern has 40 (it was 32, the wolf moon's 8 a shard), for a margin. What it adds over the wolf moon is a sixth wave and the diggers, not more creatures. **Every count, and which waves dig, is a placeholder** for Matt to tune by playing.
 
 ## The one new idea: diggers that come up behind the hurdles
 
@@ -39,7 +39,7 @@ It is built as a raid feature any raid can use, not as a one-off: a raid's `surf
 ## How it plays
 
 1. **Hale asks.** After The fenced seam the lead says "Hale wants a word on the square", and her talk starts the quest. Until then the save's raid record stays the wolf moon's, won: the diggers are the current raid only while their quest runs (`only_while`), and the night's node on the square takes them over at once, so the bell's prompt shows in the same visit.
-2. **Ring when ready.** The bell at the library door begins the night: a card, Hale's hurdles on both pads, the lantern's 32 health. Wave 1 comes 4 s later.
+2. **Ring when ready.** The bell at the library door begins the night: a card, Hale's hurdles on both pads, the lantern's 40 health. Wave 1 comes 4 s later.
 3. **Held.** `camp_cleared:diggers`, the quest moves to Hale, and her talk ends it: 60 Glint and `diggers_held`. The lead then says the Narrows is next and not built yet, in a build without the towpath.
 
 **Losing** keeps the first night's rule: the lantern dark, the square's two repairs, nothing else taken; the bell calls it again from wave 1. Walking out or quitting mid-night waits for the bell, as the wolf moon does.
@@ -50,7 +50,7 @@ It is built as a raid feature any raid can use, not as a one-off: a raid's `surf
 
 ## Open for Matt
 
-1. The waves and their counts, the lantern's 32, and which two waves dig.
+1. The waves and their counts, the lantern's 40, and which two waves dig.
 2. Where they come up, and how soon after the card (`surfacing.at`, `surfacing.after`).
 3. Whether coming up should hurt whoever stands on the spot (the Wyrm's burst does; this does not).
 4. No night colour: the diggers come by day. The wolf moon's blue would darken the cracks.
