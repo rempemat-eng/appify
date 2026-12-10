@@ -1,0 +1,138 @@
+#! args: --test-build
+#! save: diggers.save.json
+# The diggers, act 2's story siege, in the test build (docs/vision/regions/diggers.md; docs/story/act2.md, build
+# order 7; Matt, 9 Dec 2026: yes to the mid-lane diggers), played with real input from Cogsworth after The Narrows
+# signal: down the Foothill Road, the train to the halt and the halt road to Crossroads, a rest at the hut, Hale's
+# word, the bell by the library door, six waves held at the lantern (in waves 2 and 5 a pair comes up behind the
+# hurdles after a line of cracks), and Hale again. Act 2's routes run as one chain: deep_seam, towpath, diggers.
+#
+# diggers.save.json is the test build's save that routes/towpath.txt leaves behind, copied byte for byte from its
+# profile after a passing run on the head that merges the Towpath and the Deep Seam into this branch (10 Dec;
+# nothing in it is written by hand): The fenced seam and The Narrows signal done, Clack joined, The diggers never
+# offered, 918 Glint and 2 hearts of 5, in Cogsworth by the east gate. It inherits what towpath.save.json says of
+# itself (it is the save routes/deep_seam.txt leaves; the wolf moon was written into an ancestor by hand). The hearts
+# are filled at the hut's door in Crossroads before Hale is asked, as a player would before a siege.
+# The tell's timing, where they come up, a lost night and a walk out are held by game/test/test_diggers.gd, not
+# played here: the driver's `defend` holds the whole night, so nothing can be looked at mid-night.
+# Commands: tools/play_driver.gd.
+
+step in Cogsworth after The Narrows signal: Clack has joined, the lead sends the player to Hale, and nothing waits on the bell
+wait 1.0
+expect zone cogsworth
+expect quest a2_the_narrows_signal done
+expect flag folk:clack
+expect quest a2_the_diggers none
+expect raid won
+expect glint 918
+expect hp 2
+expect hud Clack has joined, and the tinkerer's journeyman is packing for Crossroads. The Company's diggers are on the halt road, and Hale wants a word on the square
+
+step down the Foothill Road to the halt, and east along the halt road to Crossroads
+goto 800 620 10
+door 12 624 foothill_road
+expect zone foothill_road
+goto 636 600 12
+goto 690 960 12
+goto 820 996 8
+door 876 996 millrace_slip
+expect zone millrace_slip
+goto 372 396 12
+goto 264 300 12
+goto 1650 132 12
+door 1812 132 crossroads
+wait 1.0
+expect zone crossroads
+expect raid won
+expect raidscreen no
+expect noflag diggers_announced
+expect enemies 0
+
+step a rest on the hut's doorstep before the siege: full hearts and a save, for nothing
+goto 600 888 12
+goto 960 250 10
+expect prompt Rest
+talk HutBed
+expect hp 5
+
+step the bell hangs, and there is no prompt by the library door until Hale has asked
+goto 744 690 10
+expect prompt none
+expect quest a2_the_diggers none
+
+step Hale at her forge: the Company's diggers are on the halt road, and The diggers starts
+goto 1530 936 10
+expect focus HaleForge
+talk HaleForge
+expect said Their diggers are out on the halt road
+expect quest a2_the_diggers active ring
+expect hud Ring the bell when you're ready
+talk HaleForge
+expect said if the ground cracks behind my hurdles
+expect raid none
+shot 01_hale_asks
+
+step ring the bell: the night begins at once, with no screen, Hale's hurdles on both pads and the lantern at 40
+goto 744 690 10
+expect prompt Ring
+expect marker Actors/BellRope yes
+talk BellRope
+expect said You ring the bell
+expect quest a2_the_diggers active siege
+expect raid running
+expect raidscreen no
+expect banner The diggers
+expect defences 2
+expect lantern unhurt
+expect prompt none
+expect hud The diggers: Hold the shard lantern
+expect enemies 0
+shot 02_bell_rung
+# the station: on the square just east of the street's mouth, in bow range of both hurdles (the first night's)
+goto 640 930 20
+waitfor 20 wave 1
+shot 03_first_wave
+
+step hold the lantern through six waves, two pairs coming up behind the hurdles, from the first night's two stations
+defend 700 640 930 1056 1190
+expect raid won
+expect flag camp_cleared:diggers
+expect noflag shard_lantern_dark
+expect quest a2_the_diggers active hale
+expect glint 918
+expect defences 0
+expect lantern gone
+expect dimmed no
+expect repairs no
+expect hud Find Hale on the square
+shot 04_held
+
+step Hale ends it: the quest's 60 Glint, and the lead says the workshop is next
+goto 1530 936 10
+talk HaleForge
+expect said the lantern's still burning
+expect quest a2_the_diggers done
+expect flag diggers_held
+expect glint 978
+expect hud Clack has joined and the diggers are held, and the tinkerer's journeyman is packing for Crossroads. The workshop is next, and it is not built yet
+talk HaleForge
+expect said not one of them the Company's
+shot 05_done
+
+step the bell has no prompt any more, a quit and a load keep it all, and the next walk in springs nothing
+goto 744 690 10
+expect prompt none
+expect raid won
+restart
+expect zone crossroads
+expect quest a2_the_diggers done
+expect raid won
+expect glint 978
+expect noflag shard_lantern_dark
+door 12 210 woodland
+door 951 1356 crossroads
+wait 1.0
+expect raid won
+expect raidscreen no
+expect enemies 0
+expect hud Clack has joined and the diggers are held
+end
