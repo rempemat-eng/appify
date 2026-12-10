@@ -40,7 +40,7 @@ It is built as a raid feature any raid can use, not as a one-off: a raid's `surf
 
 1. **Hale asks.** After The fenced seam the lead says "Hale wants a word on the square", and her talk starts the quest. Until then the save's raid record stays the wolf moon's, won: the diggers are the current raid only while their quest runs (`only_while`), and the night's node on the square takes them over at once, so the bell's prompt shows in the same visit.
 2. **Ring when ready.** The bell at the library door begins the night: a card, Hale's hurdles on both pads, the lantern's 40 health. Wave 1 comes 4 s later.
-3. **Held.** `camp_cleared:diggers`, the quest moves to Hale, and her talk ends it: 60 Glint and `diggers_held`. The lead then says the Narrows is next and not built yet, in a build without the towpath.
+3. **Held.** `camp_cleared:diggers`, the quest moves to Hale, and her talk ends it: 60 Glint and `diggers_held`. The lead then names the next real step in either order of play with the Towpath (`docs/vision/regions/towpath.md`): after The fenced seam both the tinkerer and Hale; the diggers held first, the tinkerer; Clack joined first, Hale; both done, the workshop, not built yet. In a build without the Towpath it says the Narrows is next and not built yet. `test_diggers.gd` walks both orders.
 
 **Losing** keeps the first night's rule: the lantern dark, the square's two repairs, nothing else taken; the bell calls it again from wave 1. Walking out or quitting mid-night waits for the bell, as the wolf moon does.
 

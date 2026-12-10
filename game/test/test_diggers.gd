@@ -681,3 +681,44 @@ func test_a_night_won_in_the_test_build_shows_its_own_card() -> void:
 	assert_bool(Raids.won("wolf_moon")).is_true()
 	assert_array(hud.cards[hud.cards.size() - 1]).is_equal(["The wolf moon", "The shard lantern held", "The lantern held through the wolf moon. Find Hale on the square."])
 	assert_str(String(night.def.id)).is_equal("diggers")
+
+# --- the tracker after The fenced seam, in either order ------------------------------------------------
+## With the Towpath and the diggers both in the build, the tracker names the next real step after The fenced seam
+## in either order of play: both strands, then the one left, then the workshop (not built yet). Never a lead that
+## says a built strand is not built.
+func test_the_tracker_names_the_next_step_in_either_order() -> void:
+	const NARROWS := "a2_the_narrows_signal"
+	var diggers := func() -> void:
+		assert_bool(Quests.notify("talk:hale")).is_true()
+		assert_str(Quests.state(QUEST)).is_equal("active")
+		for e: String in ["talk:bell_tower", "camp:diggers", "talk:hale"]:
+			if e == "camp:diggers":
+				SaveGame.set_flag("camp_cleared:diggers")
+			Quests.notify(e)
+		assert_str(Quests.state(QUEST)).is_equal("done")
+	var narrows := func() -> void:
+		assert_bool(Quests.notify("talk:tinkerer")).is_true()
+		assert_str(Quests.state(NARROWS)).is_equal("active")
+		SaveGame.set_flag("camp_cleared:gorge_head")
+		for e: String in ["camp:gorge_head", "talk:signal_post", "talk:clack"]:
+			Quests.notify(e)
+		assert_str(Quests.state(NARROWS)).is_equal("done")
+	for order: int in 2:
+		SaveGame.reset()
+		_after_the_seam()
+		SaveGame.data.quests.erase(NARROWS)
+		assert_bool(Quests.has_flag("zone_built:towpath")).is_true()
+		assert_bool(Quests.has_flag("raid_built:diggers")).is_true()
+		var both := Quests.tracked_text()
+		assert_str(both).contains("The tinkerer on Workshop Street has news of Clack")
+		assert_str(both).contains("Hale wants a word on the square")
+		assert_str(both).not_contains("not built")
+		if order == 0:                                                    # the diggers, then the Narrows
+			diggers.call()
+			assert_str(Quests.tracked_text()).is_equal("Cogsworth: The diggers are held, and the lantern burns with four lights. The tinkerer on Workshop Street has news of Clack")
+			narrows.call()
+		else:                                                             # the Narrows, then the diggers
+			narrows.call()
+			assert_str(Quests.tracked_text()).is_equal("Crossroads: Clack has joined, and the tinkerer's journeyman is packing for Crossroads. The Company's diggers are on the halt road, and Hale wants a word on the square")
+			diggers.call()
+		assert_str(Quests.tracked_text()).is_equal("Cogsworth: Clack has joined and the diggers are held, and the tinkerer's journeyman is packing for Crossroads. The workshop is next, and it is not built yet")
