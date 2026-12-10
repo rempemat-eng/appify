@@ -1,0 +1,48 @@
+{
+  "id": "a2_the_cold_foundry",
+  "title": "The cold foundry",
+  "kind": "resident",
+  "region": "cogsworth",
+  "summary": "Cogsworth's foundry has stood cold since the storm. Its machines ran wild on the Company's shard cells, and Clack is shut in the pattern shop with them.",
+  "start": {
+    "on": "talk:tinkerer",
+    "if": {
+      "done": [
+        "a2_the_stopped_clock"
+      ],
+      "flags": [
+        "zone_built:foundry",
+        "visited:foundry"
+      ]
+    },
+    "why_if": "The tinkerer's second chapter (docs/story/act2.md; Claude A's reading, 8 Dec 2026): he offers it once The stopped clock is done, in a build with the foundry (docs/vision/regions/foundry.md), which is in the test build only. visited:foundry (Claude A's builder, 9 Dec; open for Claude A and Matt, the region page's first question): the foundry's gate opens with the clock, and he offers the job once the player has looked through it. Without that the quest would start at the very talk that ends The stopped clock or The buried bell, and routes/cogsworth.txt holds that the tracker then shows the bell, and after the bell the lead about the cold foundry. zone_built:foundry holds once a zone with that id is in the build, so a save that holds the quest active is shelved in a build without it"
+  },
+  "steps": [
+    {
+      "id": "enter",
+      "text": "Go into the foundry through its gate on Workshop Street",
+      "on": "enter:foundry"
+    },
+    {
+      "id": "rooms",
+      "text": "Free the machines on the casting floor and in the crane bay",
+      "on": "camp:foundry_rooms",
+      "done_if": {
+        "flags": [
+          "camp_cleared:foundry_rooms"
+        ]
+      }
+    },
+    {
+      "id": "clack",
+      "text": "Tell Clack in the pattern shop the foundry is free",
+      "on": "talk:clack"
+    }
+  ],
+  "rewards": {
+    "glint": 50,
+    "flags": [
+      "foundry_free"
+    ]
+  }
+}
