@@ -690,6 +690,11 @@ func test_the_fenced_seam_from_the_tinkerer_to_the_lantern_with_its_own_rewards(
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("lantern")
 	assert_str(_said("tinkerer")).contains("crated west")
 	assert_str(_said("shard_lantern")).contains("You lift Cogsworth's shard into a cradle")
+	# a lantern left dark by a lost night claims no light (the audit of #585, 10)
+	SaveGame.set_flag("shard_lantern_dark")
+	assert_str(_said("shard_lantern")).contains("the glass stays dark until a night is held")
+	assert_str(_said("shard_lantern")).not_contains("light reaches")
+	SaveGame.set_flag("shard_lantern_dark", false)
 	Quests.notify("talk:shard_lantern")
 	assert_str(Quests.state(QUEST)).is_equal("done")
 	assert_bool(SaveGame.has_flag("shard_home:cogsworth")).is_true()
@@ -742,7 +747,7 @@ func test_going_down_in_the_seam_costs_a_little_glint_never_progress() -> void:
 # --- the leads ---------------------------------------------------------------------------------------
 func test_the_leads_hand_on_from_the_foundry() -> void:
 	_after_foundry()
-	assert_str(Quests.tracked_text()).is_equal("The Deep Seam: The foundry is warm again. The tinkerer on Workshop Street has a key to the Company's chain on the Deep Seam")
+	assert_str(Quests.tracked_text()).is_equal("The Deep Seam: The foundry is warm again and Clack is back at his patterns. The tinkerer on Workshop Street has a key to the Company's chain on the Deep Seam")
 	# without the seam it says nothing of it
 	Zones.table.erase(ZONE)
 	assert_str(Quests.tracked_text()).not_contains("Deep Seam")
@@ -784,8 +789,8 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 	texts.append_array([String(Quests.defs[QUEST].title), String(Quests.defs[QUEST].summary)])
 	for step: Dictionary in Quests.defs[QUEST].steps:
 		texts.append(String(step.text))
-	# the file's 9 names and 31 lines, the 2 beats' 4, the 2 leads' 4, the quest's title, summary and 7 steps
-	assert_int(texts.size()).is_equal(57)
+	# the file's 9 names and 32 lines, the 2 beats' 4, the 2 leads' 4, the quest's title, summary and 7 steps
+	assert_int(texts.size()).is_equal(58)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()

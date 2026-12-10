@@ -1,0 +1,85 @@
+{
+  "_about": "Cogsworth's foundry, cut down (Claude A's reading, 8 Dec 2026; docs/vision/regions/foundry.md; docs/story/act2.md, build order 3). Act 2's third strand is played here: The cold foundry (data/quests/a2_the_cold_foundry.json), the tinkerer's second chapter. A block-out of the yard inside the foundry's gate, the pattern shop where Clack stands, the casting floor with two steam vents across it and the crane bay, not the town plan's whole foundry and yard (docs/vision/regions/cogsworth-plan.md). Its gate is on Workshop Street's south side, opposite the stair (zones/cogsworth ToFoundry). In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_foundry.py writes zones/foundry/foundry.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `rooms` are the floor; every other cell of the box is the foundry's brick (a full wall). `vents` are the ice caves' draughts (world/draught.gd) with a steam look and the moulds as their only lee: a push that costs ground, never a heart. `blocks` are low (they stop feet and let shots over) and give the lee from a vent. `bay_door` is the crane bay's iron door, flat in the wall, shut until the casting floor is quiet (the Millrace cutting's heaps, in a door's look). `camp` is one camp of two rooms (data/camps.json foundry_rooms), each room dug in by the cutting's rule (world/millrace_slip.gd) until its waking. `people` are stand-in figures with their name over them, until the cast draws them. No rule, price or reward here: the quest is as written.",
+  "id": "foundry",
+  "owner": "claude-a",
+  "tool": "game/tools/gen_foundry.py",
+  "stand_in": true,
+  "box": [0, 0, 368, 272],
+  "colours": {
+    "brick": "#3e2e2a",
+    "brick_top": "#5a3e34",
+    "setts": "#6a645c",
+    "sand": "#8c7a5e",
+    "plate": "#5e5c5a",
+    "plank": "#a8845a",
+    "plank_dark": "#6e5434",
+    "grate": "#22242a",
+    "rail": "#3d3a3a",
+    "iron": "#4a4e54",
+    "iron_dark": "#33363a",
+    "mould": "#5a4a3a",
+    "ingot": "#7a7068",
+    "gate_dark": "#1c1a1c",
+    "steam": "#f4efe6",
+    "steam_tell": "#cfc6ba"
+  },
+  "rooms": [
+    { "id": "yard", "rect": [16, 16, 80, 72], "setts": true, "why": "the yard inside the foundry's gate, where the way down from Workshop Street comes in (the door back is in its north wall)" },
+    { "id": "shop_door", "rect": [40, 88, 32, 8], "plank": true, "why": "the pattern shop's doorway, off the yard's south side" },
+    { "id": "pattern_shop", "rect": [16, 96, 80, 64], "plank": true, "why": "the pattern shop, where the wooden patterns for the moulds are cut (docs/story/act2.md: Clack in the pattern shop). Out of every creature's notice and leash, so a fight never reaches Clack" },
+    { "id": "floor_door", "rect": [96, 32, 16, 40], "setts": true, "why": "the casting floor's doorway, off the yard's east side" },
+    { "id": "casting_floor", "rect": [112, 16, 168, 128], "sand": true, "why": "the casting floor (docs/story/act2.md, the fights: a rusher, a shooter and a shield bearer, with two steam vents that blow across it): the moulds sit in its sand" },
+    { "id": "bay_door", "rect": [200, 144, 40, 16], "plate": true, "why": "the crane bay's doorway, off the casting floor's south side, shut by its iron door until the floor is quiet" },
+    { "id": "crane_bay", "rect": [160, 160, 192, 96], "plate": true, "why": "the crane bay (docs/story/act2.md: a shield bearer, two rushers and an elite), under the overhead crane's rails" }
+  ],
+  "vents": [
+    { "id": "vent_west", "rect": [144, 16, 24, 80], "wind": [0, 1], "calm": 2.0, "tell": 1.0, "gust": 1.0, "phase": 0.0, "push": 180, "lee_mask": 16, "why": "a steam vent in the casting floor's north wall, blowing south across the floor's north part (80 px; its south strip is out of the steam, so the floor can be crossed between gusts): the ice caves' hall draught with its numbers (calm 2 s, tell 1 s, gust 1 s, 60 px of ground a gust) and a steam look. A push, never a heart (Matt, 3 Dec: \"None, just pushback\"). Its lee is the moulds only (lee_mask 16, the low solids' layer): the wall the steam comes out of gives none, so a player right under the grate is shoved" },
+    { "id": "vent_east", "rect": [232, 16, 24, 80], "wind": [0, 1], "calm": 2.0, "tell": 1.0, "gust": 1.0, "phase": 2.0, "push": 180, "lee_mask": 16, "why": "the second vent, the same numbers, half a cycle after the first, so the floor is never still and never both at once" }
+  ],
+  "blocks": [
+    { "id": "mould_west", "rect": [152, 40, 16, 16], "height": 10, "kind": "mould", "why": "a sand mould in the west vent's lane, against its east side: low cover, and the lee from the steam south of it. Of the lane's two streaks (world/draught.gd draws them 5 and 15 px in) the west one falls on open ground and the east one in this lee, so the steam is drawn where it shoves" },
+    { "id": "mould_east", "rect": [240, 48, 16, 16], "height": 10, "kind": "mould", "why": "a sand mould in the east vent's lane, against its east side: low cover, and its lee. The lane's west streak falls on open ground, the east one in this lee" },
+    { "id": "ingot_stack", "rect": [256, 200, 16, 16], "height": 10, "kind": "ingot", "why": "a stack of pig iron in the crane bay: low cover" }
+  ],
+  "bay_door": { "rect": [200, 144, 40, 16], "track": [192, 150, 56, 2], "if_shut": { "not_flags": ["camp_cleared:foundry_casting_floor"] }, "why": "the crane bay's iron door across its doorway, a solid while it is shut: it is open once the casting floor's room is cleared (camp_cleared:foundry_casting_floor), as a heap of the Millrace cutting goes (world/millrace_slip.gd tells the zone, and the Conditional reads the flag). Drawn flat in the wall's 16 px, as every wall here and the gate are (the audit of de5b581b, 3: a standing door 24 px tall was shorter than a person and stood out of a flat wall): an iron plate with seams while it is shut, and its slide track across the doorway always. It hides no walked floor" },
+  "crane_rails": { "ys": [168, 248], "from": 160, "to": 352, "why": "a gantry crane's floor rails along the bay, drawn flat on the plates; the gantry itself is not drawn yet (stand-in), and nothing runs on them" },
+  "gate": { "rect": [32, 4, 48, 12], "why": "the foundry's gate in the yard's north wall, the way back up to Workshop Street (the door ToCogsworth stands on the yard's floor below it), drawn flat on the wall" },
+  "people": [
+    { "id": "clack", "speaker": "clack", "name": "Clack", "at": [56, 140], "colour": "#7a5a3a", "why": "Clack in the pattern shop (docs/story/act2.md: The cold foundry's last step, talk:clack). He made the railway's signal rockets (world-and-cast.md); he does not join here (he joins at the end of the tinkerer's third chapter, a later strand). Out of every creature's notice and leash" }
+  ],
+  "camp": {
+    "id": "foundry_rooms",
+    "rooms": [
+      {
+        "id": "foundry_casting_floor",
+        "room": "casting_floor",
+        "enemies": [
+          { "at": [224, 40], "role": "rusher", "why": "a pourer run wild, by the east vent" },
+          { "at": [264, 128], "role": "shooter", "why": "a ladle hand at the floor's south-east corner, throwing slag across the floor" },
+          { "at": [200, 104], "role": "shield", "why": "a mould press, between the vents" }
+        ]
+      },
+      {
+        "id": "foundry_crane_bay",
+        "room": "crane_bay",
+        "enemies": [
+          { "at": [232, 192], "role": "shield", "why": "a crane hook's counterweight on legs, inside the bay door" },
+          { "at": [296, 224], "role": "rusher", "why": "a tapper, by the pig iron" },
+          { "at": [192, 232], "role": "rusher", "why": "a tapper, at the bay's west end" },
+          { "at": [320, 184], "role": "elite", "why": "the crane's own driver automaton, the strongest, at the bay's east end" }
+        ]
+      }
+    ],
+    "why": "one camp of two rooms (data/camps.json foundry_rooms, as the Millrace cutting's), the outline's roles: the casting floor's rusher, shooter and shield bearer, then the crane bay's shield bearer, two rushers and elite. The foundry's automata, run wild on the Company's shard cells. Codex's creatures unchanged, in the woodland's looks. Each room is dug in (seen, still, switched off) until its waking: the floor once The cold foundry has started, the bay once the floor is cleared (and the quest started: a save shelved and loaded again does not wake it before the tinkerer asks), each 2 s after. Every home is more than 100 px from the yard's arrival, where a downed player gets up and Clack, and more than 140 px from Clack. Nothing new"
+  },
+  "spawns": [
+    { "id": "start", "at": [32, 72], "why": "where a downed player gets up: in the yard, out of every creature's notice" },
+    { "id": "cogsworth", "at": [56, 56], "why": "down from Workshop Street (zones/cogsworth ToFoundry): in the yard, 32 px clear of the gate's door" },
+    { "id": "pattern_shop", "at": [56, 120], "why": "the pattern shop (tests and screenshots)" },
+    { "id": "casting_floor", "at": [128, 120], "why": "the casting floor's west end (tests and screenshots)" },
+    { "id": "crane_bay", "at": [216, 176], "why": "inside the bay door (tests and screenshots)" }
+  ],
+  "doors": [
+    { "id": "ToCogsworth", "rect": [32, 16, 48, 8], "to": "cogsworth", "spawn": "foundry", "why": "the gate, back up to Workshop Street opposite the stair. Always open: a player who is here came down through it" }
+  ]
+}

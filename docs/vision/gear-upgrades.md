@@ -42,4 +42,4 @@ Tier 2 keeps tier 1's effect; tiers are bought in order.
 
 - The look: no tier changes Bramble's drawing yet (a gold string, steel heads, a jersey collar, cleats would each be a small redraw of the cast sheet).
 - The feel of the quicker draw and the three rolls with real input (the combat auditor's check, Matt, 11 Nov).
-- What act 2's cast sells: this page covers act 1 only.
+- What act 2's cast sells: this page covers act 1 only. Act 2's three tier-3 rows are in `docs/story/act2.md` ("What Glint buys in act 2"), agreed by Matt on 9 Dec.
