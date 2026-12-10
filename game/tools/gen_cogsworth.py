@@ -11,7 +11,8 @@ generator's pieces (tools/gen_blockout.py: its Scene, polygons, solids and Condi
 generator does: stand-in polygons for the town, the hill, the platform, the square, the street, the stair and the
 loop; solids for every cell that is no floor (the town a full wall, the spoil heap low, so shots fly over it:
 tools/gen_physics.py); the rails and buffers drawn on the wall; the workshop, the clock tower, the blocks and the
-station board's foot, each a solid; every picture that stands up (the workshop, the clock tower with its clock's
+station board's foot, each a solid; the foundry's gate drawn flat on the street's south wall, shut, then open
+(a Conditional); every picture that stands up (the workshop, the clock tower with its clock's
 hands, stopped and going, and the bell in the belfry, each in its Conditional, the blocks and the station board)
 y-sorted with the people by its foot; the things to look at (world/interactable.gd); the strand's people as
 stand-in figures with their names (as the Foothill Road's); the spoil loop's creatures in the woodland looks (enemies/creature_dresser.gd); the
@@ -94,6 +95,19 @@ def build(plan):
         s.polygon('Rail%d' % i, 'Ground', B.rect_points([rails['from'], y, rails['to'] - rails['from'], 2]), B.colour(col['rail']))
     fx, fy, fw, fh = plan['buffers']['rect']
     s.polygon('Buffers', 'Ground', B.rect_points([fx, fy, fw, fh]), B.colour('#c84a3a'))
+    # the foundry's gate in the street's south wall, flat on the wall (docs/vision/regions/foundry.md): a shut iron
+    # leaf with bars, then, once its door opens, the setts of the foundry's yard seen through it; light iron posts
+    # and a lintel either way, so the gate reads against the wall shut or open
+    gate = plan['foundry_gate']
+    gx, gy, gw, gh = gate['rect']
+    s.polygon('FoundryGate', 'Ground', B.rect_points(gate['rect']), B.colour(col['gate_leaf']))
+    for k in range(1, gw // 4):
+        s.polygon('FoundryGateBar%d' % k, 'Ground', B.rect_points([gx + k * 4, gy, 1, gh]), B.colour(col['iron']))
+    opened = s.wrap('Ground', {'if': gate['if_open']}, 'If_foundry_gate_open')
+    s.polygon('FoundryGateOpen', opened, B.rect_points(gate['rect']), B.colour(col['setts']))
+    for k, qx in enumerate((gx - 2, gx + gw)):
+        s.polygon('FoundryGatePost%d' % k, 'Ground', B.rect_points([qx, gy, 2, gh]), B.colour(col['gate_iron']))
+    s.polygon('FoundryGateLintel', 'Ground', B.rect_points([gx - 2, gy + gh - 2, gw + 4, 2]), B.colour(col['gate_iron']))
     # the east gate at the end of the street past the stair (docs/vision/regions/towpath.md): its two posts on the
     # walls either side, and its iron leaf with bars, drawn flat across the gate's room while it is shut
     eg = plan['east_gate']

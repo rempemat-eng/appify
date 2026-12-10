@@ -33,6 +33,36 @@
         ]
       },
       {
+        "if": {
+          "step": ["a2_the_buried_bell", "bell"],
+          "done": ["a2_the_fenced_seam"],
+          "not_started": ["a2_the_narrows_signal"],
+          "flags": ["zone_built:towpath"]
+        },
+        "priority": 41,
+        "lines": [
+          "The bell's still out in the coal forest, off the burners' clearing. Ask the burner where it came down.",
+          "And Clack was by while you were down the seam. Before the storm he fired a signal rocket off the Narrows lookout every evening. Nobody's fired one since, and the crows on the tipple yard over the lookout went wild the night the star fell.",
+          "I've unbarred the east gate. Go out with him, and keep those crows off him. The bell can wait in its moss."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_buried_bell", "bell"], "active": ["a2_the_narrows_signal"] },
+        "priority": 41,
+        "lines": [
+          "Is that rocket up yet? Clack won't rest till it is.",
+          "The bell's still out in the coal forest, off the burners' clearing. Ask the burner where it came down."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_buried_bell", "bell"], "done": ["a2_the_narrows_signal"], "flags": ["folk:clack"] },
+        "priority": 41,
+        "lines": [
+          "Clack's going down the line with you, he says, and my journeyman's packing his tools for Crossroads.",
+          "The bell's still out in the coal forest, off the burners' clearing. Ask the burner where it came down."
+        ]
+      },
+      {
         "if": { "step": ["a2_the_narrows_signal", "camp"] },
         "priority": 40,
         "lines": [

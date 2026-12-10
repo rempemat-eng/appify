@@ -16,6 +16,9 @@
 		"camp_cleared:eel_pond_reeds": true,
 		"camp_cleared:fells_ibex": true,
 		"camp_cleared:foreman_engine": true,
+		"camp_cleared:foundry_casting_floor": true,
+		"camp_cleared:foundry_crane_bay": true,
+		"camp_cleared:foundry_rooms": true,
 		"camp_cleared:gap_flock": true,
 		"camp_cleared:ice_caves_rooms": true,
 		"camp_cleared:meadow": true,
@@ -87,6 +90,7 @@
 		"visited:crossroads": true,
 		"visited:deep_seam": true,
 		"visited:foothill_road": true,
+		"visited:foundry": true,
 		"visited:frostline": true,
 		"visited:ice_caves": true,
 		"visited:millrace_slip": true,
@@ -103,7 +107,7 @@
 		"receipts": [],
 		"tiers": {}
 	},
-	"glint": 845,
+	"glint": 866,
 	"ledger": {
 		"opening": {
 			"from_version": 2,
@@ -147,6 +151,13 @@
 		"fells_ibex/Rusher2": true,
 		"fells_ibex/Shooter3": true,
 		"foreman_engine/Engine": true,
+		"foundry_rooms/Elite7": true,
+		"foundry_rooms/Rusher1": true,
+		"foundry_rooms/Rusher5": true,
+		"foundry_rooms/Rusher6": true,
+		"foundry_rooms/Shield3": true,
+		"foundry_rooms/Shield4": true,
+		"foundry_rooms/Shooter2": true,
 		"gap_flock/Rusher1": true,
 		"gap_flock/Rusher2": true,
 		"gap_flock/Rusher3": true,
@@ -172,7 +183,7 @@
 		"stray_dog/Rusher1": true
 	},
 	"player": {
-		"hp": 5,
+		"hp": 2,
 		"max_hp": 5
 	},
 	"quests": {

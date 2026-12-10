@@ -41,16 +41,16 @@
   ],
   "seals": [
     { "id": "shard_gate", "rect": [152, 88, 32, 8], "height": 16, "kind": "iron", "if": { "not_flags": ["camp_cleared:foreman_engine"] }, "why": "the Company's gate across the way to the shard chamber, its bar worked off the engine's steam: it drops open when the engine is freed and goes cold (as the ice caves' wall melts with the Wyrm)" },
-    { "id": "sump", "rect": [152, 224, 32, 8], "low": true, "kind": "water", "if": { "not_flags": ["camp_cleared:deep_seam_rooms"] }, "why": "the sump over the way from the pump chamber up to the engine's gallery: it drains when the pump chamber's machines are freed and the pump runs again. The pump chamber cannot be run past to the engine (the audit of #555, N1, as the ice caves' den gate). Low: feet stop, shots fly over" }
+    { "id": "sump", "rect": [152, 224, 32, 8], "low": true, "kind": "water", "if": { "not_flags": ["camp_cleared:deep_seam_rooms"] }, "why": "the sump over the way from the pump chamber up to the engine's gallery: it drains when the pump chamber's machines are freed. The pump chamber cannot be run past to the engine (the audit of #555, N1, as the ice caves' den gate). Low: feet stop, shots fly over" }
   ],
   "blocks": [
     { "id": "pump_engine", "rect": [64, 256, 32, 16], "height": 14, "kind": "iron", "why": "the pump's beam engine in the chamber's north-west corner, stood still: cover" },
     { "id": "crates", "rect": [176, 24, 32, 16], "height": 8, "kind": "timber", "why": "the Company's crates beside the shard, prised open and empty (talk:company_crate)" }
   ],
   "tubs": [
-    { "id": "gallery_far", "rail": [[72, 440], [264, 440]], "start_along": 96, "why": "the gallery's north rail: its tub starts half way along" },
-    { "id": "gallery_near", "rail": [[72, 512], [264, 512]], "start_along": 0, "why": "the gallery's south rail, out of step with the north one" },
-    { "id": "pump_tub", "rail": [[64, 312], [272, 312]], "start_along": 208, "why": "the tub crossing the pump chamber's floor between the way in and the three (docs/story/act2.md): moving cover, both ways" },
+    { "id": "gallery_far", "rail": [[80, 440], [256, 440]], "start_along": 88, "why": "the gallery's north rail: its tub starts half way along. Each rail stops its tub more than a body short of the walls" },
+    { "id": "gallery_near", "rail": [[80, 512], [256, 512]], "start_along": 0, "why": "the gallery's south rail, out of step with the north one" },
+    { "id": "pump_tub", "rail": [[72, 312], [264, 312]], "start_along": 192, "why": "the tub crossing the pump chamber's floor between the way in and the three (docs/story/act2.md): moving cover, both ways. At each end of its rail it stops more than a body short of the wall, so nothing is squeezed between it and the wall (a creature caught there ended the route's fight out of the pilot's reach: game/test/test_deep_seam.gd)" },
     { "id": "cross_west", "rail": [[112, 96], [112, 220]], "running": false, "why": "the arena's west cross rail: it stands in its notch until the engine is below half strength" },
     { "id": "cross_east", "rail": [[208, 96], [208, 220]], "running": false, "why": "the arena's east cross rail" }
   ],
@@ -62,8 +62,8 @@
   ],
   "shard": { "at": [136, 36], "if": { "not_flags": ["shard_taken:cogsworth"] }, "why": "the great shard in the coal (a stand-in drawing), one face cut flat" },
   "freed_engine": { "at": [256, 160], "why": "the Foreman Engine standing cold at home on every visit after it is freed (world/camp_remains.gd: not while the freed engine itself is still winding home on this visit)" },
-  "lever": { "id": "cage_lever", "speaker": "deep_seam_cage", "verb": "Pull", "at": [276, 344], "needs_flag": "visited:deep_seam", "flag": "deep_seam_cage_up", "why": "the banksman's lever by the cage: pulled from below, it sends the cage up to the pit head and back (zones/foothill_road ToDeepSeamCage), a shortcut, as the ice caves' shutter lever opens theirs" },
-  "cage": { "rect": [312, 324, 16, 32], "why": "the cage at the pit bottom, at the niche's east end where the door up is; its gate drawn shut until the lever is pulled" },
+  "lever": { "id": "cage_lever", "speaker": "deep_seam_cage", "verb": "Pull", "at": [276, 344], "needs_flag": "visited:deep_seam", "flag": "deep_seam_cage_up", "why": "the banksman's lever by the cage: pulled from below, it sends the cage up to the pit head, and from then on the cage comes down for whoever steps into the shaft (zones/foothill_road ToDeepSeamCage), a shortcut, as the ice caves' shutter lever opens theirs" },
+  "cage": { "rect": [312, 324, 16, 32], "why": "the cage at the pit bottom, at the niche's east end where the door up is, drawn here only until the lever sends it up to the pit head (zones/foothill_road If_cage_up): one cage, drawn at the end where it rests. The shaft is drawn under it" },
   "camps": [
     { "id": "deep_seam_rooms", "enemies": [[96, 284, "rusher"], [224, 256, "shooter"], [168, 272, "shield"]], "why": "The fenced seam, step rooms: the pump chamber's machines in Codex's roles (a rusher, a shooter, a shield bearer), in the woodland creatures' looks (enemies/creature_dresser.gd) until the automata are drawn. North of the tub's rail, out of notice of the gallery and of the cage" },
     { "id": "foreman_engine", "boss": true, "at": [256, 160], "arena": [48, 96, 224, 128], "lanes": [[[64, 120], [256, 120]], [[64, 160], [256, 160]], [[64, 200], [256, 200]]], "cross_tubs": ["cross_west", "cross_east"], "why": "The fenced seam, step engine: the Foreman Engine (bosses/foreman_engine.gd), freed not killed. Home at the east end of the middle lane; each lane's ends stand 16 px (its body) off the coal faces" }

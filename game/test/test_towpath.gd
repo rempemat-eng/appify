@@ -702,6 +702,69 @@ func test_the_bells_hand_in_is_heard_whatever_the_narrows_signals_state() -> voi
 		assert_str(_said("tinkerer")).not_contains("belfry")
 		SaveGame.reset()
 
+## And before the bell is found (its step `bell`), the tinkerer's hint where it fell is heard in every state of The
+## Narrows signal, beside that quest's own words; the talk moves neither the bell nor (once started) the quest.
+func test_the_bells_hint_is_heard_whatever_the_narrows_signals_state() -> void:
+	const BELL := "a2_the_buried_bell"
+	for state: String in ["none", "active", "done"]:
+		_after_seam()
+		SaveGame.data.quests.erase(QUEST)
+		if state == "active":
+			SaveGame.data.quests[QUEST] = {"state": "active", "step": 1}
+		elif state == "done":
+			_finish([QUEST])
+			for f: String in Quests.defs[QUEST].rewards.flags:
+				SaveGame.set_flag(f)
+		SaveGame.data.quests[BELL] = {"state": "active", "step": 0}
+		assert_str(_said("tinkerer")).override_failure_message(state).contains("Ask the burner where it came down")
+		match state:
+			"none":
+				assert_str(_said("tinkerer")).contains("I've unbarred the east gate")
+			"active":
+				assert_str(_said("tinkerer")).contains("Is that rocket up yet")
+			"done":
+				assert_str(_said("tinkerer")).contains("journeyman's packing")
+		Quests.notify("talk:tinkerer")
+		assert_str(Quests.current_step(BELL).get("id", "")).override_failure_message(state).is_equal("bell")
+		assert_str(Quests.state(QUEST)).is_equal("active" if state != "done" else "done")
+		SaveGame.reset()
+
+## The foundry's Clack stands in his pattern shop only until The Narrows signal starts: from then on he waits on the
+## Towpath, so he is in one place at a time and a talk in the shop can never answer this quest's step talk:clack.
+func test_the_foundrys_clack_leaves_his_shop_once_the_narrows_signal_starts() -> void:
+	_after_seam()
+	SaveGame.data.quests.erase(QUEST)
+	var foundry := _go("foundry", "start")
+	await _ticks(2)
+	var shop := foundry.get_node("Actors/If_clack") as Conditional
+	assert_dict(JSON.parse_string(shop.only_if)).is_equal({"not_started": [QUEST]})
+	assert_bool(shop.visible).is_true()
+	assert_str((foundry.get_node("Actors/If_clack/Clack") as Interactable).speaker_id).is_equal("clack")
+	Quests.notify("talk:tinkerer")
+	assert_str(Quests.state(QUEST)).is_equal("active")
+	assert_bool(shop.visible).is_false()
+	assert_bool((foundry.get_node("Actors/If_clack/Clack") as Interactable).is_visible_in_tree()).is_false()
+	# on later visits too, at every step and once he has joined
+	for step: int in [0, 1, 2, 3]:
+		if step == 3:
+			_finish([QUEST])
+		else:
+			SaveGame.data.quests[QUEST] = {"state": "active", "step": step}
+		foundry = _go("foundry", "start")
+		await _ticks(2)
+		assert_bool((foundry.get_node("Actors/If_clack") as Conditional).visible).override_failure_message(str(step)).is_false()
+	# the one Clack this quest's last step can be talked to is on the Towpath
+	var counted := 0
+	for zone_id: String in ["foundry", ZONE]:
+		SaveGame.data.quests[QUEST] = {"state": "active", "step": 2}
+		var z := _go(zone_id, "start")
+		await _ticks(2)
+		for it: Node in z.find_children("*", "Interactable", true, false):
+			if (it as Interactable).speaker_id == "clack" and (it as Node2D).is_visible_in_tree():
+				counted += 1
+				assert_str(zone_id).is_equal(ZONE)
+	assert_int(counted).is_equal(1)
+
 # --- the leads ---------------------------------------------------------------------------------------
 ## The Deep Seam's last lead gives way to the Narrows in a build with the Towpath, keeping its words at the head
 ## (routes/deep_seam.txt holds them); then the quest, and after it a lead that promises nothing. A fixture with every
@@ -709,7 +772,7 @@ func test_the_bells_hand_in_is_heard_whatever_the_narrows_signals_state() -> voi
 func test_the_leads_hand_on_from_the_seam() -> void:
 	_after_seam()
 	SaveGame.data.quests.erase(QUEST)
-	assert_str(Quests.tracked_text()).is_equal("Cogsworth: " + SEAM_LEAD + " past the towpath to the Narrows lookout. The tinkerer on Workshop Street has news of Clack")
+	assert_str(Quests.tracked_text()).is_equal("Cogsworth: " + SEAM_LEAD + ", all but the towpath out to the Narrows lookout. The tinkerer on Workshop Street has news of Clack")
 	Zones.table.erase(ZONE)
 	assert_str(Quests.tracked_text()).is_equal("Cogsworth: " + SEAM_LEAD)
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
@@ -751,9 +814,9 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# the file's 5 names and 32 lines (the tinkerer's 14, Clack's 10, the post's 4, the bridge's 1, the gate's 3), the
+	# the file's 5 names and 39 lines (the tinkerer's 21, Clack's 10, the post's 4, the bridge's 1, the gate's 3), the
 	# beat's 2, the 2 leads' 4, the quest's title, summary and 3 steps, and Clack's two stand-in names
-	assert_int(texts.size()).is_equal(50)
+	assert_int(texts.size()).is_equal(57)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()

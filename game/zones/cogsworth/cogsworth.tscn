@@ -71,6 +71,9 @@ radius = 40
 [sub_resource type="CircleShape2D" id="s19"]
 radius = 5
 
+[sub_resource type="RectangleShape2D" id="s20"]
+size = Vector2(96, 24)
+
 [node name="Cogsworth" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("zone")
@@ -315,6 +318,58 @@ polygon = PackedVector2Array(0, 96, 792, 96, 792, 102, 0, 102)
 [node name="Buffers" type="Polygon2D" parent="Ground"]
 color = Color(0.784, 0.290, 0.227, 1.000)
 polygon = PackedVector2Array(768, 48, 792, 48, 792, 120, 768, 120)
+
+[node name="FoundryGate" type="Polygon2D" parent="Ground"]
+color = Color(0.361, 0.376, 0.408, 1.000)
+polygon = PackedVector2Array(1032, 696, 1128, 696, 1128, 744, 1032, 744)
+
+[node name="FoundryGateBar1" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1044, 696, 1047, 696, 1047, 744, 1044, 744)
+
+[node name="FoundryGateBar2" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1056, 696, 1059, 696, 1059, 744, 1056, 744)
+
+[node name="FoundryGateBar3" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1068, 696, 1071, 696, 1071, 744, 1068, 744)
+
+[node name="FoundryGateBar4" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1080, 696, 1083, 696, 1083, 744, 1080, 744)
+
+[node name="FoundryGateBar5" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1092, 696, 1095, 696, 1095, 744, 1092, 744)
+
+[node name="FoundryGateBar6" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1104, 696, 1107, 696, 1107, 744, 1104, 744)
+
+[node name="FoundryGateBar7" type="Polygon2D" parent="Ground"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(1116, 696, 1119, 696, 1119, 744, 1116, 744)
+
+[node name="If_foundry_gate_open" type="Node2D" parent="Ground"]
+script = ExtResource("cond")
+only_if = "{\"done\":[\"a2_the_stopped_clock\"],\"flags\":[\"zone_built:foundry\"]}"
+
+[node name="FoundryGateOpen" type="Polygon2D" parent="Ground/If_foundry_gate_open"]
+color = Color(0.416, 0.392, 0.361, 1.000)
+polygon = PackedVector2Array(1032, 696, 1128, 696, 1128, 744, 1032, 744)
+
+[node name="FoundryGatePost0" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.431, 0.455, 1.000)
+polygon = PackedVector2Array(1026, 696, 1032, 696, 1032, 744, 1026, 744)
+
+[node name="FoundryGatePost1" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.431, 0.455, 1.000)
+polygon = PackedVector2Array(1128, 696, 1134, 696, 1134, 744, 1128, 744)
+
+[node name="FoundryGateLintel" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.431, 0.455, 1.000)
+polygon = PackedVector2Array(1026, 738, 1134, 738, 1134, 744, 1026, 744)
 
 [node name="EastGatePost0" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.541, 0.627, 1.000)
@@ -676,6 +731,19 @@ verb = "Look"
 [node name="Shape" type="CollisionShape2D" parent="Actors/StationBoard"]
 shape = SubResource("s17")
 
+[node name="If_foundry_gate" type="Node2D" parent="Actors"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"zone_built:foundry\"]}"
+
+[node name="FoundryGate" type="Area2D" parent="Actors/If_foundry_gate"]
+position = Vector2(1080, 648)
+script = ExtResource("talk")
+speaker_id = "foundry_gate"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="Actors/If_foundry_gate/FoundryGate"]
+shape = SubResource("s17")
+
 [node name="If_east_gate" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
 only_if = "{\"flags\":[\"zone_built:towpath\"]}"
@@ -835,6 +903,9 @@ position = Vector2(432, 168)
 [node name="stair" type="Marker2D" parent="Spawns"]
 position = Vector2(1260, 504)
 
+[node name="foundry" type="Marker2D" parent="Spawns"]
+position = Vector2(1080, 600)
+
 [node name="towpath" type="Marker2D" parent="Spawns"]
 position = Vector2(1320, 648)
 
@@ -848,6 +919,16 @@ target_spawn = "cogsworth"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToFoothillRoad"]
 shape = SubResource("s16")
+
+[node name="ToFoundry" type="Area2D" parent="Doors"]
+position = Vector2(1080, 684)
+script = ExtResource("door")
+target_zone = "foundry"
+target_spawn = "cogsworth"
+only_if = "{\"done\":[\"a2_the_stopped_clock\"],\"flags\":[\"zone_built:foundry\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToFoundry"]
+shape = SubResource("s20")
 
 [node name="ToTowpath" type="Area2D" parent="Doors"]
 position = Vector2(1428, 624)

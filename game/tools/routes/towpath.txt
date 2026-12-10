@@ -7,12 +7,12 @@
 # tipple yard with the driver's own pilot, back down and along to the lookout, Clack's signal post, Clack's rocket
 # (Clack joins), the Cog foot bridge, a quit and a load, and back through the gate to the tinkerer.
 #
-# towpath.save.json is the test build's save that routes/deep_seam.txt leaves behind, unchanged (The fenced seam done,
-# the cage up, standing at the Deep Seam's pit bottom, 845 Glint, The Narrows signal never offered). Nothing in it
-# is written by hand for this route. It inherits what deep_seam.save.json says of itself: THE COLD FOUNDRY'S RECORD
-# (quests.a2_the_cold_foundry, the flag foundry_free, its 50 Glint and player.hp 5) WAS WRITTEN INTO IT BY HAND, and
-# THE WOLF MOON INTO ITS ANCESTOR millrace_slip.save.json (those routes' headers list every field); everything else
-# since was played.
+# towpath.save.json is the test build's save that routes/deep_seam.txt leaves behind, copied byte for byte from its
+# profile after a passing run on the head that merges the Deep Seam (08bb9f0b) into this branch (10 Dec; nothing in
+# it is written by hand): The fenced seam done, the cage up, standing at the Deep Seam's pit bottom, 866 Glint and 2
+# hearts of 5, The Narrows signal never offered. It inherits what deep_seam.save.json says of itself (it is the save
+# routes/foundry.txt leaves): THE WOLF MOON WAS WRITTEN INTO ITS ANCESTOR millrace_slip.save.json BY HAND (that
+# route's header lists every field); everything else since was played.
 # Commands: tools/play_driver.gd.
 
 step at the Deep Seam's pit bottom after the seam: the lead sends the player to the tinkerer for news of Clack
@@ -21,7 +21,7 @@ expect zone deep_seam
 expect tag test build: unfinished art
 expect quest a2_the_fenced_seam done
 expect quest a2_the_narrows_signal none
-expect glint 845
+expect glint 866
 expect hud The Narrows and the diggers are next, and they are not built yet
 expect hud The tinkerer on Workshop Street has news of Clack
 shot 01_lead
@@ -67,7 +67,7 @@ shot 03_clack_on_the_quay
 step along the towpath to the stair: the yard does not wake on the path
 goto 612 612 10
 expect enemies 4
-expect hp 5
+expect hp 2
 shot 04_stair_foot
 
 step up to the stair's top, where the tipple yard wakes: two crows throwing, a crow on the ground and the elite on the rim
@@ -80,7 +80,7 @@ expect quest a2_the_narrows_signal active signal_post
 expect hud Check Clack's signal post on the Narrows lookout
 shot 05_yard_freed
 caches
-expect glint 857
+expect glint 878
 
 step back down and along the towpath to the lookout: Clack is at his post, and the rail is true
 goto 612 612 10
@@ -107,7 +107,7 @@ expect quest a2_the_narrows_signal done
 expect flag folk:clack
 expect flag mover:journeyman
 expect flag region_free:cogsworth
-expect glint 897
+expect glint 918
 expect shown Actors/Pic_SignalPost/If_rocket no
 expect hud Clack has joined, and the tinkerer's journeyman is packing for Crossroads
 shot 07_rocket
@@ -124,7 +124,7 @@ restart
 expect zone towpath
 expect quest a2_the_narrows_signal done
 expect flag folk:clack
-expect glint 897
+expect glint 918
 expect enemies 0
 expect shown Actors/If_clack_post yes
 expect shown Actors/If_clack_quay no

@@ -1,0 +1,146 @@
+#! args: --test-build
+#! save: foundry.save.json
+# Act 2's third strand in the test build (docs/vision/regions/foundry.md; docs/story/act2.md; Claude A's reading of
+# 8 Dec), played with real input: from the Foothill Road up past the fallen pine to Cogsworth, the tinkerer, who
+# sends the player to look through the foundry's gate, down through it to the still machines and Clack in the pattern
+# shop, back up to the tinkerer (The cold foundry offered), down again: the casting floor wakes and is fought with
+# the driver's own pilot across the steam vents, its iron door slides open, the crane bay, back to Clack (The cold
+# foundry done, 50 Glint, foundry_free, Clack stays), a quit and a load, and up to the tinkerer.
+#
+# foundry.save.json is the test build's save that routes/cogsworth.txt leaves behind, unchanged (both of the second
+# strand's quests done, standing on the Foothill Road below the pine, 716 Glint, the foundry never looked into).
+# Nothing in it is written by hand for this route. It inherits what cogsworth.save.json says of itself: THE WOLF MOON
+# WAS WRITTEN INTO ITS ANCESTOR millrace_slip.save.json BY HAND (that route's header lists every field); everything
+# since was played.
+# Commands: tools/play_driver.gd.
+
+step on the Foothill Road after the second strand: the lead sends the player through the foundry's gate, the second strand's words at its head
+wait 1.0
+expect zone foothill_road
+expect tag test build: unfinished art
+expect quest a2_the_stopped_clock done
+expect quest a2_the_buried_bell done
+expect quest a2_the_cold_foundry none
+expect glint 716
+expect hud The tinkerer's foundry is cold, and it is not built yet past its casting floor, crane bay and pattern shop
+expect hud Its gate is open on the south side of Workshop Street
+shot 01_lead
+
+step up past the pine to Cogsworth's west end: the foundry's gate is drawn open
+goto 636 120 12
+goto 636 100 8
+door 636 60 cogsworth
+expect zone cogsworth
+expect at 120 624 24
+expect shown Ground/If_foundry_gate_open yes
+
+step the tinkerer, without his "!": the foundry is next, and he sends the player to look through its gate
+goto 800 620 8
+expect focus Tinkerer
+expect marker Actors/Tinkerer no
+talk Tinkerer
+expect said The foundry's next on my list
+expect said Go and have a look
+expect quest a2_the_cold_foundry none
+
+step along Workshop Street to the gate, just short of the stair, and down through it
+goto 1080 630 8
+shot 02_gate
+door 1080 684 foundry
+expect zone foundry
+expect tag test build: unfinished art
+expect at 168 168 24
+expect flag visited:foundry
+expect enemies 7
+expect shown Ground/If_bay_door_shut yes
+waitfor 2 hud The foundry's machines stand still on the casting floor
+shot 03_yard
+
+step the pattern shop off the yard: Clack, who asks for the tinkerer
+goto 168 400 8
+expect focus Clack
+talk Clack
+expect said Tell the tinkerer Clack's alive
+expect quest a2_the_cold_foundry none
+shot 04_clack
+
+step the casting floor from its doorway: the machines stand still in the sand, the vents blow across it
+goto 300 156 8
+wait 3.0
+expect enemies 7
+shot 05_floor_still
+
+step back up to the street: the tinkerer offers The cold foundry, with his "!"
+goto 168 120 8
+door 168 60 cogsworth
+expect zone cogsworth
+expect at 1080 600 24
+goto 800 620 8
+expect marker Actors/Tinkerer yes
+talk Tinkerer
+expect said You've been through the foundry's gate
+expect quest a2_the_cold_foundry active enter
+expect hud Go into the foundry through its gate on Workshop Street
+shot 06_offered
+
+step down through the gate again: the casting floor wakes 2 s later, a rusher, a shooter and a shield bearer
+goto 1080 630 8
+door 1080 684 foundry
+expect zone foundry
+expect quest a2_the_cold_foundry active rooms
+expect hud Free the machines on the casting floor and in the crane bay
+wait 2.5
+goto 300 156 8
+?fight 4
+shot 07_floor_fight
+fight 240
+expect flag camp_cleared:foundry_casting_floor
+expect noflag camp_cleared:foundry_rooms
+waitfor 6 shown Ground/If_bay_door_shut no
+expect enemies 4
+shot 08_floor_free
+
+step the crane bay through its open door: a shield bearer, two rushers and the elite
+goto 660 456 8
+wait 1.0
+?fight 4
+fight 300
+expect flag camp_cleared:foundry_rooms
+expect enemies 0
+expect quest a2_the_cold_foundry active clack
+expect hud Tell Clack in the pattern shop the foundry is free
+shot 09_bay_free
+caches
+
+step back along the floor's south strip, out of the steam, to Clack in the pattern shop: 50 Glint, foundry_free, and he stays
+goto 600 384 8
+goto 390 384 8
+goto 300 156 8
+goto 168 400 8
+expect focus Clack
+expect marker Actors/If_clack/Clack yes
+talk Clack
+expect said I'm Clack
+expect quest a2_the_cold_foundry done
+expect flag foundry_free
+expect noflag folk:clack
+expect glint 787
+expect hud The foundry is warm again and Clack is back at his patterns
+shot 10_clack
+
+step quit and load: the foundry quiet, its bay door open, and up to the tinkerer
+restart
+expect zone foundry
+expect quest a2_the_cold_foundry done
+expect flag foundry_free
+expect enemies 0
+expect glint 787
+expect shown Ground/If_bay_door_shut no
+expect hud The foundry is warm again
+goto 168 120 8
+door 168 60 cogsworth
+expect zone cogsworth
+goto 800 620 8
+talk Tinkerer
+expect said Clack's back at his patterns
+end

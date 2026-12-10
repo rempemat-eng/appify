@@ -27,7 +27,9 @@
     "stone": "#8a8aa0",
     "clock_face": "#e8e2c8",
     "bronze": "#b0803a",
-    "step": "#5a544c"
+    "step": "#5a544c",
+    "gate_iron": "#6a6e74",
+    "gate_leaf": "#5c6068"
   },
   "rooms": [
     { "id": "platform", "rect": [32, 40, 224, 32], "plank": true, "why": "the station's platform on the town's north edge (the town plan: the platform and rails on the north edge, a railing over the square): no train has stopped here since the storm. The man in the good coat stands on it" },
@@ -46,6 +48,7 @@
   },
   "rails": { "ys": [20, 32], "from": 0, "to": 264, "sleeper_every": 12, "why": "the line along the platform's north side, from the west edge to the buffers: drawn on the wall, not walked (nothing runs on it since the storm)" },
   "buffers": { "rect": [256, 16, 8, 24], "why": "the buffers at the line's east end, past the platform" },
+  "foundry_gate": { "rect": [344, 232, 32, 16], "if_open": { "done": ["a2_the_stopped_clock"], "flags": ["zone_built:foundry"] }, "why": "the foundry's gate in Workshop Street's south wall, just short of the stair (docs/vision/regions/foundry.md; the town plan's foundry lies south of the street): drawn flat on the wall: light iron posts and a lintel either way, a shut iron leaf with bars, then, once it opens with the door ToFoundry, the setts of the foundry's yard seen through it. The leaf, the posts and the opening each stand well clear of the wall's tone (the audit of de5b581b, 2: a near-black opening could not be told from the wall)" },
   "east_gate": { "leaf": [464, 184, 8, 48], "posts": [[464, 176, 8, 8], [464, 232, 8, 8]], "if_shut": { "not_started": ["a2_the_narrows_signal"] }, "why": "the east gate's iron leaf across the gate's room, a solid while it is shut and drawn flat with its bars (a Conditional), and its two posts on the walls either side (docs/vision/regions/towpath.md): the tinkerer opens it when he starts The Narrows signal, which he offers only in a build with the Towpath, and the door ToTowpath behind it opens with it" },
   "buildings": [
     { "id": "workshop", "name": "the tinkerer's workshop", "rect": [248, 136, 64, 48], "door": [280, 184], "height": 32, "why": "the tinkerer's workshop on Workshop Street's north side (the town plan's stand `workshop`), its front and door on the street. Its picture (roof included) covers only wall: the square ends at x 240 and the loop starts at x 320" }
@@ -62,6 +65,7 @@
     { "id": "town_clock", "speaker": "town_clock", "verb": "Look", "at": [104, 100], "why": "beside the clock tower in the square, looking up at its face: stopped, going, then striking" },
     { "id": "waystone", "speaker": "cogsworth_waystone", "verb": "Touch", "at": [180, 152], "why": "the waystone, touched from the square south of it (as Crossroads' waystone is touched): dark until the town's shard is home" },
     { "id": "station_board", "speaker": "cogsworth_board", "verb": "Look", "at": [46, 64], "why": "the station's name board at the platform's west end (`station_board`), its prompt just south of it" },
+    { "id": "foundry_gate", "speaker": "foundry_gate", "verb": "Look", "at": [360, 216], "if": { "flags": ["zone_built:foundry"] }, "why": "the foundry's gate on the street's south side, looked at from the street (docs/vision/regions/foundry.md): it says why it is barred, who lifted the bar and when (the audit of de5b581b, 4). Only in a build with the foundry; its words are in data/dialogue/foundry.json" },
     { "id": "east_gate", "speaker": "east_gate", "verb": "Look", "at": [448, 200], "if": { "flags": ["zone_built:towpath"] }, "why": "the east gate, looked at from inside it (docs/vision/regions/towpath.md): it says why it is barred and who opened it. Only in a build with the Towpath; its words are in data/dialogue/towpath.json" }
   ],
   "people": [
@@ -87,10 +91,12 @@
     { "id": "square", "at": [160, 168], "why": "the square (tests and screenshots)" },
     { "id": "platform", "at": [144, 56], "why": "the platform (tests and screenshots)" },
     { "id": "stair", "at": [420, 168], "why": "the stair's foot (tests and screenshots)" },
+    { "id": "foundry", "at": [360, 200], "why": "up from the foundry (zones/foundry ToCogsworth): on Workshop Street before its gate, 24 px clear of the door there" },
     { "id": "towpath", "at": [440, 216], "why": "back in from the Towpath (zones/towpath ToCogsworth): inside the east gate, 24 px clear of the door there and out of the spoil loop's notice" }
   ],
   "doors": [
     { "id": "ToFoothillRoad", "rect": [0, 184, 8, 48], "to": "foothill_road", "spawn": "cogsworth", "why": "the west gate, back down the Foothill Road to the fallen pine. Always open: a player who is here came up it" },
+    { "id": "ToFoundry", "rect": [344, 224, 32, 8], "to": "foundry", "spawn": "cogsworth", "if": { "done": ["a2_the_stopped_clock"], "flags": ["zone_built:foundry"] }, "why": "the foundry's gate on Workshop Street's south side, down to its yard (docs/vision/regions/foundry.md). Open in a build with the foundry once The stopped clock is done; the tinkerer offers The cold foundry once the player has looked through it. On the street's south edge, 11 px or more from the line the street is walked along" },
     { "id": "ToTowpath", "rect": [472, 184, 8, 48], "to": "towpath", "spawn": "cogsworth", "if": { "started": ["a2_the_narrows_signal"], "flags": ["zone_built:towpath"] }, "why": "the east gate, out on to the Towpath (docs/vision/regions/towpath.md). Open in a build with the Towpath once the tinkerer has started The Narrows signal, as the gate's leaf is" }
   ]
 }

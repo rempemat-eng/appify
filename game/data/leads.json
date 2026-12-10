@@ -71,9 +71,19 @@
       "subtitle": "The splinters pop out of the porters' boilers and they sit down. The old one sets off for the clock",
       "seconds": 4
     },
+    "camp:foundry_casting_floor": {
+      "title": "The casting floor is still",
+      "subtitle": "The splinters pop out of the machines' boilers and they sit down in the sand. The crane bay's door stands open",
+      "seconds": 4
+    },
+    "camp:foundry_rooms": {
+      "title": "The foundry is quiet",
+      "subtitle": "The last machine sits down by the pig iron, its Company cell dark. Clack is waiting in the pattern shop",
+      "seconds": 4
+    },
     "camp:deep_seam_rooms": {
       "title": "The pump chamber is quiet",
-      "subtitle": "The splinters pop out of the machines' boilers and they sit down. The pump runs again, and the sump drains",
+      "subtitle": "The splinters pop out of the machines' boilers and they sit down. The sump drains away",
       "seconds": 4
     },
     "camp:foreman_engine": {
@@ -461,6 +471,56 @@
     {
       "if": {
         "flags": [
+          "folk:clack"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "Clack has joined, and the tinkerer's journeyman is packing for Crossroads. The diggers and the workshop are next, and they are not built yet",
+      "why": "After The Narrows signal (docs/vision/regions/towpath.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The diggers and The workshop being the next strands (docs/story/act2.md, build orders 7 and 8). It asks for a flag the quest sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the lead after The fenced seam, which still holds"
+    },
+    {
+      "if": {
+        "done": [
+          "a2_the_fenced_seam"
+        ],
+        "flags": [
+          "zone_built:towpath"
+        ],
+        "not_started": [
+          "a2_the_narrows_signal"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Narrows and the diggers are next, and they are not built yet, all but the towpath out to the Narrows lookout. The tinkerer on Workshop Street has news of Clack",
+      "why": "Act 2's sixth strand (docs/vision/regions/towpath.md; Claude A's reading, 8 Dec): in a build with the Towpath, once The fenced seam is done, the tracker sends the player to the tinkerer, where The Narrows signal starts. It keeps the words of the lead after The fenced seam at its head (routes/deep_seam.txt holds them, and test_deep_seam.gd holds that lead in a build without the Towpath). It asks for what the quest's start asks for, The fenced seam done in a build with the Towpath, and The Narrows signal not started, so a fixture that marks every quest done still shows act 1's end. Before that lead, which holds in a build without the Towpath"
+    },
+    {
+      "if": {
+        "flags": [
+          "foreman_engine_freed"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Narrows and the diggers are next, and they are not built yet",
+      "why": "After The fenced seam (docs/vision/regions/deep-seam.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The Narrows signal and The diggers being the next strands (docs/story/act2.md, build orders 6 and 7). It asks for the flag The fenced seam sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before every lead of act 2's earlier strands, whose conditions still hold after it (the foundry's lead on foundry_free and the Fernhollow side lead among them)"
+    },
+    {
+      "if": {
+        "flags": [
+          "foundry_free",
+          "zone_built:deep_seam"
+        ],
+        "not_started": [
+          "a2_the_fenced_seam"
+        ]
+      },
+      "title": "The Deep Seam",
+      "text": "The foundry is warm again and Clack is back at his patterns. The tinkerer on Workshop Street has a key to the Company's chain on the Deep Seam",
+      "why": "Act 2's main line after the foundry (docs/vision/regions/deep-seam.md): in a build with the Deep Seam, once The cold foundry is done (its reward sets foundry_free, #581), the tracker sends the player to the tinkerer, where The fenced seam starts. It asks for the flag, not the quest's state, so a fixture that marks every quest done and sets no flag still shows act 1's end. It keeps the foundry's last words at its head (routes/foundry.txt holds them) and stands before the foundry's own last lead on foundry_free, which promises nothing and holds in a build without the seam, and before the Fernhollow side lead, so act 2's main line is not hidden behind a side quest never started (the audit of #585, 10)"
+    },
+    {
+      "if": {
+        "flags": [
           "line_open:cogsworth"
         ],
         "not_started": [
@@ -488,56 +548,6 @@
     {
       "if": {
         "flags": [
-          "folk:clack"
-        ]
-      },
-      "title": "Cogsworth",
-      "text": "Clack has joined, and the tinkerer's journeyman is packing for Crossroads. The diggers and the workshop are next, and they are not built yet",
-      "why": "After The Narrows signal (docs/vision/regions/towpath.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The diggers and The workshop being the next strands (docs/story/act2.md, build orders 7 and 8). It asks for a flag the quest sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the lead after The fenced seam, which still holds"
-    },
-    {
-      "if": {
-        "done": [
-          "a2_the_fenced_seam"
-        ],
-        "flags": [
-          "zone_built:towpath"
-        ],
-        "not_started": [
-          "a2_the_narrows_signal"
-        ]
-      },
-      "title": "Cogsworth",
-      "text": "Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Narrows and the diggers are next, and they are not built yet past the towpath to the Narrows lookout. The tinkerer on Workshop Street has news of Clack",
-      "why": "Act 2's sixth strand (docs/vision/regions/towpath.md; Claude A's reading, 8 Dec): in a build with the Towpath, once The fenced seam is done, the tracker sends the player to the tinkerer, where The Narrows signal starts. It keeps the words of the lead after The fenced seam at its head (routes/deep_seam.txt holds them, and test_deep_seam.gd holds that lead in a build without the Towpath). It asks for what the quest's start asks for, The fenced seam done in a build with the Towpath, and The Narrows signal not started, so a fixture that marks every quest done still shows act 1's end. Before that lead, which holds in a build without the Towpath"
-    },
-    {
-      "if": {
-        "flags": [
-          "foreman_engine_freed"
-        ]
-      },
-      "title": "Cogsworth",
-      "text": "Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Narrows and the diggers are next, and they are not built yet",
-      "why": "After The fenced seam (docs/vision/regions/deep-seam.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The Narrows signal and The diggers being the next strands (docs/story/act2.md, build orders 6 and 7). It asks for the flag The fenced seam sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before every lead of act 2's earlier strands, whose conditions still hold after it (the foundry's lead on foundry_free, #581, among them)"
-    },
-    {
-      "if": {
-        "flags": [
-          "foundry_free",
-          "zone_built:deep_seam"
-        ],
-        "not_started": [
-          "a2_the_fenced_seam"
-        ]
-      },
-      "title": "The Deep Seam",
-      "text": "The foundry is warm again. The tinkerer on Workshop Street has a key to the Company's chain on the Deep Seam",
-      "why": "Act 2's main line after the foundry (docs/vision/regions/deep-seam.md): in a build with the Deep Seam, once The cold foundry is done (its reward sets foundry_free, #581), the tracker sends the player to the tinkerer, where The fenced seam starts. It asks for the flag, not the quest's state, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the foundry's own last lead on foundry_free (#581), which promises nothing and holds in a build without the seam"
-    },
-    {
-      "if": {
-        "flags": [
           "met_company_buyer",
           "zone_built:cogsworth"
         ],
@@ -548,6 +558,50 @@
       "title": "Cogsworth",
       "text": "The clock over the square runs again, but its bell is gone. The tinkerer on Workshop Street knows where it fell",
       "why": "The guard after The stopped clock (whose reward sets met_company_buyer): the talk that ends it starts The buried bell, so in play this is not reached; a save where it is still has a line that points somewhere"
+    },
+    {
+      "if": {
+        "flags": [
+          "foundry_free",
+          "zone_built:foundry"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "The foundry is warm again and Clack is back at his patterns. The Company's fence at the Deep Seam is next, and it is not built yet",
+      "why": "After act 2's third strand (docs/vision/regions/foundry.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The fenced seam being the next strand (docs/story/act2.md, build order 4). It asks for the flag The cold foundry sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the leads below, whose conditions still hold after the foundry"
+    },
+    {
+      "if": {
+        "flags": [
+          "zone_built:foundry",
+          "visited:foundry"
+        ],
+        "done": [
+          "a2_the_stopped_clock"
+        ],
+        "not_started": [
+          "a2_the_cold_foundry"
+        ]
+      },
+      "title": "The foundry",
+      "text": "The foundry's machines stand still on the casting floor, a Company cell in every boiler. Tell the tinkerer on Workshop Street",
+      "why": "Act 2's third strand (docs/vision/regions/foundry.md): once the player has looked through the foundry's gate the tinkerer offers The cold foundry (its start asks for visited:foundry, the region page's first open question), and the tracker sends the player to him"
+    },
+    {
+      "if": {
+        "flags": [
+          "zone_built:foundry"
+        ],
+        "done": [
+          "a2_the_buried_bell"
+        ],
+        "not_started": [
+          "a2_the_cold_foundry"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "The clock's bell is back in the belfry. The tinkerer's foundry is cold, and it is not built yet past its casting floor, crane bay and pattern shop. Its gate is open on the south side of Workshop Street",
+      "why": "Act 2's third strand (docs/vision/regions/foundry.md; Claude A's reading, 8 Dec): in a build with the foundry, once the bell is hung, the tracker sends the player through the foundry's gate. It keeps the second strand's words at its head and they stay true, since only the foundry's yard, its pattern shop, its casting floor and its crane bay are built (routes/cogsworth.txt holds those words). Before the second strand's last lead, which holds in a build without the foundry"
     },
     {
       "if": {

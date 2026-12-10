@@ -170,6 +170,10 @@ polygon = PackedVector2Array(168, 1128, 840, 1128, 840, 1146, 168, 1146)
 color = Color(0.227, 0.196, 0.188, 1.000)
 polygon = PackedVector2Array(360, 1776, 648, 1776, 648, 1794, 360, 1794)
 
+[node name="Shaft" type="Polygon2D" parent="Ground"]
+color = Color(0.055, 0.047, 0.047, 1.000)
+polygon = PackedVector2Array(936, 972, 984, 972, 984, 1068, 936, 1068)
+
 [node name="If_sump" type="Node2D" parent="Ground"]
 script = ExtResource("cond")
 only_if = "{\"not_flags\":[\"camp_cleared:deep_seam_rooms\"]}"
@@ -496,25 +500,22 @@ polygon = PackedVector2Array(390, 0, 399, -45, 414, -51, 414, 0)
 color = Color(0.847, 0.800, 0.941, 1.000)
 polygon = PackedVector2Array(414, -51, 417, -51, 417, 0, 414, 0)
 
-[node name="Pic_Cage" type="Node2D" parent="Actors"]
-position = Vector2(0, 1068)
-
-[node name="Cage" type="Polygon2D" parent="Actors/Pic_Cage"]
-color = Color(0.235, 0.227, 0.251, 1.000)
-polygon = PackedVector2Array(936, -132, 984, -132, 984, 0, 936, 0)
-
-[node name="CageRoof" type="Polygon2D" parent="Actors/Pic_Cage"]
-color = Color(0.416, 0.400, 0.447, 1.000)
-polygon = PackedVector2Array(933, -138, 987, -138, 987, -129, 933, -129)
-
-[node name="If_cage_shut" type="Node2D" parent="Actors"]
+[node name="If_cage_down" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
 only_if = "{\"not_flags\":[\"deep_seam_cage_up\"]}"
 
-[node name="Pic_CageGate" type="Node2D" parent="Actors/If_cage_shut"]
+[node name="Pic_Cage" type="Node2D" parent="Actors/If_cage_down"]
 position = Vector2(0, 1068)
 
-[node name="CageGate" type="Polygon2D" parent="Actors/If_cage_shut/Pic_CageGate"]
+[node name="Cage" type="Polygon2D" parent="Actors/If_cage_down/Pic_Cage"]
+color = Color(0.235, 0.227, 0.251, 1.000)
+polygon = PackedVector2Array(936, -132, 984, -132, 984, 0, 936, 0)
+
+[node name="CageRoof" type="Polygon2D" parent="Actors/If_cage_down/Pic_Cage"]
+color = Color(0.416, 0.400, 0.447, 1.000)
+polygon = PackedVector2Array(933, -138, 987, -138, 987, -129, 933, -129)
+
+[node name="CageGate" type="Polygon2D" parent="Actors/If_cage_down/Pic_Cage"]
 color = Color(0.416, 0.400, 0.447, 1.000)
 polygon = PackedVector2Array(933, -132, 939, -132, 939, 0, 933, 0)
 
@@ -532,15 +533,15 @@ polygon = PackedVector2Array(720, -54, 816, -54, 816, -12, 720, -12)
 
 [node name="FreedEngineBoiler" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
 color = Color(0.235, 0.227, 0.251, 1.000)
-polygon = PackedVector2Array(723, -99, 771, -99, 771, -51, 723, -51)
+polygon = PackedVector2Array(765, -99, 813, -99, 813, -51, 765, -51)
 
 [node name="FreedEngineDoor" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
 color = Color(0.165, 0.149, 0.149, 1.000)
-polygon = PackedVector2Array(738, -81, 756, -81, 756, -63, 738, -63)
+polygon = PackedVector2Array(780, -81, 798, -81, 798, -63, 780, -63)
 
 [node name="FreedEngineDrum" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
 color = Color(0.165, 0.149, 0.149, 1.000)
-polygon = PackedVector2Array(804, -51, 846, -51, 846, -9, 804, -9)
+polygon = PackedVector2Array(690, -51, 732, -51, 732, -9, 690, -9)
 
 [node name="FreedEngineWheel0" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
 color = Color(0.165, 0.149, 0.149, 1.000)
@@ -626,21 +627,21 @@ color = Color(0.337, 0.251, 0.173, 1.000)
 polygon = PackedVector2Array(-3, -36, 3, -36, 3, 0, -3, 0)
 
 [node name="GalleryFar" type="AnimatableBody2D" parent="Actors"]
-position = Vector2(216, 1320)
+position = Vector2(240, 1320)
 script = ExtResource("tub")
-rail = PackedVector2Array(216, 1320, 792, 1320)
-start_along = 288
+rail = PackedVector2Array(240, 1320, 768, 1320)
+start_along = 264
 
 [node name="GalleryNear" type="AnimatableBody2D" parent="Actors"]
-position = Vector2(216, 1536)
+position = Vector2(240, 1536)
 script = ExtResource("tub")
-rail = PackedVector2Array(216, 1536, 792, 1536)
+rail = PackedVector2Array(240, 1536, 768, 1536)
 
 [node name="PumpTub" type="AnimatableBody2D" parent="Actors"]
-position = Vector2(192, 936)
+position = Vector2(216, 936)
 script = ExtResource("tub")
-rail = PackedVector2Array(192, 936, 816, 936)
-start_along = 624
+rail = PackedVector2Array(216, 936, 792, 936)
+start_along = 576
 
 [node name="CrossWest" type="AnimatableBody2D" parent="Actors"]
 position = Vector2(336, 288)
