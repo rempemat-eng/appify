@@ -81,6 +81,21 @@
       "subtitle": "The last machine sits down by the pig iron, its Company cell dark. Clack is waiting in the pattern shop",
       "seconds": 4
     },
+    "camp:deep_seam_rooms": {
+      "title": "The pump chamber is quiet",
+      "subtitle": "The splinters pop out of the machines' boilers and they sit down. The sump drains away",
+      "seconds": 4
+    },
+    "camp:foreman_engine": {
+      "title": "The Foreman Engine is free",
+      "subtitle": "The splinter pops out of its boiler and it rolls home cold. The Company's gate drops open",
+      "seconds": 4
+    },
+    "camp:gorge_head": {
+      "title": "The tipple yard is quiet",
+      "subtitle": "The splinters drop out of the crows and they settle on the tipple's rail. Clack sets off for the lookout",
+      "seconds": 4
+    },
     "camp:driftwood_quay": {
       "title": "The quay is clear",
       "subtitle": "The shardstruck slip off the stones into the bay. The way to the lighthouse is open",
@@ -452,6 +467,56 @@
       "title": "The last stop",
       "text": "Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet past the coal forest. Moss is waiting on Valley Halt's platform",
       "why": "Act 2's first strand (docs/vision/regions/foothill-road.md; Claude A's reading, 8 Dec): in a build with the Foothill Road, once act 1's card has shown, the tracker sends the player to Moss on the halt's platform, where The last stop starts. It keeps act 1's end in its first words, and they stay true: only the first leg of the way to Cogsworth is built. It waits for the card (seen:act1_end), so the moment act 1 ends the tracker still shows act 1's own lead (game/test/test_millrace_slip.gd holds that lead word for word), and it asks for the flags the quests set (act1_done, and below line_open:cogsworth), not their states, so a fixture that marks every quest done shows neither. Before act 1's end, which would otherwise hide it"
+    },
+    {
+      "if": {
+        "flags": [
+          "folk:clack"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "Clack has joined, and the tinkerer's journeyman is packing for Crossroads. The diggers and the workshop are next, and they are not built yet",
+      "why": "After The Narrows signal (docs/vision/regions/towpath.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The diggers and The workshop being the next strands (docs/story/act2.md, build orders 7 and 8). It asks for a flag the quest sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the lead after The fenced seam, which still holds"
+    },
+    {
+      "if": {
+        "done": [
+          "a2_the_fenced_seam"
+        ],
+        "flags": [
+          "zone_built:towpath"
+        ],
+        "not_started": [
+          "a2_the_narrows_signal"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Narrows and the diggers are next, and they are not built yet, all but the towpath out to the Narrows lookout. The tinkerer on Workshop Street has news of Clack",
+      "why": "Act 2's sixth strand (docs/vision/regions/towpath.md; Claude A's reading, 8 Dec): in a build with the Towpath, once The fenced seam is done, the tracker sends the player to the tinkerer, where The Narrows signal starts. It keeps the words of the lead after The fenced seam at its head (routes/deep_seam.txt holds them, and test_deep_seam.gd holds that lead in a build without the Towpath). It asks for what the quest's start asks for, The fenced seam done in a build with the Towpath, and The Narrows signal not started, so a fixture that marks every quest done still shows act 1's end. Before that lead, which holds in a build without the Towpath"
+    },
+    {
+      "if": {
+        "flags": [
+          "foreman_engine_freed"
+        ]
+      },
+      "title": "Cogsworth",
+      "text": "Cogsworth's great shard is home in the lantern, half of it cut away by the Company and sent west. The Narrows and the diggers are next, and they are not built yet",
+      "why": "After The fenced seam (docs/vision/regions/deep-seam.md; Claude A's reading, 8 Dec): the tracker is not blank and promises nothing, The Narrows signal and The diggers being the next strands (docs/story/act2.md, build orders 6 and 7). It asks for the flag The fenced seam sets, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before every lead of act 2's earlier strands, whose conditions still hold after it (the foundry's lead on foundry_free and the Fernhollow side lead among them)"
+    },
+    {
+      "if": {
+        "flags": [
+          "foundry_free",
+          "zone_built:deep_seam"
+        ],
+        "not_started": [
+          "a2_the_fenced_seam"
+        ]
+      },
+      "title": "The Deep Seam",
+      "text": "The foundry is warm again and Clack is back at his patterns. The tinkerer on Workshop Street has a key to the Company's chain on the Deep Seam",
+      "why": "Act 2's main line after the foundry (docs/vision/regions/deep-seam.md): in a build with the Deep Seam, once The cold foundry is done (its reward sets foundry_free, #581), the tracker sends the player to the tinkerer, where The fenced seam starts. It asks for the flag, not the quest's state, so a fixture that marks every quest done and sets no flag still shows act 1's end. It keeps the foundry's last words at its head (routes/foundry.txt holds them) and stands before the foundry's own last lead on foundry_free, which promises nothing and holds in a build without the seam, and before the Fernhollow side lead, so act 2's main line is not hidden behind a side quest never started (the audit of #585, 10)"
     },
     {
       "if": {

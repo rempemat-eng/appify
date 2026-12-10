@@ -118,7 +118,7 @@ goto 390 384 8
 goto 300 156 8
 goto 168 400 8
 expect focus Clack
-expect marker Actors/Clack yes
+expect marker Actors/If_clack/Clack yes
 talk Clack
 expect said I'm Clack
 expect quest a2_the_cold_foundry done

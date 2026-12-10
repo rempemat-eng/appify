@@ -1,0 +1,144 @@
+#! args: --test-build
+#! save: towpath.save.json
+# Act 2's sixth strand in the test build (docs/vision/regions/towpath.md; docs/story/act2.md, build order 6; Claude
+# A's reading of 8 Dec), played with real input: from the pit bottom of the Deep Seam up the cage to the pit head, up
+# the Foothill Road past the pine to the tinkerer on Workshop Street (The Narrows signal offered, the east gate
+# unbarred), east through the gate on to the riverside quay and Clack, along the towpath and up the stair to the
+# tipple yard with the driver's own pilot, back down and along to the lookout, Clack's signal post, Clack's rocket
+# (Clack joins), the Cog foot bridge, a quit and a load, and back through the gate to the tinkerer.
+#
+# towpath.save.json is the test build's save that routes/deep_seam.txt leaves behind, copied byte for byte from its
+# profile after a passing run on the head that merges the Deep Seam (08bb9f0b) into this branch (10 Dec; nothing in
+# it is written by hand): The fenced seam done, the cage up, standing at the Deep Seam's pit bottom, 866 Glint and 2
+# hearts of 5, The Narrows signal never offered. It inherits what deep_seam.save.json says of itself (it is the save
+# routes/foundry.txt leaves): THE WOLF MOON WAS WRITTEN INTO ITS ANCESTOR millrace_slip.save.json BY HAND (that
+# route's header lists every field); everything else since was played.
+# Commands: tools/play_driver.gd.
+
+step at the Deep Seam's pit bottom after the seam: the lead sends the player to the tinkerer for news of Clack
+wait 1.0
+expect zone deep_seam
+expect tag test build: unfinished art
+expect quest a2_the_fenced_seam done
+expect quest a2_the_narrows_signal none
+expect glint 866
+expect hud The Narrows and the diggers are next, and they are not built yet
+expect hud The tinkerer on Workshop Street has news of Clack
+shot 01_lead
+
+step up the cage to the pit head and up the road past the pine to the tinkerer, with his "!": he offers The Narrows signal
+goto 900 1030 8
+door 972 1020 foothill_road
+expect zone foothill_road
+goto 636 600 12
+goto 636 120 12
+goto 636 100 8
+door 636 60 cogsworth
+expect zone cogsworth
+goto 800 620 8
+expect focus Tinkerer
+expect marker Actors/Tinkerer yes
+talk Tinkerer
+expect said I've unbarred the east gate
+expect quest a2_the_narrows_signal active camp
+expect hud Free the tipple yard above the Narrows
+expect shown Ground/If_east_gate_shut no
+shot 02_tinkerer
+
+step east along Workshop Street, past the stair, through the east gate on to the quay: Clack waits there
+goto 1300 624 12
+expect prompt Look
+talk EastGate
+expect said stands open
+door 1426 624 towpath
+expect zone towpath
+expect tag test build: unfinished art
+expect at 120 588 24
+expect enemies 4
+expect shown Actors/If_clack_quay yes
+expect shown Actors/If_clack_post no
+goto 200 600 8
+expect focus ClackQuay
+talk ClackQuay
+expect said Clear the yard and I'll meet you at the lookout
+expect quest a2_the_narrows_signal active camp
+shot 03_clack_on_the_quay
+
+step along the towpath to the stair: the yard does not wake on the path
+goto 612 612 10
+expect enemies 4
+expect hp 2
+shot 04_stair_foot
+
+step up to the stair's top, where the tipple yard wakes: two crows throwing, a crow on the ground and the elite on the rim
+goto 654 412 8
+?fight 4
+fight 240
+expect flag camp_cleared:gorge_head
+expect enemies 0
+expect quest a2_the_narrows_signal active signal_post
+expect hud Check Clack's signal post on the Narrows lookout
+shot 05_yard_freed
+caches
+expect glint 878
+
+step back down and along the towpath to the lookout: Clack is at his post, and the rail is true
+goto 612 612 10
+goto 1100 612 12
+expect shown Actors/If_clack_post yes
+expect shown Actors/If_clack_quay no
+goto 1212 580 8
+expect focus SignalPost
+expect prompt Check
+expect marker Actors/SignalPost yes
+talk SignalPost
+expect said It's true
+expect quest a2_the_narrows_signal active clack
+expect shown Actors/Pic_SignalPost/If_rocket yes
+shot 06_signal_post
+
+step Clack fires his first rocket since the storm and joins: The Narrows signal done
+goto 1176 600 6
+expect focus ClackPost
+expect marker Actors/If_clack_post/ClackPost yes
+talk ClackPost
+expect said That's the first since the storm
+expect quest a2_the_narrows_signal done
+expect flag folk:clack
+expect flag mover:journeyman
+expect flag region_free:cogsworth
+expect glint 918
+expect shown Actors/Pic_SignalPost/If_rocket no
+expect hud Clack has joined, and the tinkerer's journeyman is packing for Crossroads
+shot 07_rocket
+
+step the Cog foot bridge, its middle span down
+goto 960 640 10
+goto 960 700 6
+expect prompt Look
+talk CogFoot
+expect said The middle span lies broken in the river below
+
+step quit and load: the quest done, Clack still at his post
+restart
+expect zone towpath
+expect quest a2_the_narrows_signal done
+expect flag folk:clack
+expect glint 918
+expect enemies 0
+expect shown Actors/If_clack_post yes
+expect shown Actors/If_clack_quay no
+expect hud Clack has joined
+
+step back through the east gate to the tinkerer: his journeyman is packing for Crossroads
+goto 200 600 10
+door 14 588 cogsworth
+expect zone cogsworth
+expect at 1320 648 24
+goto 800 620 10
+expect focus Tinkerer
+talk Tinkerer
+expect said my journeyman's packing his tools for Crossroads
+expect quest a2_the_narrows_signal done
+shot 08_tinkerer
+end
