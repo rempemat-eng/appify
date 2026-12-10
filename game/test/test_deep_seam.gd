@@ -62,8 +62,7 @@ func _finish(ids: Array) -> void:
 	for q: String in ids:
 		SaveGame.data.quests[q] = {"state": "done", "step": Quests.defs[q].steps.size()}
 
-## Act 2's first three strands done, as routes/deep_seam.txt's save holds them: every quest before this one done
-## (The cold foundry, built on another branch, by its record alone), with the flags they set.
+## Act 2's first three strands done: every quest before this one done, with the flags they set.
 func _after_foundry() -> void:
 	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return id != QUEST))
 	SaveGame.data.quests[FOUNDRY] = {"state": "done", "step": 3}
@@ -80,6 +79,8 @@ func _at_step(step: int) -> void:
 	_after_foundry()
 	SaveGame.data.quests[QUEST] = {"state": "active", "step": step}
 	SaveGame.data.tracked = QUEST
+	if step >= 1:
+		SaveGame.set_flag("deep_seam_gate_open")
 	if step >= 2:
 		SaveGame.set_flag("visited:" + ZONE)
 	if step >= 3:
@@ -257,16 +258,16 @@ func test_a_save_with_the_quest_active_is_shelved_in_a_build_without_the_seam() 
 	Zones.table.erase(ZONE)
 	Quests.shelve_unbuilt()
 	assert_str(Quests.state(QUEST)).is_equal("none")
-	# what was freed stays so: offered again, the freed rooms' step is already done
+	# what was opened and freed stays so: offered again, the chain is off already (the step's done_if, the audit of
+	# #585, 9) and the freed rooms' step is done as soon as the player is in
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
 	Quests.notify("talk:tinkerer")
-	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("pit_gate")
-	Quests.notify("talk:pit_gate")
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("seam")
 	Quests.notify("enter:deep_seam")
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("engine")
 
-## The tinkerer offers the quest only once The cold foundry is done (on its own branch, #581: by its reward's flag,
-## foundry_free), in a build with the seam.
+## The tinkerer offers the quest only once The cold foundry is done (by its reward's flag, foundry_free), in a build
+## with the seam.
 func test_the_tinkerer_offers_it_only_after_the_foundry_in_a_build_with_the_seam() -> void:
 	_after_foundry()
 	SaveGame.set_flag("foundry_free", false)
@@ -282,9 +283,33 @@ func test_the_tinkerer_offers_it_only_after_the_foundry_in_a_build_with_the_seam
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("pit_gate")
 	assert_str(_said("tinkerer")).contains("My key fits the Company's lock")
 
+## The buried bell's hand-in is said even when this quest's tinkerer lines would outrank it (the audit of #585, 3):
+## with the foundry done and the bell at its last step, his talk hands the bell in in its own words and offers the
+## seam in the same breath; with the seam already under way, it hands the bell in.
+func test_the_buried_bells_hand_in_is_said_over_the_seams_lines() -> void:
+	_after_foundry()
+	SaveGame.data.quests["a2_the_buried_bell"] = {"state": "active", "step": 1}
+	assert_str(String(Quests.current_step("a2_the_buried_bell").get("id", ""))).is_equal("back")
+	var said := _said("tinkerer")
+	assert_str(said).contains("My lads will have it hung")
+	assert_str(said).contains("Here's the key")
+	Quests.notify("talk:tinkerer")
+	assert_str(Quests.state("a2_the_buried_bell")).is_equal("done")
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("pit_gate")
+	# the seam under way and the bell still to hand in: the bell's words, not the seam's
+	SaveGame.data.quests["a2_the_buried_bell"] = {"state": "active", "step": 1}
+	said = _said("tinkerer")
+	assert_str(said).contains("My lads will have it hung")
+	assert_str(said).not_contains("Here's the key")
+	assert_str(said).not_contains("coal tubs")
+	# and before the foundry, the bell's own entry in cogsworth.json speaks, as before
+	SaveGame.data.quests.erase(QUEST)
+	SaveGame.set_flag("foundry_free", false)
+	assert_str(_said("tinkerer")).contains("My lads will have it hung")
+
 # --- the way there -----------------------------------------------------------------------------------
 ## The seam's door at the pit head opens only in a build with the seam, once the quest's gate is opened; the
-## Company's gate is there to open only at that step and takes the prompt there; the planks give way to a dark
+## Company's chain is there to unlock only at that step and takes the prompt there; the planks give way to a dark
 ## mouth. The cage at the headframe opens once the lever at the pit bottom is pulled. The doors meet, every
 ## arrival 20 px clear of every door of its zone.
 func test_the_seams_door_and_the_cage_open_with_the_gate_and_the_lever_and_the_doors_meet() -> void:
@@ -313,7 +338,7 @@ func test_the_seams_door_and_the_cage_open_with_the_gate_and_the_lever_and_the_d
 	var pit := road.get_node("Actors/If_pit_gate/PitGate") as Interactable
 	var look := road.get_node("Actors/DeepSeamDoor") as Interactable
 	assert_float(pit.global_position.distance_to(look.global_position)).is_less(Interactable.REACH)
-	assert_str(pit.verb).is_equal("Open")
+	assert_str(pit.verb).is_equal("Unlock")
 	assert_str(_said("pit_gate")).contains("The tinkerer's key turns in the Company's lock")
 	Quests.notify("talk:pit_gate")
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("seam")
@@ -345,16 +370,16 @@ func test_the_seams_door_and_the_cage_open_with_the_gate_and_the_lever_and_the_d
 	await _ticks(2)
 	var up := seam.get_node("Doors/ToPitHead") as Door
 	assert_bool(up.is_open()).is_false()
-	assert_bool((seam.get_node("Actors/If_cage_shut") as Conditional).visible).is_true()
+	assert_bool((seam.get_node("Actors/If_cage_down") as Conditional).visible).is_true()
 	var lever := seam.get_node("Actors/CageLever") as SealLever
 	assert_str(lever.verb).is_equal("Pull")
-	assert_str(_said("deep_seam_cage")).contains("The cage's gate slides open")
+	assert_str(_said("deep_seam_cage")).contains("The cage goes up to the pit head")
 	lever.interact()
 	await _ticks(2)
 	assert_bool(SaveGame.has_flag("deep_seam_cage_up")).is_true()
 	assert_bool(up.is_open()).is_true()
-	assert_bool((seam.get_node("Actors/If_cage_shut") as Conditional).visible).is_false()
-	assert_str(_said("deep_seam_cage")).contains("It runs up to the pit head and back")
+	assert_bool((seam.get_node("Actors/If_cage_down") as Conditional).visible).is_false()
+	assert_str(_said("deep_seam_cage")).contains("the cage comes down for you")
 	assert_str(up.target_zone).is_equal(ROAD)
 	assert_str(up.target_spawn).is_equal("deep_seam_cage")
 	var back := seam.get_node("Doors/ToFoothillRoad") as Door
@@ -381,6 +406,39 @@ func test_the_seams_door_and_the_cage_open_with_the_gate_and_the_lever_and_the_d
 	var down := Zones.current.get_node("Doors/ToDeepSeamCage") as Door
 	assert_bool(Zones.go_to(down.target_zone, down.target_spawn)).is_true()
 	assert_vector(_player.global_position).is_equal(Zones.current.spawn_position("cage"))
+
+## One cage, drawn at the end where it rests (the audit of #585, 8): at the pit bottom until the lever, at the pit
+## head after. There, two solid posts flank its door, so a walker going round the headframe never steps in unasked:
+## every spot the player can stand on whose body touches the door lies between the posts.
+func test_one_cage_is_drawn_and_the_pit_heads_cage_is_entered_only_between_its_posts() -> void:
+	_at_step(2)
+	var seam := _go(ZONE)
+	await _ticks(2)
+	assert_bool((seam.get_node("Actors/If_cage_down") as Conditional).visible).is_true()
+	SaveGame.set_flag("deep_seam_cage_up")
+	var road := _go(ROAD, "deep_seam_cage")
+	await _ticks(2)
+	assert_bool((road.get_node("Actors/If_cage_up") as Conditional).visible).is_true()
+	assert_bool((road.get_node("Props/If_cage_up") as Conditional).visible).is_true()
+	var door := road.get_node("Doors/ToDeepSeamCage") as Door
+	assert_bool(door.is_open()).is_true()
+	var shape := (door.get_node("Shape") as CollisionShape2D).shape as RectangleShape2D
+	var rect := Rect2(door.global_position - shape.size / 2.0, shape.size)
+	var posts: Array = _plan(ROAD).cage_up.posts
+	var inner_west := (float(posts[0][0]) + float(posts[0][2])) * PX
+	var inner_east := float(posts[1][0]) * PX
+	var seen := _reach(road, road.spawn_position("start"))
+	var touching := 0
+	for k: Vector2i in seen:
+		var body := Vector2(k) * STEP + Vector2(0, -PLAYER_UP)
+		var nearest := Vector2(clampf(body.x, rect.position.x, rect.end.x), clampf(body.y, rect.position.y, rect.end.y))
+		if body.distance_to(nearest) <= PLAYER_R:
+			touching += 1
+			assert_bool(body.x > inner_west and body.x < inner_east).override_failure_message("the cage's door is touched from %s, outside its posts" % (body / PX)).is_true()
+	assert_int(touching).is_greater(0)
+	seam = _go(ZONE, "cage")
+	await _ticks(2)
+	assert_bool((seam.get_node("Actors/If_cage_down") as Conditional).visible).is_false()
 
 # --- the place ---------------------------------------------------------------------------------------
 ## Every room can be walked to once its seal is open, and not before: the sump keeps the engine's gallery from the
@@ -457,7 +515,7 @@ func test_props_holds_only_solids_and_every_picture_sorts_at_its_foot() -> void:
 		var box := _box(n)
 		assert_float(box.size.y).override_failure_message(String(n.name)).is_greater(0.0)
 		assert_float(absf(box.end.y - (n as Node2D).global_position.y)).override_failure_message("%s sorts at %s, its foot is %s" % [n.name, (n as Node2D).global_position.y, box.end.y]).is_less(0.01)
-	assert_int(pics).is_equal(7)
+	assert_int(pics).is_equal(6)
 	assert_bool((zone.get_node("Actors") as Node2D).y_sort_enabled).is_true()
 
 # --- the tubs ----------------------------------------------------------------------------------------
@@ -481,6 +539,16 @@ func test_the_tubs_run_their_rails_on_the_floor() -> void:
 			for corner: Vector2 in [b.position, Vector2(b.end.x, b.position.y), b.end, Vector2(b.position.x, b.end.y)]:
 				assert_bool(_on_floor(floors, corner)).override_failure_message("%s's box leaves the floor at %s" % [t.id, corner / PX]).is_true()
 			s += 6.0
+		# at each end of a running tub's rail its box stops more than a body short of the wall, or meets it: nothing is
+		# ever squeezed between a tub and a wall out of reach (the pump chamber's last creature was, twice in five runs)
+		if t.get("running", true):
+			for s_end: float in [0.0, tub.rail_length()]:
+				var b := Rect2(tub.point_at(s_end) + Vector2(-tub.box_size().x * 0.5, -tub.box_size().y), tub.box_size())
+				var ahead := (tub.point_at(s_end) - tub.point_at(tub.rail_length() * 0.5)).normalized()
+				var gap := 0.0
+				while gap < 60.0 and _on_floor(floors, b.get_center() + ahead * (b.size.x * 0.5 + gap + 1.0)):
+					gap += 1.0
+				assert_bool(gap < 1.0 or gap > 2.0 * (PLAYER_R + 1.0)).override_failure_message("%s leaves a gap of %.0f texels at its rail's end" % [t.id, gap]).is_true()
 		var cross: bool = (t.id as String).begins_with("cross_")
 		assert_bool(tub.running).is_equal(not cross)
 		if cross:
@@ -597,7 +665,7 @@ func test_the_fenced_seam_from_the_tinkerer_to_the_lantern_with_its_own_rewards(
 	SaveGame.data.glint = 100
 	Quests.notify("talk:tinkerer")
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("pit_gate")
-	assert_str(Quests.tracked_text()).is_equal("The fenced seam: Open the Company's gate on the Deep Seam, at the pit head on the Foothill Road")
+	assert_str(Quests.tracked_text()).is_equal("The fenced seam: Unlock the Company's chain on the Deep Seam's door, at the pit head on the Foothill Road")
 	Quests.notify("talk:pit_gate")
 	var zone := _go(ZONE, ROAD)
 	await _ticks(2)
@@ -631,6 +699,11 @@ func test_the_fenced_seam_from_the_tinkerer_to_the_lantern_with_its_own_rewards(
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("lantern")
 	assert_str(_said("tinkerer")).contains("crated west")
 	assert_str(_said("shard_lantern")).contains("You lift Cogsworth's shard into a cradle")
+	# a lantern left dark by a lost night claims no light (the audit of #585, 10)
+	SaveGame.set_flag("shard_lantern_dark")
+	assert_str(_said("shard_lantern")).contains("the glass stays dark until a night is held")
+	assert_str(_said("shard_lantern")).not_contains("light reaches")
+	SaveGame.set_flag("shard_lantern_dark", false)
 	Quests.notify("talk:shard_lantern")
 	assert_str(Quests.state(QUEST)).is_equal("done")
 	assert_bool(SaveGame.has_flag("shard_home:cogsworth")).is_true()
@@ -648,6 +721,12 @@ func test_the_fenced_seam_from_the_tinkerer_to_the_lantern_with_its_own_rewards(
 	assert_float((remains.get_node("Pic_FreedEngine") as Node2D).global_position.y).is_equal(home.y)
 	assert_int(_creatures(zone).size()).is_equal(0)
 	assert_bool((zone.get_node("Props/If_shard_gate") as Conditional).visible).is_false()
+	# it stands as it slept, facing from its home along its lane, its cutter drum ahead and clear of the coal face
+	# (the audit of #585, 4)
+	var drum := _box(remains.get_node("Pic_FreedEngine/FreedEngineDrum"))
+	var arena := _room(_plan(), "arena")
+	assert_float(drum.get_center().x).is_less(home.x)
+	assert_bool(arena.grow(0.5).encloses(drum)).is_true()
 
 func test_camps_freed_before_their_steps_count() -> void:
 	_after_foundry()
@@ -677,10 +756,10 @@ func test_going_down_in_the_seam_costs_a_little_glint_never_progress() -> void:
 # --- the leads ---------------------------------------------------------------------------------------
 func test_the_leads_hand_on_from_the_foundry() -> void:
 	_after_foundry()
-	assert_str(Quests.tracked_text()).is_equal("The Deep Seam: The foundry is warm again. The tinkerer on Workshop Street has a key to the Company's chain on the Deep Seam")
-	# without the seam it says nothing of it
+	assert_str(Quests.tracked_text()).is_equal("The Deep Seam: The foundry is warm again and Clack is back at his patterns. The tinkerer on Workshop Street has a key to the Company's chain on the Deep Seam")
+	# without the seam the foundry's own last lead speaks, and promises nothing (game/test/test_foundry.gd)
 	Zones.table.erase(ZONE)
-	assert_str(Quests.tracked_text()).not_contains("Deep Seam")
+	assert_str(Quests.tracked_text()).is_equal("Cogsworth: The foundry is warm again and Clack is back at his patterns. The Company's fence at the Deep Seam is next, and it is not built yet")
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
 	Quests.notify("talk:tinkerer")
 	assert_str(Quests.tracked_text()).starts_with("The fenced seam: ")
@@ -719,8 +798,8 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 	texts.append_array([String(Quests.defs[QUEST].title), String(Quests.defs[QUEST].summary)])
 	for step: Dictionary in Quests.defs[QUEST].steps:
 		texts.append(String(step.text))
-	# the file's 9 names and 24 lines, the 2 beats' 4, the 2 leads' 4, the quest's title, summary and 7 steps
-	assert_int(texts.size()).is_equal(50)
+	# the file's 9 names and 32 lines, the 2 beats' 4, the 2 leads' 4, the quest's title, summary and 7 steps
+	assert_int(texts.size()).is_equal(58)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()

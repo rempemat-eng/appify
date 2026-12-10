@@ -101,20 +101,26 @@ size = Vector2(96, 264)
 [sub_resource type="RectangleShape2D" id="s28"]
 size = Vector2(60, 6)
 
-[sub_resource type="CircleShape2D" id="s29"]
-radius = 30
+[sub_resource type="RectangleShape2D" id="s29"]
+size = Vector2(9, 36)
 
 [sub_resource type="CircleShape2D" id="s30"]
-radius = 40
+radius = 30
 
 [sub_resource type="CircleShape2D" id="s31"]
+radius = 40
+
+[sub_resource type="CircleShape2D" id="s32"]
 radius = 5
 
-[sub_resource type="RectangleShape2D" id="s32"]
+[sub_resource type="RectangleShape2D" id="s33"]
 size = Vector2(24, 72)
 
-[sub_resource type="RectangleShape2D" id="s33"]
+[sub_resource type="RectangleShape2D" id="s34"]
 size = Vector2(120, 24)
+
+[sub_resource type="RectangleShape2D" id="s35"]
+size = Vector2(30, 18)
 
 [node name="FoothillRoad" type="Node2D"]
 y_sort_enabled = true
@@ -1265,6 +1271,28 @@ polygon = PackedVector2Array(288, 456, 384, 456, 384, 504, 288, 504)
 color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(288, 477, 384, 477, 384, 483, 288, 483)
 
+[node name="If_cage_up" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"deep_seam_cage_up\"]}"
+
+[node name="CagePost0" type="StaticBody2D" parent="Props/If_cage_up"]
+collision_mask = 0
+metadata/impact_face = 48
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/If_cage_up/CagePost0"]
+position = Vector2(436.5, 606)
+shape = SubResource("s29")
+
+[node name="CagePost1" type="StaticBody2D" parent="Props/If_cage_up"]
+collision_mask = 0
+metadata/impact_face = 48
+metadata/impact_material = "stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/If_cage_up/CagePost1"]
+position = Vector2(475.5, 606)
+shape = SubResource("s29")
+
 [node name="FallenPine" type="Polygon2D" parent="Props"]
 color = Color(0.431, 0.329, 0.204, 1.000)
 polygon = PackedVector2Array(552, 30, 816, 24, 816, 42, 552, 48)
@@ -1457,15 +1485,15 @@ script = ExtResource("cond")
 only_if = "{\"flags\":[\"deep_seam_cage_up\"]}"
 
 [node name="Cage" type="Node2D" parent="Actors/If_cage_up"]
-position = Vector2(0, 612)
+position = Vector2(0, 624)
 
 [node name="CageBody" type="Polygon2D" parent="Actors/If_cage_up/Cage"]
 color = Color(0.200, 0.212, 0.227, 1.000)
-polygon = PackedVector2Array(438, -42, 474, -42, 474, 0, 438, 0)
+polygon = PackedVector2Array(432, -48, 480, -48, 480, 0, 432, 0)
 
 [node name="CageRoof" type="Polygon2D" parent="Actors/If_cage_up/Cage"]
 color = Color(0.490, 0.451, 0.373, 1.000)
-polygon = PackedVector2Array(435, -48, 477, -48, 477, -39, 435, -39)
+polygon = PackedVector2Array(429, -54, 483, -54, 483, -45, 429, -45)
 
 [node name="FallenPine" type="Area2D" parent="Actors"]
 position = Vector2(636, 84)
@@ -1474,7 +1502,7 @@ speaker_id = "fallen_pine"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/FallenPine"]
-shape = SubResource("s29")
+shape = SubResource("s30")
 
 [node name="DeepSeamDoor" type="Area2D" parent="Actors"]
 position = Vector2(336, 540)
@@ -1483,7 +1511,7 @@ speaker_id = "deep_seam_door"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/DeepSeamDoor"]
-shape = SubResource("s29")
+shape = SubResource("s30")
 
 [node name="If_pit_gate" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
@@ -1493,10 +1521,10 @@ only_if = "{\"step\":[\"a2_the_fenced_seam\",\"pit_gate\"]}"
 position = Vector2(348, 540)
 script = ExtResource("talk")
 speaker_id = "pit_gate"
-verb = "Open"
+verb = "Unlock"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_pit_gate/PitGate"]
-shape = SubResource("s29")
+shape = SubResource("s30")
 
 [node name="StopBoard" type="Area2D" parent="Actors"]
 position = Vector2(948, 744)
@@ -1505,7 +1533,7 @@ speaker_id = "stop_board"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/StopBoard"]
-shape = SubResource("s29")
+shape = SubResource("s30")
 
 [node name="SidingBoard" type="Area2D" parent="Actors"]
 position = Vector2(720, 1092)
@@ -1514,7 +1542,7 @@ speaker_id = "siding_board"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/SidingBoard"]
-shape = SubResource("s29")
+shape = SubResource("s30")
 
 [node name="If_eel_trap" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
@@ -1527,7 +1555,7 @@ speaker_id = "eel_trap"
 verb = "Take"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_eel_trap/EelTrap"]
-shape = SubResource("s29")
+shape = SubResource("s30")
 
 [node name="Pot" type="Polygon2D" parent="Actors/If_eel_trap/EelTrap"]
 color = Color(0.659, 0.518, 0.353, 1.000)
@@ -1544,7 +1572,7 @@ speaker_id = "bell_forest"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_bell_forest/BellForest"]
-shape = SubResource("s29")
+shape = SubResource("s30")
 
 [node name="Bell" type="Polygon2D" parent="Actors/If_bell_forest/BellForest"]
 color = Color(0.690, 0.502, 0.227, 1.000)
@@ -1557,7 +1585,7 @@ speaker_id = "woodcutter"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/Woodcutter"]
-shape = SubResource("s30")
+shape = SubResource("s31")
 
 [node name="Body" type="Polygon2D" parent="Actors/Woodcutter"]
 color = Color(0.478, 0.376, 0.251, 1.000)
@@ -1579,7 +1607,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/Woodcutter/Post"]
-shape = SubResource("s31")
+shape = SubResource("s32")
 
 [node name="EelCatcher" type="Area2D" parent="Actors"]
 position = Vector2(120, 1056)
@@ -1588,7 +1616,7 @@ speaker_id = "eel_catcher"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/EelCatcher"]
-shape = SubResource("s30")
+shape = SubResource("s31")
 
 [node name="Body" type="Polygon2D" parent="Actors/EelCatcher"]
 color = Color(0.290, 0.416, 0.416, 1.000)
@@ -1610,7 +1638,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/EelCatcher/Post"]
-shape = SubResource("s31")
+shape = SubResource("s32")
 
 [node name="CharcoalBurner" type="Area2D" parent="Actors"]
 position = Vector2(216, 240)
@@ -1619,7 +1647,7 @@ speaker_id = "charcoal_burner"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CharcoalBurner"]
-shape = SubResource("s30")
+shape = SubResource("s31")
 
 [node name="Body" type="Polygon2D" parent="Actors/CharcoalBurner"]
 color = Color(0.227, 0.227, 0.227, 1.000)
@@ -1641,7 +1669,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CharcoalBurner/Post"]
-shape = SubResource("s31")
+shape = SubResource("s32")
 
 [node name="CoalForestCamp" type="Node2D" parent="Actors"]
 y_sort_enabled = true
@@ -1749,7 +1777,7 @@ target_zone = "millrace_slip"
 target_spawn = "foothill_road"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToValleyHalt"]
-shape = SubResource("s32")
+shape = SubResource("s33")
 
 [node name="ToCogsworth" type="Area2D" parent="Doors"]
 position = Vector2(636, 60)
@@ -1759,7 +1787,7 @@ target_spawn = "foothill_road"
 only_if = "{\"flags\":[\"zone_built:cogsworth\",\"line_open:cogsworth\"]}"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToCogsworth"]
-shape = SubResource("s33")
+shape = SubResource("s34")
 
 [node name="ToDeepSeam" type="Area2D" parent="Doors"]
 position = Vector2(336, 516)
@@ -1772,11 +1800,11 @@ only_if = "{\"flags\":[\"zone_built:deep_seam\",\"deep_seam_gate_open\"]}"
 shape = SubResource("s24")
 
 [node name="ToDeepSeamCage" type="Area2D" parent="Doors"]
-position = Vector2(456, 600)
+position = Vector2(456, 597)
 script = ExtResource("door")
 target_zone = "deep_seam"
 target_spawn = "cage"
 only_if = "{\"flags\":[\"zone_built:deep_seam\",\"deep_seam_cage_up\"]}"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToDeepSeamCage"]
-shape = SubResource("s25")
+shape = SubResource("s35")

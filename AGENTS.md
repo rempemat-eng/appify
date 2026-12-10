@@ -1,6 +1,6 @@
 # Working on MyGame
 
-> **Claude A directs again (Matt, 1 Nov 20:23); the Codex lead keeps running the delegation.** Claude A sets priorities, art direction and Matt's review list, and reviews art. The Codex lead keeps coordinating #149, allocating validation, and merging non-art PRs that pass every check. Art and map PRs merge after Matt's OK. The current orders are Claude A's newest post on #149 ("DIRECTOR") and docs/codex/handover.md. They override the 28 Oct takeover note.
+> **Claude A directs again (Matt, 1 Nov 20:23); the Codex lead keeps running the delegation.** Claude A sets priorities, art direction and Matt's review list, and reviews art. The Codex lead keeps coordinating #149, allocating validation, and merging non-art PRs that pass every check. Art and map PRs merge after Matt's OK, except that since 9 Dec they no longer wait for it: one independent audit round, faults fixed, full final checks, then land; Matt reviews the game later (`docs/vision/decisions-2026-12-01.md`). The current orders are Claude A's newest post on #149 ("DIRECTOR") and docs/codex/handover.md. They override the 28 Oct takeover note.
 
 The source of truth is `rempemat-eng/appify` on GitHub. The Bilt editor and its preview are outdated. Real multiplayer is a later phase; finish the existing art, motion, HUD and local interactions before adding more content or mechanics.
 

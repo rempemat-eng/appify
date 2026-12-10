@@ -51,6 +51,9 @@ Matt gave these on 1 Dec 2026, in chat: a direction for how the game and the wor
 - **The "unfinished art" label.** Matt, 4 Dec: "Fix the rule".
   Claude A's reading (4 Dec): the label says "unfinished art" only while unfinished art is on screen. An open door to a test zone that shows nothing unfinished does not count, so the Crossroads goes back to the plain "test build"; the woodland's stand-in crows still count.
 
+- **Reviews while the game is built.** Matt, 9 Dec, 12:56: "dont ask me for Oks on things right now. just build and i'll review once the game is pretty far along. make sure not too make too many mistakes but i can review later".
+  Claude A's reading (9 Dec): until Matt says otherwise, art, map, zone and strand PRs no longer wait for his OK. Each still gets one independent audit round with its faults fixed, and lands once its full final checks pass; Matt reviews the whole game in a build later. Every rule on checks, protected files, detectors and route expects stays as it was.
+
 ## Still open
 
 None of these is decided; each waits for Matt.

@@ -19,6 +19,15 @@
 # driver needs is in the PR. The passage's one creature is freed by hand with the driver's own commands, timed on
 # its wind-up's drawing (`waitfor ... shown` on its Tell child): one arrow as it winds up, then a roll through it as
 # it strikes, up and down a lane beside the brazier where it is in the light at each end.
+# The way back into the light after the eyes is a roll, not a walk. The player has to stand within a shot's wake
+# range until the arrow glances, and the woken creature runs at 34 x 1.6 = 54 px/s (SliceEnemy's run-in) where the
+# player walks at 50: it is in reach of the lane's south end about 2 s after it wakes. The walk there (a `goto`
+# settling on the point) and the aiming took 1.5 to 2.2 s, so its first wind-up often began before the driver was
+# watching for it; `waitfor ... shown` then held at once, and the arrow and the roll, timed from that moment, came
+# too late (hp 4 at the passage's end, about one run in five since the route's first version, oftener on a loaded
+# machine). A roll covers the way in under half a second (aimed south-east, past the brazier's bowl, a low solid
+# that would stop it), so the player is set and watching before it can wind up, and every arrow and roll is timed
+# from the moment its wind-up is first drawn, as a player sees it.
 # (The mouse is aimed more than once before a long shot: the camera's look-ahead moves the world under a still pointer.)
 # Commands: tools/play_driver.gd.
 
@@ -70,9 +79,12 @@ shot 04_arrow_glances
 expect enemies 4
 
 step back beside the brazier: it has to cross the light to reach the player. An arrow as it winds up, a roll through it as it strikes
-goto 546 1530 6
+aim 590 1560
+aim 590 1560
+roll
 aim 546 1300
 aim 546 1300
+expect at 556 1528 20
 waitfor 8 shown Actors/BarrowPassageCamp/Rusher1/Tell yes
 click
 wait 0.45

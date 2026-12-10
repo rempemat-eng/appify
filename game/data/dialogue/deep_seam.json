@@ -3,6 +3,32 @@
     "name": "Tinkerer",
     "entries": [
       {
+        "if": {
+          "step": ["a2_the_buried_bell", "back"],
+          "not_started": ["a2_the_fenced_seam"],
+          "flags": ["foundry_free", "zone_built:deep_seam"]
+        },
+        "priority": 32,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time.",
+          "There, look up: it's back in the belfry. Cogsworth's on time again. That's for your trouble.",
+          "And the foundry's warm again and Clack's back at his patterns. Now for the one that keeps me up at night.",
+          "The Company chained the Deep Seam shut the morning after the storm. Cogsworth's great shard came down that shaft, and they sent their digging engine after it. It never came back up.",
+          "Their lock's one of mine: they bought a dozen off me. Here's the key. The pit head's on the Foothill Road, below the burners' clearing."
+        ]
+      },
+      {
+        "if": {
+          "step": ["a2_the_buried_bell", "back"],
+          "flags": ["foundry_free"]
+        },
+        "priority": 31,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time.",
+          "There, look up: it's back in the belfry. Cogsworth's on time again. That's for your trouble."
+        ]
+      },
+      {
         "if": { "step": ["a2_the_fenced_seam", "pit_gate"] },
         "priority": 30,
         "lines": [
@@ -38,7 +64,7 @@
         },
         "priority": 30,
         "lines": [
-          "The foundry's warm and Clack's at his patterns. Now for the one that keeps me up at night.",
+          "The foundry's warm again and Clack's back at his patterns. Now for the one that keeps me up at night.",
           "The Company chained the Deep Seam shut the morning after the storm. Cogsworth's great shard came down that shaft, and they sent their digging engine after it. It never came back up.",
           "Their lock's one of mine: they bought a dozen off me. Here's the key. The pit head's on the Foothill Road, below the burners' clearing."
         ]
@@ -46,7 +72,7 @@
     ]
   },
   "pit_gate": {
-    "name": "The Company's gate",
+    "name": "The Company's chain",
     "entries": [
       {
         "if": { "step": ["a2_the_fenced_seam", "pit_gate"] },
@@ -100,12 +126,12 @@
       {
         "if": { "flags": ["deep_seam_cage_up"] },
         "lines": [
-          "The cage waits at the bottom of the shaft with its gate open. It runs up to the pit head and back."
+          "The lever stands thrown. Step into the shaft and the cage comes down for you, and carries you up to the pit head."
         ]
       },
       {
         "lines": [
-          "The banksman's lever by the cage. You lean on it until it gives, and far up the shaft the winding gear takes the weight. The cage's gate slides open: it will carry you up to the pit head and back."
+          "The banksman's lever by the cage. You lean on it until it gives, and far up the shaft the winding gear takes the weight. The cage goes up to the pit head: from now on it comes down for you, and carries you up and back."
         ]
       }
     ]
@@ -159,7 +185,14 @@
     "name": "Shard lantern",
     "entries": [
       {
-        "if": { "step": ["a2_the_fenced_seam", "lantern"] },
+        "if": { "step": ["a2_the_fenced_seam", "lantern"], "flags": ["shard_lantern_dark"] },
+        "priority": 20,
+        "lines": [
+          "You lift Cogsworth's shard into a cradle. It sits short in the iron, one side cut flat, and dull, like the others: the glass stays dark until a night is held."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_fenced_seam", "lantern"], "not_flags": ["shard_lantern_dark"] },
         "priority": 20,
         "lines": [
           "You lift Cogsworth's shard into a cradle. It sits short in the iron, one side cut flat, and still its light reaches across the setts."

@@ -14,6 +14,9 @@
 		"camp_cleared:eel_pond": true,
 		"camp_cleared:eel_pond_reeds": true,
 		"camp_cleared:fells_ibex": true,
+		"camp_cleared:foundry_casting_floor": true,
+		"camp_cleared:foundry_crane_bay": true,
+		"camp_cleared:foundry_rooms": true,
 		"camp_cleared:gap_flock": true,
 		"camp_cleared:ice_caves_rooms": true,
 		"camp_cleared:meadow": true,
@@ -78,6 +81,7 @@
 		"visited:cogsworth": true,
 		"visited:crossroads": true,
 		"visited:foothill_road": true,
+		"visited:foundry": true,
 		"visited:frostline": true,
 		"visited:ice_caves": true,
 		"visited:millrace_slip": true,
@@ -94,7 +98,7 @@
 		"receipts": [],
 		"tiers": {}
 	},
-	"glint": 766,
+	"glint": 787,
 	"ledger": {
 		"opening": {
 			"from_version": 2,
@@ -134,6 +138,13 @@
 		"fells_ibex/Rusher1": true,
 		"fells_ibex/Rusher2": true,
 		"fells_ibex/Shooter3": true,
+		"foundry_rooms/Elite7": true,
+		"foundry_rooms/Rusher1": true,
+		"foundry_rooms/Rusher5": true,
+		"foundry_rooms/Rusher6": true,
+		"foundry_rooms/Shield3": true,
+		"foundry_rooms/Shield4": true,
+		"foundry_rooms/Shooter2": true,
 		"gap_flock/Rusher1": true,
 		"gap_flock/Rusher2": true,
 		"gap_flock/Rusher3": true,
@@ -159,7 +170,7 @@
 		"stray_dog/Rusher1": true
 	},
 	"player": {
-		"hp": 5,
+		"hp": 2,
 		"max_hp": 5
 	},
 	"quests": {
@@ -231,6 +242,10 @@
 			"state": "done",
 			"step": 3
 		},
+		"a2_the_fenced_seam": {
+			"state": "active",
+			"step": 0
+		},
 		"a2_the_last_stop": {
 			"state": "done",
 			"step": 5
@@ -275,8 +290,8 @@
 		"reduced_motion": false,
 		"sound_effects": true
 	},
-	"spawn": "cogsworth",
-	"tracked": "a2_the_buried_bell",
+	"spawn": "foundry",
+	"tracked": "a2_the_fenced_seam",
 	"version": 3,
 	"village": {
 		"restored": {
@@ -288,5 +303,5 @@
 			"training_yard": 1
 		}
 	},
-	"zone": "foothill_road"
+	"zone": "cogsworth"
 }
