@@ -22,7 +22,7 @@ expect tag test build: unfinished art
 expect quest a2_the_fenced_seam done
 expect quest a2_the_narrows_signal none
 expect glint 866
-expect hud The Narrows and the diggers are next, and they are not built yet
+expect hud The tinkerer on Workshop Street has news of Clack. The Company's diggers are on the halt road
 expect hud The tinkerer on Workshop Street has news of Clack
 shot 01_lead
 
