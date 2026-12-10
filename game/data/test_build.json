@@ -13,6 +13,7 @@
     "millrace_slip": "res://zones/millrace_slip/millrace_slip.tscn",
     "driftwood": "res://zones/driftwood/driftwood.tscn",
     "foothill_road": "res://zones/foothill_road/foothill_road.tscn",
-    "cogsworth": "res://zones/cogsworth/cogsworth.tscn"
+    "cogsworth": "res://zones/cogsworth/cogsworth.tscn",
+    "foundry": "res://zones/foundry/foundry.tscn"
   }
 }

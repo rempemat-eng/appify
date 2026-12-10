@@ -658,7 +658,12 @@ func test_the_leads_hand_on_from_the_first_strand() -> void:
 	Quests.notify("talk:tinkerer")
 	assert_str(Quests.tracked_text()).starts_with("The buried bell: ")
 	_finish([SIDE])
+	# in a build without the foundry the lead promises nothing; with it (act 2's third strand) the tracker sends the
+	# player through its gate with these words still at its head (game/test/test_foundry.gd)
+	Zones.table.erase("foundry")
 	assert_str(Quests.tracked_text()).is_equal("Cogsworth: The clock's bell is back in the belfry. The tinkerer's foundry is cold, and it is not built yet")
+	Zones.table["foundry"] = String(TestBuild.zones()["foundry"])
+	assert_str(Quests.tracked_text()).starts_with("Cogsworth: The clock's bell is back in the belfry. The tinkerer's foundry is cold, and it is not built yet")
 	# a fixture with every quest marked done and no flags set shows act 1's end, as before
 	SaveGame.reset()
 	_finish(Quests.defs.keys())
