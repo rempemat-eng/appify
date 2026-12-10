@@ -453,8 +453,8 @@ func test_the_line_of_cracks_runs_and_the_ring_fills_before_they_come_up() -> vo
 	assert_str(dig.state).is_equal("tell")
 	assert_int(night.creatures().size()).is_equal(0)
 	assert_int(int(Raids.rec().wave)).is_equal(1)
-	# 6 s after the card (after + run + tell), they come up at the spot, behind the hurdles
-	assert_float(dig.due()).is_equal_approx(6.0, 0.001)
+	# after + run + tell after the card (8 s), they come up at the spot, behind the hurdles
+	assert_float(dig.due()).is_equal_approx(float(s.after) + 3.0, 0.001)
 	assert_float(dig.due() - dig.after).is_greater_equal(RimeWyrm.UNDER[0] + RimeWyrm.TELL[0] - 0.001)   # the whole of the Wyrm's tell
 	_run(night, 0.5)
 	var up := night.creatures()
@@ -495,7 +495,7 @@ func test_the_marks_are_finite_and_still_under_reduced_motion() -> void:
 		await get_tree().process_frame
 		if w < 2:
 			_next_wave(night)
-	_run(night, float(night.def.wave_gap) + 3.0 + 2.0 + 0.25)
+	_run(night, float(night.def.wave_gap) + float(night.def.surfacing.after) + 2.0 + 0.25)
 	assert_int(int(Raids.rec().wave)).is_equal(4)
 	assert_int(night.digs.size()).is_equal(1)
 	dig = night.digs[0]
