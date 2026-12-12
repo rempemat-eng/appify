@@ -28,7 +28,7 @@ expect hp 3
 expect flag wolf_moon_held
 expect restored halt
 expect hud Moss is waiting on Valley Halt's platform
-expect hud Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet
+expect hud Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road
 shot 01_lead
 
 step east to Crossroads to rest at the hut

@@ -143,6 +143,9 @@
       "if": {
         "done": [
           "a1_the_landslip"
+        ],
+        "not_flags": [
+          "zone_built:foothill_road"
         ]
       },
       "title": "The line is open",
@@ -150,6 +153,22 @@
       "text": "Valley Halt has a platform again and the Millrace cutting is clear, so the line to Cogsworth is open. The journey there is not built yet. The story goes on when it is.",
       "seconds": 14,
       "why": "Act 1's end, said honestly (docs/vision/regions/millrace-slip.md; Claude A's reading, 7 Dec): the quest's reward sets act1_done, and nothing beyond the cutting exists, so the card says the line is open and that the journey is not built, in the closing card's words (\"The story goes on when it opens\")"
+    },
+    {
+      "id": "act1_end",
+      "if": {
+        "done": [
+          "a1_the_landslip"
+        ],
+        "flags": [
+          "zone_built:foothill_road"
+        ]
+      },
+      "title": "The line is open",
+      "subtitle": "Here act 1 ends",
+      "text": "Valley Halt has a platform again and the Millrace cutting is clear, so the line to Cogsworth is open. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road.",
+      "seconds": 14,
+      "why": "The same act1_end card when the Foothill Road is built: Moss offers the next step from Valley Halt's platform. Identity, title, subtitle, duration and the seen:act1_end flag match the absent-road fallback; no train is promised before her offer."
     },
     {
       "id": "act2_end",
@@ -478,8 +497,8 @@
         ]
       },
       "title": "The last stop",
-      "text": "Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet past the coal forest. Moss is waiting on Valley Halt's platform",
-      "why": "Act 2's first strand (docs/vision/regions/foothill-road.md; Claude A's reading, 8 Dec): in a build with the Foothill Road, once act 1's card has shown, the tracker sends the player to Moss on the halt's platform, where The last stop starts. It keeps act 1's end in its first words, and they stay true: only the first leg of the way to Cogsworth is built. It waits for the card (seen:act1_end), so the moment act 1 ends the tracker still shows act 1's own lead (game/test/test_millrace_slip.gd holds that lead word for word), and it asks for the flags the quests set (act1_done, and below line_open:cogsworth), not their states, so a fixture that marks every quest done shows neither. Before act 1's end, which would otherwise hide it"
+      "text": "Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road",
+      "why": "With the Foothill Road built, once act 1's card has shown, Moss offers The last stop on Valley Halt's platform. The act1_done and seen:act1_end gates are unchanged. The tracker names her next step without promising a train before she offers the journey."
     },
     {
       "if": {
@@ -766,6 +785,20 @@
       "title": "The Foothill Road",
       "text": "The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet",
       "why": "After act 2's first strand the tracker is not blank and promises nothing: the road beyond the fallen pine and the town are later strands (docs/story/act2.md, build order 2). Before act 1's end, which would otherwise hide it"
+    },
+    {
+      "if": {
+        "done": [
+          "a1_the_landslip"
+        ],
+        "flags": [
+          "act1_done",
+          "zone_built:foothill_road"
+        ]
+      },
+      "title": "The line is open",
+      "text": "Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road",
+      "why": "After the actual act1_done reward in a build with the Foothill Road, the next step is Moss on Valley Halt's platform. The original fallback remains exact for absent-road builds and historical fixtures without the reward flag. After the card the existing seen:act1_end lead names The last stop."
     },
     {
       "if": {
