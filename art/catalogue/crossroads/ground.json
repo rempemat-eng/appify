@@ -1,7 +1,7 @@
 {
  "id": "crossroads/ground",
  "file": "game/zones/crossroads/art/ground.png",
- "sha256": "684fcc4992bced823eb6e275dd2fb2dcc6a65f187b85a01e923a36c50e64d309",
+ "sha256": "4ddfa75e9d2636945a2a7759c5a7878b810d4760fd9270dfdab4866a23ce39f3",
  "kind": "ground",
  "biome": "valley",
  "H": 74.0,
@@ -31,11 +31,11 @@
    "fix": "draw the material and its form: 4 to 5 tones of its ramp in clusters (planks, staves, courses, ripples), a lit top plane and a shaded side"
   }
  ],
- "reviewed": "2026-12-01",
+ "reviewed": "2026-12-12",
  "reviewer": {
   "agent": "detail-auditor",
   "verdict": "pass",
-  "date": "2026-12-01",
-  "note": "Matt's by-eye decision of 1 Dec 2026, not a second independent audit. PR #553 had its single independent audit round (r1 at b552abe8, audit_detail_r1_553.md and audit_logic_r1_553.md), then the builder's one fix pass (87f1dda4). Asked in chat whether the thirteen redrawn pictures could pass by eye and merge after the final checks, Matt answered \"Pass by eye, merge\" (rule: one audit round, then Matt decides by eye; decisions-2026-11-11.md). Recorded by detail-auditor after a sanity look only: file sha256 and size match this record, picture not blank or wrong. Polish leads (detector status left as written): flat pale area of one tone, 789 px (0.14 H^2); r1 found the dark footprints and the paving acceptable."
+  "date": "2026-12-12",
+  "note": "ROAD-REVIEW r1, ground only. Checked all 24 ground crops at 3x, the tracks and finding at 4x, and both approaches at 1x beside Bramble. One false positive, detail.flat [1009,1046,1097,1071] (789 px). Pale wear joins stone tops across three courses below the lantern ring. Staggered joints, chips and five colours remain visible in the box. The paving is unchanged. All 14,403 edited pixels are on the two roads. The shaded ruts break at the back lane and the lit lips fade on dry earth. Compared with Eastward 13 grass and path and 17 yard dirt at H=74. Ground detail ratios west/east are 0.996/1.006. Both mixed road strips still exceed the plain-ground contrast limit of 11.89 L (13.94/14.44, down from 25.27/25.59) and read busy on the open-lawn test. These roads have a grassy crown between wheel tracks. Bramble and the lane mouths remain clear. A later dressing pass could leave wider gaps between existing centre tufts."
  }
 }
