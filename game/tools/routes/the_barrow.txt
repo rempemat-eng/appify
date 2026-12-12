@@ -1,24 +1,17 @@
 #! args: --test-build
 #! save: the_barrow.save.json
-# The barrow on the Fold spur in the test build (docs/vision/regions/the-barrow.md; Claude A's reading of 4 Dec:
-# light and dark, Old Fang), played with real input from its mouth, as far as the driver's commands go: the mouth,
-# the passage and its creature, and into the chamber. Old Fang, the shard and the way home to the lantern are
-# routes/the_barrow_old_fang.txt. (The chamber is played by a light-aware simulated player in
-# game/test/test_the_barrow_played.gd.)
+# From the barrow's mouth on the Fold spur to the lantern in Crossroads (docs/vision/regions/the-barrow.md).
+# Quit with the chamber still guarded, then play on from the same save through the chamber and Old Fang.
 #
-# the_barrow.save.json is the test build's save that routes/brackens.txt leaves behind, copied byte for byte from
-# its profile after a passing run on this branch (the flock and the dog freed, the well looked at, in through the
-# barrow's mouth, a quit and a load inside: it resumes at the spawn "brackens" just inside the mouth with The cut
-# rope at its step "rooms"). Nothing in it was written by hand.
+# The only seed is the_barrow.save.json, copied byte for byte from the profile after playing routes/brackens.txt.
+# The flock and dog are free and the well has been examined. The game resumes just inside the mouth at the
+# "brackens" spawn, with The cut rope on its "rooms" step.
 #
-# WHERE THIS ROUTE STOPS, AND WHY. The chamber's three are not freed here. The driver's `fight` knows nothing of
-# light: it shoots whatever is nearest wherever it stands and rolls a body's length aside at every wind-up, so the
-# fight drifts out of the brazier's circle and every arrow glances (tried on this branch: about 160 shots in 160 s
-# in the chamber, a brazier alight for 40 s of them, none of the three freed; this route's last picture shows it).
-# The rule and the room are proved in game/test/test_the_barrow.gd instead, and the command the
-# driver needs is in the PR. The passage's one creature is freed by hand with the driver's own commands, timed on
-# its wind-up's drawing (`waitfor ... shown` on its Tell child): one arrow as it winds up, then a roll through it as
-# it strikes, up and down a lane beside the brazier where it is in the light at each end.
+# In the chamber the fight command draws the three into the brazier light. In the hall it lights the bowls,
+# steps clear once Old Fang has marked his landing spot and shoots while he is dazzled.
+# In the passage the arrows and rolls are timed by the creature's wind-up (`waitfor ... shown` on its Tell child).
+# One arrow as it winds up, then a roll through it as it strikes, up and down a lane beside the brazier where
+# it is in the light at each end.
 # The way back into the light after the eyes is a roll, not a walk. The player has to stand within a shot's wake
 # range until the arrow glances, and the woken creature runs at 34 x 1.6 = 54 px/s (SliceEnemy's run-in) where the
 # player walks at 50: it is in reach of the lane's south end about 2 s after it wakes. The walk there (a `goto`
@@ -165,4 +158,133 @@ expect enemies 3
 expect glint 187
 expect shown Actors/PassageBrazier/Flame no
 expect shown Props/If_hall_gate yes
+
+step free the chamber on the next attempt after the real restart
+goto 504 1620 8
+goto 504 1530 6
+goto 546 1440 8
+goto 504 1062 8
+goto 366 1014 6
+expect prompt Light
+talk ChamberBrazierS
+wait 1.3
+expect shown Actors/ChamberBrazierS/Flame yes
+fight 150
+expect flag camp_cleared:barrow_rooms
+expect quest a1_the_cut_rope active fang
+expect enemies 0
+expect shown Props/If_hall_gate no
+caches
+expect glint 196
+shot 09_free
+
+step the threshold: the chamber is free and the gate is gone. The hall beyond is dark, two eyes by the hearth, and nothing wakes while the player stands outside
+wait 1.0
+expect zone the_barrow
+expect tag test build: unfinished art
+expect quest a1_the_cut_rope active fang
+expect hud Free Old Fang
+expect glint 196
+expect shown Props/If_hall_gate no
+expect enemies 0
+goto 504 552 8
+goto 504 474 6
+aim 504 150
+wait 0.5
+expect enemies 0
+shot 09_threshold
+
+step Old Fang wakes as the player steps up to the south-west brazier
+goto 447 384 6
+expect enemies 1
+fight 120
+
+step Old Fang is freed: he lies down by the hearth and the hall's braziers burn steady
+expect flag camp_cleared:old_fang
+expect enemies 0
+expect quest a1_the_cut_rope active shard
+expect hud Take the great shard
+expect shown Actors/HallBrazierNw/Flame yes
+expect shown Actors/HallBrazierSe/Flame yes
+expect shown Props/If_freed_fang yes
+expect glint 206
+shot 14_old_fang_freed
+
+step the great shard in the barrow's hearth, like a coal
+goto 504 138 6
+expect prompt Take
+shot 15_the_shard
+talk BarrowShard
+expect said like a coal
+expect flag shard_taken:brackens
+expect quest a1_the_cut_rope active lantern
+expect hud Set the shard in the lantern
+expect shown Props/If_shard no
+
+step Old Fang, quiet by the hearth
+goto 444 108 6
+expect prompt Look
+talk OldFangAtRest
+expect said nose on his paws
+shot 16_old_fang_at_rest
+
+step out the way in: the freed chamber, the passage, the mouth (no shortcut: the rooms are one straight line)
+goto 504 300 10
+goto 504 474 8
+goto 504 552 8
+goto 504 640 8
+goto 504 1000 10
+goto 504 1062 8
+goto 546 1440 8
+goto 546 1530 8
+goto 504 1620 8
+goto 504 1716 8
+expect quest a1_the_cut_rope active lantern
+shot 18_back_at_the_mouth
+
+step out by the mouth onto the Fold spur, beside the barrow
+door 504 1788 brackens
+expect zone brackens
+expect at 312 1152 24
+expect tag test build: unfinished art
+goto 330 1152 8
+talk BarrowMouth
+expect said The way in is open
+
+step home across the moor, through the gap and down the Drover's Road to Crossroads
+goto 900 1116 12
+goto 1272 1128 12
+goto 1680 888 12
+goto 1920 888 12
+door 2580 888 crossroads
+expect zone crossroads
+expect at 120 900 24
+
+step the moor's shard into the lantern on the square: The cut rope is done
+goto 600 888 12
+goto 1056 1010 10
+expect focus ShardLantern
+shot 21_shard_in_lantern
+talk ShardLantern
+expect said You lift the moor's shard
+expect quest a1_the_cut_rope done
+expect flag shard_home:brackens
+expect flag old_fang_freed
+expect glint 266
+expect quest a1_the_circle_wakes none
+expect quest a1_the_road_west none
+
+step quit and load in Crossroads with the shard home and the reward paid
+restart
+expect zone crossroads
+expect quest a1_the_cut_rope done
+expect flag camp_cleared:barrow_passage
+expect flag camp_cleared:barrow_rooms
+expect flag camp_cleared:old_fang
+expect flag shard_taken:brackens
+expect flag shard_home:brackens
+expect flag old_fang_freed
+expect glint 266
+expect quest a1_the_circle_wakes none
+expect quest a1_the_road_west none
 end
