@@ -233,7 +233,7 @@ func test_the_wolf_moon_does_not_start_while_its_siege_is_not_built() -> void:
 	assert_str(String(SaveGame.data.tracked)).is_equal("")
 	assert_int(int(SaveGame.data.village.restored.get("bell_tower", 0))).is_equal(1)
 	# in the test build Hale offers it again, and the cupola already paid for still counts
-	assert_array(Array(Raids.add_test_raids())).is_equal(["wolf_moon"])
+	assert_array(Array(Raids.add_test_raids())).is_equal(["diggers", "wolf_moon"])   # act 2's diggers too (test/test_diggers.gd)
 	assert_bool(Quests.has_flag("raid_built:wolf_moon")).is_true()
 	assert_bool(Quests.notify("talk:hale")).is_true()
 	assert_str(_step("a1_the_wolf_moon")).is_equal("ring")

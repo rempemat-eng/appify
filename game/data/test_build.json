@@ -1,9 +1,10 @@
 {
   "_about": "The test build (core/test_build.gd; Matt, 22 Nov 2026, docs/vision/decisions-2026-11-22.md: \"Yes, test build first\"). Matt plays these zones before their art is approved. In a test build, and only there, each zone below joins the zone table (core/zones.gd) as if it were in data/zones.json: its doors lead to it, \"zone_built:<id>\" holds, and it autosaves, shows its story card and its quest like any zone, while a corner tag says the art is unfinished. The test build keeps its own save (TestBuild.SAVE_PATH) and never writes the real one. The shipped build reads nothing here. A zone leaves this list when it ships (E6: into data/zones.json, after Matt approves its art).",
   "raids": {
-    "wolf_moon": "res://data/test_raids/wolf_moon.json"
+    "wolf_moon": "res://data/test_raids/wolf_moon.json",
+    "diggers": "res://data/test_raids/diggers.json"
   },
-  "why_raids": "a siege of the test build (core/test_build.gd raids, core/raids.gd): its file is not in data/raids/, so only a test build reads it and only there does \"raid_built:<id>\" hold. The wolf moon (docs/vision/regions/wolf-moon.md; Claude A's reading, 7 Dec 2026) is played on Crossroads, so it is no zone. It leaves this list when it ships (its file into data/raids/)",
+  "why_raids": "a siege of the test build (core/test_build.gd raids, core/raids.gd): its file is not in data/raids/, so only a test build reads it and only there does \"raid_built:<id>\" hold. The wolf moon (docs/vision/regions/wolf-moon.md; Claude A's reading, 7 Dec 2026) is played on Crossroads, so it is no zone. It leaves this list when it ships (its file into data/raids/). The diggers (docs/vision/regions/diggers.md; act 2's story siege, 9 Dec 2026) are the second, on the same square",
   "zones": {
     "frostline": "res://zones/frostline/frostline.tscn",
     "ice_caves": "res://zones/ice_caves/ice_caves.tscn",
@@ -14,6 +15,8 @@
     "driftwood": "res://zones/driftwood/driftwood.tscn",
     "foothill_road": "res://zones/foothill_road/foothill_road.tscn",
     "cogsworth": "res://zones/cogsworth/cogsworth.tscn",
-    "foundry": "res://zones/foundry/foundry.tscn"
+    "foundry": "res://zones/foundry/foundry.tscn",
+    "deep_seam": "res://zones/deep_seam/deep_seam.tscn",
+    "towpath": "res://zones/towpath/towpath.tscn"
   }
 }

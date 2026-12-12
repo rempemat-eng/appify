@@ -38,8 +38,11 @@ extends Node
 ## never `pending`). A raid may name another as `like`: it then takes every field it does
 ## not give itself from that raid (the lane, the pads, the hurdles, the lantern and its stake), so a second
 ## siege on the same square writes down only what differs. A raid waits for the one it names in `after` to be
-## won. The record still holds one raid: once its raid is won it is the next raid's (`state` reads "none" for
-## a raid the record is not about yet). A test build's raids (TestBuild.raids) join `defs` only there.
+## won, and, when it names `only_while` (a condition), it is the next raid only while that holds (the diggers:
+## while their quest runs, so the record stays the wolf moon's, won, until Hale asks). The record still holds
+## one raid: once its raid is won it is the next raid's (`state` reads "none" for a raid the record is not
+## about yet). A test build's raids (TestBuild.raids) join `defs` only there. A raid's `surfacing` and a wave's
+## `surfaces` bring creatures up mid-lane after a tell (world/raid_dig.gd).
 
 signal changed(state: String)
 ## The prepare screen should open (game.gd shows ui/raid_screen.gd). Emitted deferred, once the zone is in.
@@ -171,7 +174,8 @@ func state() -> String:
 	return String(r.get("state", "none"))
 
 ## The raid the record is about while it is not yet won; else the first raid not yet won whose `after` raid
-## (if it names one) is won; else the record's own, won as it is ({} when there is none at all).
+## (if it names one) is won and whose `only_while` (if it gives one) holds; else the record's own, won as it
+## is ({} when there is none at all).
 func current() -> Dictionary:
 	var id := String(rec().get("id", ""))
 	if defs.has(id) and not won(id):
@@ -180,7 +184,7 @@ func current() -> Dictionary:
 	ids.sort()
 	for other: String in ids:
 		var after := String(defs[other].get("after", ""))
-		if not won(other) and (after == "" or won(after)):
+		if not won(other) and (after == "" or won(after)) and Quests.check(defs[other].get("only_while")):
 			return defs[other]
 	return defs.get(id, {})
 

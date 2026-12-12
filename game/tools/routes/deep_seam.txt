@@ -1,0 +1,218 @@
+#! args: --test-build
+#! save: deep_seam.save.json
+# Act 2's dungeon and its main quest in the test build (docs/vision/regions/deep-seam.md; docs/story/act2.md, build
+# orders 4 and 5; Matt, 9 Dec 2026: "Yes, build tubs", "Yes, as described"), played with real input: from the
+# tinkerer on Workshop Street (The fenced seam offered at the talk that ends routes/foundry.txt), down the road to
+# the pit head and the Company's chain on the seam's door, into the mouth, the tub gallery (the tally board, then
+# across both rails while the tubs run), the pump chamber's three with the driver's own pilot (the sump drains), the
+# banksman's lever by the cage, up the cage to the pit head and down again, into the Foreman Engine's gallery, where
+# it wakes, and the engine itself with the driver's own pilot. Step clear of the lane as the rails light up and
+# shoot while the engine sticks in the coal face. No strip of the arena stays safe (game/test/test_deep_seam.gd).
+# Then the shard and the Company's crates, up by the cage, down
+# the line to Crossroads and the shard into the lantern (The fenced seam done), a quit and a load, and back down by
+# the cage to the engine standing cold at home.
+#
+# deep_seam.save.json is the test build's save that routes/foundry.txt leaves behind, copied byte for byte from its
+# profile after a passing run on the merged head (10 Dec; nothing in it is written by hand): The cold foundry done,
+# its last talk with the tinkerer having offered The fenced seam (active at its first step, tracked), standing in
+# Cogsworth by the foundry's gate with 787 Glint and 2 hearts of 5. It inherits what foundry.save.json says of itself:
+# THE WOLF MOON WAS WRITTEN INTO ITS ANCESTOR millrace_slip.save.json BY HAND (that route's header lists every field);
+# everything since was played.
+# Commands: tools/play_driver.gd.
+
+step in Cogsworth after the foundry: The fenced seam is offered and tracked, the key given
+wait 1.0
+expect zone cogsworth
+expect tag test build: unfinished art
+expect quest a2_the_cold_foundry done
+expect quest a2_the_fenced_seam active pit_gate
+expect glint 787
+expect hp 2
+expect hud Unlock the Company's chain on the Deep Seam's door
+shot 01_lead
+
+step the tinkerer again: the pit head is down the Foothill Road
+goto 800 620 8
+expect focus Tinkerer
+talk Tinkerer
+expect said My key fits the Company's lock
+shot 02_tinkerer
+
+step back down the road to the pit head: the Company's chain on the seam's door takes the key
+door 12 624 foothill_road
+expect zone foothill_road
+expect at 636 144 24
+goto 636 600 12
+goto 336 570 8
+expect focus PitGate
+expect prompt Unlock
+expect marker Actors/If_pit_gate/PitGate yes
+talk PitGate
+expect said The tinkerer's key turns in the Company's lock
+expect quest a2_the_fenced_seam active seam
+expect shown Props/If_seam_shut no
+expect shown Actors/If_seam_open yes
+shot 03_gate_open
+
+step through the seam's door into the mouth: the pump chamber's three are far up ahead
+door 336 520 deep_seam
+expect zone deep_seam
+expect tag test build: unfinished art
+expect at 504 1896 24
+expect quest a2_the_fenced_seam active rooms
+expect hud Free the machines in the pump chamber
+expect enemies 3
+shot 04_mouth
+goto 408 1860 8
+expect prompt Look
+talk CompanyNotice
+expect said DEEP SEAM CLOSED
+
+step the tub gallery: the tally board, then across both rails while the tubs run; a touch costs ground, never a heart
+goto 504 1740 10
+goto 252 1700 8
+expect focus TubTally
+talk TubTally
+expect said the tubs run on by themselves
+shot 05_gallery
+goto 504 1700 10
+goto 504 1150 16
+expect hp 2
+expect enemies 3
+shot 06_past_the_tubs
+
+step the pump chamber: three machines, the tub crossing between; freed, the pump runs and the sump drains
+goto 504 1090 10
+?fight 4
+fight 240
+expect flag camp_cleared:deep_seam_rooms
+expect enemies 0
+expect quest a2_the_fenced_seam active engine
+expect hud Free the Foreman Engine
+expect shown Props/If_sump no
+shot 07_pump_freed
+caches
+expect glint 796
+
+step the banksman's lever by the cage: the cage goes up to the pit head
+goto 828 1050 8
+expect prompt Pull
+talk CageLever
+expect said The cage goes up to the pit head
+expect flag deep_seam_cage_up
+expect shown Actors/If_cage_down no
+shot 08_cage
+
+step up in the cage to the pit head, and down again: the shortcut both ways
+door 972 1020 foothill_road
+expect zone foothill_road
+expect at 456 684 24
+expect shown Actors/If_cage_up yes
+shot 09_cage_at_the_pit_head
+door 456 606 deep_seam
+expect zone deep_seam
+expect at 888 1020 24
+
+step up the drained way to the engine's gallery: it sleeps until the player steps in
+goto 504 720 10
+expect enemies 0
+shot 10_engine_asleep
+goto 504 640 4
+waitfor 4 enemies 1
+goto 504 600 3
+shot 11_engine_awake
+
+step the Foreman Engine: step off the lit lane, then shoot while the engine sticks in the coal face
+?fight 6
+shot 11b_engine_fight
+fight 240
+expect flag camp_cleared:foreman_engine
+expect enemies 0
+expect quest a2_the_fenced_seam active shard
+expect hud Take the great shard from the seam
+?expect hp 5
+expect shown Props/If_shard_gate no
+expect shown Actors/If_freed_engine no
+shot 12_engine_freed
+caches
+expect glint 806
+
+step the Company's gate has dropped: the great shard, cut short, and the Company's crates beside it
+goto 504 300 10
+goto 408 165 8
+expect prompt Take
+talk SeamShard
+expect said sheared off flat and smooth
+expect flag shard_taken:cogsworth
+expect quest a2_the_fenced_seam active crates
+expect shown Actors/If_shard no
+goto 576 165 8
+expect prompt Look
+talk CompanyCrate
+expect said WEST, BY THE DESERT LINE
+expect flag company_cut_shard
+expect quest a2_the_fenced_seam active lantern
+expect hud Set the shard in the lantern on the square
+shot 13_crates
+
+step back by the cage to the pit head, and the train down to the halt
+goto 504 400 12
+goto 504 720 10
+goto 900 1030 8
+door 972 1020 foothill_road
+expect zone foothill_road
+goto 636 600 12
+goto 690 960 12
+goto 820 996 8
+door 876 996 millrace_slip
+expect zone millrace_slip
+expect at 1656 564 24
+
+step east along the halt road to Crossroads, and the shard into the lantern: The fenced seam done
+goto 372 396 12
+goto 264 300 12
+goto 1650 132 12
+door 1812 132 crossroads
+expect zone crossroads
+expect at 168 900 24
+goto 600 888 12
+goto 1056 1010 10
+expect focus ShardLantern
+expect marker Actors/ShardLantern yes
+talk ShardLantern
+expect said You lift Cogsworth's shard into a cradle
+expect quest a2_the_fenced_seam done
+expect flag shard_home:cogsworth
+expect flag foreman_engine_freed
+expect glint 866
+expect hud The Company's diggers are on the halt road, and Hale wants a word on the square
+shot 14_lantern
+
+step quit and load: the quest done, the cage still up
+restart
+expect zone crossroads
+expect quest a2_the_fenced_seam done
+expect flag deep_seam_cage_up
+expect glint 866
+expect hud The Company's diggers are on the halt road
+
+step back down by the train and the cage: the engine stands cold at home, and the seam is quiet
+goto 600 888 12
+goto 120 888 10
+door 54 900 millrace_slip
+expect zone millrace_slip
+goto 372 396 12
+goto 1680 540 12
+door 1812 516 foothill_road
+expect zone foothill_road
+goto 636 600 12
+goto 456 640 8
+door 456 606 deep_seam
+expect zone deep_seam
+expect enemies 0
+goto 504 720 10
+goto 504 560 10
+expect shown Actors/If_freed_engine yes
+expect shown Actors/If_shard no
+shot 15_engine_cold
+end

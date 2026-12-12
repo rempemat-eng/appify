@@ -1,0 +1,203 @@
+{
+  "tinkerer": {
+    "name": "Tinkerer",
+    "entries": [
+      {
+        "if": {
+          "step": ["a2_the_buried_bell", "back"],
+          "not_started": ["a2_the_fenced_seam"],
+          "flags": ["foundry_free", "zone_built:deep_seam"]
+        },
+        "priority": 32,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time.",
+          "There, look up: it's back in the belfry. Cogsworth's on time again. That's for your trouble.",
+          "And the foundry's warm again and Clack's back at his patterns. Now for the one that keeps me up at night.",
+          "The Company chained the Deep Seam shut the morning after the storm. Cogsworth's great shard came down that shaft, and they sent their digging engine after it. It never came back up.",
+          "Their lock's one of mine: they bought a dozen off me. Here's the key. The pit head's on the Foothill Road, below the burners' clearing."
+        ]
+      },
+      {
+        "if": {
+          "step": ["a2_the_buried_bell", "back"],
+          "flags": ["foundry_free"]
+        },
+        "priority": 31,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time.",
+          "There, look up: it's back in the belfry. Cogsworth's on time again. That's for your trouble."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_fenced_seam", "pit_gate"] },
+        "priority": 30,
+        "lines": [
+          "The pit head's on the Foothill Road, below the burners' clearing. My key fits the Company's lock."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_fenced_seam", "lantern"] },
+        "priority": 30,
+        "lines": [
+          "Cut in two and crated west? Then the Company's been at this longer than any of us knew.",
+          "Take what's left of it down to your lantern. It's safer in the valley than anywhere near that platform."
+        ]
+      },
+      {
+        "if": { "active": ["a2_the_fenced_seam"] },
+        "priority": 30,
+        "lines": [
+          "The coal tubs have run the seam's rails on their own since the storm. One won't hurt you, but it'll shove you back where you came from."
+        ]
+      },
+      {
+        "if": { "done": ["a2_the_fenced_seam"], "flags": ["foreman_engine_freed"] },
+        "priority": 30,
+        "lines": [
+          "The seam's quiet, and the Company's chain is in my scrap box. Half that shard is somewhere west by now, mind."
+        ]
+      },
+      {
+        "if": {
+          "not_started": ["a2_the_fenced_seam"],
+          "flags": ["foundry_free", "zone_built:deep_seam"]
+        },
+        "priority": 30,
+        "lines": [
+          "The foundry's warm again and Clack's back at his patterns. Now for the one that keeps me up at night.",
+          "The Company chained the Deep Seam shut the morning after the storm. Cogsworth's great shard came down that shaft, and they sent their digging engine after it. It never came back up.",
+          "Their lock's one of mine: they bought a dozen off me. Here's the key. The pit head's on the Foothill Road, below the burners' clearing."
+        ]
+      }
+    ]
+  },
+  "pit_gate": {
+    "name": "The Company's chain",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_fenced_seam", "pit_gate"] },
+        "lines": [
+          "The tinkerer's key turns in the Company's lock. You draw the chain out through the planks, and the door swings in on the dark."
+        ]
+      },
+      {
+        "lines": [
+          "The Deep Seam's door, planked over and chained by the Company."
+        ]
+      }
+    ]
+  },
+  "deep_seam_door": {
+    "name": "The Deep Seam",
+    "entries": [
+      {
+        "if": { "flags": ["deep_seam_gate_open"] },
+        "priority": 10,
+        "lines": [
+          "The Deep Seam's door stands open, the Company's chain lying on the step. Cold air comes up out of the dark."
+        ]
+      }
+    ]
+  },
+  "company_notice": {
+    "name": "Company notice",
+    "entries": [
+      {
+        "lines": [
+          "A Company notice nailed to a pit prop: DEEP SEAM CLOSED. NO ENTRY BY ORDER. Under it, smaller: the seam and all in it are the property of the Company."
+        ]
+      }
+    ]
+  },
+  "tub_tally": {
+    "name": "Tally board",
+    "entries": [
+      {
+        "lines": [
+          "A tally board by the rails, chalked with the tubs sent up on the eve of the storm. Nobody has chalked one since, and the tubs run on by themselves.",
+          "One won't hurt you. But a tub that meets you shoves you back the way you came, so cross behind it."
+        ]
+      }
+    ]
+  },
+  "deep_seam_cage": {
+    "name": "Cage lever",
+    "entries": [
+      {
+        "if": { "flags": ["deep_seam_cage_up"] },
+        "lines": [
+          "The lever stands thrown. Step into the shaft and the cage comes down for you, and carries you up to the pit head."
+        ]
+      },
+      {
+        "lines": [
+          "The banksman's lever by the cage. You lean on it until it gives, and far up the shaft the winding gear takes the weight. The cage goes up to the pit head: from now on it comes down for you, and carries you up and back."
+        ]
+      }
+    ]
+  },
+  "seam_shard": {
+    "name": "Great shard",
+    "entries": [
+      {
+        "if": { "flags": ["shard_taken:cogsworth"] },
+        "lines": [
+          "The seam is dark where the shard lay."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_fenced_seam", "shard"] },
+        "lines": [
+          "You work the great shard out of the coal. It is lighter than it looks: one whole side of it is gone, sheared off flat and smooth."
+        ]
+      },
+      {
+        "lines": [
+          "The great shard, set in the coal like a lamp. One side of it is sheared off flat."
+        ]
+      }
+    ]
+  },
+  "company_crate": {
+    "name": "Company crates",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_fenced_seam", "crates"] },
+        "lines": [
+          "Company crates, prised open. Straw, and in the straw the shape of half a shard, packed and gone. Every lid is stencilled the same: WEST, BY THE DESERT LINE.",
+          "The Company cut Cogsworth's great shard in two and sent half of it away."
+        ]
+      },
+      {
+        "if": { "flags": ["company_cut_shard"] },
+        "lines": [
+          "The Company's empty crates. Every lid says west, by the desert line."
+        ]
+      },
+      {
+        "lines": [
+          "Company crates, stacked beside the shard. Their lids have been prised up."
+        ]
+      }
+    ]
+  },
+  "shard_lantern": {
+    "name": "Shard lantern",
+    "entries": [
+      {
+        "if": { "step": ["a2_the_fenced_seam", "lantern"], "flags": ["shard_lantern_dark"] },
+        "priority": 20,
+        "lines": [
+          "You lift Cogsworth's shard into a cradle. It sits short in the iron, one side cut flat, and dull, like the others: the glass stays dark until a night is held."
+        ]
+      },
+      {
+        "if": { "step": ["a2_the_fenced_seam", "lantern"], "not_flags": ["shard_lantern_dark"] },
+        "priority": 20,
+        "lines": [
+          "You lift Cogsworth's shard into a cradle. It sits short in the iron, one side cut flat, and still its light reaches across the setts."
+        ]
+      }
+    ]
+  }
+}

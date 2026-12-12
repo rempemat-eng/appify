@@ -1,0 +1,49 @@
+{
+  "id": "a2_the_narrows_signal",
+  "title": "The Narrows signal",
+  "kind": "resident",
+  "region": "cogsworth",
+  "summary": "Before the storm Clack fired a signal rocket off the Narrows lookout every evening. Nobody has fired one since, and the crows on the tipple yard above the lookout have gone wild.",
+  "start": {
+    "on": "talk:tinkerer",
+    "if": {
+      "done": [
+        "a2_the_fenced_seam"
+      ],
+      "flags": [
+        "zone_built:towpath"
+      ]
+    },
+    "why_if": "The tinkerer's third chapter (docs/story/act2.md, The Narrows signal; Claude A's reading, 8 Dec 2026): he offers it once The fenced seam is done, in a build with the Towpath (docs/vision/regions/towpath.md), which is in the test build only. The fenced seam ends at the lantern in Crossroads, not at him, so his next talk is the offer. zone_built:towpath holds once a zone with that id is in the build, so a save that holds the quest active is shelved in a build without the Towpath"
+  },
+  "steps": [
+    {
+      "id": "camp",
+      "text": "Free the tipple yard above the Narrows, out of the east gate and up the towpath",
+      "on": "camp:gorge_head",
+      "done_if": {
+        "flags": [
+          "camp_cleared:gorge_head"
+        ]
+      }
+    },
+    {
+      "id": "signal_post",
+      "text": "Check Clack's signal post on the Narrows lookout",
+      "on": "talk:signal_post"
+    },
+    {
+      "id": "clack",
+      "text": "Tell Clack his rail is true",
+      "on": "talk:clack"
+    }
+  ],
+  "rewards": {
+    "glint": 40,
+    "flags": [
+      "folk:clack",
+      "mover:journeyman",
+      "region_free:cogsworth"
+    ]
+  }
+}

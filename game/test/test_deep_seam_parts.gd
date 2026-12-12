@@ -193,7 +193,7 @@ func test_a_tub_stops_arrows_and_shots_both_ways_and_cannot_be_hurt() -> void:
 	assert_int(_player.hp).is_less(hp)
 
 # --- the Foreman Engine ----------------------------------------------------------------------------
-const MISS := Vector2(480, 366)       ## in the arena, nearest the middle lane but clear of its roll
+const MISS := Vector2(480, 470)       ## in the arena's south strip, below the south lane's body: the lab's one band no roll reaches (bosses/foreman_engine.gd `meets`)
 const AWAY := Vector2(480, 1032)      ## the lab's start, out of the arena
 
 func _engine() -> ForemanEngine:

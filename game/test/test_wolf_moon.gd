@@ -133,7 +133,7 @@ func test_a_shipped_build_has_no_wolf_moon_and_cannot_start_its_quest() -> void:
 	assert_bool(Quests.has_flag("raid_built:wolf_moon")).is_false()
 	# its file is the test build's own: nothing in data/raids/, which every build reads (and the town's art too)
 	assert_bool(FileAccess.file_exists(Raids.DIR.path_join("wolf_moon.json"))).is_false()
-	assert_array(Raids.add_test_raids()).is_equal(PackedStringArray(["wolf_moon"]))   # only when asked to
+	assert_array(Raids.add_test_raids()).is_equal(PackedStringArray(["diggers", "wolf_moon"]))   # only when asked to (the diggers: test/test_diggers.gd)
 	Raids.reload()
 	assert_bool(Raids.has_raid("wolf_moon")).is_false()
 	_after_the_circle()
@@ -187,7 +187,7 @@ func test_a_test_builds_save_with_the_quest_under_way_is_shelved_where_the_raid_
 
 # --- the data -----------------------------------------------------------------------------------
 func test_it_is_the_first_nights_square_with_more_waves_from_the_three_regions() -> void:
-	assert_array(Raids.defs.keys()).contains_exactly_in_any_order(["first_night", "wolf_moon"])
+	assert_array(Raids.defs.keys()).contains_exactly_in_any_order(["first_night", "wolf_moon", "diggers"])   # the diggers: test/test_diggers.gd
 	var first: Dictionary = Raids.defs.first_night
 	var moon: Dictionary = Raids.defs.wolf_moon
 	assert_str(String(moon.title)).is_equal("The wolf moon")

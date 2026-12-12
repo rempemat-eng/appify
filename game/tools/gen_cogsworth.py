@@ -10,12 +10,13 @@ generator's pieces (tools/gen_blockout.py: its Scene, polygons, solids and Condi
 (tools/gen_ice_caves.py) and the Foothill Road's floor and solids (tools/gen_foothill_road.py), as that zone's
 generator does: stand-in polygons for the town, the hill, the platform, the square, the street, the stair and the
 loop; solids for every cell that is no floor (the town a full wall, the spoil heap low, so shots fly over it:
-tools/gen_physics.py); the rails and buffers drawn on the wall; the workshop, the clock tower, the blocks and the
+tools/gen_physics.py); the rails, the buffers and the desert line's train drawn on the wall; the workshop, the clock tower, the blocks and the
 station board's foot, each a solid; the foundry's gate drawn flat on the street's south wall, shut, then open
 (a Conditional); every picture that stands up (the workshop, the clock tower with its clock's
 hands, stopped and going, and the bell in the belfry, each in its Conditional, the blocks and the station board)
-y-sorted with the people by its foot; the things to look at (world/interactable.gd); the strand's people as
-stand-in figures with their names (as the Foothill Road's); the spoil loop's creatures in the woodland looks (enemies/creature_dresser.gd); a CampNews; spawns and the doors. No
+y-sorted with the people by its foot; the things to look at (world/interactable.gd); the strands' people as
+stand-in figures with their names (as the Foothill Road's), Moss drawn from the cast; the spoil loop's creatures in the woodland looks (enemies/creature_dresser.gd); the
+east gate past the stair, its leaf a solid and drawn flat while it is shut (a Conditional); a CampNews; spawns and the doors. No
 art: the test build tags the zone "unfinished art" (core/test_build.gd).
 """
 import json
@@ -38,6 +39,7 @@ EXT = B.EXT + [
     ('slice', 'Script', 'res://enemies/slice_enemy.gd'),
     ('dresser', 'Script', 'res://enemies/creature_dresser.gd'),
     ('news', 'Script', 'res://world/camp_news.gd'),
+    ('villager', 'Script', 'res://world/villager.gd'),
 ]
 
 
@@ -64,15 +66,17 @@ def build(plan):
     s = B.Scene()
     col = plan['colours']
     bx, by, bw, bh = plan['box']
+    # the view runs `north_margin` px north of the box, over the town's wall, so the train is seen whole
+    north = plan.get('north_margin', 0)
     s.node('Cogsworth', 'Node2D', None, {
         'y_sort_enabled': 'true', 'script': 'ExtResource("zone")', 'zone_id': '"%s"' % plan['id'],
-        'bounds': 'Rect2(0, 0, %g, %g)' % (B.t(bw), B.t(bh))})
+        'bounds': 'Rect2(0, %g, %g, %g)' % (B.t(by - north), B.t(bw), B.t(bh + north))})
 
     # the ground: the town everywhere (past the box's edges too), the hill under the loop, the heap, the floors
     # over them, the stair's steps, the platform's planks and edge, then the line's sleepers and rails on the wall
     s.node('Ground', 'Node2D', '.', {'z_index': -10})
-    s.polygon('Town', 'Ground', B.rect_points([bx - 64, by - 64, bw + 128, bh + 128]), B.colour(col['town']))
-    s.polygon('Hill', 'Ground', B.rect_points([304, by - 64, bw - 304 + 64, 200]), B.colour(col['hill']))
+    s.polygon('Town', 'Ground', B.rect_points([bx - 64, by - north - 64, bw + 128, bh + north + 128]), B.colour(col['town']))
+    s.polygon('Hill', 'Ground', B.rect_points([304, by - north - 64, bw - 304 + 64, 200 + north]), B.colour(col['hill']))
     for i, w in enumerate(plan['low']['rects']):
         s.polygon('Heap%d' % i, 'Ground', B.rect_points(w), B.colour(col['heap']))
     for item in plan['rooms']:
@@ -94,6 +98,31 @@ def build(plan):
         s.polygon('Rail%d' % i, 'Ground', B.rect_points([rails['from'], y, rails['to'] - rails['from'], 2]), B.colour(col['rail']))
     fx, fy, fw, fh = plan['buffers']['rect']
     s.polygon('Buffers', 'Ground', B.rect_points([fx, fy, fw, fh]), B.colour('#c84a3a'))
+    # the desert line's train on the rails, where it stopped on the Starfall night: drawn on the wall north of the
+    # platform, under everything that stands on it, as the rails are (nobody walks behind it); headed west, the
+    # engine with its chimney at the front and its cab at the back, the tender, then the carriage with its windows
+    # and the board that says WEST, each with its wheels along its foot
+    tr = plan['desert_train']
+    ex, ey, ew, eh = tr['engine']
+    etall = tr['engine_height']
+    s.polygon('TrainEngine', 'Ground', I.block_points(tr['engine'], etall * B.DENSITY), B.colour(col['engine']))
+    s.polygon('TrainBoiler', 'Ground', B.rect_points([ex, ey + eh - 22, ew - 22, 14]), B.colour(col['iron']))
+    s.polygon('TrainChimney', 'Ground', B.rect_points([ex + 8, ey - etall - 10, 8, 10]), B.colour(col['iron']))
+    s.polygon('TrainCab', 'Ground', B.rect_points([ex + ew - 20, ey + eh - etall + 4, 16, 14]), B.colour(col['window_dark']))
+    s.polygon('TrainLamp', 'Ground', B.rect_points([ex + 2, ey + eh - 16, 4, 4]), B.colour(col['window_lit']))
+    tx, ty, tw, th = tr['tender']
+    tall = tr['height']
+    s.polygon('TrainTender', 'Ground', I.block_points(tr['tender'], (tall - 2) * B.DENSITY), B.colour(col['engine']))
+    s.polygon('TrainCoal', 'Ground', B.rect_points([tx + 2, ty - tall + 2, tw - 4, 6]), B.colour(col['heap']))
+    for k, c in enumerate(tr['carriages']):
+        cx_, cy_, cw_, ch_ = c
+        s.polygon('TrainCarriage%d' % k, 'Ground', I.block_points(c, tall * B.DENSITY), B.colour(col['carriage']))
+        s.polygon('TrainBoard%d' % k, 'Ground', B.rect_points([cx_ + cw_ / 2 - 12, cy_ + ch_ - tall + 2, 24, 4]), B.colour(col['edge']))
+        for j_, wx in enumerate(range(cx_ + 6, cx_ + cw_ - 6, 14)):
+            s.polygon('TrainWindow%d_%d' % (k, j_), 'Ground', B.rect_points([wx, cy_ + ch_ - tall + 9, 8, 6]), B.colour(col['window_dark']))
+    for k, (wx0, wx1) in enumerate([(ex, ex + ew), (tx, tx + tw)] + [(c[0], c[0] + c[2]) for c in tr['carriages']]):
+        for m, wx in enumerate(range(wx0 + 4, wx1 - 6, 12)):
+            s.polygon('TrainWheel%d_%d' % (k, m), 'Ground', B.rect_points([wx, ey + eh - 4, 6, 4]), B.colour(col['iron']))
     # the foundry's gate in the street's south wall, flat on the wall (docs/vision/regions/foundry.md): a shut iron
     # leaf with bars, then, once its door opens, the setts of the foundry's yard seen through it; light iron posts
     # and a lintel either way, so the gate reads against the wall shut or open
@@ -107,12 +136,25 @@ def build(plan):
     for k, qx in enumerate((gx - 2, gx + gw)):
         s.polygon('FoundryGatePost%d' % k, 'Ground', B.rect_points([qx, gy, 2, gh]), B.colour(col['gate_iron']))
     s.polygon('FoundryGateLintel', 'Ground', B.rect_points([gx - 2, gy + gh - 2, gw + 4, 2]), B.colour(col['gate_iron']))
+    # the east gate at the end of the street past the stair (docs/vision/regions/towpath.md): its two posts on the
+    # walls either side, and its iron leaf with bars, drawn flat across the gate's room while it is shut
+    eg = plan['east_gate']
+    for k, r in enumerate(eg['posts']):
+        s.polygon('EastGatePost%d' % k, 'Ground', B.rect_points(r), B.colour(col['stone']))
+    shut_pic = s.wrap('Ground', {'if': eg['if_shut']}, 'If_east_gate_shut')
+    lx, ly, lw, lh = eg['leaf']
+    s.polygon('EastGateLeaf', shut_pic, B.rect_points(eg['leaf']), B.colour(col['iron']))
+    for k in range(1, lh // 8):
+        s.polygon('EastGateBar%d' % k, shut_pic, B.rect_points([lx, ly + k * 8, lw, 1]), B.colour(col['stone']))
 
     s.node('Walls', 'Node2D', '.')
     edge = 8
-    for name, r in (('EdgeN', [bx, by - edge, bw, edge]), ('EdgeS', [bx, by + bh, bw, edge]),
-                    ('EdgeW', [bx - edge, by, edge, bh]), ('EdgeE', [bx + bw, by, edge, bh])):
+    for name, r in (('EdgeN', [bx, by - north - edge, bw, edge]), ('EdgeS', [bx, by + bh, bw, edge]),
+                    ('EdgeW', [bx - edge, by - north, edge, bh + north]), ('EdgeE', [bx + bw, by - north, edge, bh + north])):
         s.solid(name, 'Walls', r)
+    if north:
+        # the margin north of the box is the town's wall, as every cell of the box that is no floor is
+        s.solid('TownNorth', 'Walls', [bx, by - north, bw, north])
     low, walls = solids(plan)
     for i, r in enumerate(walls):
         s.solid('Town%d' % i, 'Walls', r)
@@ -131,6 +173,9 @@ def build(plan):
         s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], face=(b.get('height', 12) * B.DENSITY, tones[b['kind']][1]))
     bd = plan['station_board']
     s.solid('StationBoardBody', 'Props', bd['foot'], face=((bd['board'][3] + bd['posts']) * B.DENSITY, 'timber'))
+    # the east gate's leaf while it is shut
+    shut = s.wrap('Props', {'if': eg['if_shut']}, 'If_east_gate')
+    s.solid('EastGateBody', shut, eg['leaf'])
 
     # actors: y-sorted with the player. Every picture that stands up out of the ground (the workshop, the clock
     # tower, the blocks, the station board) is one of them, a Pic_<Name> at its foot, so it sorts with the people
@@ -206,11 +251,17 @@ def build(plan):
         s.node(name, 'Area2D', parent, {'position': B.vec(B.t(px), B.t(py)), 'script': 'ExtResource("talk")',
                                          'speaker_id': '"%s"' % p['speaker'], 'marker_height': 82.0})
         s.node('Shape', 'CollisionShape2D', path, {'shape': 'SubResource("%s")' % s.circle_shape(40)})
-        # a stand-in figure with its name over it, until the cast draws it (as the Foothill Road's people)
-        s.polygon('Body', path, [[-4, -20], [4, -20], [4, 0], [-4, 0]], B.colour(p.get('colour', '#a0a0a0')))
-        s.polygon('Head', path, [[-3, -26], [3, -26], [3, -21], [-3, -21]], B.colour('#d9b99a'))
-        s.node('Name', 'Label', path, {'offset_left': -60, 'offset_top': -104, 'offset_right': 60, 'offset_bottom': -82,
-                                        'text': '"%s"' % p.get('name', p['id']), 'horizontal_alignment': 1})
+        if 'character' in p:
+            # drawn from the cast (world/villager.gd), as the Foothill Road's people with a character are (Moss)
+            s.node('Body', 'AnimatedSprite2D', path, {'script': 'ExtResource("villager")', 'character': '"%s"' % p['character'],
+                                                       'facing_at_rest': '"%s"' % p.get('facing', 'S'), 'work': 'false',
+                                                       'centered': 'false', 'offset': 'Vector2(-80, -136)'})
+        else:
+            # a stand-in figure with its name over it, until the cast draws it (as the Foothill Road's people)
+            s.polygon('Body', path, [[-4, -20], [4, -20], [4, 0], [-4, 0]], B.colour(p.get('colour', '#a0a0a0')))
+            s.polygon('Head', path, [[-3, -26], [3, -26], [3, -21], [-3, -21]], B.colour('#d9b99a'))
+            s.node('Name', 'Label', path, {'offset_left': -60, 'offset_top': -104, 'offset_right': 60, 'offset_bottom': -82,
+                                            'text': '"%s"' % p.get('name', p['id']), 'horizontal_alignment': 1})
         s.node('Post', 'StaticBody2D', path, {'collision_mask': 0})
         s.node('Shape', 'CollisionShape2D', path + '/Post', {'shape': 'SubResource("%s")' % s.circle_shape(5)})
     for camp in plan['camps']:

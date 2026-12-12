@@ -1,0 +1,102 @@
+{
+  "id": "a2_the_fenced_seam",
+  "title": "The fenced seam",
+  "kind": "main",
+  "region": "cogsworth",
+  "summary": "The Company has chained the Deep Seam shut, where the coal hills' great shard fell down the shaft. Their digging engine went down after it and never came up.",
+  "start": {
+    "on": "talk:tinkerer",
+    "if": {
+      "flags": [
+        "foundry_free",
+        "zone_built:deep_seam"
+      ]
+    },
+    "why_if": "Act 2's main line after the tinkerer's second chapter (docs/story/act2.md, The fenced seam; docs/vision/regions/deep-seam.md): he offers it once The cold foundry is done (its reward sets foundry_free; the flag, not the quest's state, so a fixture that marks every quest done and sets no flag does not start it), in a build with the Deep Seam, which is in the test build only. zone_built:deep_seam holds once a zone with that id is in the build, so a save that holds the quest active is shelved in a build without the seam"
+  },
+  "steps": [
+    {
+      "id": "pit_gate",
+      "text": "Unlock the Company's chain on the Deep Seam's door, at the pit head on the Foothill Road",
+      "on": "talk:pit_gate",
+      "set_flags": [
+        "deep_seam_gate_open"
+      ],
+      "done_if": {
+        "flags": [
+          "deep_seam_gate_open"
+        ]
+      }
+    },
+    {
+      "id": "seam",
+      "text": "Go down into the Deep Seam",
+      "on": "enter:deep_seam"
+    },
+    {
+      "id": "rooms",
+      "text": "Free the machines in the pump chamber",
+      "on": "camp:deep_seam_rooms",
+      "done_if": {
+        "flags": [
+          "camp_cleared:deep_seam_rooms"
+        ]
+      }
+    },
+    {
+      "id": "engine",
+      "text": "Free the Foreman Engine",
+      "on": "camp:foreman_engine",
+      "done_if": {
+        "flags": [
+          "camp_cleared:foreman_engine"
+        ]
+      }
+    },
+    {
+      "id": "shard",
+      "text": "Take the great shard from the seam",
+      "on": "talk:seam_shard",
+      "set_flags": [
+        "shard_taken:cogsworth"
+      ],
+      "done_if": {
+        "flags": [
+          "shard_taken:cogsworth"
+        ]
+      }
+    },
+    {
+      "id": "crates",
+      "text": "Look in the Company's crates beside it",
+      "on": "talk:company_crate",
+      "set_flags": [
+        "company_cut_shard"
+      ],
+      "done_if": {
+        "flags": [
+          "company_cut_shard"
+        ]
+      }
+    },
+    {
+      "id": "lantern",
+      "text": "Set the shard in the lantern on the square",
+      "on": "talk:shard_lantern",
+      "if": {
+        "flags": [
+          "shard_taken:cogsworth"
+        ]
+      },
+      "set_flags": [
+        "shard_home:cogsworth"
+      ]
+    }
+  ],
+  "rewards": {
+    "glint": 60,
+    "flags": [
+      "foreman_engine_freed"
+    ]
+  }
+}
