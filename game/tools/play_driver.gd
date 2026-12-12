@@ -1186,8 +1186,108 @@ static func _engine_step(at: Vector2, engine: ForemanEngine) -> Vector2:
 		return Vector2.UP
 	return Vector2.DOWN
 
+## The chamber and the circle's dark round share the same fight (test_the_barrow_played.gd).
+## Stay with a flame from spark to low warning, then walk to the next bowl. The passage behind
+## us is outside the creatures' leash, and a nearer bowl beyond a sealed gate is no use either.
+static func _fight_brazier(at: Vector2, foe: DarkCreature, g: WalkGrid, ground: Dictionary) -> Brazier:
+	var best: Brazier = null
+	var rank := 3
+	for source in Dark.sources(foe.get_tree()):
+		var b := source as Brazier
+		if b == null or not b.is_visible_in_tree() or b.global_position.distance_to(foe.home) > SliceEnemy.LEASH:
+			continue
+		if not b.usable() and not b.burning() and b.state != "kindling":
+			continue
+		var priority := 2 if b.low() else (1 if b.can_light() else 0)
+		if priority > rank or (priority == rank and at.distance_to(b.global_position) >= at.distance_to(best.global_position)):
+			continue
+		if ground.has(g.nearest_free(b.global_position, 30.0)):
+			best = b
+			rank = priority
+	return best
+
+## Arrows fly over a low bowl, feet do not. Step round it on the way to a prompt or a stand.
+static func _around_bowls(at: Vector2, goal: Vector2, tree: SceneTree) -> Vector2:
+	var to := goal - at
+	if to.length() < WalkGrid.CELL:
+		return Vector2.ZERO
+	var dir := to.normalized()
+	for b in tree.get_nodes_in_group("brazier"):
+		var rel: Vector2 = b.global_position + Vector2(0, -9) - at
+		var along := rel.dot(dir)
+		if along > 0.0 and along < minf(to.length(), Interactable.REACH):
+			var side := dir * along - rel
+			if side.length() < 30.0:
+				return dir * 0.5 + (side.normalized() if side.length() > 0.5 else dir.orthogonal())
+	return dir
+
+## Aim at a lit body first. The one useful glance is a shot at sleeping eyes within hearing,
+## to bring them into the light. Don't shoot into the circle's prelude while they cannot wake.
+static func _dark_shot(at: Vector2, foes: Array, b: Brazier) -> DarkCreature:
+	if not b.burning() or at.distance_to(b.global_position) > b.radius + 30.0:
+		return null
+	var lit: DarkCreature = null
+	var sleeper: DarkCreature = null
+	var awake := false
+	for foe: DarkCreature in foes:
+		if not foe.can_process():
+			continue
+		if foe.state != "idle":
+			awake = true
+		var d := at.distance_to(foe.global_position)
+		if d > SliceEnemy.WAKE:
+			continue
+		if foe.in_light():
+			if lit == null or d < at.distance_to(lit.global_position):
+				lit = foe
+		elif sleeper == null or d < at.distance_to(sleeper.global_position):
+			sleeper = foe
+	return lit if lit != null or awake else sleeper
+
+## One action after the shared door and dodge checks. Returns shots tried, or -1 for a blocked aim.
+func _dark_turn(p: Player, near: DarkCreature, targets: Array, g: WalkGrid, ground: Dictionary) -> int:
+	var at := p.global_position
+	var b := _fight_brazier(at, near, g, ground)
+	if b == null or p.is_rolling():
+		hold(Vector2.ZERO)
+		return 0
+	var goal := b.global_position
+	if b.can_light():
+		if p.focus == b:
+			hold(Vector2.ZERO)
+			await tap(KEY_E)
+			return 0
+	else:
+		var foes := targets.filter(func(e: Node) -> bool: return e is DarkCreature)
+		var shot := _dark_shot(at, foes, b)
+		if shot != null:
+			hold(Vector2.ZERO)
+			if p.is_shooting():
+				return 0
+			if not _aim_for_fight(shot.global_position + Vector2(0, -24)):
+				return -1
+			await click()
+			return 1
+		# Draw attackers through the light. If none have noticed us, approach the
+		# near edge of the flame so a shot will be heard.
+		var centre := Vector2.ZERO
+		var awake := 0
+		for foe: DarkCreature in foes:
+			if foe.state != "idle":
+				centre += foe.global_position
+				awake += 1
+		if awake > 0:
+			goal += (centre / float(awake)).direction_to(goal) * 48.0
+		elif b.burning() and near.can_process():
+			goal += goal.direction_to(near.global_position) * (b.radius - 30.0)
+		else:
+			goal += goal.direction_to(at) * 48.0
+	hold(_door_safe(at, _around_bowls(at, goal, get_tree()), 40.0))
+	return 0
+
 ## Fights whatever is near: aims the mouse at the nearest enemy and clicks, steps or rolls sideways out
 ## of the lane of a telegraphed attack, closes in when out of range or when a wall is in the way.
+## In the dark it lights a brazier with E and draws the creatures through its light.
 ## Downed, it walks back to where the fight began and goes on (up to MAX_DOWNS times; the log counts
 ## them). It never dodges or closes in towards a door, and steps out of DOOR_MARGIN of one first, except
 ## that the Thornback's arena rule wins over a door, the walk back after being downed does not steer
@@ -1287,7 +1387,7 @@ func fight(limit: float) -> String:
 				return "no HUD-clear fight aim"
 			rolls += boss_rolls
 			continue
-		if not _aim_for_fight(near.global_position + Vector2(0, -24)):
+		if not near is DarkCreature and not _aim_for_fight(near.global_position + Vector2(0, -24)):
 			hold(Vector2.ZERO)
 			_fighting = false
 			return "no HUD-clear fight aim"
@@ -1314,13 +1414,27 @@ func fight(limit: float) -> String:
 				side = -side
 			side = _door_safe(p.global_position, side, DODGE_REACH)
 			hold(side)
-			if p.roll_charges > 0 and (p.is_shooting() or str(threat.get("state")) != "windup" or threat.get("arena") != null or p.roll_charges == p.max_rolls):
+			# In a pool of light, sidestep early. A full roll at every tell carries us out of it.
+			var dark := threat as DarkCreature
+			var roll := p.is_shooting() or str(threat.get("state")) != "windup" or threat.get("arena") != null or p.roll_charges == p.max_rolls
+			if dark != null:
+				roll = dark.state != "windup" or dark.windup_time() - dark.elapsed <= 0.2
+			if roll and p.roll_charges > 0:
 				await _sleep(0.03)
 				await tap(KEY_SPACE)
 				rolls += 1
 				await _sleep(0.28)
 			else:
 				await _sleep(0.12)
+			continue
+		if near is DarkCreature:
+			var fired := await _dark_turn(p, near, targets, g, ground)
+			if fired < 0:
+				hold(Vector2.ZERO)
+				_fighting = false
+				return "no HUD-clear fight aim"
+			shots += fired
+			await _sleep(0.05)
 			continue
 		var sight := g.clear_line(p.global_position, near.global_position) or best < 40.0
 		if best > 330.0 or not sight:

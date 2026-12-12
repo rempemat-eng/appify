@@ -90,6 +90,91 @@ func test_foreman_pilot_clears_the_locked_lane_and_holds_until_it_sticks() -> vo
 		engine.state = "stuck"
 		assert_vector(PlayDriver._engine_step(at, engine)).is_equal(Vector2.ZERO)
 
+## Let GdUnit deliver the driver's keys headless, without running a route or quitting the game.
+class FightInput extends PlayDriver:
+	var runner: GdUnitSceneRunner
+
+	func key(code: int, down: bool) -> void:
+		if down:
+			runner.simulate_key_press(code)
+		else:
+			runner.simulate_key_release(code)
+
+	func _ready() -> void:
+		set_process(false)
+
+func test_chamber_pilot_lights_the_prompt_draws_into_light_and_changes_bowls() -> void:
+	SaveGame.set_flag("camp_cleared:barrow_passage")
+	var runner := scene_runner("res://zones/the_barrow/the_barrow.tscn")
+	var room := runner.scene() as Zone
+	var player := load("res://actors/player.tscn").instantiate() as Player
+	player.position = Vector2(366, 1014)
+	room.actors.add_child(player)
+	var driver: FightInput = auto_free(FightInput.new())
+	driver.runner = runner
+	add_child(driver)
+	await _ticks(3)
+	var grid := WalkGrid.new(room.get_world_2d(), room.bounds)
+	var at := player.global_position
+	var ground := grid.reachable(at)
+	var west := room.get_node("Actors/BarrowRoomsCamp/Rusher1") as DarkCreature
+	var east := room.get_node("Actors/BarrowRoomsCamp/Rusher2") as DarkCreature
+	var south := room.get_node("Actors/ChamberBrazierS") as Brazier
+	var next := room.get_node("Actors/ChamberBrazierW") as Brazier
+	assert_object(player.focus).is_same(south)
+	assert_object(PlayDriver._fight_brazier(at, west, grid, ground)).is_same(south)
+	var fired := await driver._dark_turn(player, west, [west, east], grid, ground)
+	assert_int(fired).is_zero()
+	assert_str(south.state).is_equal("kindling")
+	assert_object(PlayDriver._dark_shot(at, [west, east], south)).is_null()
+	south.step(Brazier.KINDLE)
+	assert_object(PlayDriver._dark_shot(at, [west, east], south)).is_same(west)
+	west.hear_alert(at)
+	west.global_position = at + Vector2(-63, 0)   # closer, still dark
+	assert_object(PlayDriver._dark_shot(at, [west, east], south)).is_null()
+	east.global_position = south.global_position + Vector2(60, 0)
+	assert_object(PlayDriver._dark_shot(at, [west, east], south)).is_same(east)
+	south.step(south.burn - Brazier.LOW)
+	assert_bool(south.low()).is_true()
+	assert_object(PlayDriver._fight_brazier(at, west, grid, ground)).is_same(next)
+	next.kindle()
+	assert_object(PlayDriver._fight_brazier(at, west, grid, ground)).is_same(next)
+	var bowl := next.global_position + Vector2(0, -9)
+	var step := PlayDriver._around_bowls(bowl + Vector2(42, 0), bowl - Vector2(42, 0), get_tree())
+	assert_float(absf(step.y)).is_greater(0.0)
+
+func test_dark_circle_pilot_ignores_inactive_stones_and_waits_for_the_prelude() -> void:
+	var room: Zone = auto_free(load("res://zones/circle_trial/circle_trial.tscn").instantiate())
+	add_child(room)
+	await _ticks(2)
+	var trial := room.get_node("Trial") as CircleTrial
+	var foes := trial.creatures(2)
+	var rusher := room.get_node("Actors/CircleTrialCamp/Rusher7") as DarkCreature
+	var stone := room.get_node("Actors/CupStoneNe") as CircleStone
+	var at := Vector2(642, 294)
+	var grid := WalkGrid.new(room.get_world_2d(), room.bounds)
+	var ground := grid.reachable(at)
+	assert_object(PlayDriver._fight_brazier(at, rusher, grid, ground)).is_null()
+	SaveGame.data.quests[trial.quest] = {"state": "active", "step": 1}
+	SaveGame.set_flag("camp_cleared:circle_round_woodland")
+	SaveGame.set_flag("camp_cleared:circle_round_frostline")
+	var player := load("res://actors/player.tscn").instantiate() as Player
+	player.position = Vector2(690, 384)
+	room.actors.add_child(player)
+	trial.step(0.0)
+	assert_str(trial.state).is_equal("prelude")
+	assert_object(PlayDriver._fight_brazier(at, rusher, grid, ground)).is_same(stone)
+	stone.catch_fire()
+	assert_object(PlayDriver._dark_shot(at, foes, stone)).is_null()
+	trial.step(trial.left)
+	assert_str(trial.state).is_equal("fight")
+	rusher.global_position = stone.global_position + Vector2(-48, 0)
+	assert_object(PlayDriver._dark_shot(at, foes, stone)).is_same(rusher)
+	stone.step(stone.burn)
+	assert_bool(stone.can_light()).is_false()
+	var next := PlayDriver._fight_brazier(at, rusher, grid, ground)
+	assert_object(next).is_same(room.get_node("Actors/CupStoneSe"))
+
 func test_read_the_sign_with_e() -> void:
 	var runner := scene_runner("res://main.tscn")
 	await _ticks(5)
