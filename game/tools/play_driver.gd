@@ -1154,6 +1154,38 @@ func _away_from_doors(from: Vector2, rects: Array) -> Vector2:
 			best = r.get_center().direction_to(from)
 	return best
 
+## A moving wall (a coal tub) changes the grid's cached probes AND the flood taken at the start of
+## the fight. Refresh the cheap probes for targeting and steering. Only flood again if the fight
+## would otherwise end with live enemies left: a free cell behind a closed gate still does not count.
+static func _fight_targets(g: WalkGrid, ground: Dictionary, at: Vector2, live: Array, moving_walls: bool) -> Array:
+	if moving_walls:
+		g.forget()
+	var reachable := func(e: Node2D) -> bool: return ground.has(g.nearest_free(e.global_position, 40.0))
+	var targets := live.filter(reachable)
+	if moving_walls and targets.is_empty() and not live.is_empty():
+		ground.clear()
+		ground.merge(g.reachable(at))
+		targets = live.filter(reachable)
+	return targets
+
+## The Foreman rolls horizontally. Step clear of the whole boiler on the lane it locked at the
+## tell, even if it would now pick a different one. Leave a little room at both the coal and the wheels.
+static func _engine_step(at: Vector2, engine: ForemanEngine) -> Vector2:
+	if engine.state != "tell" and engine.state != "roll":
+		return Vector2.ZERO
+	var body := engine.body_box(engine.lane_end(engine.lane, engine.side))
+	var margin := ForemanEngine.PLAYER_R + 12.0
+	var above := body.position.y + ForemanEngine.PLAYER_UP - margin
+	var below := body.end.y + ForemanEngine.PLAYER_UP + margin
+	if at.y <= above or at.y >= below:
+		return Vector2.ZERO
+	var arena := engine.arena_global().grow(-margin)
+	if above < arena.position.y:
+		return Vector2.DOWN
+	if below > arena.end.y or at.y - above < below - at.y:
+		return Vector2.UP
+	return Vector2.DOWN
+
 ## Fights whatever is near: aims the mouse at the nearest enemy and clicks, steps or rolls sideways out
 ## of the lane of a telegraphed attack, closes in when out of range or when a wall is in the way.
 ## Downed, it walks back to where the fight began and goes on (up to MAX_DOWNS times; the log counts
@@ -1179,6 +1211,7 @@ func fight(limit: float) -> String:
 		if not (ic as Icicle).fell.is_connected(_forget_grid):
 			(ic as Icicle).fell.connect(_forget_grid)
 	var ground := g.reachable(p.global_position)   # enemies behind a closed wall are not this fight's
+	var moving_walls := Zones.current != null and not Zones.current.find_children("*", "AnimatableBody2D", true, false).is_empty()
 	# a draught's lane that neither the player nor any enemy stands in is kept out of, as a door is: a dodge into
 	# the ice caves' gallery got the pilot shoved down it, away from the fight, every gust
 	_avoid_lanes.clear()
@@ -1215,17 +1248,29 @@ func fight(limit: float) -> String:
 			continue
 		var near: Node2D = null
 		var best := 1e9
-		left = 0
-		for e: Node2D in enemies():
+		var targets := _fight_targets(g, ground, p.global_position, enemies(), moving_walls)
+		left = targets.size()
+		for e: Node2D in targets:
 			var d: float = e.global_position.distance_to(p.global_position)
-			if not ground.has(g.nearest_free(e.global_position, 40.0)):
-				continue
-			left += 1
 			if d < best:
 				best = d
 				near = e
 		if near == null:
 			break
+		if near is ForemanEngine:
+			var engine := near as ForemanEngine
+			hold(_door_safe(p.global_position, _engine_step(p.global_position, engine), 40.0))
+			# Finish the shot before it shunts again, so the next locked lane can be dodged on foot.
+			if engine.is_stuck() and not p.is_rolling() and not p.is_shooting() \
+					and engine.elapsed + p.sprite.duration("primary") / p.draw_speed < ForemanEngine.STUCK:
+				if not _aim_for_fight(engine.global_position + Vector2(0, -24)):
+					hold(Vector2.ZERO)
+					_fighting = false
+					return "no HUD-clear fight aim"
+				await click()
+				shots += 1
+			await _sleep(0.04)
+			continue
 		if near is RimeWyrm:
 			var wyrm_rolls := await _wyrm_turn(p, near as RimeWyrm)
 			if wyrm_rolls < 0:
