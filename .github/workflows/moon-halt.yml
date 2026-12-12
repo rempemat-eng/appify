@@ -1,0 +1,296 @@
+name: Wolf Moon exit into Millrace
+on:
+  push:
+    branches: [codex/moon-halt-run]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mygame-moon-halt
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/moon-halt-run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      SOURCE_SHA: 848b4565ff0447579aa4bebf5b37c93287ce7305
+      SOURCE_TREE: 656b8c9a7f9a87a063c03e995205587cb856f5af
+      BASE_SHA: dfd1e817a430937cd219fcdfdc940d2978b477d4
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      WORLD_AUDIT_NO_IMAGES: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EXPO_OFFLINE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check candidate ancestry and clean checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test -z "$(git status --porcelain)"
+      - name: Use the existing debug player in a private display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
+          GODOT=$(bash game/tools/get_godot.sh "$RUNNER_TEMP/godot")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          echo "PLAYTEST_OUT=$RUNNER_TEMP/played" >> "$GITHUB_ENV"
+      - name: Prepare the two isolated test profiles
+        run: |
+          mkdir -p "$PLAYTEST_OUT" "$RUNNER_TEMP/handoff"
+          cat > "$RUNNER_TEMP/handoff/millrace_slip.txt" <<'ROUTE'
+          #! args: --test-build
+          #! save: millrace_slip.save.json
+          # The Millrace landslip, act 1's last quest, in the test build (docs/vision/regions/millrace-slip.md; Claude A's
+          # reading of 7 Dec; the order is Matt's, 7 Dec: "Earn it in the cutting"), played with real input: Moss at her
+          # stall, west along the halt road to Valley Halt, down beside the matchwood onto the line and through the
+          # cutting's three rooms, the pay tin where the slip lay, back to the platform's mark and its 60 Glint, back to
+          # Moss, and the end of act 1. The save has 535 Glint, so this route does not show a player with none paying
+          # from the cutting alone: game/test/test_millrace_slip.gd plays that, in the whole game scene, from 0 Glint.
+          #
+          # millrace_slip.save.json comes straight from the test profile after wolf_moon.txt. That route already
+          # returns through the woodland to Crossroads. Its own seed inherits the barrow, Frostline and dark
+          # round shortcuts listed there.
+          #
+          # Older routes seeded from Millrace refer to the previous start here. It used circle_trial_cairn.txt's
+          # end save with a1_the_wolf_moon marked done at step 4, camp_cleared:wolf_moon and wolf_moon_held set,
+          # and 60 Glint added by hand (475 to 535). It still had the first night's raid record.
+          # Commands: tools/play_driver.gd.
+          
+          step back in Crossroads after the wolf moon: the lead sends the player to Moss
+          wait 1.0
+          expect zone crossroads
+          expect at 90 210 12
+          expect tag test build
+          expect restored bell_tower
+          expect raid won
+          expect raidscreen no
+          expect flag camp_cleared:wolf_moon
+          expect flag wolf_moon_held
+          expect noflag shard_lantern_dark
+          expect quest a1_the_wolf_moon done
+          expect quest a1_the_landslip none
+          expect glint 535
+          expect hud The square held through the wolf moon. Moss at the stall is talking about the train
+          shot 01_lead
+          
+          step in Crossroads before Moss has asked: the platform is not rebuilt (that the halt's door is shut until she has is held by game/test/test_millrace_slip.gd, not here: the driver cannot ask a door)
+          expect notrestored halt
+          goto 600 888 12
+          
+          step Moss offers The Millrace landslip
+          goto 1152 830 10
+          expect prompt Talk
+          talk Moss
+          expect said Valley Halt's platform is matchwood
+          expect quest a1_the_landslip active slip
+          expect hud Free the shardstruck boars
+          talk Moss
+          expect said The Millrace cutting first
+          expect said will pay for the halt's platform
+          shot 02_moss
+          
+          step west along the halt road: now it leads to Valley Halt
+          goto 600 888 12
+          goto 120 888 10
+          door 54 900 millrace_slip
+          expect zone millrace_slip
+          expect tag test build: unfinished art
+          expect at 1728 132 24
+          expect shown Props/If_platform_wreck yes
+          expect shown Props/If_platform_mended no
+          expect enemies 7
+          shot 03_halt_road
+          
+          step the halt's yard: the name board lying in the grass, the platform's mark (not paid yet, and no "!" on it: the quest asks for the cutting first), and the matchwood beside the way down to the line
+          goto 378 318 10
+          expect prompt Look
+          talk HaltBoard
+          expect said a board lying in the grass
+          shot 04a_board_in_the_grass
+          goto 264 300 10
+          expect prompt Restore
+          expect marker Actors/If_halt_site/HaltSite no
+          expect notrestored halt
+          shot 04_matchwood
+          
+          step down beside the matchwood onto the line, the platform unpaid: the first room, one boar running the rail and one by the heap
+          goto 372 396 10
+          expect notrestored halt
+          expect shown Props/If_rubble_mouth yes
+          ?fight 4
+          shot 06_mouth
+          fight 200
+          expect flag camp_cleared:millrace_slip_mouth
+          waitfor 6 shown Props/If_rubble_mouth no
+          expect banner The first heap slides
+          expect shown Props/If_rubble_cut yes
+          shot 07_first_heap_gone
+          
+          step the second room: two boars, a rail each
+          wait 2.5
+          ?fight 4
+          shot 08_cut
+          fight 240
+          expect flag camp_cleared:millrace_slip_cut
+          waitfor 6 shown Props/If_rubble_cut no
+          expect banner The cutting opens
+          expect shown Props/If_the_slip yes
+          shot 09_second_heap_gone
+          
+          step the slip's head: one on the rail and two dug into the slip
+          wait 2.5
+          ?fight 4
+          shot 10_head
+          fight 240
+          expect flag camp_cleared:millrace_slip_head
+          expect flag camp_cleared:millrace_slip
+          expect flag way_open:W3
+          expect flag found:millrace_pay_tin
+          waitfor 6 shown Props/If_the_slip no
+          expect banner The landslip is clear
+          expect enemies 0
+          expect quest a1_the_landslip active halt
+          expect hud Rebuild Valley Halt's platform
+          shot 11_slip_clear
+          
+          step the pay tin lies where the slip was: the cutting's seven boars (21) and the tin (45) are in the purse, 66 Glint for a platform of 60
+          caches
+          expect cached 0
+          expect glint 601
+          goto 1680 540 12
+          talk MillraceLine
+          expect said No train has come down it yet
+          shot 12_the_line
+          
+          step back along the line to the halt: the mark has its "!" now, 60 Glint, and the platform stands, lamp, board and all
+          goto 372 396 12
+          goto 264 300 12
+          expect prompt Restore
+          expect marker Actors/If_halt_site/HaltSite yes
+          talk HaltSite
+          expect said You pay 60 Glint
+          expect restored halt
+          expect glint 541
+          expect quest a1_the_landslip active moss
+          expect hud Tell Moss the line to Cogsworth is open
+          expect shown Props/If_platform_wreck no
+          expect shown Props/If_platform_mended yes
+          shot 05_platform
+          
+          step the board is back on its posts on the bank, and is looked at from beside it
+          goto 378 318 10
+          talk HaltBoard
+          expect said The board is back on its posts
+          shot 05a_board_on_its_posts
+          
+          step east along the halt road to Crossroads
+          goto 264 300 12
+          goto 1650 132 12
+          door 1812 132 crossroads
+          expect zone crossroads
+          expect at 168 900 24
+          
+          step Moss: the quest's 40 Glint, act 1 done, and the card that says so and promises no train
+          goto 600 888 12
+          goto 1152 830 10
+          talk Moss
+          expect said Then the line to Cogsworth runs
+          expect quest a1_the_landslip done
+          expect flag act1_done
+          expect glint 581
+          waitfor 4 banner The line is open
+          expect hud Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet
+          shot 13_act1_done
+          talk Moss
+          expect said A train to Cogsworth
+          
+          step quit and load: act 1 is done, the halt stands, the cutting is quiet and no second pay tin lies in it
+          restart
+          expect zone crossroads
+          expect quest a1_the_landslip done
+          expect flag act1_done
+          expect restored halt
+          expect hud Act 1 is done
+          expect raid won
+          expect flag wolf_moon_held
+          door 54 900 millrace_slip
+          expect zone millrace_slip
+          expect enemies 0
+          expect cached 0
+          expect glint 581
+          expect shown Props/If_platform_mended yes
+          expect shown Props/If_the_slip no
+          goto 378 318 10
+          talk HaltBoard
+          expect said No train has come yet
+          
+          step the next journey starts with Moss at Valley Halt
+          expect quest a2_the_last_stop none
+          expect hud Moss is waiting on Valley Halt's platform
+          expect marker Actors/If_moss_halt/MossHalt yes
+          end
+          ROUTE
+          echo '07f5537614c21eace3405a50212a5301f982c7acc4e953a1944289be9e9b4d49  '"$RUNNER_TEMP/handoff/millrace_slip.txt" | sha256sum -c -
+          # Only retain the isolated test profile after success. Keep the original runner intact.
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          p=Path('game/tools/playtest.sh')
+          s=p.read_text()
+          needle='    echo "ok   $NAME'
+          assert s.count(needle)==1
+          capture='''    cmp "$SEED" "$PROFILE/data/MyGame/save_0.json" || exit 1
+              cp "$PROFILE/data/MyGame/test_build_save.json" "$DIR/exit.json" || exit 1
+              sha256sum "$DIR/exit.json"'''
+          p.with_name('keep-exit.sh').write_text(s.replace(needle,capture+'\n'+needle))
+          PYTHON
+          diff -u game/tools/playtest.sh game/tools/keep-exit.sh || test "$?" = 1
+      - name: Play the real siege including its restart and return
+        run: |
+          bash game/tools/keep-exit.sh game/tools/routes/wolf_moon.txt
+          python3 - "$PLAYTEST_OUT/wolf_moon/exit.json" <<'PYTHON'
+          import sys,json
+          x=json.load(open(sys.argv[1]))
+          assert x['zone']=='crossroads' and x['spawn']=='woodland'
+          assert x['raid']['id']=='wolf_moon' and x['raid']['state']=='won'
+          assert x['quests']['a1_the_wolf_moon']['state']=='done' and x['glint']==535
+          assert x['flags']['wolf_moon_held'] and x['flags']['camp_cleared:wolf_moon']
+          assert not x['flags'].get('shard_lantern_dark')
+          PYTHON
+          cp "$PLAYTEST_OUT/wolf_moon/exit.json" "$RUNNER_TEMP/handoff/millrace_slip.save.json"
+      - name: Carry the exact Wolf Moon save through Millrace and check Valley Halt
+        run: |
+          cp "$RUNNER_TEMP/handoff/millrace_slip.txt" "$PLAYTEST_OUT/"
+          bash game/tools/keep-exit.sh "$RUNNER_TEMP/handoff/millrace_slip.txt"
+          cmp "$PLAYTEST_OUT/wolf_moon/exit.json" "$RUNNER_TEMP/handoff/millrace_slip.save.json"
+          python3 - "$PLAYTEST_OUT/millrace_slip/exit.json" <<'PYTHON'
+          import sys,json
+          x=json.load(open(sys.argv[1]))
+          assert x['zone']=='millrace_slip' and x['glint']==581
+          assert x['flags']['act1_done'] and x['flags']['wolf_moon_held']
+          assert x['raid']['id']=='wolf_moon' and x['raid']['state']=='won'
+          assert x['quests']['a1_the_landslip']['state']=='done'
+          PYTHON
+      - name: Confirm unchanged source
+        if: always()
+        run: |
+          rm -f game/tools/keep-exit.sh
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+      - name: Keep the two played exits and frames
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: moon-halt-exits
+          path: ${{ runner.temp }}/played
+          if-no-files-found: error
+          retention-days: 7
