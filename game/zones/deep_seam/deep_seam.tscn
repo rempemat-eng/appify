@@ -28,57 +28,45 @@ size = Vector2(1008, 48)
 size = Vector2(336, 144)
 
 [sub_resource type="RectangleShape2D" id="s4"]
-size = Vector2(456, 24)
+size = Vector2(456, 96)
 
 [sub_resource type="RectangleShape2D" id="s5"]
-size = Vector2(312, 72)
-
-[sub_resource type="RectangleShape2D" id="s6"]
-size = Vector2(96, 72)
-
-[sub_resource type="RectangleShape2D" id="s7"]
-size = Vector2(48, 72)
-
-[sub_resource type="RectangleShape2D" id="s8"]
-size = Vector2(360, 72)
-
-[sub_resource type="RectangleShape2D" id="s9"]
-size = Vector2(144, 384)
-
-[sub_resource type="RectangleShape2D" id="s10"]
-size = Vector2(192, 384)
-
-[sub_resource type="RectangleShape2D" id="s11"]
-size = Vector2(456, 72)
-
-[sub_resource type="RectangleShape2D" id="s12"]
 size = Vector2(144, 336)
 
-[sub_resource type="RectangleShape2D" id="s13"]
+[sub_resource type="RectangleShape2D" id="s6"]
+size = Vector2(192, 336)
+
+[sub_resource type="RectangleShape2D" id="s7"]
+size = Vector2(480, 120)
+
+[sub_resource type="RectangleShape2D" id="s8"]
 size = Vector2(144, 216)
 
-[sub_resource type="RectangleShape2D" id="s14"]
+[sub_resource type="RectangleShape2D" id="s9"]
 size = Vector2(24, 120)
 
-[sub_resource type="RectangleShape2D" id="s15"]
+[sub_resource type="RectangleShape2D" id="s10"]
 size = Vector2(456, 48)
 
-[sub_resource type="RectangleShape2D" id="s16"]
+[sub_resource type="RectangleShape2D" id="s11"]
 size = Vector2(168, 600)
 
-[sub_resource type="RectangleShape2D" id="s17"]
+[sub_resource type="RectangleShape2D" id="s12"]
 size = Vector2(360, 240)
 
-[sub_resource type="RectangleShape2D" id="s18"]
+[sub_resource type="RectangleShape2D" id="s13"]
 size = Vector2(96, 48)
 
-[sub_resource type="RectangleShape2D" id="s19"]
+[sub_resource type="RectangleShape2D" id="s14"]
 size = Vector2(96, 24)
 
-[sub_resource type="CircleShape2D" id="s20"]
+[sub_resource type="RectangleShape2D" id="s15"]
+size = Vector2(48, 24)
+
+[sub_resource type="CircleShape2D" id="s16"]
 radius = 30
 
-[sub_resource type="RectangleShape2D" id="s21"]
+[sub_resource type="RectangleShape2D" id="s17"]
 size = Vector2(24, 96)
 
 [node name="DeepSeam" type="Node2D"]
@@ -104,7 +92,7 @@ polygon = PackedVector2Array(336, 48, 672, 48, 672, 192, 336, 192)
 
 [node name="Floor_arena" type="Polygon2D" parent="Ground"]
 color = Color(0.341, 0.314, 0.290, 1.000)
-polygon = PackedVector2Array(144, 288, 816, 288, 816, 672, 144, 672)
+polygon = PackedVector2Array(144, 288, 816, 288, 816, 624, 144, 624)
 
 [node name="Floor_pump" type="Polygon2D" parent="Ground"]
 color = Color(0.420, 0.376, 0.333, 1.000)
@@ -126,17 +114,9 @@ polygon = PackedVector2Array(360, 1776, 648, 1776, 648, 2016, 360, 2016)
 color = Color(0.420, 0.376, 0.333, 1.000)
 polygon = PackedVector2Array(456, 192, 552, 192, 552, 288, 456, 288)
 
-[node name="Floor_notch_west" type="Polygon2D" parent="Ground"]
-color = Color(0.420, 0.376, 0.333, 1.000)
-polygon = PackedVector2Array(312, 216, 360, 216, 360, 288, 312, 288)
-
-[node name="Floor_notch_east" type="Polygon2D" parent="Ground"]
-color = Color(0.420, 0.376, 0.333, 1.000)
-polygon = PackedVector2Array(600, 216, 648, 216, 648, 288, 600, 288)
-
 [node name="Floor_arena_to_pump" type="Polygon2D" parent="Ground"]
 color = Color(0.420, 0.376, 0.333, 1.000)
-polygon = PackedVector2Array(456, 672, 552, 672, 552, 744, 456, 744)
+polygon = PackedVector2Array(480, 624, 528, 624, 528, 744, 480, 744)
 
 [node name="Floor_pump_to_gallery" type="Polygon2D" parent="Ground"]
 color = Color(0.420, 0.376, 0.333, 1.000)
@@ -180,7 +160,7 @@ only_if = "{\"not_flags\":[\"camp_cleared:deep_seam_rooms\"]}"
 
 [node name="Sump" type="Polygon2D" parent="Ground/If_sump"]
 color = Color(0.173, 0.275, 0.322, 1.000)
-polygon = PackedVector2Array(456, 672, 552, 672, 552, 696, 456, 696)
+polygon = PackedVector2Array(480, 624, 528, 624, 528, 648, 480, 648)
 
 [node name="Walls" type="Node2D" parent="."]
 
@@ -237,153 +217,125 @@ shape = SubResource("s3")
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal3"]
-position = Vector2(228, 204)
+position = Vector2(228, 240)
 shape = SubResource("s4")
 
 [node name="Coal4" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal4"]
-position = Vector2(780, 204)
+position = Vector2(780, 240)
 shape = SubResource("s4")
 
 [node name="Coal5" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal5"]
-position = Vector2(156, 252)
+position = Vector2(72, 456)
 shape = SubResource("s5")
 
 [node name="Coal6" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal6"]
-position = Vector2(408, 252)
+position = Vector2(912, 456)
 shape = SubResource("s6")
 
 [node name="Coal7" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal7"]
-position = Vector2(576, 252)
+position = Vector2(240, 684)
 shape = SubResource("s7")
 
 [node name="Coal8" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal8"]
-position = Vector2(828, 252)
-shape = SubResource("s8")
+position = Vector2(768, 684)
+shape = SubResource("s7")
 
 [node name="Coal9" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal9"]
-position = Vector2(72, 480)
-shape = SubResource("s9")
+position = Vector2(72, 912)
+shape = SubResource("s5")
 
 [node name="Coal10" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal10"]
-position = Vector2(912, 480)
-shape = SubResource("s10")
+position = Vector2(936, 852)
+shape = SubResource("s8")
 
 [node name="Coal11" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal11"]
-position = Vector2(228, 708)
-shape = SubResource("s11")
+position = Vector2(996, 1020)
+shape = SubResource("s9")
 
 [node name="Coal12" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal12"]
-position = Vector2(780, 708)
-shape = SubResource("s11")
+position = Vector2(228, 1104)
+shape = SubResource("s10")
 
 [node name="Coal13" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal13"]
-position = Vector2(72, 912)
-shape = SubResource("s12")
+position = Vector2(780, 1104)
+shape = SubResource("s10")
 
 [node name="Coal14" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal14"]
-position = Vector2(936, 852)
-shape = SubResource("s13")
+position = Vector2(84, 1428)
+shape = SubResource("s11")
 
 [node name="Coal15" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal15"]
-position = Vector2(996, 1020)
-shape = SubResource("s14")
+position = Vector2(924, 1428)
+shape = SubResource("s11")
 
 [node name="Coal16" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal16"]
-position = Vector2(228, 1104)
-shape = SubResource("s15")
+position = Vector2(228, 1752)
+shape = SubResource("s10")
 
 [node name="Coal17" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal17"]
-position = Vector2(780, 1104)
-shape = SubResource("s15")
+position = Vector2(780, 1752)
+shape = SubResource("s10")
 
 [node name="Coal18" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal18"]
-position = Vector2(84, 1428)
-shape = SubResource("s16")
+position = Vector2(180, 1896)
+shape = SubResource("s12")
 
 [node name="Coal19" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal19"]
-position = Vector2(924, 1428)
-shape = SubResource("s16")
+position = Vector2(828, 1896)
+shape = SubResource("s12")
 
 [node name="Coal20" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Coal20"]
-position = Vector2(228, 1752)
-shape = SubResource("s15")
-
-[node name="Coal21" type="StaticBody2D" parent="Walls"]
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Walls/Coal21"]
-position = Vector2(780, 1752)
-shape = SubResource("s15")
-
-[node name="Coal22" type="StaticBody2D" parent="Walls"]
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Walls/Coal22"]
-position = Vector2(180, 1896)
-shape = SubResource("s17")
-
-[node name="Coal23" type="StaticBody2D" parent="Walls"]
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Walls/Coal23"]
-position = Vector2(828, 1896)
-shape = SubResource("s17")
-
-[node name="Coal24" type="StaticBody2D" parent="Walls"]
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="Walls/Coal24"]
 position = Vector2(504, 2028)
 shape = SubResource("s0")
 
@@ -397,7 +349,7 @@ metadata/impact_material = "stone"
 
 [node name="Shape" type="CollisionShape2D" parent="Props/PumpEngineBody"]
 position = Vector2(240, 792)
-shape = SubResource("s18")
+shape = SubResource("s13")
 
 [node name="CratesBody" type="StaticBody2D" parent="Props"]
 collision_mask = 0
@@ -406,7 +358,7 @@ metadata/impact_material = "timber"
 
 [node name="Shape" type="CollisionShape2D" parent="Props/CratesBody"]
 position = Vector2(576, 96)
-shape = SubResource("s18")
+shape = SubResource("s13")
 
 [node name="If_shard_gate" type="Node2D" parent="Props"]
 script = ExtResource("cond")
@@ -419,7 +371,7 @@ metadata/impact_material = "stone"
 
 [node name="Shape" type="CollisionShape2D" parent="Props/If_shard_gate/ShardGateBody"]
 position = Vector2(504, 276)
-shape = SubResource("s19")
+shape = SubResource("s14")
 
 [node name="If_sump" type="Node2D" parent="Props"]
 script = ExtResource("cond")
@@ -430,8 +382,8 @@ collision_layer = 17
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Props/If_sump/SumpBody"]
-position = Vector2(504, 684)
-shape = SubResource("s19")
+position = Vector2(504, 636)
+shape = SubResource("s15")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -525,7 +477,7 @@ only_if = "{\"flags\":[\"camp_cleared:foreman_engine\"]}"
 camp_path = NodePath("../ForemanEngineCamp")
 
 [node name="Pic_FreedEngine" type="Node2D" parent="Actors/If_freed_engine"]
-position = Vector2(0, 480)
+position = Vector2(0, 507)
 
 [node name="FreedEngineFrame" type="Polygon2D" parent="Actors/If_freed_engine/Pic_FreedEngine"]
 color = Color(0.235, 0.227, 0.251, 1.000)
@@ -562,7 +514,7 @@ speaker_id = "company_notice"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CompanyNotice"]
-shape = SubResource("s20")
+shape = SubResource("s16")
 
 [node name="Post" type="Polygon2D" parent="Actors/CompanyNotice"]
 color = Color(0.337, 0.251, 0.173, 1.000)
@@ -579,7 +531,7 @@ speaker_id = "tub_tally"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/TubTally"]
-shape = SubResource("s20")
+shape = SubResource("s16")
 
 [node name="Post" type="Polygon2D" parent="Actors/TubTally"]
 color = Color(0.337, 0.251, 0.173, 1.000)
@@ -600,7 +552,7 @@ speaker_id = "seam_shard"
 verb = "Take"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_seam_shard/SeamShard"]
-shape = SubResource("s20")
+shape = SubResource("s16")
 
 [node name="CompanyCrate" type="Area2D" parent="Actors"]
 position = Vector2(576, 144)
@@ -609,7 +561,7 @@ speaker_id = "company_crate"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CompanyCrate"]
-shape = SubResource("s20")
+shape = SubResource("s16")
 
 [node name="CageLever" type="Area2D" parent="Actors"]
 position = Vector2(828, 1032)
@@ -620,7 +572,7 @@ needs_flag = "visited:deep_seam"
 flag = "deep_seam_cage_up"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/CageLever"]
-shape = SubResource("s20")
+shape = SubResource("s16")
 
 [node name="Post" type="Polygon2D" parent="Actors/CageLever"]
 color = Color(0.337, 0.251, 0.173, 1.000)
@@ -644,15 +596,15 @@ rail = PackedVector2Array(216, 936, 792, 936)
 start_along = 576
 
 [node name="CrossWest" type="AnimatableBody2D" parent="Actors"]
-position = Vector2(336, 288)
+position = Vector2(336, 348)
 script = ExtResource("tub")
-rail = PackedVector2Array(336, 288, 336, 660)
+rail = PackedVector2Array(336, 348, 336, 612)
 running = false
 
 [node name="CrossEast" type="AnimatableBody2D" parent="Actors"]
-position = Vector2(624, 288)
+position = Vector2(624, 348)
 script = ExtResource("tub")
-rail = PackedVector2Array(624, 288, 624, 660)
+rail = PackedVector2Array(624, 348, 624, 612)
 running = false
 
 [node name="DeepSeamRoomsCamp" type="Node2D" parent="Actors"]
@@ -685,10 +637,10 @@ script = ExtResource("camp")
 camp_id = "foreman_engine"
 
 [node name="Engine" type="CharacterBody2D" parent="Actors/ForemanEngineCamp"]
-position = Vector2(768, 480)
+position = Vector2(768, 507)
 script = ExtResource("engine")
-arena = Rect2(144, 288, 672, 384)
-lanes = Array[PackedVector2Array]([PackedVector2Array(192, 360, 768, 360), PackedVector2Array(192, 480, 768, 480), PackedVector2Array(192, 600, 768, 600)])
+arena = Rect2(144, 288, 672, 336)
+lanes = Array[PackedVector2Array]([PackedVector2Array(192, 396, 768, 396), PackedVector2Array(192, 507, 768, 507), PackedVector2Array(192, 618, 768, 618)])
 cross_tubs = Array[NodePath]([NodePath("../../CrossWest"), NodePath("../../CrossEast")])
 
 [node name="CampNews" type="Node" parent="."]
@@ -726,7 +678,7 @@ target_zone = "foothill_road"
 target_spawn = "deep_seam"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToFoothillRoad"]
-shape = SubResource("s19")
+shape = SubResource("s14")
 
 [node name="ToPitHead" type="Area2D" parent="Doors"]
 position = Vector2(972, 1020)
@@ -736,4 +688,4 @@ target_spawn = "deep_seam_cage"
 only_if = "{\"flags\":[\"deep_seam_cage_up\"]}"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToPitHead"]
-shape = SubResource("s21")
+shape = SubResource("s17")

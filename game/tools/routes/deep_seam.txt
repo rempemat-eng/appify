@@ -6,9 +6,9 @@
 # the pit head and the Company's chain on the seam's door, into the mouth, the tub gallery (the tally board, then
 # across both rails while the tubs run), the pump chamber's three with the driver's own pilot (the sump drains), the
 # banksman's lever by the cage, up the cage to the pit head and down again, into the Foreman Engine's gallery, where
-# it wakes, and the engine itself with the driver's own pilot from the middle of the arena's south side (no lane's
-# roll reaches it there, and the pilot shoots on: every arrow glances but those that land while the engine sticks in
-# the coal face: game/test/test_deep_seam.gd holds the spot), the shard and the Company's crates, up by the cage, down
+# it wakes, and the engine itself with the driver's own pilot. Step clear of the lane as the rails light up and
+# shoot while the engine sticks in the coal face. No strip of the arena stays safe (game/test/test_deep_seam.gd).
+# Then the shard and the Company's crates, up by the cage, down
 # the line to Crossroads and the shard into the lantern (The fenced seam done), a quit and a load, and back down by
 # the cage to the engine standing cold at home.
 #
@@ -117,12 +117,12 @@ step up the drained way to the engine's gallery: it sleeps until the player step
 goto 504 720 10
 expect enemies 0
 shot 10_engine_asleep
-goto 480 690 4
+goto 504 640 4
 waitfor 4 enemies 1
-goto 480 655 3
+goto 504 600 3
 shot 11_engine_awake
 
-step the Foreman Engine: from the middle of the south side, off every lane, shot while it sticks in the coal face
+step the Foreman Engine: step off the lit lane, then shoot while the engine sticks in the coal face
 ?fight 6
 shot 11b_engine_fight
 fight 240

@@ -15,8 +15,11 @@ extends CharacterBody2D
 ##   shunt     it runs along the coal face to the end of the lane nearest the player (SHUNT texels a second)
 ##   tell      LANE_TELL: the lane it will roll is locked as the tell begins; its rails light from its end to the
 ##             far face, filling as the tell runs and brightening once for its last fifth
-##   roll      ROLL texels a second down the lane to the far face. Whoever it meets on the way (within
-##             HIT_RADIUS of it) loses BITE hearts, and it pulls up short (brake): a hit is not a miss
+##   roll      ROLL texels a second down the lane to the far face. Whoever it meets on the way (whose body
+##             overlaps its body as drawn: `meets`) loses BITE hearts, and it pulls up short (brake): a hit is not
+##             a miss. It aims that body: the lane it shunts to is the one whose body would pass nearest the
+##             player's (`nearest_lane`), so wherever the player stands the lane it picks would meet them, and only a
+##             step out of that lane once it is chosen makes it miss (the audit of #585, 2)
 ##   stuck     STUCK: it missed, and its cutter has bitten the far coal face. Its boiler door is open: the one
 ##             window it can be hurt in. Then it shunts again, from that face
 ##   brake     BRAKE: it pulled up on the one it hit; then back, to the end it came from, and it shunts again
@@ -52,7 +55,15 @@ const ROLL := 200.0 * DENSITY
 const STUCK := 3.0                         ## about 3 s (act2.md)
 const BRAKE := 0.6
 const BITE := 2                            ## hearts, as the Wyrm's burst and Old Fang's bite
-const HIT_RADIUS := 15.0 * DENSITY
+## Its body as drawn (texels from its feet; `_draw`): the boiler and the frame BODY_BACK behind, the cutter drum
+## BODY_AHEAD ahead, from the boiler's crown BODY_TOP above the feet to the wheels' rims BODY_FOOT below. The
+## player's body is the circle PLAYER_R wide, PLAYER_UP above the feet (actors/player.tscn).
+const BODY_BACK := 48.0
+const BODY_AHEAD := 78.0
+const BODY_TOP := 102.0
+const BODY_FOOT := 3.0
+const PLAYER_R := 9.0
+const PLAYER_UP := 4.0
 const BODY_RADIUS := 16.0 * DENSITY
 const WIND := 20.0 * DENSITY
 const HOME_HEAL_TIME := 3.0
@@ -157,14 +168,17 @@ func lane_end(i: int, s: int) -> Vector2:
 func lane_count() -> int:
 	return _ends.size()
 
-## The lane whose rails pass nearest `at`.
+## The lane whose rolling body would pass nearest the body of a player standing at `at` (feet): each lane's line
+## raised to the middle of the body as drawn, against the player's body circle's centre.
 func nearest_lane(at: Vector2) -> int:
 	var best := INF
 	var best_i := lane
+	var body := at + Vector2(0, -PLAYER_UP)
+	var mid := Vector2(0, -(BODY_TOP - BODY_FOOT) * 0.5)
 	for i in _ends.size():
-		var a: Vector2 = _ends[i][0]
-		var b: Vector2 = _ends[i][1]
-		var d := at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b))
+		var a: Vector2 = _ends[i][0] + mid
+		var b: Vector2 = _ends[i][1] + mid
+		var d := body.distance_to(Geometry2D.get_closest_point_to_segment(body, a, b))
 		if d < best:
 			best = d
 			best_i = i
@@ -270,7 +284,20 @@ func _start_shunt() -> void:
 	_enter("shunt")
 
 func _meets_target() -> bool:
-	return is_instance_valid(target) and target.global_position.distance_to(global_position) <= HIT_RADIUS
+	return is_instance_valid(target) and meets(target.global_position)
+
+## Its body as drawn, standing at `feet` (global texels) and facing `facing`.
+func body_box(feet: Vector2) -> Rect2:
+	var ahead := 1.0 if facing.x >= 0.0 else -1.0
+	var x0 := feet.x - (BODY_BACK if ahead > 0.0 else BODY_AHEAD)
+	var x1 := feet.x + (BODY_AHEAD if ahead > 0.0 else BODY_BACK)
+	return Rect2(x0, feet.y - BODY_TOP, x1 - x0, BODY_TOP + BODY_FOOT)
+
+## True when a player standing at `feet` overlaps its body where it stands now.
+func meets(feet: Vector2) -> bool:
+	var b := body_box(global_position)
+	var c := feet + Vector2(0, -PLAYER_UP)
+	return c.distance_to(Vector2(clampf(c.x, b.position.x, b.end.x), clampf(c.y, b.position.y, b.end.y))) <= PLAYER_R
 
 func _strike() -> void:
 	if target.has_method("take_damage"):

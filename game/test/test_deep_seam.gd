@@ -5,9 +5,9 @@ extends GdUnitTestSuite
 ## quest's gate in a build with the seam, the cage only once its lever is pulled, and the doors meet; the place is
 ## closed, every way in it leads somewhere, and the sump and the Company's gate shut what they shut until they open;
 ## Props holds only solids and every standing picture sorts at its foot; the tubs run their rails on the floor, the
-## cross tubs stand in their notches; the pump chamber is Codex's creatures, each at a home it can stand on and out
+## cross tubs stand at the arena's north edge; the pump chamber is Codex's creatures, each at a home it can stand on and out
 ## of notice of the arrivals and the gallery, and the engine sleeps until the player is in its arena; the arena's
-## lanes and the spot in it that no lane reaches; the quest plays to the end on the scenes with its own rewards, and
+## lanes reach every place a player can stand on its floor. The quest plays to the end with its own rewards, and
 ## the freed engine stands cold at home on later visits only; the leads hand on; every word added has no dash and
 ## claims no sound.
 
@@ -520,8 +520,8 @@ func test_props_holds_only_solids_and_every_picture_sorts_at_its_foot() -> void:
 
 # --- the tubs ----------------------------------------------------------------------------------------
 ## Every tub runs its rail on the floor: at each point of its rail its box lies on floor cells. The gallery's two
-## and the pump chamber's run from the first load; the cross tubs stand in their notches, out of the arena, until
-## the engine starts them.
+## and the pump chamber's run from the first load; the cross tubs stand at the arena's north edge until the engine
+## starts them.
 func test_the_tubs_run_their_rails_on_the_floor() -> void:
 	_at_step(2)
 	var plan := _plan()
@@ -552,7 +552,7 @@ func test_the_tubs_run_their_rails_on_the_floor() -> void:
 		var cross: bool = (t.id as String).begins_with("cross_")
 		assert_bool(tub.running).is_equal(not cross)
 		if cross:
-			assert_bool(tub.box().intersects(arena)).override_failure_message("%s stands in the arena" % t.id).is_false()
+			assert_bool(arena.grow(0.5).encloses(tub.box())).override_failure_message("%s stands off the arena" % t.id).is_true()
 	# the gallery's two are out of step, so the way north is a matter of timing
 	var far := zone.get_node("Actors/GalleryFar") as CoalTub
 	var near := zone.get_node("Actors/GalleryNear") as CoalTub
@@ -616,11 +616,12 @@ func test_the_camps_wake_only_where_they_should() -> void:
 	assert_bool(e.is_in_group("enemy")).is_true()
 
 ## The arena as the lab proved it (game/test/test_deep_seam_parts.gd): three lanes between the coal faces, each end
-## a body off its face; the engine's home at a lane's end; the cross tubs are the engine's, standing in their
-## notches. And the spot in it that no lane's roll reaches: the middle of its south side, nearer the south lane
-## than any other and more than a bite's reach from it, with the south lane's two ends, where the engine sticks
-## when it misses, both in bow reach (routes/deep_seam.txt fights from there).
-func test_the_arena_has_three_lanes_and_a_spot_no_roll_reaches() -> void:
+## a body off its face; the engine's home at a lane's end; the cross tubs are the engine's, standing at the arena's
+## north edge with no room behind them. And no band is safe (the audit of #585, 2): for every spot of the arena a
+## player can stand on, the lane the engine picks for them (`nearest_lane`) meets them as it rolls past (`meets`),
+## and from every spot of the arena's slack outside the floor (the way up from the pump chamber) that the lane it
+## picks misses, neither end of that lane, where the engine sticks, can be shot.
+func test_the_arena_has_three_lanes_and_no_band_a_roll_misses() -> void:
 	_at_step(3)
 	var plan := _plan()
 	var zone := _go(ZONE)
@@ -643,21 +644,36 @@ func test_the_arena_has_three_lanes_and_a_spot_no_roll_reaches() -> void:
 	assert_int(tubs.size()).is_equal(2)
 	for t in tubs:
 		assert_bool(t.running).is_false()
-		assert_bool(t.box().intersects(arena)).is_false()
-	var spot := Vector2(arena.get_center().x, arena.end.y - PLAYER_R - PLAYER_UP - 4.0)
-	assert_bool(_stands(zone.get_world_2d().direct_space_state, spot)).is_true()
-	assert_bool(arena.has_point(spot)).is_true()
-	var south := e.nearest_lane(spot)
-	for i in e.lane_count():
-		var d := spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, e.lane_end(i, 0), e.lane_end(i, 1)))
-		assert_float(d).override_failure_message("lane %d passes %.0f texels from the spot" % [i, d]).is_greater(ForemanEngine.HIT_RADIUS + 6.0)
-	var reach := Arrow.SPEED * Arrow.LIFETIME
-	for s in 2:
-		var stuck := e.lane_end(south, s)
-		assert_float(spot.distance_to(stuck)).is_less(reach - ForemanEngine.BODY_RADIUS * 0.5)
-	# and the cross tubs' rails pass wide of it
-	for t in tubs:
-		assert_float(absf(t.global_position.x - spot.x)).is_greater(CoalTub.SHORT * 0.5 + PLAYER_R + CoalTub.TOUCH + 24.0)
+		assert_bool(arena.grow(0.5).encloses(t.box())).is_true()
+		assert_float(t.box().position.y - arena.position.y).is_less(PLAYER_R * 2.0)     # nobody fits behind it
+	var space := zone.get_world_2d().direct_space_state
+	var cells := 0
+	var y := arena.position.y
+	while y <= arena.end.y + ForemanEngine.ARENA_SLACK:
+		var x := arena.position.x
+		while x <= arena.end.x:
+			var at := Vector2(x, y)
+			if _stands(space, at) and e.arena_global().grow(ForemanEngine.ARENA_SLACK).has_point(at):
+				var i := e.nearest_lane(at)
+				e.global_position = Vector2(at.x, e.lane_end(i, 0).y)
+				e.facing = Vector2.LEFT
+				var met := e.meets(at)
+				e.facing = Vector2.RIGHT
+				met = met and e.meets(at)
+				if arena.has_point(at):
+					cells += 1
+					assert_bool(met).override_failure_message("a roll down lane %d misses a player at %s" % [i, at / PX]).is_true()
+				elif not met:
+					# the slack outside the floor (the way up): the lane it picks for this spot misses, so neither of
+					# that lane's ends, where it sticks, can be shot from here
+					for s in 2:
+						var stuck := e.lane_end(i, s) + Vector2(0, -18)
+						var q := PhysicsRayQueryParameters2D.create(at, stuck, 1)
+						assert_bool(space.intersect_ray(q).is_empty()).override_failure_message("from %s the engine stuck at %s can be shot" % [at / PX, stuck / PX]).is_false()
+			x += STEP
+		y += STEP
+	assert_int(cells).is_greater(1000)
+	e.global_position = e.home
 
 # --- the quest ---------------------------------------------------------------------------------------
 func test_the_fenced_seam_from_the_tinkerer_to_the_lantern_with_its_own_rewards() -> void:
