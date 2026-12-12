@@ -1,0 +1,86 @@
+name: Act 2 playthrough and final checks
+on:
+  push:
+    branches: [codex/act2-run]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mygame-act2
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/act2-run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      SOURCE_SHA: 848b4565ff0447579aa4bebf5b37c93287ce7305
+      SOURCE_TREE: 656b8c9a7f9a87a063c03e995205587cb856f5af
+      BASE_SHA: dfd1e817a430937cd219fcdfdc940d2978b477d4
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      WORLD_AUDIT_NO_IMAGES: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EXPO_OFFLINE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check candidate ancestry and clean checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.19.0'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Prepare the existing playtest environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
+          python -m pip install 'Pillow==12.3.0' 'numpy==2.5.3' 'scipy==1.18.1'
+          GODOT=$(bash game/tools/get_godot.sh "$RUNNER_TEMP/godot")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+      - name: Play the Deep Seam three times first
+        run: npm run playtest:repeat -- deep_seam --base=HEAD
+      - name: Retain Deep Seam logs and game frames
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: deep-seam-${{ env.SOURCE_SHA }}
+          include-hidden-files: true
+          path: .cache/stream-checks/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Install verification dependencies
+        run: npm ci
+      - name: Run all final checks on the same source and reuse only the matching route passes
+        timeout-minutes: 315
+        run: npm run stream:checks -- --final --base="$BASE_SHA"
+      - name: Check final source
+        if: always()
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git status --short
+          test -z "$(git status --porcelain)"
+      - name: Preserve the final ledger, reports and route captures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: act2-final-${{ env.SOURCE_SHA }}
+          include-hidden-files: true
+          path: |
+            .cache/stream-checks/
+            game/reports/
+          if-no-files-found: warn
+          retention-days: 7
