@@ -139,7 +139,7 @@
 		"stray_dog/Rusher1": true
 	},
 	"player": {
-		"hp": 5,
+		"hp": 3,
 		"max_hp": 5
 	},
 	"quests": {
@@ -221,12 +221,12 @@
 		}
 	},
 	"raid": {
-		"id": "first_night",
+		"id": "wolf_moon",
 		"layout": {},
-		"postponed": 2,
+		"postponed": 0,
 		"repairs": false,
 		"state": "won",
-		"wave": 2
+		"wave": 4
 	},
 	"settings": {
 		"ambience": true,
