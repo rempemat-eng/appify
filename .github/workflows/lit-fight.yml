@@ -1,0 +1,128 @@
+name: Recover both dark fights from play
+on:
+  push:
+    branches: [codex/lit-fight-run]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mygame-lit-fight
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/lit-fight-run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: 2726c9bb471e3d5afc16058abe76d3ff1a2b1180
+      SOURCE_TREE: ce3dc7ada58c19a072c17445786eb772011f17c5
+      BASE_SHA: dfd1e817a430937cd219fcdfdc940d2978b477d4
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      WORLD_AUDIT_NO_IMAGES: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EXPO_OFFLINE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check candidate ancestry and clean checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test -z "$(git status --porcelain)"
+      - name: Use the existing debug player in a private display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
+          GODOT=$(bash game/tools/get_godot.sh "$RUNNER_TEMP/godot")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          echo "PLAYTEST_OUT=$RUNNER_TEMP/played" >> "$GITHUB_ENV"
+      - name: Keep the existing routes through their restart and play the unfinished fights
+        run: |
+          mkdir -p "$PLAYTEST_OUT" "$RUNNER_TEMP/continue"
+          for room in the_barrow circle_trial; do
+            test "$(tail -1 game/tools/routes/$room.txt)" = end
+            sed '$d' "game/tools/routes/$room.txt" > "$RUNNER_TEMP/continue/$room.txt"
+            cp "game/tools/routes/$room.save.json" "$RUNNER_TEMP/continue/"
+          done
+          cat >> "$RUNNER_TEMP/continue/the_barrow.txt" <<'ROUTE'
+          step free the chamber on the next attempt after the real restart
+          goto 504 1620 8
+          goto 504 1530 6
+          goto 546 1440 8
+          goto 504 1062 8
+          goto 366 1014 6
+          expect prompt Light
+          talk ChamberBrazierS
+          wait 1.3
+          expect shown Actors/ChamberBrazierS/Flame yes
+          fight 150
+          expect flag camp_cleared:barrow_rooms
+          expect quest a1_the_cut_rope active fang
+          expect enemies 0
+          expect shown Props/If_hall_gate no
+          caches
+          expect glint 196
+          shot 09_free
+          end
+          ROUTE
+          cat >> "$RUNNER_TEMP/continue/circle_trial.txt" <<'ROUTE'
+          step play the dark round after the real loss and restart and recover the lost Glint
+          expect cached 83
+          goto 690 384 10
+          waitfor 3 shown Dark yes
+          expect enemies 3
+          goto 642 294 8
+          expect prompt Light
+          talk CupStoneNe
+          waitfor 3 shown Actors/CupStoneNe/Flame yes
+          fight 180
+          expect flag camp_cleared:circle_round_brackens
+          expect flag camp_cleared:circle_trial
+          expect quest a1_the_circle_wakes active cairn
+          expect shown Dark no
+          caches
+          expect glint 425
+          expect cached 0
+          shot 13_free
+          end
+          ROUTE
+          cp "$RUNNER_TEMP/continue/"*.txt "$PLAYTEST_OUT/"
+          # Only retain the isolated test profile after success. Keep the original runner intact.
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          p=Path('game/tools/playtest.sh')
+          s=p.read_text()
+          needle='    echo "ok   $NAME'
+          assert s.count(needle)==1
+          capture='''    cmp "$SEED" "$PROFILE/data/MyGame/save_0.json" || exit 1
+              cp "$PROFILE/data/MyGame/test_build_save.json" "$DIR/exit.json" || exit 1
+              sha256sum "$DIR/exit.json"'''
+          p.with_name('keep-exit.sh').write_text(s.replace(needle,capture+'\n'+needle))
+          PYTHON
+          diff -u game/tools/playtest.sh game/tools/keep-exit.sh || test "$?" = 1
+      - name: Play through the Barrow and stone circle
+        run: |
+          bash game/tools/keep-exit.sh "$RUNNER_TEMP/continue/the_barrow.txt" "$RUNNER_TEMP/continue/circle_trial.txt"
+      - name: Confirm unchanged source
+        if: always()
+        run: |
+          rm -f game/tools/keep-exit.sh
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+      - name: Keep the two played exits and frames
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lit-fight-exits
+          path: ${{ runner.temp }}/played
+          if-no-files-found: error
+          retention-days: 7
+
