@@ -101,8 +101,11 @@ expect shown Props/If_stone_woodland_lit yes
 expect shown Props/If_stone_frostline_lit no
 expect banner The south stone lights
 expect quest a1_the_circle_wakes active trial
-expect glint 407
+# Catch each banner before walking back for any Glint dropped during that fight.
 shot 06_south_stone_lit
+caches
+expect cached 0
+expect glint 407
 
 step the Frostline's round: the draught hall's three, and the draught down the middle of the ring
 goto 690 384 10
@@ -114,8 +117,10 @@ expect flag camp_cleared:circle_round_frostline
 expect shown Props/If_stone_frostline_lit yes
 expect shown Draughts/RingDraught no
 expect banner The north stone lights
-expect glint 416
 shot 08_north_stone_lit
+caches
+expect cached 0
+expect glint 416
 
 step the Brackens' round: the ring goes dark, three pairs of eyes stand in it, and a cup stone takes a light at its prompt
 goto 690 384 10
