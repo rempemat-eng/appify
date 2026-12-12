@@ -1,0 +1,120 @@
+#! args: --test-build
+#! save: desert_line.save.json
+# Spend on the workshop and all three bow tiers before talking to Moss on the platform.
+# This uses the same save as desert_line.txt, captured after diggers.txt. Its older saves include
+# the hand-entered barrow chamber, Frostline strand, dark round and Wolf Moon. This route uses
+# that save unchanged. The cold foundry is already done, so the HUD counts all three tiers.
+# Prices and sellers follow docs/vision/gear-upgrades.md and game/data/gear.json.
+
+step Back in Crossroads after the siege, with the burnt lot still empty
+wait 1.0
+expect zone crossroads
+expect quest a2_the_narrows_signal done
+expect quest a2_the_diggers done
+expect quest a2_the_workshop none
+expect quest a2_the_desert_line none
+expect quest a1_the_training_yard done
+expect quest a2_the_cold_foundry done
+expect notrestored workshop
+expect gear bow 0
+expect hudgear none
+expect glint 978
+expect hud Crossroads: The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road
+
+step Ask the journeyman about the lot and pay 60 Glint at the mark
+goto 600 888 12
+goto 264 975 6
+expect focus Journeyman
+talk Journeyman
+expect said box of his spare tools
+expect quest a2_the_workshop active restore
+expect hud The workshop: Restore the burnt lot on the halt road as the workshop
+goto 144 920 6
+expect focus WorkshopSite
+expect prompt Restore
+talk WorkshopSite
+expect said You pay 60 Glint
+expect restored workshop
+expect shown Actors/If_workshop_site no
+expect shown Actors/If_workshop_standin yes
+expect glint 918
+expect quest a2_the_workshop active journeyman
+expect hud The workshop: Show the journeyman his workshop
+
+step Show the journeyman the workshop and leave Moss waiting on the platform
+goto 264 975 6
+expect focus Journeyman
+talk Journeyman
+expect said forge-pit drawing again
+expect quest a2_the_workshop done
+expect flag workshop_open
+expect glint 918
+expect hud Cogsworth: Cogsworth is free and the diggers are held. Moss is waiting on Cogsworth's platform
+shot 01_workshop_open
+
+step Cross the square to Hale's anvil for a waxed string
+goto 600 888 12
+goto 960 1128 12
+goto 1530 936 10
+expect focus HaleForge
+buy HaleForge
+expect said Waxed string
+expect glint 878
+expect gear bow 1
+expect hudgear Bow 1/3
+shot 02_waxed_string
+
+step Ask Hale for bodkin heads for the same bow
+expect focus HaleForge
+buy HaleForge
+expect said Bodkin heads
+expect glint 788
+expect gear bow 2
+expect hudgear Bow 2/3
+shot 03_bodkin_heads
+
+step Take the train from Valley Halt and follow the open Foothill Road to Cogsworth
+expect quest a1_the_landslip done
+expect quest a2_the_last_stop done
+expect flag line_open:cogsworth
+goto 960 1128 12
+goto 600 888 12
+goto 120 888 10
+door 54 900 millrace_slip
+expect zone millrace_slip
+goto 372 396 12
+goto 1680 540 12
+door 1812 516 foothill_road
+expect zone foothill_road
+goto 636 600 12
+goto 636 120 12
+goto 636 100 8
+door 636 60 cogsworth
+expect zone cogsworth
+expect at 120 624 24
+
+step Buy the geared draw from the tinkerer on Workshop Street
+goto 800 620 8
+expect focus Tinkerer
+buy Tinkerer
+expect said Geared draw
+expect glint 668
+expect gear bow 3
+expect hudgear Bow 3/3
+expect quest a2_the_desert_line none
+shot 04_geared_draw
+
+step Quit and load at the west gate with the workshop open and the bow fully upgraded
+restart
+expect zone cogsworth
+expect at 120 624 24
+expect restored workshop
+expect quest a2_the_workshop done
+expect flag workshop_open
+expect quest a2_the_desert_line none
+expect glint 668
+expect gear bow 3
+expect hudgear Bow 3/3
+expect hud Cogsworth: Cogsworth is free and the diggers are held. Moss is waiting on Cogsworth's platform
+shot 05_after_reload
+end
