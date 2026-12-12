@@ -123,7 +123,10 @@ goto 504 600 3
 shot 11_engine_awake
 
 step the Foreman Engine: step off the lit lane, then shoot while the engine sticks in the coal face
-?fight 6
+# Six seconds catches the engine stuck. Also look during the first locked lane, while the pilot dodges.
+?fight 2.25
+shot 11a_engine_warning
+?fight 3.75
 shot 11b_engine_fight
 fight 240
 expect flag camp_cleared:foreman_engine
