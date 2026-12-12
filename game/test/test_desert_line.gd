@@ -435,6 +435,56 @@ func test_the_train_stands_behind_the_platform_and_its_people_come_once_the_town
 			assert_float(d).override_failure_message("%s and %s meet" % [talks[i].name, talks[j].name]).is_greater_equal(2.0 * Interactable.REACH)
 
 # --- the desert line -----------------------------------------------------------------------------------
+func test_the_desert_line_still_ends_act_2_after_spending_the_workshop_money_on_gear() -> void:
+	_after_seam()
+	_narrows()
+	_diggers()
+	SaveGame.data.glint = Village.cost("workshop")
+	var purchase := Gear.buy("coat", get_tree())
+	assert_bool(purchase.ok and purchase.applied).is_true()
+	assert_int(int(SaveGame.data.glint)).is_equal(10)
+
+	var town := _go(TOWN)
+	await _ticks(2)
+	(town.get_node(JOURNEYMAN) as Interactable).interact()
+	var site := town.get_node("Actors/If_workshop_site/WorkshopSite") as RestoreSite
+	assert_bool(site.usable()).is_true()
+	assert_bool(Village.can_restore("workshop")).is_false()
+	assert_str(_said("restore_workshop")).contains("needs 60 Glint")
+	await site.interact()
+	assert_int(int(SaveGame.data.glint)).is_equal(10)
+	assert_bool(Village.is_restored("workshop")).is_false()
+	assert_str(Quests.tracked_id()).is_equal(WORKSHOP)
+
+	# The tracker points to the unpaid lot, but Moss still offers The desert line.
+	var platform := _go(ZONE, "platform")
+	await _ticks(2)
+	var moss := platform.get_node(MOSS) as Interactable
+	assert_bool(moss.usable() and moss.wants_talk()).is_true()
+	moss.interact()
+	assert_str(Quests.tracked_id()).is_equal(DESERT)
+	(platform.get_node(STATIONMASTER) as Interactable).interact()
+	(platform.get_node("Actors/DesertTrain") as Interactable).interact()
+	moss.interact()
+	assert_str(Quests.state(DESERT)).is_equal("done")
+	assert_str(Quests.due_card().get("id", "")).is_equal("act2_end")
+	assert_int(int(SaveGame.data.glint)).is_equal(50)
+
+	assert_int(SaveGame.save()).is_equal(OK)
+	SaveGame.reset()
+	assert_int(SaveGame.load_save()).is_equal(OK)
+	assert_int(Gear.tier("coat")).is_equal(1)
+	assert_array(SaveGame.data.gear.receipts).is_equal([purchase.receipt])
+	assert_bool(SaveGame.has_flag("act2_done")).is_true()
+	assert_str(Quests.state(DESERT)).is_equal("done")
+	assert_int(int(SaveGame.data.glint)).is_equal(50)
+	assert_bool(Quests.notify("talk:moss_cogsworth")).is_false()
+	assert_int(int(SaveGame.data.glint)).is_equal(50)
+	assert_str(Quests.tracked_id()).is_equal(WORKSHOP)
+	assert_str(Quests.current_step(WORKSHOP).get("id", "")).is_equal("restore")
+	assert_bool(Village.is_restored("workshop")).is_false()
+	assert_bool(SaveGame.has_flag("workshop_open")).is_false()
+
 func test_the_desert_line_from_moss_to_moss_ends_act_2() -> void:
 	_after_seam()
 	_narrows()
