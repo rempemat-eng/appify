@@ -15,7 +15,7 @@
 # everything since was played.
 # Commands: tools/play_driver.gd.
 
-step at Fernhollow after the first strand: the lead names the tinkerer, the first strand's words at its head
+step at Fernhollow after the first strand: the lead gives the way past the pine to the tinkerer
 wait 1.0
 expect zone foothill_road
 expect tag test build: unfinished art
@@ -23,8 +23,8 @@ expect quest a2_the_last_stop done
 expect quest a2_the_eel_catchers_trap done
 expect quest a2_the_stopped_clock none
 expect glint 649
-expect hud Cogsworth is up the Foothill Road, and the town is not built yet past its square and Workshop Street
-expect hud The tinkerer there has news
+expect hud Go up the Foothill Road, past the fallen pine, to Cogsworth
+expect hud Find the tinkerer on Workshop Street
 shot 01_lead
 
 step up the road to the fallen pine: it still lies there, and the way past it is a step
@@ -34,8 +34,8 @@ goto 636 120 12
 goto 636 100 8
 expect focus FallenPine
 talk FallenPine
-expect said That part of the way is not built yet
-expect said a step past the pine takes you up to the town
+expect said Step past the pine to go up the Foothill Road to Cogsworth
+expect said The tinkerer is on Workshop Street
 shot 02_pine
 
 step past the pine to Cogsworth's west end

@@ -19,6 +19,7 @@ const CAMPS := {"coal_forest": "Actors/CoalForestCamp", "runaway_shunter": "Acto
 	"eel_pond": "Actors/EelPondCamp"}
 const ACT1_LEAD := "Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet"
 const BUILT_LEAD := "Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road"
+const BUILT_TOWN_LEAD := "The line is clear past Fernhollow. Go up the Foothill Road, past the fallen pine, to Cogsworth. Find the tinkerer on Workshop Street"
 const PX := 3.0
 const PLAYER_R := 9.0
 const PLAYER_UP := 4.0
@@ -917,12 +918,12 @@ func test_the_leads_hand_on_from_act_1s_end() -> void:
 	assert_str(Quests.state(QUEST)).is_equal("done")
 	assert_str(Quests.tracked_text()).is_equal("Fernhollow: The line is clear past Fernhollow. The eel-catcher at the pond has lost her trap in the reeds")
 	_finish([SIDE])
-	# in a build without the town the road on promises nothing; with it (act 2's second strand) the tracker sends
-	# the player on to the tinkerer with these words still at its head (game/test/test_cogsworth.gd)
+	# The absent-town fallback stays exact. With the town built, the tracker gives the available route to
+	# the tinkerer on Workshop Street (game/test/test_cogsworth.gd).
 	Zones.table.erase("cogsworth")
 	assert_str(Quests.tracked_text()).is_equal("The Foothill Road: The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet")
 	Zones.table["cogsworth"] = String(TestBuild.zones()["cogsworth"])
-	assert_str(Quests.tracked_text()).starts_with("Cogsworth: The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet")
+	assert_str(Quests.tracked_text()).is_equal("Cogsworth: " + BUILT_TOWN_LEAD)
 	# a fixture with every quest marked done and no flags set shows act 1's end, as before
 	SaveGame.reset()
 	_finish(Quests.defs.keys())
