@@ -266,10 +266,10 @@ radius = 16
 radius = 14
 
 [sub_resource type="RectangleShape2D" id="s46"]
-size = Vector2(120, 60)
+size = Vector2(120, 12)
 
 [sub_resource type="RectangleShape2D" id="s47"]
-size = Vector2(72, 12)
+size = Vector2(72, 15)
 
 [sub_resource type="RectangleShape2D" id="s48"]
 size = Vector2(24, 144)
@@ -2244,7 +2244,7 @@ polygon = PackedVector2Array(120, -36, 150, -36, 150, 0, 120, 0)
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_workshop_standin/WorkshopStandinBody0"]
-position = Vector2(138, 1032)
+position = Vector2(138, 1056)
 shape = SubResource("s46")
 
 [node name="Pic_WorkshopStandin1" type="Node2D" parent="Actors/If_workshop_standin"]
@@ -2258,7 +2258,7 @@ polygon = PackedVector2Array(84, -24, 156, -24, 156, 0, 84, 0)
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_workshop_standin/WorkshopStandinBody1"]
-position = Vector2(120, 1086)
+position = Vector2(120, 1084.5)
 shape = SubResource("s47")
 
 [node name="BuildingDoors" type="Node2D" parent="."]

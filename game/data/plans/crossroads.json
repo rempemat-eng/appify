@@ -2779,11 +2779,11 @@
         {
           "rect": [
             26,
-            334,
+            350,
             40,
-            20
+            4
           ],
-          "height": 18,
+          "height": 34,
           "colour": "#7a5a3a",
           "solid": true,
           "parts": [
@@ -2855,11 +2855,11 @@
         {
           "rect": [
             28,
-            360,
+            359,
             24,
-            4
+            5
           ],
-          "height": 4,
+          "height": 3,
           "colour": "#8a6a40",
           "solid": true
         }
