@@ -20,7 +20,7 @@ const PX := 3.0
 const PLAYER_R := 9.0
 const PLAYER_UP := 4.0
 const STEP := 6.0
-const BUILT_LEAD := "Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road"
+const ACT1_LEAD := "Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet"
 const BUILT_CARD := "Valley Halt has a platform again and the Millrace cutting is clear, so the line to Cogsworth is open. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road."
 
 var _holder: Node2D
@@ -1005,7 +1005,6 @@ func test_no_clock_runs_while_a_talk_is_open() -> void:
 
 # --- the end of act 1 --------------------------------------------------------------------------------
 func test_moss_ends_the_quest_and_the_act_with_the_quests_own_rewards() -> void:
-	Zones.table.erase("foothill_road")       # the original absent-road fallback, word for word
 	_at_step(2)
 	SaveGame.set_flag("seen:opening")
 	SaveGame.data.glint = 10
@@ -1018,13 +1017,16 @@ func test_moss_ends_the_quest_and_the_act_with_the_quests_own_rewards() -> void:
 	assert_int(int(Quests.defs[QUEST].rewards.glint)).is_equal(40)
 	assert_array(Quests.defs[QUEST].rewards.flags).is_equal(["act1_done"])
 	assert_int((Quests.defs[QUEST].rewards as Dictionary).size()).is_equal(2)
+	assert_str(String(Quests.due_card().text)).is_equal(BUILT_CARD)
+	Zones.table.erase("foothill_road")
 	# the card says the act is over and the line open, and that the journey is not built
 	var card := Quests.due_card()
 	assert_str(String(card.get("id", ""))).is_equal("act1_end")
 	assert_str(String(card.subtitle)).is_equal("Here act 1 ends")
 	assert_str(String(card.text)).contains("the line to Cogsworth is open")
 	assert_str(String(card.text)).contains("The journey there is not built yet")
-	# and so does the lead, which leaves the tracker neither blank nor promising
+	Zones.table["foothill_road"] = String(TestBuild.zones().foothill_road)
+	# The tracker retains the act's closing words until the card has shown.
 	assert_str(Quests.tracked_text()).is_equal("The line is open: Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet")
 	assert_str(" ".join(Dialogue.lines_for("moss"))).contains("A train to Cogsworth")
 	assert_str(" ".join(Dialogue.lines_for("halt_board"))).contains("No train has come yet")
@@ -1050,7 +1052,7 @@ func test_the_built_road_uses_the_same_end_card_once_across_builds_and_reload() 
 	assert_str(String(card.subtitle)).is_equal("Here act 1 ends")
 	assert_int(int(card.seconds)).is_equal(14)
 	assert_str(String(card.text)).is_equal(BUILT_CARD)
-	assert_str(Quests.tracked_text()).is_equal("The line is open: " + BUILT_LEAD)
+	assert_str(Quests.tracked_text()).is_equal("The line is open: " + ACT1_LEAD)
 	assert_int(Quests.cards.filter(func(c: Dictionary) -> bool: return c.id == "act1_end" and Quests.check(c["if"])).size()).is_equal(1)
 	Zones.table.erase("foothill_road")
 	var fallback := Quests.due_card()
@@ -1067,15 +1069,12 @@ func test_the_built_road_uses_the_same_end_card_once_across_builds_and_reload() 
 	assert_dict(Quests.due_card()).is_empty()
 	Zones.table["foothill_road"] = String(TestBuild.zones().foothill_road)
 	assert_dict(Quests.due_card()).is_empty()
-	assert_str(Quests.tracked_text()).is_equal("The last stop: " + BUILT_LEAD)
-	for text: String in [BUILT_CARD, BUILT_LEAD]:
-		assert_str(text.to_lower()).not_contains("train")
-		assert_str(text.to_lower()).not_contains("not built")
-		assert_str(text).not_contains("\u2014")
-		assert_str(text).not_contains("\u2013")
+	assert_str(Quests.tracked_text()).is_equal("The last stop: " + ACT1_LEAD + " past the coal forest. Moss is waiting on Valley Halt's platform")
+	assert_str(BUILT_CARD.to_lower()).not_contains("train")
+	assert_str(BUILT_CARD.to_lower()).not_contains("not built")
 
-## The original absent-road copy: the zone's dialogue, three beats, end card and leads. The built-road
-## card and tracker have exact-copy assertions above.
+## Every player-facing line this zone added: the zone's own dialogue file whole, its three beats, both end cards
+## and every lead that names the quest.
 func _lines_added() -> Array:
 	var texts: Array = []
 	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/millrace_slip.json"))
@@ -1087,21 +1086,16 @@ func _lines_added() -> Array:
 		var beat := Quests.beat(key)
 		texts.append_array([String(beat.get("title", "")), String(beat.get("subtitle", ""))])
 	for card: Dictionary in Quests.cards:
-		if "zone_built:foothill_road" in card.get("if", {}).get("flags", []):
-			continue                        # this inventory retains the original absent-road lines
 		if String(card.id) == "act1_end":
 			texts.append_array([String(card.title), String(card.subtitle), String(card.text)])
 	for lead: Dictionary in Quests.leads:
-		if "zone_built:foothill_road" in lead.get("if", {}).get("flags", []):
-			continue
 		if JSON.stringify(lead.get("if", {})).contains(QUEST):
 			texts.append_array([String(lead.title), String(lead.text)])
 	return texts
 
 func test_the_words_added_have_no_dash_and_none_offers_the_journey_that_is_not_built() -> void:
-	Zones.table.erase("foothill_road")
 	var texts := _lines_added()
-	assert_int(texts.size()).is_equal(24)        # 2 names and 7 lines, the 3 beats' 6, the card's 3, the 3 leads' 6
+	assert_int(texts.size()).is_equal(27)        # 2 names and 7 lines, the 3 beats' 6, the 2 cards' 6, the 3 leads' 6
 	# nothing a player could take for a train to catch: no time, day, fare or boarding in any line
 	var offers := RegEx.create_from_string("(?i)\\b(tickets?|fares?|boards?\\s+the|boarding|departs?|departures?|leaves|leaving|arrives?|arrivals?|due|tomorrow|tonight|today|soon|mornings?|evenings?|noon|o'clock|every\\s+(day|hour|week)|daily|next\\s+train|first\\s+train|catch|ride|whistle|steam|passengers?|all\\s+aboard|platform\\s+\\d)\\b|\\d")
 	for text: String in texts:
@@ -1120,11 +1114,14 @@ func test_the_words_added_have_no_dash_and_none_offers_the_journey_that_is_not_b
 		# and Cogsworth is only ever a line that is open or a journey that is not built
 		if low.contains("cogsworth"):
 			assert_bool(low.contains("the line to cogsworth")).override_failure_message("'%s'" % text).is_true()
-	# after the act, every line that is shown says the journey is not there: the card, the lead, the board, the line
-	var card: Dictionary = Quests.cards.filter(func(c: Dictionary) -> bool: return String(c.id) == "act1_end")[0]
-	assert_str(String(card.text)).contains("The journey there is not built yet")
+	# Without the road the original end card, lead, board and line still promise no journey.
+	Zones.table.erase("foothill_road")
 	_at_step(2)
 	_finish([QUEST])
+	SaveGame.set_flag("seen:opening")
+	var card := Quests.due_card()
+	assert_str(String(card.id)).is_equal("act1_end")
+	assert_str(String(card.text)).contains("The journey there is not built yet")
 	assert_str(String(Quests.lead().text)).contains("the journey there is not built yet")
 	assert_str(" ".join(Dialogue.lines_for("halt_board"))).contains("No train has come yet")
 	assert_str(" ".join(Dialogue.lines_for("millrace_line"))).contains("No train has come down it yet")

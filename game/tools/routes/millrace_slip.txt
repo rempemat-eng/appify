@@ -159,7 +159,7 @@ expect quest a1_the_landslip done
 expect flag act1_done
 expect glint 581
 waitfor 4 banner The line is open
-expect hud Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road
+expect hud Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet
 shot 13_act1_done
 talk Moss
 expect said A train to Cogsworth

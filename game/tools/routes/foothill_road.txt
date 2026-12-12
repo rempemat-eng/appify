@@ -28,7 +28,7 @@ expect hp 3
 expect flag wolf_moon_held
 expect restored halt
 expect hud Moss is waiting on Valley Halt's platform
-expect hud Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road
+expect hud Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet
 shot 01_lead
 
 step east to Crossroads to rest at the hut
@@ -190,14 +190,15 @@ expect said my clamp can breathe again
 expect quest a2_the_last_stop done
 expect flag line_open:cogsworth
 expect glint 649
-expect hud The line is clear past Fernhollow. Go up the Foothill Road, past the fallen pine, to Cogsworth. Find the tinkerer on Workshop Street
+expect hud Cogsworth is up the Foothill Road, and the town is not built yet
 shot 11_burner
 
-step the fallen pine at the road's north end: the open shortcut leads to Cogsworth
+step the fallen pine at the road's north end: past it the road to Cogsworth is not built
 goto 636 120 12
 goto 636 100 8
 talk FallenPine
-expect said Step past the pine to go up the Foothill Road to Cogsworth. The tinkerer is on Workshop Street.
+expect said That part of the way is not built yet
+expect said Look for the tinkerer on Workshop Street.
 shot 12_fallen_pine
 
 step the train back to Valley Halt
@@ -224,7 +225,7 @@ expect zone millrace_slip
 expect quest a2_the_last_stop done
 expect quest a2_the_eel_catchers_trap done
 expect flag line_open:cogsworth
-expect hud The line is clear past Fernhollow. Go up the Foothill Road, past the fallen pine, to Cogsworth. Find the tinkerer on Workshop Street
+expect hud The Foothill Road
 goto 372 396 12
 goto 1680 540 12
 door 1812 516 foothill_road

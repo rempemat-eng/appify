@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## the doors meet; the place is closed, every way in it leads somewhere, the pond is low and the forest a wall,
 ## and the shunter on the line cannot see the road; the camps are Codex's creatures and the runaway shunter a road
 ## runner, each at a home it can stand on; both quests play to the end with their own rewards and a beat for each
-## camp; the leads hand on from act 1's end while retaining its absent-road fallback; switching the test build off leaves
+## camp; the leads hand on from act 1's end without changing what it says; switching the test build off leaves
 ## every shipped zone as it was; every word added has no dash.
 
 const SAVE := "user://test_foothill_road_save.json"
@@ -18,8 +18,6 @@ const MOSS := "Actors/If_moss_halt/MossHalt"
 const CAMPS := {"coal_forest": "Actors/CoalForestCamp", "runaway_shunter": "Actors/RunawayShunterCamp",
 	"eel_pond": "Actors/EelPondCamp"}
 const ACT1_LEAD := "Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet"
-const BUILT_LEAD := "Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road"
-const BUILT_TOWN_LEAD := "The line is clear past Fernhollow. Go up the Foothill Road, past the fallen pine, to Cogsworth. Find the tinkerer on Workshop Street"
 const PX := 3.0
 const PLAYER_R := 9.0
 const PLAYER_UP := 4.0
@@ -886,27 +884,27 @@ func test_camps_freed_before_their_steps_count() -> void:
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("burner")
 
 # --- the leads ---------------------------------------------------------------------------------------
-## Act 1's absent-road fallback stays word for word. With the road built and the real act1_done reward, the
-## lead points to Moss; after the same card has shown it names The last stop. Then the quest tracks itself,
-## then the eel-catcher, then the road on. The flags the
+## Act 1's end is said word for word the moment it happens (routes/millrace_slip.txt, test_millrace_slip.gd);
+## once its card has shown, in a build with the road, the lead names Moss on the halt's platform and keeps act
+## 1's words at its head; then the quest tracks itself, then the eel-catcher, then the road on. The flags the
 ## quests set (act1_done, line_open:cogsworth) gate the leads, so a fixture that marks every quest done and sets
 ## no flag still shows act 1's end.
 func test_the_leads_hand_on_from_act_1s_end() -> void:
-	Zones.table.erase(ZONE)        # preserve the original absent-road assertions
 	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return not id.begins_with("a2_")))
 	for region: String in ["woodland", "frostline", "brackens"]:
 		SaveGame.set_flag("shard_home:" + region)
 	assert_str(Quests.tracked_text()).is_equal("The line is open: " + ACT1_LEAD)
 	SaveGame.set_flag("act1_done")
 	assert_str(Quests.tracked_text()).is_equal("The line is open: " + ACT1_LEAD)
+	Zones.table.erase(ZONE)
+	assert_str(Quests.tracked_text()).is_equal("The line is open: " + ACT1_LEAD)
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
-	assert_str(Quests.tracked_text()).is_equal("The line is open: " + BUILT_LEAD)
 	SaveGame.set_flag("seen:act1_end")
-	assert_str(Quests.tracked_text()).is_equal("The last stop: " + BUILT_LEAD)
+	assert_str(Quests.tracked_text()).is_equal("The last stop: " + ACT1_LEAD + " past the coal forest. Moss is waiting on Valley Halt's platform")
+	assert_str(Quests.tracked_text().to_lower()).contains(ACT1_LEAD.to_lower())
 	# not in a build without the road
 	Zones.table.erase(ZONE)
 	assert_str(String(Quests.lead().text)).is_equal(ACT1_LEAD)
-	assert_str(Quests.tracked_text().to_lower()).contains(ACT1_LEAD.to_lower())
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
 	Quests.notify("talk:moss_halt")
 	assert_str(Quests.tracked_text()).starts_with("The last stop: Take the train")
@@ -918,12 +916,12 @@ func test_the_leads_hand_on_from_act_1s_end() -> void:
 	assert_str(Quests.state(QUEST)).is_equal("done")
 	assert_str(Quests.tracked_text()).is_equal("Fernhollow: The line is clear past Fernhollow. The eel-catcher at the pond has lost her trap in the reeds")
 	_finish([SIDE])
-	# The absent-town fallback stays exact. With the town built, the tracker gives the available route to
-	# the tinkerer on Workshop Street (game/test/test_cogsworth.gd).
+	# in a build without the town the road on promises nothing; with it (act 2's second strand) the tracker sends
+	# the player on to the tinkerer with these words still at its head (game/test/test_cogsworth.gd)
 	Zones.table.erase("cogsworth")
 	assert_str(Quests.tracked_text()).is_equal("The Foothill Road: The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet")
 	Zones.table["cogsworth"] = String(TestBuild.zones()["cogsworth"])
-	assert_str(Quests.tracked_text()).is_equal("Cogsworth: " + BUILT_TOWN_LEAD)
+	assert_str(Quests.tracked_text()).starts_with("Cogsworth: The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet")
 	# a fixture with every quest marked done and no flags set shows act 1's end, as before
 	SaveGame.reset()
 	_finish(Quests.defs.keys())

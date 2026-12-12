@@ -497,8 +497,8 @@
         ]
       },
       "title": "The last stop",
-      "text": "Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road",
-      "why": "With the Foothill Road built, once act 1's card has shown, Moss offers The last stop on Valley Halt's platform. The act1_done and seen:act1_end gates are unchanged. The tracker names her next step without promising a train before she offers the journey."
+      "text": "Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet past the coal forest. Moss is waiting on Valley Halt's platform",
+      "why": "Act 2's first strand (docs/vision/regions/foothill-road.md; Claude A's reading, 8 Dec): in a build with the Foothill Road, once act 1's card has shown, the tracker sends the player to Moss on the halt's platform, where The last stop starts. It keeps act 1's end in its first words, and they stay true: only the first leg of the way to Cogsworth is built. It waits for the card (seen:act1_end), so the moment act 1 ends the tracker still shows act 1's own lead (game/test/test_millrace_slip.gd holds that lead word for word), and it asks for the flags the quests set (act1_done, and below line_open:cogsworth), not their states, so a fixture that marks every quest done shows neither. Before act 1's end, which would otherwise hide it"
     },
     {
       "if": {
@@ -701,8 +701,8 @@
         ]
       },
       "title": "Cogsworth",
-      "text": "The line is clear past Fernhollow. Go up the Foothill Road, past the fallen pine, to Cogsworth. Find the tinkerer on Workshop Street",
-      "why": "With Cogsworth built and The last stop's line_open:cogsworth reward, the road past the fallen pine reaches the tinkerer on Workshop Street. The existing gates and the earlier eel-catcher lead are unchanged. The exact absent-town fallback and no-reward-flag fixtures remain below."
+      "text": "The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet past its square and Workshop Street. The tinkerer there has news",
+      "why": "Act 2's second strand (docs/vision/regions/cogsworth-town.md; Claude A's reading, 8 Dec): in a build with the town, once The last stop is done, the tracker sends the player up the road past the fallen pine to the tinkerer, where The stopped clock starts. It keeps the first strand's words at its head and they stay true, since only the town's square, platform and Workshop Street are built (routes/foothill_road.txt holds those words). It asks for the flag The last stop sets, not its state, so a fixture that marks every quest done and sets no flag still shows act 1's end. Before the first strand's road lead, which holds in a build without the town"
     },
     {
       "if": {
@@ -785,20 +785,6 @@
       "title": "The Foothill Road",
       "text": "The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet",
       "why": "After act 2's first strand the tracker is not blank and promises nothing: the road beyond the fallen pine and the town are later strands (docs/story/act2.md, build order 2). Before act 1's end, which would otherwise hide it"
-    },
-    {
-      "if": {
-        "done": [
-          "a1_the_landslip"
-        ],
-        "flags": [
-          "act1_done",
-          "zone_built:foothill_road"
-        ]
-      },
-      "title": "The line is open",
-      "text": "Act 1 is done. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road",
-      "why": "After the actual act1_done reward in a build with the Foothill Road, the next step is Moss on Valley Halt's platform. The original fallback remains exact for absent-road builds and historical fixtures without the reward flag. After the card the existing seen:act1_end lead names The last stop."
     },
     {
       "if": {
