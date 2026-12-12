@@ -9,11 +9,10 @@
 # board, the charcoal burner at his door (The last stop done), the fallen pine, the train back to the halt, Moss
 # again, a quit and a load, and the train out once more.
 #
-# foothill_road.save.json is the test build's save that routes/millrace_slip.txt leaves behind, unchanged (act 1
-# done, standing on the halt road at Valley Halt's east end, 581 Glint, The last stop never offered). Nothing in it
-# is written by hand for this route. It inherits what millrace_slip.save.json says of itself: THE WOLF MOON WAS
-# WRITTEN INTO THAT SAVE BY HAND (its header lists every field), because its siege was built on another branch;
-# everything since was played.
+# foothill_road.save.json is the unedited Valley Halt save after wolf_moon.txt and millrace_slip.txt
+# were played in order (run 49003983104). The earlier saves still supply the
+# barrow chamber, the Frostline strand and the dark round by hand, as wolf_moon.txt explains.
+# Three hearts remain after the siege. Rest at home before setting out again.
 # In that save act 1's card has shown, so the tracker's lead is act 2's (data/leads.json): it keeps act 1's end at
 # its head and sends the player to Moss on the platform.
 # Commands: tools/play_driver.gd.
@@ -25,13 +24,41 @@ expect tag test build: unfinished art
 expect quest a1_the_landslip done
 expect quest a2_the_last_stop none
 expect glint 581
+expect hp 3
+expect flag wolf_moon_held
+expect restored halt
 expect hud Moss is waiting on Valley Halt's platform
 expect hud Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet
 shot 01_lead
 
+step east to Crossroads to rest at the hut
+goto 1650 132 12
+door 1812 132 crossroads
+expect zone crossroads
+expect tag test build
+expect at 168 900 24
+expect raid won
+goto 600 888 12
+goto 960 250 10
+expect prompt Rest
+talk HutBed
+expect hp 5
+expect glint 581
+
+step back to Valley Halt: the platform still stands and Moss is still waiting
+goto 600 888 12
+goto 120 888 10
+door 54 900 millrace_slip
+expect zone millrace_slip
+expect at 1728 132 24
+expect restored halt
+expect quest a2_the_last_stop none
+expect hud Moss is waiting on Valley Halt's platform
+
 step Moss on the mended platform, with her "!": she offers The last stop
 goto 378 318 12
-goto 252 396 8
+# On both visits stop 36 texels east of Moss (192, 396), well inside her 60-texel reach even with walk tolerance.
+goto 228 396 8
 expect prompt Talk
 expect focus MossHalt
 expect marker Actors/If_moss_halt/MossHalt yes
@@ -183,7 +210,7 @@ expect at 1656 564 24
 
 step Moss on the platform, and the board
 goto 372 396 12
-goto 252 396 8
+goto 228 396 8
 talk MossHalt
 expect said The line's clear past Fernhollow
 goto 378 318 10

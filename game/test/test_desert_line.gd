@@ -307,6 +307,10 @@ func test_the_workshop_from_the_journeyman_to_the_journeyman_for_its_60_glint() 
 	assert_str(_said("restore_workshop")).contains("needs 60 Glint")
 	assert_bool(Village.restore("workshop")).is_false()
 	assert_int(int(SaveGame.data.glint)).is_equal(59)
+	assert_str(_said("restore_workshop")).contains("Moss is on Cogsworth's platform")
+	SaveGame.data.glint = 60
+	assert_str(_said("restore_workshop")).contains("You pay 60 Glint")
+	assert_str(_said("restore_workshop")).not_contains("Moss")
 	SaveGame.data.glint = 100
 	assert_str(_said("restore_workshop")).contains("You pay 60 Glint")
 	assert_bool(Village.restore("workshop")).is_true()
@@ -435,6 +439,61 @@ func test_the_train_stands_behind_the_platform_and_its_people_come_once_the_town
 			assert_float(d).override_failure_message("%s and %s meet" % [talks[i].name, talks[j].name]).is_greater_equal(2.0 * Interactable.REACH)
 
 # --- the desert line -----------------------------------------------------------------------------------
+func test_the_desert_line_still_ends_act_2_after_spending_the_workshop_money_on_gear() -> void:
+	_after_seam()
+	_narrows()
+	_diggers()
+	SaveGame.data.glint = Village.cost("workshop")
+	var purchase := Gear.buy("coat", get_tree())
+	assert_bool(purchase.ok and purchase.applied).is_true()
+	assert_int(int(SaveGame.data.glint)).is_equal(10)
+
+	var town := _go(TOWN)
+	await _ticks(2)
+	(town.get_node(JOURNEYMAN) as Interactable).interact()
+	var site := town.get_node("Actors/If_workshop_site/WorkshopSite") as RestoreSite
+	assert_bool(site.usable()).is_true()
+	assert_bool(Village.can_restore("workshop")).is_false()
+	assert_str(_said("restore_workshop")).contains("needs 60 Glint")
+	assert_str(_said("restore_workshop")).contains("The roof can wait. Moss is on Cogsworth's platform")
+	await site.interact()
+	assert_int(int(SaveGame.data.glint)).is_equal(10)
+	assert_bool(Village.is_restored("workshop")).is_false()
+	assert_str(Quests.tracked_id()).is_equal(WORKSHOP)
+
+	# Follow the mark's lead. Once Moss has offered the journey, the mark gives only the cost.
+	var platform := _go(ZONE, "platform")
+	await _ticks(2)
+	var moss := platform.get_node(MOSS) as Interactable
+	assert_bool(moss.usable() and moss.wants_talk()).is_true()
+	moss.interact()
+	assert_str(Quests.tracked_id()).is_equal(DESERT)
+	assert_str(_said("restore_workshop")).contains("needs 60 Glint")
+	assert_str(_said("restore_workshop")).not_contains("Moss")
+	(platform.get_node(STATIONMASTER) as Interactable).interact()
+	(platform.get_node("Actors/DesertTrain") as Interactable).interact()
+	moss.interact()
+	assert_str(Quests.state(DESERT)).is_equal("done")
+	assert_str(Quests.due_card().get("id", "")).is_equal("act2_end")
+	assert_int(int(SaveGame.data.glint)).is_equal(50)
+
+	assert_int(SaveGame.save()).is_equal(OK)
+	SaveGame.reset()
+	assert_int(SaveGame.load_save()).is_equal(OK)
+	assert_int(Gear.tier("coat")).is_equal(1)
+	assert_array(SaveGame.data.gear.receipts).is_equal([purchase.receipt])
+	assert_bool(SaveGame.has_flag("act2_done")).is_true()
+	assert_str(Quests.state(DESERT)).is_equal("done")
+	assert_int(int(SaveGame.data.glint)).is_equal(50)
+	assert_bool(Quests.notify("talk:moss_cogsworth")).is_false()
+	assert_int(int(SaveGame.data.glint)).is_equal(50)
+	assert_str(Quests.tracked_id()).is_equal(WORKSHOP)
+	assert_str(Quests.current_step(WORKSHOP).get("id", "")).is_equal("restore")
+	assert_bool(Village.is_restored("workshop")).is_false()
+	assert_bool(SaveGame.has_flag("workshop_open")).is_false()
+	assert_str(_said("restore_workshop")).contains("needs 60 Glint")
+	assert_str(_said("restore_workshop")).not_contains("Moss")
+
 func test_the_desert_line_from_moss_to_moss_ends_act_2() -> void:
 	_after_seam()
 	_narrows()
@@ -613,9 +672,9 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		if ["stationmaster", "moss_cogsworth"].has(String(p.id)):
 			texts.append(String(p.name))
 	texts.append(String(_plan(TOWN).people.filter(func(p: Dictionary) -> bool: return String(p.id) == "journeyman")[0].name))
-	# the file's 5 names and 25 lines, the card's 3, the 3 leads' 6, the 2 quests' titles and summaries (4) and 5
+	# the file's 5 names and 26 lines, the card's 3, the 3 leads' 6, the 2 quests' titles and summaries (4) and 5
 	# steps, the stationmaster's, Moss's and the journeyman's names in the plans
-	assert_int(texts.size()).is_equal(51)
+	assert_int(texts.size()).is_equal(52)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()
