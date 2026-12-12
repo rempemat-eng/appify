@@ -266,6 +266,53 @@ func test_a_save_with_the_quest_active_is_shelved_in_a_build_without_the_seam() 
 	Quests.notify("enter:deep_seam")
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("engine")
 
+## A shard already carried no longer has a Take prompt. On return, only work still to do should be asked for.
+func _resume_seam(step: String) -> void:
+	_at_step(4)
+	if step != "shard":
+		Quests.notify("talk:seam_shard")
+	if step == "lantern":
+		Quests.notify("talk:company_crate")
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal(step)
+	var before := int(SaveGame.data.glint)
+	Zones.table.erase(ZONE)
+	Quests.shelve_unbuilt()
+	assert_str(Quests.state(QUEST)).is_equal("none")
+	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
+	assert_str(_said("tinkerer")).contains("Here's the key")
+	Quests.notify("talk:tinkerer")
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("seam")
+	var zone := _go(ZONE, ROAD)
+	await _ticks(2)
+	assert_bool((zone.get_node("Actors/If_seam_shard") as Conditional).visible).is_equal(step == "shard")
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal(step)
+	if step == "shard":
+		Quests.notify("talk:seam_shard")
+	if step != "lantern":
+		Quests.notify("talk:shard_lantern")
+		assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("crates")
+		assert_str(_said("company_crate")).contains("WEST, BY THE DESERT LINE")
+		Quests.notify("talk:company_crate")
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("lantern")
+	assert_int(int(SaveGame.data.glint)).is_equal(before)
+	Quests.notify("talk:shard_lantern")
+	assert_str(Quests.state(QUEST)).is_equal("done")
+	assert_bool(SaveGame.has_flag("shard_home:cogsworth")).is_true()
+	assert_bool(SaveGame.has_flag("foreman_engine_freed")).is_true()
+	assert_int(int(SaveGame.data.glint)).is_equal(before + 60)
+	Quests.notify("talk:tinkerer")
+	Quests.notify("talk:shard_lantern")
+	assert_int(int(SaveGame.data.glint)).is_equal(before + 60)
+
+func test_return_before_taking_the_shard() -> void:
+	await _resume_seam("shard")
+
+func test_return_after_taking_the_shard_before_reading_the_crates() -> void:
+	await _resume_seam("crates")
+
+func test_return_after_reading_the_crates_before_the_lantern() -> void:
+	await _resume_seam("lantern")
+
 ## The tinkerer offers the quest only once The cold foundry is done (by its reward's flag, foundry_free), in a build
 ## with the seam.
 func test_the_tinkerer_offers_it_only_after_the_foundry_in_a_build_with_the_seam() -> void:

@@ -292,6 +292,29 @@ func test_the_journeyman_stands_on_the_lot_in_the_test_build_and_the_tag_says_so
 	var shed := _rect(_plan(TOWN).stand_ins[0].blocks[0].rect)
 	assert_bool(shed.grow(PLAYER_R + PLAYER_UP).has_point(site.global_position)).is_false()
 
+func test_the_workshop_keeps_the_players_body_clear_from_every_paying_position() -> void:
+	_after_seam()
+	_narrows()
+	_diggers()
+	SaveGame.data.glint = Village.cost("workshop")
+	var zone := _go(TOWN)
+	await _ticks(2)
+	(zone.get_node(JOURNEYMAN) as Interactable).interact()
+	var site := zone.get_node("Actors/If_workshop_site/WorkshopSite") as RestoreSite
+	# South of the mark, where the old wall went up through the player.
+	var at := site.global_position + Vector2(0, 48)
+	_player.global_position = at
+	await _ticks(3)
+	var space := zone.get_world_2d().direct_space_state
+	assert_bool(_stands(space, at)).is_true()
+	assert_object(_player.focus).is_same(site)
+	await site.interact()
+	await _ticks(2)
+	assert_bool(Village.is_restored("workshop")).is_true()
+	assert_bool(_stands(space, at)).is_true()
+	# A body can touch the reach circle with one edge. Its far edge is a full diameter beyond it.
+	assert_bool(_fits(space, site.global_position, site.reach() + 2.0 * PLAYER_R)).is_true()
+
 func test_the_workshop_from_the_journeyman_to_the_journeyman_for_its_60_glint() -> void:
 	_after_seam()
 	_narrows()

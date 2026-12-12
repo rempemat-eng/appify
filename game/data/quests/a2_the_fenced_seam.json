@@ -59,7 +59,12 @@
       "on": "talk:seam_shard",
       "set_flags": [
         "shard_taken:cogsworth"
-      ]
+      ],
+      "done_if": {
+        "flags": [
+          "shard_taken:cogsworth"
+        ]
+      }
     },
     {
       "id": "crates",
@@ -67,7 +72,12 @@
       "on": "talk:company_crate",
       "set_flags": [
         "company_cut_shard"
-      ]
+      ],
+      "done_if": {
+        "flags": [
+          "company_cut_shard"
+        ]
+      }
     },
     {
       "id": "lantern",
