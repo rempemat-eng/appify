@@ -485,6 +485,7 @@ position = Vector2(444, 1290)
 shape = SubResource("s16")
 
 [node name="Solid_garden_fence_w" type="StaticBody2D" parent="Walls"]
+collision_layer = 17
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Solid_garden_fence_w"]
@@ -492,6 +493,7 @@ position = Vector2(228, 1344)
 shape = SubResource("s17")
 
 [node name="Solid_garden_fence_e" type="StaticBody2D" parent="Walls"]
+collision_layer = 17
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Solid_garden_fence_e"]

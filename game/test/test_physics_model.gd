@@ -255,6 +255,14 @@ func test_crossroads_solids_follow_the_reviewed_boxes() -> void:
 	var stone := (zone.get_node("Walls/Solid_waystone/Shape") as CollisionShape2D).shape as RectangleShape2D
 	assert_vector(stone.size).is_equal(Vector2(56, 12))
 	assert_int((zone.get_node("Walls/Solid_bench_28") as StaticBody2D).collision_layer).is_equal(WALLS | LOW)
+	# Morel's side fences run 96 texels along the ground. Their posts rise 46, like the north fence.
+	var centres := {"w": Vector2(228, 1344), "e": Vector2(552, 1344)}
+	for side: String in centres:
+		var fence := zone.get_node("Walls/Solid_garden_fence_" + side) as StaticBody2D
+		var shape := fence.get_node("Shape") as CollisionShape2D
+		assert_int(fence.collision_layer).is_equal(WALLS | LOW)
+		assert_vector(zone.to_local(shape.global_position)).is_equal(centres[side])
+		assert_vector((shape.shape as RectangleShape2D).size).is_equal(Vector2(12, 96))
 	# chest-high stone rubble stops shots (its record says so); the knee-high piles are flown over
 	assert_int((zone.get_node("Walls/Solid_square_rubble_b") as StaticBody2D).collision_layer).is_equal(WALLS)
 	assert_int((zone.get_node("Props/If_smithy_rubble/SmithyRubbleBody") as StaticBody2D).collision_layer).is_equal(WALLS)
