@@ -136,6 +136,12 @@
         ]
       },
       {
+        "if": { "step": ["a2_the_workshop", "restore"], "not_started": ["a2_the_desert_line"] },
+        "lines": [
+          "The workshop needs 60 Glint for timber and slates. The roof can wait. Moss is on Cogsworth's platform."
+        ]
+      },
+      {
         "lines": [
           "Charred posts round a cold forge-pit. Putting a workshop back on the lot needs 60 Glint of timber and slates."
         ]

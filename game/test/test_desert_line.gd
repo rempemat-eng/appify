@@ -307,6 +307,10 @@ func test_the_workshop_from_the_journeyman_to_the_journeyman_for_its_60_glint() 
 	assert_str(_said("restore_workshop")).contains("needs 60 Glint")
 	assert_bool(Village.restore("workshop")).is_false()
 	assert_int(int(SaveGame.data.glint)).is_equal(59)
+	assert_str(_said("restore_workshop")).contains("Moss is on Cogsworth's platform")
+	SaveGame.data.glint = 60
+	assert_str(_said("restore_workshop")).contains("You pay 60 Glint")
+	assert_str(_said("restore_workshop")).not_contains("Moss")
 	SaveGame.data.glint = 100
 	assert_str(_said("restore_workshop")).contains("You pay 60 Glint")
 	assert_bool(Village.restore("workshop")).is_true()
@@ -451,18 +455,21 @@ func test_the_desert_line_still_ends_act_2_after_spending_the_workshop_money_on_
 	assert_bool(site.usable()).is_true()
 	assert_bool(Village.can_restore("workshop")).is_false()
 	assert_str(_said("restore_workshop")).contains("needs 60 Glint")
+	assert_str(_said("restore_workshop")).contains("The roof can wait. Moss is on Cogsworth's platform")
 	await site.interact()
 	assert_int(int(SaveGame.data.glint)).is_equal(10)
 	assert_bool(Village.is_restored("workshop")).is_false()
 	assert_str(Quests.tracked_id()).is_equal(WORKSHOP)
 
-	# The tracker points to the unpaid lot, but Moss still offers The desert line.
+	# Follow the mark's lead. Once Moss has offered the journey, the mark gives only the cost.
 	var platform := _go(ZONE, "platform")
 	await _ticks(2)
 	var moss := platform.get_node(MOSS) as Interactable
 	assert_bool(moss.usable() and moss.wants_talk()).is_true()
 	moss.interact()
 	assert_str(Quests.tracked_id()).is_equal(DESERT)
+	assert_str(_said("restore_workshop")).contains("needs 60 Glint")
+	assert_str(_said("restore_workshop")).not_contains("Moss")
 	(platform.get_node(STATIONMASTER) as Interactable).interact()
 	(platform.get_node("Actors/DesertTrain") as Interactable).interact()
 	moss.interact()
@@ -484,6 +491,8 @@ func test_the_desert_line_still_ends_act_2_after_spending_the_workshop_money_on_
 	assert_str(Quests.current_step(WORKSHOP).get("id", "")).is_equal("restore")
 	assert_bool(Village.is_restored("workshop")).is_false()
 	assert_bool(SaveGame.has_flag("workshop_open")).is_false()
+	assert_str(_said("restore_workshop")).contains("needs 60 Glint")
+	assert_str(_said("restore_workshop")).not_contains("Moss")
 
 func test_the_desert_line_from_moss_to_moss_ends_act_2() -> void:
 	_after_seam()
@@ -663,9 +672,9 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		if ["stationmaster", "moss_cogsworth"].has(String(p.id)):
 			texts.append(String(p.name))
 	texts.append(String(_plan(TOWN).people.filter(func(p: Dictionary) -> bool: return String(p.id) == "journeyman")[0].name))
-	# the file's 5 names and 25 lines, the card's 3, the 3 leads' 6, the 2 quests' titles and summaries (4) and 5
+	# the file's 5 names and 26 lines, the card's 3, the 3 leads' 6, the 2 quests' titles and summaries (4) and 5
 	# steps, the stationmaster's, Moss's and the journeyman's names in the plans
-	assert_int(texts.size()).is_equal(51)
+	assert_int(texts.size()).is_equal(52)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()
