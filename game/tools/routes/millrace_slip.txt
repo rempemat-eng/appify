@@ -7,35 +7,31 @@
 # Moss, and the end of act 1. The save has 535 Glint, so this route does not show a player with none paying
 # from the cutting alone: game/test/test_millrace_slip.gd plays that, in the whole game scene, from 0 Glint.
 #
-# millrace_slip.save.json is the test build's save that routes/circle_trial_cairn.txt leaves behind (Cairn
-# joined, standing on the path at the circle's edge, 475 Glint), with THE WOLF MOON WRITTEN IN BY HAND, because
-# its siege is being built on another branch and cannot be played here. Written in, as that quest's own end
-# writes it (data/quests/a1_the_wolf_moon.json as it stands on this branch):
-#   quests.a1_the_wolf_moon = {"state": "done", "step": 4}     the quest done, past its four steps
-#   flags.camp_cleared:wolf_moon = true                         its step `siege`'s flag
-#   flags.wolf_moon_held = true                                 its reward's flag
-#   glint 475 -> 535                                            its reward's 60 Glint
-# Nothing else differs from the played save (the bell cupola was already paid in it). When the wolf moon can be
-# played, replace this save with the one its last route leaves and drop this paragraph.
+# millrace_slip.save.json comes straight from the test profile after wolf_moon.txt. That route already
+# returns through the woodland to Crossroads. Its own seed inherits the barrow, Frostline and dark
+# round shortcuts listed there.
+#
+# Older routes seeded from Millrace refer to the previous start here. It used circle_trial_cairn.txt's
+# end save with a1_the_wolf_moon marked done at step 4, camp_cleared:wolf_moon and wolf_moon_held set,
+# and 60 Glint added by hand (475 to 535). It still had the first night's raid record.
 # Commands: tools/play_driver.gd.
 
-step on the path at the circle's edge after the wolf moon: the lead sends the player to Moss
+step back in Crossroads after the wolf moon: the lead sends the player to Moss
 wait 1.0
-expect zone circle_trial
-expect tag test build: unfinished art
+expect zone crossroads
+expect at 90 210 12
+expect tag test build
+expect restored bell_tower
+expect raid won
+expect raidscreen no
+expect flag camp_cleared:wolf_moon
+expect flag wolf_moon_held
+expect noflag shard_lantern_dark
 expect quest a1_the_wolf_moon done
 expect quest a1_the_landslip none
 expect glint 535
-expect hud Moss at the stall is talking about the train
+expect hud The square held through the wolf moon. Moss at the stall is talking about the train
 shot 01_lead
-
-step out through the woodland and down to Crossroads
-door 950 384 woodland
-expect zone woodland
-goto 892 1352 12
-door 951 1356 crossroads
-expect zone crossroads
-expect tag test build
 
 step in Crossroads before Moss has asked: the platform is not rebuilt (that the halt's door is shut until she has is held by game/test/test_millrace_slip.gd, not here: the driver cannot ask a door)
 expect notrestored halt
@@ -175,6 +171,8 @@ expect quest a1_the_landslip done
 expect flag act1_done
 expect restored halt
 expect hud Act 1 is done
+expect raid won
+expect flag wolf_moon_held
 door 54 900 millrace_slip
 expect zone millrace_slip
 expect enemies 0
@@ -185,4 +183,9 @@ expect shown Props/If_the_slip no
 goto 378 318 10
 talk HaltBoard
 expect said No train has come yet
+
+step the next journey starts with Moss at Valley Halt
+expect quest a2_the_last_stop none
+expect hud Moss is waiting on Valley Halt's platform
+expect marker Actors/If_moss_halt/MossHalt yes
 end
