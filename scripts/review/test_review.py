@@ -433,10 +433,10 @@ class TestBuildDoors(unittest.TestCase):
         self.enterContext(patch.object(SN, 'REPO', str(self.game.parent)))
 
     def door_findings(self, gates, zone='north', spawn='south'):
-        home = SimpleNamespace(spawns={'start': (0, 0)}, camps=[], restores=[], plan={}, talkers=[],
+        home = SimpleNamespace(visual_error=None, spawns={'start': (0, 0)}, camps=[], restores=[], plan={}, talkers=[],
                                doors=[dict(name='ToNorth', zone=zone, spawn=spawn, pos=(50, 10), key='Doors/ToNorth',
                                            gates=gates)])
-        with patch.object(SN, 'load_zone', side_effect=lambda zid: home):
+        with patch.object(SN, 'load_zone', side_effect=lambda zid, *, zones=None: home):
             return [f for f in SN.check_wiring(['home']) if f.subject == 'ToNorth']
 
     def test_the_gate_is_read_from_the_door_and_the_conditionals_round_it(self):
@@ -490,10 +490,10 @@ class DormantQuestWiring(unittest.TestCase):
         (self.game / 'data/dialogue/home.json').write_text(json.dumps(
             {k: {'entries': []} for k in ('elder', 'drover', 'hut_warden', 'tam')}))
         (self.game / 'data/plans/frostline.json').write_text(json.dumps({'id': 'frostline', 'camps': ['fold']}))
-        self.home = SimpleNamespace(spawns={'start': (0, 0)}, doors=[], camps=['den'], restores=[], plan={},
+        self.home = SimpleNamespace(visual_error=None, spawns={'start': (0, 0)}, doors=[], camps=['den'], restores=[], plan={},
                                     talkers=[dict(speaker='elder', pos=(10, 10), key='People/elder')])
         self.enterContext(patch.object(SN, 'GAME', str(self.game)))
-        self.enterContext(patch.object(SN, 'load_zone', side_effect=lambda zid: self.home))
+        self.enterContext(patch.object(SN, 'load_zone', side_effect=lambda zid, *, zones=None: self.home))
 
     def write(self, rel, data):
         (self.game / rel).write_text(json.dumps(data))
@@ -536,8 +536,8 @@ class DormantQuestWiring(unittest.TestCase):
 
     def test_a_quest_whose_zone_built_zone_is_registered_stays_a_blocker(self):
         self.zones['frostline'] = 'res://zones/frostline/frostline.tscn'
-        frost = SimpleNamespace(spawns={'start': (0, 0)}, doors=[], camps=[], restores=[], plan={}, talkers=[])
-        SN.load_zone.side_effect = lambda zid: self.home if zid == 'home' else frost
+        frost = SimpleNamespace(visual_error=None, spawns={'start': (0, 0)}, doors=[], camps=[], restores=[], plan={}, talkers=[])
+        SN.load_zone.side_effect = lambda zid, *, zones=None: self.home if zid == 'home' else frost
         self.quest('north', 'talk:elder', {'flags': ['zone_built:frostline']}, steps=['talk:hut_warden'])
         self.quest('after_north', 'talk:elder', {'done': ['north']}, steps=['talk:tam'])
         fs = self.wiring()
@@ -564,7 +564,7 @@ class DormantQuestWiring(unittest.TestCase):
                                                       'speaker_id = "drover"\n')
         (self.game / 'kit').mkdir()
         (self.game / 'kit/hut.tscn').write_text('speaker_id = "hut_warden"\nrestore_id = "roof"\n')
-        SN.load_zone.side_effect = lambda zid: self.home if zid == 'home' else (_ for _ in ()).throw(
+        SN.load_zone.side_effect = lambda zid, *, zones=None: self.home if zid == 'home' else (_ for _ in ()).throw(
             SN.SceneIntakeError(zid, 'unreadable'))
         self.write('data/dialogue/more.json', {'restore_roof': {'entries': []}})
         self.quest('lost_flock', 'talk:drover', steps=['camp:fold'])
@@ -583,6 +583,59 @@ class DormantQuestWiring(unittest.TestCase):
         fs = self.wiring()
         self.assertEqual(self.severities(fs, 'ring'), [('blocker', 'talk:hut_warden')])
         self.assertEqual(self.severities(fs, 'ask'), [('blocker', 'talk:tam')])
+
+    def test_called_raid_sources_are_test_only_and_scoped_to_each_quest_step(self):
+        self.write('data/zones.json', self.zones)
+        self.home.restores.append('tam')
+        (self.game / 'data/test_raids').mkdir()
+        waves = [{'creatures': ['rusher']}]
+        self.write('data/raids/night.json', dict(id='night', zone='home', waves=waves, reward={'flags': ['won']}))
+        listed = {}
+        for rid, previous in [('wolf', 'night'), ('dig', 'wolf')]:
+            qid = 'quest_' + rid
+            flag = 'camp_cleared:' + rid
+            self.write(f'data/quests/{qid}.json', {
+                'id': qid, 'start': {'on': 'talk:elder', 'if': {'flags': ['raid_built:' + rid]}},
+                'steps': [{'id': 'ring', 'on': 'talk:tam'},
+                          {'id': 'siege', 'on': 'camp:' + rid, 'done_if': {'flags': [flag]}}]})
+            raid = {'id': rid, 'zone': 'home', 'like': 'night', 'after': previous, 'waves': waves,
+                    'only_while': {'active': [qid]},
+                    'call': {'speaker': 'tam', 'on': 'talk:tam', 'at': [8, 16], 'if': {'step': [qid, 'siege']},
+                             'show_if': [{'restored': ['tam'], 'step': [qid, step]} for step in ('ring', 'siege')]},
+                    'reward': {'flags': [flag], 'notify': ['camp:' + rid]}}
+            self.write(f'data/test_raids/{rid}.json', raid)
+            listed[rid] = f'res://data/test_raids/{rid}.json'
+        self.write('data/test_build.json', {'raids': listed})
+        self.quest('elsewhere', 'talk:elder', steps=['talk:tam', 'camp:dig'])
+        release = SN.check_wiring()
+        self.assertEqual(self.severities(release, 'quest_dig'), [('blocker', 'talk:tam'), ('blocker', 'camp:dig')])
+        self.assertTrue(all('only in the test build' in f.message for f in release if f.subject == 'quest_dig'))
+        test = SN.check_wiring(build='test')
+        self.assertEqual([f.subject for f in test], ['elsewhere', 'elsewhere'])
+
+        for change in ({'id': 'mismatch'}, {'like': 'missing'}, {'after': 'dig'}, {'zone': 'missing'},
+                       {'call': dict(raid['call'], at=[1])}, {'call': dict(raid['call'], show_if=[])},
+                       {'call': dict(raid['call'], on='talk:other')}, {'reward': dict(raid['reward'], notify=[])},
+                       {'reward': dict(raid['reward'], flags=[])}, {'waves': []}):
+            with self.subTest(change=change):
+                self.write('data/test_raids/dig.json', {**raid, **change})
+                fs = SN.check_wiring(build='test')
+                self.assertEqual(self.severities(fs, 'quest_dig'), [('blocker', 'talk:tam'), ('blocker', 'camp:dig')])
+                self.assertFalse(self.severities(fs, 'quest_wolf'))
+                self.assertTrue(any(f.subject == 'dig' and f.extra.get('wiring_covered') is False for f in fs))
+
+        self.write('data/test_raids/dig.json', raid)
+        for key in ('talkers', 'restores'):
+            with self.subTest(missing=key), patch.object(self.home, key, []):
+                fs = SN.check_wiring(build='test')
+                self.assertTrue(any(f.subject == 'wolf' and f.extra.get('wiring_covered') is False for f in fs))
+                self.assertTrue(self.severities(fs, 'quest_dig'))
+        (self.game / 'data/quests/quest_wolf.json').unlink()
+        fs = SN.check_wiring(build='test')
+        self.assertTrue(any(f.subject == 'wolf' and f.extra.get('wiring_covered') is False for f in fs))
+        self.assertTrue(self.severities(fs, 'quest_dig'))
+        self.write('data/test_build.json', {})
+        self.assertTrue(self.severities(SN.check_wiring(build='test'), 'quest_dig'))
 
     def test_a_room_camp_sends_its_camp_event(self):
         # camp.gd:70-74 sends camp:<room id> for each room of a placed camp in data/camps.json

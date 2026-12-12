@@ -5,6 +5,8 @@
     npm run review:scene -- shot.png [--scale 3.14] [--H 74]  # any picture (a screenshot, a crop, a mock-up)
     npm run review:scene -- crossroads --spawn square --stage homecoming
     npm run review:scene -- woodland --no-render              # scene data and the zone composite only
+    npm run review:scene -- --wiring-only                     # static wiring across the release build
+    npm run review:scene -- --wiring-only test                # include test-build zones and raids
 
 For a zone it renders the game at 1920 x 1080 on DISPLAY or its own Xvfb (docs/godot.md) at each
 spawn (or the one asked for), brings every shot to its 960 x 540 art grid, composes the whole
@@ -19,7 +21,7 @@ artifacts/review/<name>/):
     grid/<picture>/r<row>c<col>.png
                            the fixed grid of 3x crops the auditors must visit, every one
 
-Exit status 1 when any blocker or fault is found; 2 when rendering is incomplete.
+Exit status 1 for a blocker, fault or incomplete static intake; 2 when rendering is incomplete.
 """
 from __future__ import annotations
 
@@ -219,7 +221,10 @@ def review_picture(native: np.ndarray, H: float, name: str, out: str, scale: flo
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('target', help='a zone id, a .tscn under game/zones, or a picture')
+    inputs = ap.add_mutually_exclusive_group(required=True)
+    inputs.add_argument('target', nargs='?', help='a zone id, a .tscn under game/zones, or a picture')
+    inputs.add_argument('--wiring-only', choices=('release', 'test'), nargs='?', const='release',
+                        help='check static sources only, without rendering or visual coverage (default: release)')
     ap.add_argument('--plan', help='a plan JSON (default: game/data/plans/<zone>.json when it exists)')
     ap.add_argument('--out')
     ap.add_argument('--spawn', action='append', help='spawn(s) to render (default: every spawn)')
@@ -232,7 +237,9 @@ def main(argv=None):
     ap.add_argument('--biome', default='')
     a = ap.parse_args(argv)
 
-    t = a.target
+    if a.wiring_only and (a.plan or a.spawn or a.stage or a.at):
+        ap.error('--wiring-only takes a build, not a plan or capture options')
+    t = a.target or 'wiring-' + a.wiring_only
     # Invalidate an explicitly reused output even if registry loading fails before target resolution.
     if a.out:
         os.makedirs(a.out, exist_ok=True)
@@ -255,11 +262,11 @@ def main(argv=None):
         print(str(failure), file=sys.stderr)
         return 1
     zone = None
-    if t in zones:
+    if a.target in zones:
         zone = t
     elif t.endswith('.tscn'):
         zone = os.path.basename(t)[:-5].replace('_base', '')
-    elif re.fullmatch(r'[A-Za-z0-9_-]+', t) and not os.path.isfile(t):
+    elif a.target and re.fullmatch(r'[A-Za-z0-9_-]+', t) and not os.path.isfile(t):
         # A bare kit id is a scene input, including when its plan/scene is missing. Let scene
         # intake report that failure instead of trying to open the id as a picture filename.
         zone = t
@@ -283,7 +290,7 @@ def main(argv=None):
 
     kit_error = None
     try:
-        kit_plan = _kit_plan(t, zone, a.plan)
+        kit_plan = None if a.wiring_only else _kit_plan(t, zone, a.plan)
     except (OSError, ValueError) as exc:
         kit_plan, kit_error = {}, str(exc)
     kit_findings = []
@@ -293,7 +300,20 @@ def main(argv=None):
 
     # An exported JSON plan is a data review; a zone id still gets the normal
     # composite/screenshot review, augmented by the same kit-plan checks.
-    if kit_plan is not None and t.endswith('.json'):
+    if a.wiring_only:
+        scene = report['scene'] = dict(zone=None, wiring_build=a.wiring_only, visual_covered=False,
+                                       coverage='static-wiring-only', findings=[])
+        try:
+            findings = SN.check_wiring(build=a.wiring_only)
+        except (OSError, ValueError, TypeError) as err:
+            scene.update(complete=False, error=str(err))
+            report['complete'] = False
+            write_json(report_path, report)
+            print(str(err), file=sys.stderr)
+            return 1
+        scene['findings'] = [f.to_json() for f in findings]
+        report['complete'] = scene['complete'] = all(f.extra.get('wiring_covered', True) for f in findings)
+    elif kit_plan is not None and t.endswith('.json'):
         pass
     elif zone:
         try:
@@ -362,7 +382,9 @@ def main(argv=None):
     if report['scene']:
         for i, f in enumerate(report['scene']['findings']):
             print(f'  [scene #{i + 1}] {f["severity"]:7s} {f["detector"]:24s} {f["box"]} {f["message"][:110]}')
-    return 2 if report.get('incomplete') else (1 if counts['blocker'] or counts['fault'] else 0)
+    if report.get('incomplete'):
+        return 2
+    return 1 if counts['blocker'] or counts['fault'] or report.get('complete') is False else 0
 
 
 if __name__ == '__main__':
