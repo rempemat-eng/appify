@@ -90,6 +90,202 @@ func test_foreman_pilot_clears_the_locked_lane_and_holds_until_it_sticks() -> vo
 		engine.state = "stuck"
 		assert_vector(PlayDriver._engine_step(at, engine)).is_equal(Vector2.ZERO)
 
+## Let GdUnit deliver the driver's keys headless, without running a route or quitting the game.
+class FightInput extends PlayDriver:
+	var runner: GdUnitSceneRunner
+
+	func key(code: int, down: bool) -> void:
+		if down:
+			runner.simulate_key_press(code)
+		else:
+			runner.simulate_key_release(code)
+
+	func _ready() -> void:
+		set_process(false)
+
+## Headless Godot has no mouse position. Send the same aim ray on the right stick.
+class FangInput extends FightInput:
+	func aim_at(world: Vector2) -> void:
+		stick((player().global_position + Vector2(0, -8 * Player.DENSITY)).direction_to(world))
+
+	func stick(dir: Vector2) -> void:
+		for axis in [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
+			var motion := InputEventJoypadMotion.new()
+			motion.axis = axis
+			motion.axis_value = dir.x if axis == JOY_AXIS_RIGHT_X else dir.y
+			Input.parse_input_event(motion)
+
+func test_fang_pilot_steps_clear_of_the_locked_spot_without_walking_into_a_bowl() -> void:
+	var room: Zone = auto_free(load("res://zones/the_barrow/the_barrow.tscn").instantiate())
+	add_child(room)
+	await _ticks(2)
+	var fang := room.get_node("Actors/OldFangCamp/OldFang") as OldFang
+	var grid := WalkGrid.new(room.get_world_2d(), room.bounds)
+	fang.spot = room.get_node("Actors/HallBrazierSw").global_position + Vector2(-42, 0)
+	# The shortest way towards the middle would run straight into the bowl.
+	var reach := OldFang.BITE_RADIUS + 12.0
+	assert_bool(grid.clear_line(fang.spot, fang.spot + Vector2.RIGHT * reach)).is_false()
+	var step := PlayDriver._fang_step(fang.spot, fang, grid)
+	var clear := fang.spot + step * reach
+	assert_bool(grid.clear_line(fang.spot, clear)).is_true()
+	assert_bool(fang.arena_global().has_point(clear)).is_true()
+	assert_float(clear.distance_to(fang.spot)).is_greater(OldFang.BITE_RADIUS)
+	assert_vector(PlayDriver._fang_step(fang.spot + step * 24.0, fang, grid)).is_equal(step)
+	assert_vector(PlayDriver._fang_step(clear, fang, grid)).is_equal(Vector2.ZERO)
+
+func test_fang_pilot_baits_lit_landings_and_dodges_the_dark_one_after_the_roar(timeout := 240000) -> void:
+	SaveGame.set_flag("camp_cleared:barrow_passage")
+	SaveGame.set_flag("camp_cleared:barrow_rooms")
+	SaveGame.data.settings["reduced_motion"] = true
+	var runner := scene_runner("res://zones/the_barrow/the_barrow.tscn")
+	var room := runner.scene() as Zone
+	Zones.current = room
+	var player := load("res://actors/player.tscn").instantiate() as Player
+	player.position = Vector2(447, 384)
+	room.actors.add_child(player)
+	var hearts := 3   # the walk through the chamber can cost two
+	player.hp = hearts
+	var driver: FangInput = auto_free(FangInput.new())
+	driver.runner = runner
+	add_child(driver)
+	var fang := room.get_node("Actors/OldFangCamp/OldFang") as OldFang
+	var dark := []
+	var answered := []
+	var shots := []
+	fang.landed.connect(func(_spot: Vector2, lit: bool) -> void:
+		if not lit:
+			dark.append([fang.phase, fang.lunges]))
+	fang.howled.connect(func(out: Node) -> void:
+		for b in fang.braziers():
+			if b != out and b.state == "kindling":
+				answered.append(fang.phase))
+	player.shot_released.connect(func(_a: Node, _f: int) -> void: shots.append(fang.is_dazzled()))
+	await _ticks(3)
+	# The runner scales both clocks. Each tick still steps 1/60 s of play, while the
+	# driver divides its tick count by the higher rate. Allow the route's 120 s of play.
+	var speed := 8.0
+	runner.set_time_factor(speed)
+	var result := await driver.fight(120.0 / speed)
+	driver.stick(Vector2.ZERO)
+	Input.flush_buffered_events()
+	runner.set_time_factor(1.0)
+	assert_str(result).is_empty()
+	assert_bool(fang.freed).is_true()
+	assert_int(player.hp).is_equal(hearts)
+	assert_array(dark).is_equal([[2, 1]])
+	assert_array(answered).contains([1, 2])
+	assert_int(shots.size()).is_greater_equal(OldFang.MAX_HP)
+	assert_array(shots).not_contains([false])
+
+func test_chamber_pilot_lights_the_prompt_draws_into_light_and_changes_bowls() -> void:
+	SaveGame.set_flag("camp_cleared:barrow_passage")
+	var runner := scene_runner("res://zones/the_barrow/the_barrow.tscn")
+	var room := runner.scene() as Zone
+	var player := load("res://actors/player.tscn").instantiate() as Player
+	player.position = Vector2(366, 1014)
+	room.actors.add_child(player)
+	var driver: FightInput = auto_free(FightInput.new())
+	driver.runner = runner
+	add_child(driver)
+	await _ticks(3)
+	var grid := WalkGrid.new(room.get_world_2d(), room.bounds)
+	var at := player.global_position
+	var ground := grid.reachable(at)
+	var west := room.get_node("Actors/BarrowRoomsCamp/Rusher1") as DarkCreature
+	var east := room.get_node("Actors/BarrowRoomsCamp/Rusher2") as DarkCreature
+	var south := room.get_node("Actors/ChamberBrazierS") as Brazier
+	var next := room.get_node("Actors/ChamberBrazierW") as Brazier
+	assert_object(player.focus).is_same(south)
+	assert_object(PlayDriver._fight_brazier(at, west, grid, ground)).is_same(south)
+	var fired := await driver._dark_turn(player, west, [west, east], grid, ground)
+	assert_int(fired).is_zero()
+	assert_str(south.state).is_equal("kindling")
+	assert_object(PlayDriver._dark_shot(at, [west, east], south)).is_null()
+	south.step(Brazier.KINDLE)
+	assert_object(PlayDriver._dark_shot(at, [west, east], south)).is_same(west)
+	west.hear_alert(at)
+	west.global_position = at + Vector2(-63, 0)   # closer, still dark
+	assert_object(PlayDriver._dark_shot(at, [west, east], south)).is_null()
+	east.global_position = south.global_position + Vector2(60, 0)
+	assert_object(PlayDriver._dark_shot(at, [west, east], south)).is_same(east)
+	south.step(south.burn - Brazier.LOW)
+	assert_bool(south.low()).is_true()
+	assert_object(PlayDriver._fight_brazier(at, west, grid, ground)).is_same(next)
+	next.kindle()
+	assert_object(PlayDriver._fight_brazier(at, west, grid, ground)).is_same(next)
+	var bowl := next.global_position + Vector2(0, -9)
+	var step := PlayDriver._around_bowls(bowl + Vector2(42, 0), bowl - Vector2(42, 0), get_tree())
+	assert_float(absf(step.y)).is_greater(0.0)
+
+func test_dark_circle_pilot_ignores_inactive_stones_and_waits_for_the_prelude() -> void:
+	var room: Zone = auto_free(load("res://zones/circle_trial/circle_trial.tscn").instantiate())
+	add_child(room)
+	await _ticks(2)
+	var trial := room.get_node("Trial") as CircleTrial
+	var foes := trial.creatures(2)
+	var rusher := room.get_node("Actors/CircleTrialCamp/Rusher7") as DarkCreature
+	var stone := room.get_node("Actors/CupStoneNe") as CircleStone
+	var at := Vector2(642, 294)
+	var grid := WalkGrid.new(room.get_world_2d(), room.bounds)
+	var ground := grid.reachable(at)
+	assert_object(PlayDriver._fight_brazier(at, rusher, grid, ground)).is_null()
+	SaveGame.data.quests[trial.quest] = {"state": "active", "step": 1}
+	SaveGame.set_flag("camp_cleared:circle_round_woodland")
+	SaveGame.set_flag("camp_cleared:circle_round_frostline")
+	var player := load("res://actors/player.tscn").instantiate() as Player
+	player.position = Vector2(690, 384)
+	room.actors.add_child(player)
+	trial.step(0.0)
+	assert_str(trial.state).is_equal("prelude")
+	assert_object(PlayDriver._fight_brazier(at, rusher, grid, ground)).is_same(stone)
+	stone.catch_fire()
+	assert_object(PlayDriver._dark_shot(at, foes, stone)).is_null()
+	trial.step(trial.left)
+	assert_str(trial.state).is_equal("fight")
+	rusher.global_position = stone.global_position + Vector2(-48, 0)
+	assert_object(PlayDriver._dark_shot(at, foes, stone)).is_same(rusher)
+	stone.step(stone.burn)
+	assert_bool(stone.can_light()).is_false()
+	var next := PlayDriver._fight_brazier(at, rusher, grid, ground)
+	assert_object(next).is_same(room.get_node("Actors/CupStoneSe"))
+
+## The dark round at the end of the real loss/reload route. A dodge west from the recorded
+## stall position must be able to cross the middle, but the east exit must always turn us back.
+func test_dark_circle_pilot_can_cross_the_quiet_lane_but_not_a_live_gust_or_exit() -> void:
+	var room: Zone = auto_free(load("res://zones/circle_trial/circle_trial.tscn").instantiate())
+	add_child(room)
+	Zones.current = room
+	var trial := room.get_node("Trial") as CircleTrial
+	var wind := room.get_node("Draughts/RingDraught") as Draught
+	var player := load("res://actors/player.tscn").instantiate() as Player
+	player.position = Vector2(641, 298)
+	room.actors.add_child(player)
+	var driver: FightInput = auto_free(FightInput.new())
+	add_child(driver)
+	driver._fighting = true
+	SaveGame.data.quests[trial.quest] = {"state": "active", "step": 1}
+	SaveGame.set_flag("camp_cleared:circle_round_woodland")
+	SaveGame.set_flag("camp_cleared:circle_round_frostline")
+	await _ticks(2)
+	assert_str(trial.round_id(trial.index)).is_equal("circle_round_brackens")
+	assert_bool(wind.can_process()).is_false()
+	driver._set_fight_lanes(player.global_position, driver.enemies())
+	var at := Vector2(627, 439)
+	var reach := PlayDriver.DODGE_REACH
+	assert_bool(driver.grid().clear_line(at, at + Vector2.LEFT * reach)).is_true()
+	assert_vector(driver._door_safe(at, Vector2.LEFT, reach)).is_equal(Vector2.LEFT)
+	assert_vector(driver._door_safe(room.spawn_position("start"), Vector2.RIGHT, reach)).is_not_equal(Vector2.RIGHT)
+	# A previous round can leave the disabled draught's clock parked in a gust.
+	wind.clock = wind.calm + wind.tell
+	player.position = Vector2(510, 439)
+	assert_vector(driver._out_of_draught(player, driver.grid(), true)).is_equal(Vector2.ZERO)
+	# Control: with this same lane blowing as in the Frostline round, keep both protections.
+	wind.process_mode = Node.PROCESS_MODE_INHERIT
+	wind.visible = true
+	driver._set_fight_lanes(at, driver.enemies())
+	assert_vector(driver._door_safe(at, Vector2.LEFT, reach)).is_not_equal(Vector2.LEFT)
+	assert_vector(driver._out_of_draught(player, driver.grid(), true)).is_not_equal(Vector2.ZERO)
+
 func test_read_the_sign_with_e() -> void:
 	var runner := scene_runner("res://main.tscn")
 	await _ticks(5)
