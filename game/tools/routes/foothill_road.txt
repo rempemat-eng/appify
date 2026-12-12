@@ -31,7 +31,8 @@ shot 01_lead
 
 step Moss on the mended platform, with her "!": she offers The last stop
 goto 378 318 12
-goto 252 396 8
+# On both visits stop 36 texels east of Moss (192, 396), well inside her 60-texel reach even with walk tolerance.
+goto 228 396 8
 expect prompt Talk
 expect focus MossHalt
 expect marker Actors/If_moss_halt/MossHalt yes
@@ -183,7 +184,7 @@ expect at 1656 564 24
 
 step Moss on the platform, and the board
 goto 372 396 12
-goto 252 396 8
+goto 228 396 8
 talk MossHalt
 expect said The line's clear past Fernhollow
 goto 378 318 10
