@@ -20,8 +20,8 @@ extends Node
 ##                           declined (E presses the focused Not now)
 ##   buy [Node]              the same, then click Buy on the offer at the end of the talk (core/gear.gd;
 ##                           fails when no offer comes or Buy is greyed out)
-##   fight [secs]            aim with the mouse, shoot, roll out of wind-ups, until no enemy that can be
-##                           walked to is left in the zone
+##   fight [secs]            aim with the mouse, shoot, dodge and light braziers with E, until no enemy
+##                           that can be walked to is left in the zone
 ##   down [secs]             stand a few steps from the nearest enemy until downed, then get up
 ##   hurt [secs]             the same, but only until the first hit lands (hearts missing, not downed)
 ##   button <name or text>   move the mouse onto a visible on-screen button (its node name, or the start of
@@ -1285,6 +1285,71 @@ func _dark_turn(p: Player, near: DarkCreature, targets: Array, g: WalkGrid, grou
 	hold(_door_safe(at, _around_bowls(at, goal, get_tree()), 40.0))
 	return 0
 
+## Old Fang bites only at the spot he marked at the crouch. There is time to walk clear
+## even in phase two. Pick a straight run from that fixed spot, favouring the hall's middle.
+static func _fang_step(at: Vector2, fang: OldFang, g: WalkGrid) -> Vector2:
+	if at.distance_to(fang.spot) >= OldFang.BITE_RADIUS + 12.0:
+		return Vector2.ZERO
+	var room := fang.arena_global()
+	var best := Vector2.ZERO
+	var nearest := INF
+	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		var end := fang.spot + dir * (OldFang.BITE_RADIUS + 24.0)
+		var d := end.distance_to(room.get_center())
+		if d < nearest and room.has_point(end) and g.clear_line(fang.spot, end):
+			nearest = d
+			best = dir
+	return best
+
+## Bait a landing in the light. Wait on the edge facing the next prompt so there is time
+## to cross and strike it during the howl, then let it catch before he lands. After the
+## roar every bowl is cold: dodge that first dark lunge too, then light one on recovery.
+func _fang_turn(p: Player, fang: OldFang, g: WalkGrid) -> int:
+	var at := p.global_position
+	if p.is_rolling():
+		hold(Vector2.ZERO)
+		return 0
+	if not fang.player_in_arena():
+		hold(_door_safe(at, fang.arena_global().get_center() - at, 40.0))
+		return 0
+	if fang.state == "windup" or fang.state == "lunge":
+		hold(_door_safe(at, _fang_step(at, fang, g), OldFang.BITE_RADIUS + 24.0))
+		return 0
+	if fang.is_dazzled():
+		hold(Vector2.ZERO)
+		var draw := p.sprite.duration("primary") / p.draw_speed
+		if p.is_shooting() or fang.elapsed + draw >= OldFang.DAZZLE[fang.phase_index()]:
+			return 0
+		var flame := fang.nearest_burning(fang.global_position)
+		if flame == null or (not flame.steady and flame.left <= draw):
+			return 0   # his light going out ends the dazzle early
+		if not _aim_for_fight(fang.global_position + Vector2(0, -18)):
+			return -1
+		await click()
+		return 1
+	var light: Brazier = null
+	var next: Brazier = null
+	for b in fang.braziers():
+		if fang.state == "howl" and b == fang.howl_target:
+			continue
+		if (b.burning() and not b.low()) or b.state == "kindling":
+			if light == null or at.distance_to(b.global_position) < at.distance_to(light.global_position):
+				light = b
+		elif b.usable() and (next == null or at.distance_to(b.global_position) < at.distance_to(next.global_position)):
+			next = b
+	var goal := at
+	if light != null:
+		var toward := next.global_position if next != null else at
+		goal = light.global_position + light.global_position.direction_to(toward) * (light.radius - 12.0)
+	elif next != null:
+		if p.focus == next:
+			hold(Vector2.ZERO)
+			await tap(KEY_E)
+			return 0
+		goal = next.global_position
+	hold(_door_safe(at, _around_bowls(at, goal, get_tree()), 40.0))
+	return 0
+
 func _set_fight_lanes(at: Vector2, live: Array) -> void:
 	# a draught's lane that neither the player nor any enemy stands in is kept out of, as a door is: a dodge into
 	# the ice caves' gallery got the pilot shoved down it, away from the fight, every gust
@@ -1365,6 +1430,15 @@ func fight(limit: float) -> String:
 				near = e
 		if near == null:
 			break
+		if near is OldFang:
+			var fired := await _fang_turn(p, near, g)
+			if fired < 0:
+				hold(Vector2.ZERO)
+				_fighting = false
+				return "no HUD-clear fight aim"
+			shots += fired
+			await _sleep(0.04)
+			continue
 		if near is ForemanEngine:
 			var engine := near as ForemanEngine
 			hold(_door_safe(p.global_position, _engine_step(p.global_position, engine), 40.0))

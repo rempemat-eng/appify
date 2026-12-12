@@ -103,6 +103,80 @@ class FightInput extends PlayDriver:
 	func _ready() -> void:
 		set_process(false)
 
+## Headless Godot has no mouse position. Send the same aim ray on the right stick.
+class FangInput extends FightInput:
+	func aim_at(world: Vector2) -> void:
+		stick((player().global_position + Vector2(0, -8 * Player.DENSITY)).direction_to(world))
+
+	func stick(dir: Vector2) -> void:
+		for axis in [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
+			var motion := InputEventJoypadMotion.new()
+			motion.axis = axis
+			motion.axis_value = dir.x if axis == JOY_AXIS_RIGHT_X else dir.y
+			Input.parse_input_event(motion)
+
+func test_fang_pilot_steps_clear_of_the_locked_spot_without_walking_into_a_bowl() -> void:
+	var room: Zone = auto_free(load("res://zones/the_barrow/the_barrow.tscn").instantiate())
+	add_child(room)
+	await _ticks(2)
+	var fang := room.get_node("Actors/OldFangCamp/OldFang") as OldFang
+	var grid := WalkGrid.new(room.get_world_2d(), room.bounds)
+	fang.spot = room.get_node("Actors/HallBrazierSw").global_position + Vector2(-42, 0)
+	# The shortest way towards the middle would run straight into the bowl.
+	var reach := OldFang.BITE_RADIUS + 12.0
+	assert_bool(grid.clear_line(fang.spot, fang.spot + Vector2.RIGHT * reach)).is_false()
+	var step := PlayDriver._fang_step(fang.spot, fang, grid)
+	var clear := fang.spot + step * reach
+	assert_bool(grid.clear_line(fang.spot, clear)).is_true()
+	assert_bool(fang.arena_global().has_point(clear)).is_true()
+	assert_float(clear.distance_to(fang.spot)).is_greater(OldFang.BITE_RADIUS)
+	assert_vector(PlayDriver._fang_step(fang.spot + step * 24.0, fang, grid)).is_equal(step)
+	assert_vector(PlayDriver._fang_step(clear, fang, grid)).is_equal(Vector2.ZERO)
+
+func test_fang_pilot_baits_lit_landings_and_dodges_the_dark_one_after_the_roar(timeout := 240000) -> void:
+	SaveGame.set_flag("camp_cleared:barrow_passage")
+	SaveGame.set_flag("camp_cleared:barrow_rooms")
+	SaveGame.data.settings["reduced_motion"] = true
+	var runner := scene_runner("res://zones/the_barrow/the_barrow.tscn")
+	var room := runner.scene() as Zone
+	Zones.current = room
+	var player := load("res://actors/player.tscn").instantiate() as Player
+	player.position = Vector2(447, 384)
+	room.actors.add_child(player)
+	var hearts := 3   # the walk through the chamber can cost two
+	player.hp = hearts
+	var driver: FangInput = auto_free(FangInput.new())
+	driver.runner = runner
+	add_child(driver)
+	var fang := room.get_node("Actors/OldFangCamp/OldFang") as OldFang
+	var dark := []
+	var answered := []
+	var shots := []
+	fang.landed.connect(func(_spot: Vector2, lit: bool) -> void:
+		if not lit:
+			dark.append([fang.phase, fang.lunges]))
+	fang.howled.connect(func(out: Node) -> void:
+		for b in fang.braziers():
+			if b != out and b.state == "kindling":
+				answered.append(fang.phase))
+	player.shot_released.connect(func(_a: Node, _f: int) -> void: shots.append(fang.is_dazzled()))
+	await _ticks(3)
+	# The runner scales both clocks. Each tick still steps 1/60 s of play, while the
+	# driver divides its tick count by the higher rate. Allow the route's 120 s of play.
+	var speed := 8.0
+	runner.set_time_factor(speed)
+	var result := await driver.fight(120.0 / speed)
+	driver.stick(Vector2.ZERO)
+	Input.flush_buffered_events()
+	runner.set_time_factor(1.0)
+	assert_str(result).is_empty()
+	assert_bool(fang.freed).is_true()
+	assert_int(player.hp).is_equal(hearts)
+	assert_array(dark).is_equal([[2, 1]])
+	assert_array(answered).contains([1, 2])
+	assert_int(shots.size()).is_greater_equal(OldFang.MAX_HP)
+	assert_array(shots).not_contains([false])
+
 func test_chamber_pilot_lights_the_prompt_draws_into_light_and_changes_bowls() -> void:
 	SaveGame.set_flag("camp_cleared:barrow_passage")
 	var runner := scene_runner("res://zones/the_barrow/the_barrow.tscn")
