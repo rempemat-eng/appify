@@ -550,6 +550,20 @@ def build(plan: dict, out_dir: str, preview: str | None = None) -> dict:
         road_zone = SG.texels(cells_road, H, W)
         turf0 = is_turf(cv) & ~net
         GD.dirt(cv, net, plan.get('seed', 7) + 43, fam='path', ruts=19, rut_mask=road_zone, crown=True)
+        # Dry cart tracks are shallow. Keep the dirt painter's two wheel marks and tufts,
+        # with a darker north/west bank and a glint on the opposite lip only in damp hollows.
+        # Where a lane opens out, let the tracks fade instead of turning down the lane.
+        tracks = road_zone & net & ((cv == C('path_cool', 1)) | (cv == C('path_cool', 2)))
+        if tracks.any():
+            lip = (GD.down(tracks) | GD.right(tracks)) & (cv == C('path_warm', 5))
+            damp = noise(8, plan.get('seed', 7) + 46) + noise(1.7, plan.get('seed', 7) + 47, 0.4)
+            worn = tracks & (damp > -0.45) & (ndi.distance_transform_edt(road_zone) > 10)
+            shade = worn & (cv == C('path_cool', 1)) & (damp > 0.8)
+            cv[tracks] = C('path', 4)
+            cv[worn] = C('path', 3)
+            cv[worn & (damp > 0.35)] = C('path_cool', 3)
+            cv[shade] = C('path_cool', 2)
+            cv[lip & (damp <= 1.2)] = C('path_warm', 4)
         GD.sunken_edge(cv, net, turf0, np.random.default_rng(plan.get('seed', 7) + 45))
         keep_marks |= net | ndi.binary_dilation(net, iterations=6)
         pathm |= net
