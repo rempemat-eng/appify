@@ -175,6 +175,43 @@ func test_dark_circle_pilot_ignores_inactive_stones_and_waits_for_the_prelude() 
 	var next := PlayDriver._fight_brazier(at, rusher, grid, ground)
 	assert_object(next).is_same(room.get_node("Actors/CupStoneSe"))
 
+## The dark round at the end of the real loss/reload route. A dodge west from the recorded
+## stall position must be able to cross the middle, but the east exit must always turn us back.
+func test_dark_circle_pilot_can_cross_the_quiet_lane_but_not_a_live_gust_or_exit() -> void:
+	var room: Zone = auto_free(load("res://zones/circle_trial/circle_trial.tscn").instantiate())
+	add_child(room)
+	Zones.current = room
+	var trial := room.get_node("Trial") as CircleTrial
+	var wind := room.get_node("Draughts/RingDraught") as Draught
+	var player := load("res://actors/player.tscn").instantiate() as Player
+	player.position = Vector2(641, 298)
+	room.actors.add_child(player)
+	var driver: FightInput = auto_free(FightInput.new())
+	add_child(driver)
+	driver._fighting = true
+	SaveGame.data.quests[trial.quest] = {"state": "active", "step": 1}
+	SaveGame.set_flag("camp_cleared:circle_round_woodland")
+	SaveGame.set_flag("camp_cleared:circle_round_frostline")
+	await _ticks(2)
+	assert_str(trial.round_id(trial.index)).is_equal("circle_round_brackens")
+	assert_bool(wind.can_process()).is_false()
+	driver._set_fight_lanes(player.global_position, driver.enemies())
+	var at := Vector2(627, 439)
+	var reach := PlayDriver.DODGE_REACH
+	assert_bool(driver.grid().clear_line(at, at + Vector2.LEFT * reach)).is_true()
+	assert_vector(driver._door_safe(at, Vector2.LEFT, reach)).is_equal(Vector2.LEFT)
+	assert_vector(driver._door_safe(room.spawn_position("start"), Vector2.RIGHT, reach)).is_not_equal(Vector2.RIGHT)
+	# A previous round can leave the disabled draught's clock parked in a gust.
+	wind.clock = wind.calm + wind.tell
+	player.position = Vector2(510, 439)
+	assert_vector(driver._out_of_draught(player, driver.grid(), true)).is_equal(Vector2.ZERO)
+	# Control: with this same lane blowing as in the Frostline round, keep both protections.
+	wind.process_mode = Node.PROCESS_MODE_INHERIT
+	wind.visible = true
+	driver._set_fight_lanes(at, driver.enemies())
+	assert_vector(driver._door_safe(at, Vector2.LEFT, reach)).is_not_equal(Vector2.LEFT)
+	assert_vector(driver._out_of_draught(player, driver.grid(), true)).is_not_equal(Vector2.ZERO)
+
 func test_read_the_sign_with_e() -> void:
 	var runner := scene_runner("res://main.tscn")
 	await _ticks(5)

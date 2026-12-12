@@ -1285,6 +1285,21 @@ func _dark_turn(p: Player, near: DarkCreature, targets: Array, g: WalkGrid, grou
 	hold(_door_safe(at, _around_bowls(at, goal, get_tree()), 40.0))
 	return 0
 
+func _set_fight_lanes(at: Vector2, live: Array) -> void:
+	# a draught's lane that neither the player nor any enemy stands in is kept out of, as a door is: a dodge into
+	# the ice caves' gallery got the pilot shoved down it, away from the fight, every gust
+	_avoid_lanes.clear()
+	var dark := live.any(func(e: Node2D) -> bool: return e is DarkCreature)
+	for d in Zones.current.find_children("*", "Draught", true, false) if Zones.current != null else []:
+		# CircleTrial switches the Frostline wind off for the dark round. Its old lane
+		# would cut the pilot off from both western cup stones for the entire fight.
+		if dark and not d.can_process():
+			continue
+		var lane := (d as Draught).lane_rect()
+		if lane.has_point(at) or live.any(func(e: Node2D) -> bool: return lane.has_point(e.global_position)):
+			continue
+		_avoid_lanes.append(lane.grow(24.0))
+
 ## Fights whatever is near: aims the mouse at the nearest enemy and clicks, steps or rolls sideways out
 ## of the lane of a telegraphed attack, closes in when out of range or when a wall is in the way.
 ## In the dark it lights a brazier with E and draws the creatures through its light.
@@ -1312,14 +1327,7 @@ func fight(limit: float) -> String:
 			(ic as Icicle).fell.connect(_forget_grid)
 	var ground := g.reachable(p.global_position)   # enemies behind a closed wall are not this fight's
 	var moving_walls := Zones.current != null and not Zones.current.find_children("*", "AnimatableBody2D", true, false).is_empty()
-	# a draught's lane that neither the player nor any enemy stands in is kept out of, as a door is: a dodge into
-	# the ice caves' gallery got the pilot shoved down it, away from the fight, every gust
-	_avoid_lanes.clear()
-	for d in Zones.current.find_children("*", "Draught", true, false) if Zones.current != null else []:
-		var lane := (d as Draught).lane_rect()
-		if lane.has_point(p.global_position) or enemies().any(func(e: Node2D) -> bool: return lane.has_point(e.global_position)):
-			continue
-		_avoid_lanes.append(lane.grow(24.0))
+	_set_fight_lanes(p.global_position, enemies())
 	_boss_attacks = 0
 	_boss_rolled_for = -1
 	_boss_last = ""
@@ -1398,7 +1406,7 @@ func fight(limit: float) -> String:
 			hold(out_of_door)   # too near a door: out of its margin before anything else
 			await _sleep(0.12)
 			continue
-		var lee := _out_of_draught(p, g)
+		var lee := _out_of_draught(p, g, near is DarkCreature)
 		if lee != Vector2.ZERO and not p.is_rolling():
 			hold(lee)                # a gust is coming and the player stands in its lane: out of it first
 			await _sleep(0.12)
@@ -1532,12 +1540,14 @@ func _forget_grid() -> void:
 
 ## The way out of a draught's lane (world/draught.gd) when its gust is under 0.8 s away and would shove the
 ## player: towards the nearest edge of the lane whose far side is open floor. Zero when no gust threatens.
-func _out_of_draught(p: Node2D, g: WalkGrid) -> Vector2:
+func _out_of_draught(p: Node2D, g: WalkGrid, dark: bool) -> Vector2:
 	if Zones.current == null:
 		return Vector2.ZERO
 	var at := p.global_position
 	for d in Zones.current.find_children("*", "Draught", true, false):
 		var dr := d as Draught
+		if dark and not dr.can_process():
+			continue   # the disabled wind's clock can still be parked on a gust
 		if dr.until_gust() > 0.8 or not dr.exposed(at, [(p as CollisionObject2D).get_rid()]):
 			continue
 		var r := dr.lane_rect()
