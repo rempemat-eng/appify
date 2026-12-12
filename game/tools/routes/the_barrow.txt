@@ -207,6 +207,8 @@ expect hud Take the great shard
 expect shown Actors/HallBrazierNw/Flame yes
 expect shown Actors/HallBrazierSe/Flame yes
 expect shown Props/If_freed_fang yes
+caches
+expect cached 0
 expect glint 206
 shot 14_old_fang_freed
 
@@ -277,6 +279,7 @@ expect quest a1_the_road_west none
 step quit and load in Crossroads with the shard home and the reward paid
 restart
 expect zone crossroads
+expect at 120 900 30
 expect quest a1_the_cut_rope done
 expect flag camp_cleared:barrow_passage
 expect flag camp_cleared:barrow_rooms
