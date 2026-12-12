@@ -13,7 +13,7 @@ extends CharacterBody2D
 ##   asleep    cold at home, until the player is in the arena
 ##   waking    WAKE_TIME: its boiler catches, with a roar (no harm)
 ##   shunt     it runs along the coal face to the end of the lane nearest the player (SHUNT texels a second)
-##   tell      LANE_TELL: the lane it will roll is locked as the tell begins; its rails light from its end to the
+##   tell      LANE_TELL: the lane locks and the whole sweep shows at once. Its rails light from its end to the
 ##             far face, filling as the tell runs and brightening once for its last fifth
 ##   roll      ROLL texels a second down the lane to the far face. Whoever it meets on the way (whose body
 ##             overlaps its body as drawn: `meets`) loses BITE hearts, and it pulls up short (brake): a hit is not
@@ -391,6 +391,44 @@ const SHARD := Color("#927bb2")
 func _px(p: Vector2) -> Vector2:
 	return (p / DENSITY).round() * DENSITY
 
+## The bounds of the locked horizontal sweep, in player feet. As in meets(), allow for the body circle
+## and its height above the feet. Keep both ends fixed even as the engine rolls away from the first.
+func roll_warning() -> Rect2:
+	if freed or _ends.is_empty() or (state != "tell" and state != "roll"):
+		return Rect2()
+	var a := lane_end(lane, side)
+	var b := lane_end(lane, 1 - side)
+	if a.y != b.y:
+		return Rect2()
+	var band := body_box(a).merge(body_box(b)).grow(PLAYER_R)
+	band.position.y += PLAYER_UP
+	return band
+
+## Stop the paint at the coal faces. The approach from the south is open, so keep every row at risk.
+func warning_on_floor() -> Rect2:
+	var band := roll_warning()
+	if not band.has_area():
+		return Rect2()
+	var lo := (band.position / DENSITY).floor() * DENSITY
+	var hi := (band.end / DENSITY).ceil() * DENSITY
+	if arena.has_area():
+		var walls := arena_global()
+		lo.x = maxf(lo.x, walls.position.x)
+		hi.x = minf(hi.x, walls.end.x)
+	return Rect2(lo, hi - lo)
+
+func _draw_roll_warning(band: Rect2) -> void:
+	# Leave the tracks showing through, with short paired notches pointing into the sweep.
+	var inner := band.grow_individual(0, -DENSITY, 0, -DENSITY)
+	marks.draw_rect(inner, Color(TELL, 0.16))
+	for y: float in [band.position.y, band.end.y - DENSITY]:
+		marks.draw_rect(Rect2(band.position.x, y, band.size.x, DENSITY), Color(TELL, 0.78))
+	var x := band.position.x + 4 * DENSITY
+	while x + 2 * DENSITY <= band.end.x:
+		marks.draw_rect(Rect2(x, inner.position.y, 2 * DENSITY, DENSITY), Color(LIT, 0.55))
+		marks.draw_rect(Rect2(x, inner.end.y - DENSITY, 2 * DENSITY, DENSITY), Color(LIT, 0.55))
+		x += 16 * DENSITY
+
 func _draw_marks() -> void:
 	# the seam's rails, every lane
 	for i in _ends.size():
@@ -405,6 +443,9 @@ func _draw_marks() -> void:
 			s += 24.0
 		marks.draw_line(_px(a - side_off), _px(b - side_off), RAIL, 3.0)
 		marks.draw_line(_px(a + side_off), _px(b + side_off), RAIL, 3.0)
+	var band := warning_on_floor()
+	if band.has_area():
+		_draw_roll_warning(band)
 	if freed or _ends.is_empty():
 		return
 	# the lane tell: its rails light from its end to the far face, then hold while it rolls
