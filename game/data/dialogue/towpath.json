@@ -25,6 +25,18 @@
         ]
       },
       {
+        "if": {
+          "step": ["a2_the_buried_bell", "back"],
+          "done": ["a2_the_narrows_signal"],
+          "flags": ["folk:clack", "mover:journeyman", "diggers_held", "zone_built:millrace_slip"]
+        },
+        "priority": 41,
+        "lines": [
+          "Under the pines, off the burners' clearing? My lads will have it hung in no time. There, look up: it's back in the belfry. That's for your trouble.",
+          "My journeyman's down in Crossroads now. You'll find him by the old forge-pit on the halt road."
+        ]
+      },
+      {
         "if": { "step": ["a2_the_buried_bell", "back"], "done": ["a2_the_narrows_signal"], "flags": ["folk:clack"] },
         "priority": 41,
         "lines": [
@@ -55,6 +67,18 @@
         ]
       },
       {
+        "if": {
+          "step": ["a2_the_buried_bell", "bell"],
+          "done": ["a2_the_narrows_signal"],
+          "flags": ["folk:clack", "mover:journeyman", "diggers_held", "zone_built:millrace_slip"]
+        },
+        "priority": 41,
+        "lines": [
+          "My journeyman's down in Crossroads now. You'll find him by the old forge-pit on the halt road.",
+          "The bell's still out in the coal forest, off the burners' clearing. Ask the burner where it came down."
+        ]
+      },
+      {
         "if": { "step": ["a2_the_buried_bell", "bell"], "done": ["a2_the_narrows_signal"], "flags": ["folk:clack"] },
         "priority": 41,
         "lines": [
@@ -74,6 +98,28 @@
         "priority": 40,
         "lines": [
           "Is that rocket up yet? Clack won't rest till it is."
+        ]
+      },
+      {
+        "if": {
+          "done": ["a2_the_narrows_signal"],
+          "flags": ["folk:clack", "mover:journeyman", "diggers_held", "zone_built:millrace_slip", "workshop_open"]
+        },
+        "priority": 40,
+        "lines": [
+          "My journeyman writes that my workshop has a second door now.",
+          "It's on the halt road in Crossroads. A fair walk from the first one."
+        ]
+      },
+      {
+        "if": {
+          "done": ["a2_the_narrows_signal"],
+          "flags": ["folk:clack", "mover:journeyman", "diggers_held", "zone_built:millrace_slip"]
+        },
+        "priority": 40,
+        "lines": [
+          "Clack's going down the line with you, he says. My journeyman's in Crossroads already.",
+          "You'll find him by the old forge-pit on the halt road."
         ]
       },
       {

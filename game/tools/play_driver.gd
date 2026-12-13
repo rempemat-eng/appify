@@ -20,8 +20,8 @@ extends Node
 ##                           declined (E presses the focused Not now)
 ##   buy [Node]              the same, then click Buy on the offer at the end of the talk (core/gear.gd;
 ##                           fails when no offer comes or Buy is greyed out)
-##   fight [secs]            aim with the mouse, shoot, roll out of wind-ups, until no enemy that can be
-##                           walked to is left in the zone
+##   fight [secs]            aim with the mouse, shoot, dodge and light braziers with E, until no enemy
+##                           that can be walked to is left in the zone
 ##   down [secs]             stand a few steps from the nearest enemy until downed, then get up
 ##   hurt [secs]             the same, but only until the first hit lands (hearts missing, not downed)
 ##   button <name or text>   move the mouse onto a visible on-screen button (its node name, or the start of
@@ -35,7 +35,7 @@ extends Node
 ##   waitfor <secs> <what>   wait, standing, until `expect <what>` holds (fails after <secs>)
 ##   key <Name>              tap a key (Escape, E, Space, Enter, Down, ...)
 ##   hold <left|right|up|down|upleft|...> <secs>
-##   aim x y, click, roll    the mouse at a world point, a left click, Space
+##   aim x y, click, roll    hold the mouse at a world point through camera drift, a left click, Space
 ##   wait <secs>
 ##   shot <name>             save <out>/<name>.png (the window, 960 x 540)
 ##   winshot <name>          save <out>/<name>.png at the window's own size (bars and all)
@@ -64,6 +64,7 @@ extends Node
 ##       the player aims from)
 ##       fitted (the picture is centred in the window at the pixel screen's scale, wholly inside it)
 ##       shown <path> <yes|no> (a node of the zone scene by its path, drawn now or hidden: Props/If_cupola_hung/CupolaHung)
+##       lit <yes|no> (Dark.lit at the player's feet) | burning <path> <yes|no> (a Brazier of this zone)
 ##       framed <path> <yes|no> [margin] (a picture of the zone scene by its path, drawn now, wholly inside the
 ##       960 x 540 picture, at least <margin> texels from its edges, default 0, and under none of the HUD's top
 ##       pieces, ui/hud.gd top_panels: world/camera_framing.gd)
@@ -110,6 +111,9 @@ var _boss_last := ""
 var _doors: Array = []          # the current zone's Door nodes (`_door_rects`), found once per zone
 var _doors_zone: Node = null
 var _fighting := false         # while `fight` runs, `_process` keeps the nearest the player came to a door
+var _route_aim := Vector2.INF   # only an explicit route `aim`, never a combat or UI target
+var _route_aim_player := 0
+var _route_aim_zone := 0
 var _fight_gap := 1e9
 var _door_turns := 0           # how often the pilot was turned from a door: `_door_safe` turns plus `fight`'s step-out ticks (the FIGHT line logs it)
 
@@ -173,6 +177,7 @@ func _process(_d: float) -> void:
 		p.hit_landed.connect(func(_t: Node, _heavy: bool) -> void: _landed_t = now())
 	if _fighting and p != null and p.is_inside_tree():
 		_fight_gap = minf(_fight_gap, _door_gap(p.global_position))
+	_refresh_route_aim()
 	if _busy or p == null:
 		return
 	if follow:
@@ -254,15 +259,37 @@ func aim_at(world: Vector2) -> void:
 	var screen: Vector2 = sv
 	if main != null and main.get("screen") != null:
 		screen = main.screen.position + sv * main.scale_k
+	_move_mouse(screen)
+
+func _move_mouse(screen: Vector2) -> void:
 	var e := InputEventMouseMotion.new()
 	e.position = screen
 	e.global_position = screen
 	Input.parse_input_event(e)
 	Input.warp_mouse(screen)
 
+func _clear_route_aim() -> void:
+	_route_aim = Vector2.INF
+	_route_aim_player = 0
+	_route_aim_zone = 0
+
+## A stationary screen pointer drifts off the route's world point as the camera looks ahead.
+## Refresh even while a route command waits, but relinquish the pointer to other input modes.
+func _refresh_route_aim() -> void:
+	if _route_aim == Vector2.INF:
+		return
+	var p := player()
+	var zone_id := Zones.current.get_instance_id() if is_instance_valid(Zones.current) else 0
+	if p == null or p.get_instance_id() != _route_aim_player or zone_id != _route_aim_zone \
+			or _fighting or get_tree().paused or Dialogue.busy or p.is_defeated():
+		_clear_route_aim()
+		return
+	aim_at(_route_aim)
+
 ## Combat keeps the same aim ray, but does not click a HUD control under the cursor.
 ## Both the ray and the HUD rectangles are on the player's viewport, before the window's pixel scale.
 func _aim_for_fight(world: Vector2) -> bool:
+	_clear_route_aim()
 	var p := player()
 	var origin := p.global_position + Vector2(0, -8 * Player.DENSITY)   # Player._update_aim's origin
 	var ray := world - origin
@@ -380,6 +407,10 @@ func grid() -> WalkGrid:
 ## Runs one command; returns "" or what went wrong.
 func run(c: String) -> String:
 	var a := c.split(" ", false)
+	if a.is_empty():
+		return "empty command"
+	if a[0] not in ["aim", "click", "wait", "waitfor", "expect", "shot", "winshot", "st", "en", "info", "step", "hold", "roll", "window", "fullscreen"]:
+		_clear_route_aim()
 	var p := player()
 	match a[0]:
 		"step":
@@ -449,10 +480,18 @@ func run(c: String) -> String:
 		"buy":
 			return await buy(a[1] if a.size() > 1 else "")
 		"aim":
-			aim_at(Vector2(float(a[1]), float(a[2])))
+			if a.size() != 3 or not a[1].is_valid_float() or not a[2].is_valid_float() or p == null:
+				_clear_route_aim()
+				return "aim needs x y and a player"
+			_route_aim = Vector2(float(a[1]), float(a[2]))
+			_route_aim_player = p.get_instance_id()
+			_route_aim_zone = Zones.current.get_instance_id() if is_instance_valid(Zones.current) else 0
+			_refresh_route_aim()
 			await _sleep(0.15)
 			out("AIM -> player.aim=%s" % p.aim)
 		"click":
+			_refresh_route_aim()
+			await get_tree().process_frame
 			await click()
 			await _sleep(0.1)
 			out("CLICK state=%s" % p.state)
@@ -521,9 +560,28 @@ func run(c: String) -> String:
 	return ""
 
 func expect(a: PackedStringArray) -> String:
+	if a.size() < 2:
+		return "expect needs an assertion"
 	var p := player()
 	var rest := " ".join(a.slice(2))
 	match a[1]:
+		"lit":
+			if a.size() != 3 or a[2] not in ["yes", "no"]:
+				return "expect lit needs yes or no"
+			if p == null:
+				return "no player for expect lit"
+			var lit := Dark.lit(get_tree(), p.global_position)
+			return "" if lit == (a[2] == "yes") else "player lit is %s" % lit
+		"burning":
+			if a.size() != 4 or a[3] not in ["yes", "no"]:
+				return "expect burning needs a path and yes or no"
+			var path := NodePath(a[2])
+			if path.is_absolute() or path.get_subname_count() > 0 or not is_instance_valid(Zones.current):
+				return "expect burning needs a Brazier path in the current zone"
+			var brazier := Zones.current.get_node_or_null(path) as Brazier
+			if brazier == null or not Zones.current.is_ancestor_of(brazier):
+				return "no Brazier at '%s'" % a[2]
+			return "" if brazier.burning() == (a[3] == "yes") else "Brazier '%s' burning is %s" % [a[2], brazier.burning()]
 		"zone":
 			return "" if SaveGame.data.zone == a[2] and Zones.current != null and Zones.current.zone_id == a[2] else "the zone is %s" % SaveGame.data.zone
 		"quest":
@@ -799,6 +857,7 @@ func _find_button(node: Node, what: String) -> BaseButton:
 ## With `touch`, a finger instead: a screen touch pressed and lifted there, and no mouse at all (the
 ## engine makes the mouse press of it, as on a phone).
 func press_button(what: String, touch := false) -> String:
+	_clear_route_aim()
 	var b := _find_button(get_tree().root, what)
 	if b == null:
 		return "no visible button '%s'" % what
@@ -856,6 +915,7 @@ const BESIDE := 60.0
 const COMING := 200.0               ## a raider coming for the archer this near is shot first
 
 func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> String:
+	_clear_route_aim()
 	var p := player()
 	var start := now()
 	if station == Vector2.INF:
@@ -991,6 +1051,7 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 
 ## Presses E at the focus and on through every line. Fails when nothing is in reach.
 func talk(expected: String) -> String:
+	_clear_route_aim()
 	var p := player()
 	if p.focus == null or not is_instance_valid(p.focus):
 		out("TALK no focus  " + status())
@@ -1016,6 +1077,7 @@ func talk(expected: String) -> String:
 
 ## `talk`, but at the offer at the talk's end (its answers on the box) it clicks Buy as a player would.
 func buy(expected: String) -> String:
+	_clear_route_aim()
 	var p := player()
 	if p.focus == null or not is_instance_valid(p.focus):
 		return "nothing is in reach (no prompt)"
@@ -1186,14 +1248,195 @@ static func _engine_step(at: Vector2, engine: ForemanEngine) -> Vector2:
 		return Vector2.UP
 	return Vector2.DOWN
 
+## The chamber and the circle's dark round share the same fight (test_the_barrow_played.gd).
+## Stay with a flame from spark to low warning, then walk to the next bowl. The passage behind
+## us is outside the creatures' leash, and a nearer bowl beyond a sealed gate is no use either.
+static func _fight_brazier(at: Vector2, foe: DarkCreature, g: WalkGrid, ground: Dictionary) -> Brazier:
+	var best: Brazier = null
+	var rank := 3
+	for source in Dark.sources(foe.get_tree()):
+		var b := source as Brazier
+		if b == null or not b.is_visible_in_tree() or b.global_position.distance_to(foe.home) > SliceEnemy.LEASH:
+			continue
+		if not b.usable() and not b.burning() and b.state != "kindling":
+			continue
+		var priority := 2 if b.low() else (1 if b.can_light() else 0)
+		if priority > rank or (priority == rank and at.distance_to(b.global_position) >= at.distance_to(best.global_position)):
+			continue
+		if ground.has(g.nearest_free(b.global_position, 30.0)):
+			best = b
+			rank = priority
+	return best
+
+## Arrows fly over a low bowl, feet do not. Step round it on the way to a prompt or a stand.
+static func _around_bowls(at: Vector2, goal: Vector2, tree: SceneTree) -> Vector2:
+	var to := goal - at
+	if to.length() < WalkGrid.CELL:
+		return Vector2.ZERO
+	var dir := to.normalized()
+	for b in tree.get_nodes_in_group("brazier"):
+		var rel: Vector2 = b.global_position + Vector2(0, -9) - at
+		var along := rel.dot(dir)
+		if along > 0.0 and along < minf(to.length(), Interactable.REACH):
+			var side := dir * along - rel
+			if side.length() < 30.0:
+				return dir * 0.5 + (side.normalized() if side.length() > 0.5 else dir.orthogonal())
+	return dir
+
+## Aim at a lit body first. The one useful glance is a shot at sleeping eyes within hearing,
+## to bring them into the light. Don't shoot into the circle's prelude while they cannot wake.
+static func _dark_shot(at: Vector2, foes: Array, b: Brazier) -> DarkCreature:
+	if not b.burning() or at.distance_to(b.global_position) > b.radius + 30.0:
+		return null
+	var lit: DarkCreature = null
+	var sleeper: DarkCreature = null
+	var awake := false
+	for foe: DarkCreature in foes:
+		if not foe.can_process():
+			continue
+		if foe.state != "idle":
+			awake = true
+		var d := at.distance_to(foe.global_position)
+		if d > SliceEnemy.WAKE:
+			continue
+		if foe.in_light():
+			if lit == null or d < at.distance_to(lit.global_position):
+				lit = foe
+		elif sleeper == null or d < at.distance_to(sleeper.global_position):
+			sleeper = foe
+	return lit if lit != null or awake else sleeper
+
+## One action after the shared door and dodge checks. Returns shots tried, or -1 for a blocked aim.
+func _dark_turn(p: Player, near: DarkCreature, targets: Array, g: WalkGrid, ground: Dictionary) -> int:
+	var at := p.global_position
+	var b := _fight_brazier(at, near, g, ground)
+	if b == null or p.is_rolling():
+		hold(Vector2.ZERO)
+		return 0
+	var goal := b.global_position
+	if b.can_light():
+		if p.focus == b:
+			hold(Vector2.ZERO)
+			await tap(KEY_E)
+			return 0
+	else:
+		var foes := targets.filter(func(e: Node) -> bool: return e is DarkCreature)
+		var shot := _dark_shot(at, foes, b)
+		if shot != null:
+			hold(Vector2.ZERO)
+			if p.is_shooting():
+				return 0
+			if not _aim_for_fight(shot.global_position + Vector2(0, -24)):
+				return -1
+			await click()
+			return 1
+		# Draw attackers through the light. If none have noticed us, approach the
+		# near edge of the flame so a shot will be heard.
+		var centre := Vector2.ZERO
+		var awake := 0
+		for foe: DarkCreature in foes:
+			if foe.state != "idle":
+				centre += foe.global_position
+				awake += 1
+		if awake > 0:
+			goal += (centre / float(awake)).direction_to(goal) * 48.0
+		elif b.burning() and near.can_process():
+			goal += goal.direction_to(near.global_position) * (b.radius - 30.0)
+		else:
+			goal += goal.direction_to(at) * 48.0
+	hold(_door_safe(at, _around_bowls(at, goal, get_tree()), 40.0))
+	return 0
+
+## Old Fang bites only at the spot he marked at the crouch. There is time to walk clear
+## even in phase two. Pick a straight run from that fixed spot, favouring the hall's middle.
+static func _fang_step(at: Vector2, fang: OldFang, g: WalkGrid) -> Vector2:
+	if at.distance_to(fang.spot) >= OldFang.BITE_RADIUS + 12.0:
+		return Vector2.ZERO
+	var room := fang.arena_global()
+	var best := Vector2.ZERO
+	var nearest := INF
+	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		var end := fang.spot + dir * (OldFang.BITE_RADIUS + 24.0)
+		var d := end.distance_to(room.get_center())
+		if d < nearest and room.has_point(end) and g.clear_line(fang.spot, end):
+			nearest = d
+			best = dir
+	return best
+
+## Bait a landing in the light. Wait on the edge facing the next prompt so there is time
+## to cross and strike it during the howl, then let it catch before he lands. After the
+## roar every bowl is cold: dodge that first dark lunge too, then light one on recovery.
+func _fang_turn(p: Player, fang: OldFang, g: WalkGrid) -> int:
+	var at := p.global_position
+	if p.is_rolling():
+		hold(Vector2.ZERO)
+		return 0
+	if not fang.player_in_arena():
+		hold(_door_safe(at, fang.arena_global().get_center() - at, 40.0))
+		return 0
+	if fang.state == "windup" or fang.state == "lunge":
+		hold(_door_safe(at, _fang_step(at, fang, g), OldFang.BITE_RADIUS + 24.0))
+		return 0
+	if fang.is_dazzled():
+		hold(Vector2.ZERO)
+		var draw := p.sprite.duration("primary") / p.draw_speed
+		if p.is_shooting() or fang.elapsed + draw >= OldFang.DAZZLE[fang.phase_index()]:
+			return 0
+		var flame := fang.nearest_burning(fang.global_position)
+		if flame == null or (not flame.steady and flame.left <= draw):
+			return 0   # his light going out ends the dazzle early
+		if not _aim_for_fight(fang.global_position + Vector2(0, -18)):
+			return -1
+		await click()
+		return 1
+	var light: Brazier = null
+	var next: Brazier = null
+	for b in fang.braziers():
+		if fang.state == "howl" and b == fang.howl_target:
+			continue
+		if (b.burning() and not b.low()) or b.state == "kindling":
+			if light == null or at.distance_to(b.global_position) < at.distance_to(light.global_position):
+				light = b
+		elif b.usable() and (next == null or at.distance_to(b.global_position) < at.distance_to(next.global_position)):
+			next = b
+	var goal := at
+	if light != null:
+		var toward := next.global_position if next != null else at
+		goal = light.global_position + light.global_position.direction_to(toward) * (light.radius - 12.0)
+	elif next != null:
+		if p.focus == next:
+			hold(Vector2.ZERO)
+			await tap(KEY_E)
+			return 0
+		goal = next.global_position
+	hold(_door_safe(at, _around_bowls(at, goal, get_tree()), 40.0))
+	return 0
+
+func _set_fight_lanes(at: Vector2, live: Array) -> void:
+	# a draught's lane that neither the player nor any enemy stands in is kept out of, as a door is: a dodge into
+	# the ice caves' gallery got the pilot shoved down it, away from the fight, every gust
+	_avoid_lanes.clear()
+	var dark := live.any(func(e: Node2D) -> bool: return e is DarkCreature)
+	for d in Zones.current.find_children("*", "Draught", true, false) if Zones.current != null else []:
+		# CircleTrial switches the Frostline wind off for the dark round. Its old lane
+		# would cut the pilot off from both western cup stones for the entire fight.
+		if dark and not d.can_process():
+			continue
+		var lane := (d as Draught).lane_rect()
+		if lane.has_point(at) or live.any(func(e: Node2D) -> bool: return lane.has_point(e.global_position)):
+			continue
+		_avoid_lanes.append(lane.grow(24.0))
+
 ## Fights whatever is near: aims the mouse at the nearest enemy and clicks, steps or rolls sideways out
 ## of the lane of a telegraphed attack, closes in when out of range or when a wall is in the way.
+## In the dark it lights a brazier with E and draws the creatures through its light.
 ## Downed, it walks back to where the fight began and goes on (up to MAX_DOWNS times; the log counts
 ## them). It never dodges or closes in towards a door, and steps out of DOOR_MARGIN of one first, except
 ## that the Thornback's arena rule wins over a door, the walk back after being downed does not steer
 ## round doors, and when every turn is blocked it goes straight away from the nearest door (`_door_safe`).
 ## Ends when no enemy that can be walked to is left in the zone, or after `limit` seconds (a failure).
 func fight(limit: float) -> String:
+	_clear_route_aim()
 	var p := player()
 	var start := now()
 	var hurt0 := _hurt
@@ -1212,14 +1455,7 @@ func fight(limit: float) -> String:
 			(ic as Icicle).fell.connect(_forget_grid)
 	var ground := g.reachable(p.global_position)   # enemies behind a closed wall are not this fight's
 	var moving_walls := Zones.current != null and not Zones.current.find_children("*", "AnimatableBody2D", true, false).is_empty()
-	# a draught's lane that neither the player nor any enemy stands in is kept out of, as a door is: a dodge into
-	# the ice caves' gallery got the pilot shoved down it, away from the fight, every gust
-	_avoid_lanes.clear()
-	for d in Zones.current.find_children("*", "Draught", true, false) if Zones.current != null else []:
-		var lane := (d as Draught).lane_rect()
-		if lane.has_point(p.global_position) or enemies().any(func(e: Node2D) -> bool: return lane.has_point(e.global_position)):
-			continue
-		_avoid_lanes.append(lane.grow(24.0))
+	_set_fight_lanes(p.global_position, enemies())
 	_boss_attacks = 0
 	_boss_rolled_for = -1
 	_boss_last = ""
@@ -1257,6 +1493,15 @@ func fight(limit: float) -> String:
 				near = e
 		if near == null:
 			break
+		if near is OldFang:
+			var fired := await _fang_turn(p, near, g)
+			if fired < 0:
+				hold(Vector2.ZERO)
+				_fighting = false
+				return "no HUD-clear fight aim"
+			shots += fired
+			await _sleep(0.04)
+			continue
 		if near is ForemanEngine:
 			var engine := near as ForemanEngine
 			hold(_door_safe(p.global_position, _engine_step(p.global_position, engine), 40.0))
@@ -1287,7 +1532,7 @@ func fight(limit: float) -> String:
 				return "no HUD-clear fight aim"
 			rolls += boss_rolls
 			continue
-		if not _aim_for_fight(near.global_position + Vector2(0, -24)):
+		if not near is DarkCreature and not _aim_for_fight(near.global_position + Vector2(0, -24)):
 			hold(Vector2.ZERO)
 			_fighting = false
 			return "no HUD-clear fight aim"
@@ -1298,7 +1543,7 @@ func fight(limit: float) -> String:
 			hold(out_of_door)   # too near a door: out of its margin before anything else
 			await _sleep(0.12)
 			continue
-		var lee := _out_of_draught(p, g)
+		var lee := _out_of_draught(p, g, near is DarkCreature)
 		if lee != Vector2.ZERO and not p.is_rolling():
 			hold(lee)                # a gust is coming and the player stands in its lane: out of it first
 			await _sleep(0.12)
@@ -1314,13 +1559,27 @@ func fight(limit: float) -> String:
 				side = -side
 			side = _door_safe(p.global_position, side, DODGE_REACH)
 			hold(side)
-			if p.roll_charges > 0 and (p.is_shooting() or str(threat.get("state")) != "windup" or threat.get("arena") != null or p.roll_charges == p.max_rolls):
+			# In a pool of light, sidestep early. A full roll at every tell carries us out of it.
+			var dark := threat as DarkCreature
+			var roll := p.is_shooting() or str(threat.get("state")) != "windup" or threat.get("arena") != null or p.roll_charges == p.max_rolls
+			if dark != null:
+				roll = dark.state != "windup" or dark.windup_time() - dark.elapsed <= 0.2
+			if roll and p.roll_charges > 0:
 				await _sleep(0.03)
 				await tap(KEY_SPACE)
 				rolls += 1
 				await _sleep(0.28)
 			else:
 				await _sleep(0.12)
+			continue
+		if near is DarkCreature:
+			var fired := await _dark_turn(p, near, targets, g, ground)
+			if fired < 0:
+				hold(Vector2.ZERO)
+				_fighting = false
+				return "no HUD-clear fight aim"
+			shots += fired
+			await _sleep(0.05)
 			continue
 		var sight := g.clear_line(p.global_position, near.global_position) or best < 40.0
 		if best > 330.0 or not sight:
@@ -1418,12 +1677,14 @@ func _forget_grid() -> void:
 
 ## The way out of a draught's lane (world/draught.gd) when its gust is under 0.8 s away and would shove the
 ## player: towards the nearest edge of the lane whose far side is open floor. Zero when no gust threatens.
-func _out_of_draught(p: Node2D, g: WalkGrid) -> Vector2:
+func _out_of_draught(p: Node2D, g: WalkGrid, dark: bool) -> Vector2:
 	if Zones.current == null:
 		return Vector2.ZERO
 	var at := p.global_position
 	for d in Zones.current.find_children("*", "Draught", true, false):
 		var dr := d as Draught
+		if dark and not dr.can_process():
+			continue   # the disabled wind's clock can still be parked on a gust
 		if dr.until_gust() > 0.8 or not dr.exposed(at, [(p as CollisionObject2D).get_rid()]):
 			continue
 		var r := dr.lane_rect()
@@ -1509,6 +1770,7 @@ func _near_a_door(at: Vector2) -> bool:
 
 ## Walks to within a few steps of the nearest enemy and takes every hit, to see what being downed does.
 func down(limit: float, first_hit_only := false) -> String:
+	_clear_route_aim()
 	var p := player()
 	var start := now()
 	var downs0 := _downs
