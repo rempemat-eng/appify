@@ -1,0 +1,182 @@
+name: Three shards, the circle, Wolf Moon and Valley Halt
+on:
+  push:
+    branches: [codex/three-play-1213]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mygame-act2
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/three-play-1213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      SOURCE_SHA: c41122b3ae8e6dd6e590fb9503acf57c8d8413a9
+      SOURCE_TREE: 3d422e3a27a6033261f414286a24c1a93571a87a
+      BASE_SHA: dfd1e817a430937cd219fcdfdc940d2978b477d4
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      WORLD_AUDIT_NO_IMAGES: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EXPO_OFFLINE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check candidate ancestry and clean checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD^1)" = d43bf023193f5c3709e44b0f3a6509375146302a
+          git diff --exit-code HEAD^1 HEAD -- game/tools/routes/the_barrow.txt game/tools/playtest.sh 'game/tools/routes/*.save.json'
+          sha256sum game/tools/routes/*.save.json > "$RUNNER_TEMP/fixtures.sha256"
+          test "$(wc -l < "$RUNNER_TEMP/fixtures.sha256")" = 19
+      - name: Use the existing debug player in a private display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
+          GODOT=$(bash game/tools/get_godot.sh "$RUNNER_TEMP/godot")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          echo "PLAYTEST_OUT=$RUNNER_TEMP/played" >> "$GITHUB_ENV"
+      - name: Keep the same exit capture on isolated test profiles
+        run: |
+          mkdir -p "$PLAYTEST_OUT" "$RUNNER_TEMP/handoff"
+          test ! -e game/tools/keep-exit.sh
+          # Only retain the isolated test profile after success. Keep the original runner intact.
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          p=Path('game/tools/playtest.sh')
+          s=p.read_text()
+          needle='    echo "ok   $NAME'
+          assert s.count(needle)==1
+          capture='''    cmp "$SEED" "$PROFILE/data/MyGame/save_0.json" || exit 1
+              cp "$PROFILE/data/MyGame/test_build_save.json" "$DIR/exit.json" || exit 1
+              sha256sum "$DIR/exit.json"'''
+          p.with_name('keep-exit.sh').write_text(s.replace(needle,capture+'\n'+needle))
+          PYTHON
+          diff -u game/tools/playtest.sh game/tools/keep-exit.sh || test "$?" = 1
+      - name: Verify the original Barrow exit and prepare the played continuation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/handoff"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16669829800/zip" > barrow.zip
+          echo 'b9fd353fc0fad1b4c243d1d406ce58341ffdaa38e354a9687592c072003ddb50  barrow.zip' | sha256sum -c -
+          unzip -p barrow.zip the_barrow/exit.json > barrow.json
+          echo 'ac623bc76780316cdb36cf287ee6d5d6e3186582845277f456fc88b6bb6d0d85  barrow.json' | sha256sum -c -
+          routes="$GITHUB_WORKSPACE/game/tools/routes"
+          cp "$routes"/{brackens_west,wolf_moon,millrace_slip}.txt .
+          # Only the standalone circle route's approach from the moor is replaced.
+          # The real Brackens route enters the glade and reloads there before the first touch.
+          sed -n '1,2p;69,$p' "$routes/circle_trial.txt" > circle_trial.txt
+          python3 - "$routes" <<'PYTHON'
+          import json, sys
+          from pathlib import Path
+          save = json.loads(Path('barrow.json').read_bytes())
+          assert (save['zone'], save['spawn'], save['glint']) == ('crossroads', 'brackens', 266)
+          assert save['quests']['a1_the_cut_rope']['state'] == 'done'
+          assert save['flags']['old_fang_freed'] and save['flags']['shard_home:brackens']
+          for name, count, restarts in [('brackens_west',366,3), ('circle_trial',194,2),
+                                        ('wolf_moon',98,1), ('millrace_slip',159,1)]:
+              route = Path(name + '.txt')
+              original = (Path(sys.argv[1])/route).read_bytes().splitlines(keepends=True)
+              if name == 'circle_trial':
+                  assert original[68].startswith(b'step the stone at the edge takes the light')
+                  original = original[:2] + original[68:]
+              assert route.read_bytes() == b''.join(original)
+              lines = route.read_text().splitlines()
+              assert lines[:2] == ['#! args: --test-build', '#! save: ' + name + '.save.json']
+              commands = [s for s in lines if s.strip() and not s.startswith('#')]
+              assert len(commands) == count and commands.count('restart') == restarts
+              assert commands[-1] == 'end' and commands.count('end') == 1
+          PYTHON
+          sha256sum *.txt barrow.json > "$PLAYTEST_OUT/inputs.sha256"
+      - name: Play each leg with the exact preceding exit and require the real reloads
+        run: |
+          set -euo pipefail
+          handoff="$RUNNER_TEMP/handoff"
+          previous="$handoff/barrow.json"
+          for leg in brackens_west circle_trial wolf_moon millrace_slip; do
+            echo "Playing $leg"
+            seed="$handoff/$leg.save.json"
+            cp "$previous" "$seed"
+            cmp "$previous" "$seed"
+            sha256sum "$seed" | tee -a "$PLAYTEST_OUT/seeds.sha256"
+            bash game/tools/keep-exit.sh "$handoff/$leg.txt"
+            cmp "$previous" "$seed"
+            previous="$PLAYTEST_OUT/$leg/exit.json"
+            python3 - "$leg" "$previous" "$handoff/$leg.txt" <<'PYTHON'
+          import json, sys
+          from pathlib import Path
+          name, save, script = sys.argv[1:]
+          folder = Path(save).parent
+          log = (folder/'log.txt').read_text()
+          lines = Path(script).read_text().splitlines()
+          assert log.count('DRIVER resumed at line ') == lines.count('restart')
+          for line in lines:
+              if line.startswith('shot '):
+                  shot = folder/(line.split()[1] + '.png')
+                  assert shot.is_file() and shot.stat().st_size > 0, shot
+          s = json.loads(Path(save).read_bytes())
+          flags, quests = s['flags'], s['quests']
+          expected = {
+              'brackens_west': ('circle_trial', 'woodland', 398),
+              'circle_trial': ('circle_trial', 'woodland', 475),
+              'wolf_moon': ('crossroads', 'woodland', 535),
+              'millrace_slip': ('millrace_slip', 'crossroads', 581),
+          }
+          assert (s['zone'], s['spawn'], s['glint']) == expected[name], expected[name]
+          assert not s['caches'] and not s['gear']['receipts'] and not s['gear']['tiers']
+          assert all(flags['shard_home:'+r] for r in ['brackens','woodland','frostline'])
+          assert all(flags[k] for k in ['old_fang_freed','rime_wyrm_freed','folk:iona','folk:tam'])
+          assert all(quests[q]['state']=='done' for q in ['a1_the_road_west','a1_under_the_snout','a1_a_cup_by_the_stove'])
+          circle = quests['a1_the_circle_wakes']
+          paid = [k for k in s['paid'] if k.startswith('circle_trial/')]
+          if name == 'brackens_west':
+              assert s['player']['hp'] == s['player']['max_hp'] == 5
+              assert (circle['state'], circle['step']) == ('active',0) and not paid
+              assert not flags.get('camp_cleared:circle_trial')
+          else:
+              assert (circle['state'], circle['step']) == ('done',3) and len(paid) == 9
+              assert flags['folk:cairn'] and flags['circle_awake'] and flags['camp_cleared:circle_trial']
+              assert all(flags['camp_cleared:circle_round_'+r] for r in ['woodland','frostline','brackens'])
+          if name in ('wolf_moon','millrace_slip'):
+              assert quests['a1_the_wolf_moon']['state'] == 'done' and flags['wolf_moon_held']
+              assert s['raid']['id']=='wolf_moon' and s['raid']['state']=='won' and not flags.get('shard_lantern_dark')
+          if name == 'millrace_slip':
+              assert quests['a1_the_landslip']['state'] == 'done' and flags['act1_done']
+              assert s['village']['restored']['halt'] == 1 and flags['found:millrace_pay_tin']
+          print(name, s['zone'], s['spawn'], s['glint'], s['player'])
+          PYTHON
+          done
+          ( cd "$handoff" && sha256sum -c "$PLAYTEST_OUT/inputs.sha256" )
+          sha256sum -c "$PLAYTEST_OUT/seeds.sha256"
+      - name: Confirm unchanged source
+        if: always()
+        run: |
+          rm -f game/tools/keep-exit.sh
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          sha256sum -c "$RUNNER_TEMP/fixtures.sha256"
+          git status --short
+          test -z "$(git status --porcelain)"
+      - name: Keep completed exits, logs and frames even if a later leg fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: three-play-exits
+          path: ${{ runner.temp }}/played
+          if-no-files-found: error
+          retention-days: 7
