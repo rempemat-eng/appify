@@ -259,6 +259,47 @@ func test_the_lantern_offers_the_quest_only_with_three_shards_home_and_the_trial
 	assert_str(Quests.lead().get("title", "")).is_equal("The stone circle")
 	assert_str(Quests.lead().get("text", "")).contains("The circle is awake and Cairn has joined")
 
+func test_the_frostline_shard_starts_the_circle_and_the_stove_returns_to_it() -> void:
+	_finish(SLICE)
+	_finish(["a1_bread_for_the_bothy", "a1_the_ring_is_shut", "a1_the_training_yard",
+		"a1_the_scattered_flock", "a1_the_cut_rope", "a1_the_road_west"])
+	SaveGame.set_flag("shard_home:woodland")
+	SaveGame.set_flag("shard_home:brackens")
+	# The two strands meet after the ram and the ice caves, before any gear purchases.
+	SaveGame.data.glint = 318
+	for event: String in ["talk:hut_warden", "talk:ice_cutter", "enter:ice_caves", "camp:ice_caves_rooms",
+			"camp:rime_wyrm", "talk:tam", "talk:frost_shard"]:
+		assert_bool(Quests.notify(event)).override_failure_message(event).is_true()
+	assert_str(Quests.current_step("a1_under_the_snout").get("id", "")).is_equal("lantern")
+	assert_bool(SaveGame.has_flag("shard_home:frostline")).is_false()
+	assert_str(Quests.state(QUEST)).is_equal("none")
+	assert_int(int(SaveGame.data.glint)).is_equal(318)
+
+	# One visit sets the last shard and starts the circle in the same event.
+	assert_bool(Quests.notify("talk:shard_lantern")).is_true()
+	assert_str(Quests.state("a1_under_the_snout")).is_equal("done")
+	assert_bool(SaveGame.has_flag("shard_home:frostline")).is_true()
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("stones")
+	assert_str(Quests.tracked_id()).is_equal(QUEST)
+	assert_int(int(SaveGame.data.glint)).is_equal(378)
+	assert_bool(Quests.notify("talk:shard_lantern")).is_false()
+	assert_int(int(SaveGame.data.glint)).is_equal(378)
+
+	assert_bool(Quests.notify("talk:hut_warden")).is_true()
+	assert_str(Quests.tracked_id()).is_equal("a1_a_cup_by_the_stove")
+	assert_str(Quests.current_step("a1_a_cup_by_the_stove").get("id", "")).is_equal("tam")
+	assert_int(int(SaveGame.data.glint)).is_equal(378)
+	assert_bool(Quests.notify("talk:tam")).is_true()
+	assert_str(Quests.state("a1_a_cup_by_the_stove")).is_equal("done")
+	assert_bool(SaveGame.has_flag("folk:tam")).is_true()
+	assert_bool(SaveGame.has_flag("region_free:frostline")).is_true()
+	assert_int(int(SaveGame.data.glint)).is_equal(398)
+	assert_str(Quests.tracked_id()).is_equal(QUEST)
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("stones")
+	assert_bool(Quests.notify("talk:hut_warden")).is_false()
+	assert_bool(Quests.notify("talk:tam")).is_false()
+	assert_int(int(SaveGame.data.glint)).is_equal(398)
+
 func test_a_save_with_the_quest_active_is_shelved_in_a_build_without_the_trial() -> void:
 	_at_step(1)
 	Zones.table.erase("circle_trial")
