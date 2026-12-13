@@ -68,6 +68,7 @@ expect flag shard_lantern_dark
 expect repairs yes
 expect restored bell_tower
 expect quest a1_the_wolf_moon active siege
+expect hud Ring the library bell again
 expect hud Hold the lantern through the wolf moon
 expect noflag camp_cleared:wolf_moon
 expect noflag wolf_moon_held

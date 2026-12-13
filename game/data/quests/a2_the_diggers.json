@@ -24,7 +24,7 @@
     },
     {
       "id": "siege",
-      "text": "Hold the lantern against the Company's diggers",
+      "text": "Ring the library bell again. Hold the lantern against the Company's diggers",
       "on": "camp:diggers",
       "done_if": {
         "flags": [

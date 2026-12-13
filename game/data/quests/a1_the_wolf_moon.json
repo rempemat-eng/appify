@@ -34,7 +34,7 @@
     },
     {
       "id": "siege",
-      "text": "Hold the lantern through the wolf moon",
+      "text": "Ring the library bell again. Hold the lantern through the wolf moon",
       "on": "camp:wolf_moon",
       "done_if": {
         "flags": [

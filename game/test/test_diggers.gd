@@ -551,8 +551,11 @@ func test_a_lost_night_follows_the_first_nights_rule_and_the_bell_calls_it_again
 	assert_str(String(night.def.id)).is_equal("diggers")
 	assert_object(night.dimmed).is_not_null()
 	assert_object(_rope()).is_not_null()
+	assert_str(Raids.tracker_text()).is_empty()
+	assert_str(Quests.tracked_text()).contains("Ring the library bell again")
 	Dialogue.talk("bell_tower")
 	assert_str(Raids.state()).is_equal("running")
+	assert_str(Raids.tracker_text()).contains("Hold the shard lantern")
 	assert_int(int(Raids.rec().wave)).is_equal(0)
 	assert_bool(night.lantern.dark).is_true()
 	# held: the lantern is lit again and the square mended

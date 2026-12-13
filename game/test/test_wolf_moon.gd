@@ -610,6 +610,8 @@ func test_a_lost_wolf_moon_round_trips_through_the_save_dark() -> void:
 	assert_bool(SaveGame.has_flag("shard_lantern_dark")).is_true()     # the first night being won does not light it
 	assert_bool(bool(Raids.rec().repairs)).is_true()
 	assert_str(_step()).is_equal("siege")
+	assert_str(Raids.tracker_text()).is_empty()
+	assert_str(Quests.tracked_text()).contains("Ring the library bell again")
 
 # --- the night's colour ---------------------------------------------------------------------------
 func test_the_nights_colour_comes_and_goes_and_at_once_under_reduced_motion() -> void:
