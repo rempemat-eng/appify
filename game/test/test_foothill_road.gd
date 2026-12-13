@@ -896,6 +896,9 @@ func test_the_leads_hand_on_from_act_1s_end() -> void:
 	assert_str(Quests.tracked_text()).is_equal("The line is open: " + ACT1_LEAD)
 	SaveGame.set_flag("act1_done")
 	assert_str(Quests.tracked_text()).is_equal("The line is open: " + ACT1_LEAD)
+	Zones.table.erase(ZONE)
+	assert_str(Quests.tracked_text()).is_equal("The line is open: " + ACT1_LEAD)
+	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
 	SaveGame.set_flag("seen:act1_end")
 	assert_str(Quests.tracked_text()).is_equal("The last stop: " + ACT1_LEAD + " past the coal forest. Moss is waiting on Valley Halt's platform")
 	assert_str(Quests.tracked_text().to_lower()).contains(ACT1_LEAD.to_lower())
@@ -924,6 +927,7 @@ func test_the_leads_hand_on_from_act_1s_end() -> void:
 	_finish(Quests.defs.keys())
 	for region: String in ["woodland", "frostline", "brackens"]:
 		SaveGame.set_flag("shard_home:" + region)
+	assert_bool(Quests.has_flag("zone_built:foothill_road")).is_true()
 	assert_str(String(Quests.lead().text)).is_equal(ACT1_LEAD)
 
 # --- the words ---------------------------------------------------------------------------------------

@@ -198,6 +198,7 @@ goto 636 120 12
 goto 636 100 8
 talk FallenPine
 expect said That part of the way is not built yet
+expect said Look for the tinkerer on Workshop Street.
 shot 12_fallen_pine
 
 step the train back to Valley Halt

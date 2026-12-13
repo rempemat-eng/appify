@@ -36,6 +36,7 @@ expect focus FallenPine
 talk FallenPine
 expect said That part of the way is not built yet
 expect said a step past the pine takes you up to the town
+expect said Look for the tinkerer on Workshop Street.
 shot 02_pine
 
 step past the pine to Cogsworth's west end

@@ -143,6 +143,9 @@
       "if": {
         "done": [
           "a1_the_landslip"
+        ],
+        "not_flags": [
+          "zone_built:foothill_road"
         ]
       },
       "title": "The line is open",
@@ -150,6 +153,22 @@
       "text": "Valley Halt has a platform again and the Millrace cutting is clear, so the line to Cogsworth is open. The journey there is not built yet. The story goes on when it is.",
       "seconds": 14,
       "why": "Act 1's end, said honestly (docs/vision/regions/millrace-slip.md; Claude A's reading, 7 Dec): the quest's reward sets act1_done, and nothing beyond the cutting exists, so the card says the line is open and that the journey is not built, in the closing card's words (\"The story goes on when it opens\")"
+    },
+    {
+      "id": "act1_end",
+      "if": {
+        "done": [
+          "a1_the_landslip"
+        ],
+        "flags": [
+          "zone_built:foothill_road"
+        ]
+      },
+      "title": "The line is open",
+      "subtitle": "Here act 1 ends",
+      "text": "Valley Halt has a platform again and the Millrace cutting is clear, so the line to Cogsworth is open. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road.",
+      "seconds": 14,
+      "why": "The same act1_end card when the Foothill Road is built: Moss offers the next step from Valley Halt's platform. Identity, title, subtitle, duration and the seen:act1_end flag match the absent-road fallback; no train is promised before her offer."
     },
     {
       "id": "act2_end",

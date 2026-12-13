@@ -268,6 +268,47 @@ func test_it_tells_its_lane_long_rolls_and_sticks_about_three_seconds_where_it_m
 	assert_float(ForemanEngine.STUCK).is_equal_approx(3.0, 0.25)
 	assert_float(e.lane_end(e.lane, e.side).x).is_equal(far.x)      # it shunts along the face it bit
 
+func _check_warning_edge(e: ForemanEngine, feet: Vector2, out: Vector2) -> void:
+	assert_bool(e.meets(feet)).is_true()
+	assert_bool(e.meets(feet + out)).is_false()                     # one texel beyond the warning
+
+func test_the_whole_sweep_is_marked_from_lane_lock_through_the_roll_in_both_directions() -> void:
+	var e := _engine()
+	assert_bool(e.roll_warning().has_area()).is_false()
+	_wake(e)
+	for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
+		assert_float(_until(e, "shunt")).is_greater_equal(0.0)
+		assert_bool(e.roll_warning().has_area()).is_false()
+		assert_float(_until(e, "tell")).is_greater(0.0)
+		assert_float(e.elapsed).is_equal(0.0)
+		assert_vector(e.facing).is_equal(way)
+		var band := e.roll_warning()
+		assert_bool(band.has_area()).is_true()
+		var walls := e.arena_global()
+		var paint := e.warning_on_floor()
+		assert_float(paint.position.x).is_equal(walls.position.x)
+		assert_float(paint.end.x).is_equal(walls.end.x)
+		assert_float(paint.position.y).is_less_equal(band.position.y)
+		assert_float(paint.end.y).is_greater_equal(band.end.y)
+		# Bring the southern approach up to the track as in the seam. The warning must still reach it.
+		var arena := e.arena
+		e.arena.size.y = e.global_position.y - walls.position.y
+		assert_object(e.warning_on_floor()).is_equal(paint)
+		e.arena = arena
+		var rear := band.end.x if way == Vector2.LEFT else band.position.x
+		var nose := band.position.x if way == Vector2.LEFT else band.end.x
+		_check_warning_edge(e, Vector2(rear, band.get_center().y), -way)
+		assert_float(_until(e, "roll")).is_greater(0.0)
+		assert_object(e.roll_warning()).is_equal(band)
+		var far := e.lane_end(e.lane, 1 - e.side)
+		e.step(e.global_position.distance_to(far) * 0.5 / ForemanEngine.ROLL)
+		assert_object(e.roll_warning()).is_equal(band)                # still marks both ends at mid-roll
+		_check_warning_edge(e, Vector2(e.global_position.x, band.position.y), Vector2.UP)
+		_check_warning_edge(e, Vector2(e.global_position.x, band.end.y), Vector2.DOWN)
+		assert_float(_until(e, "stuck")).is_greater(0.0)
+		_check_warning_edge(e, Vector2(nose, band.get_center().y), way)
+		assert_bool(e.roll_warning().has_area()).is_false()
+
 func test_only_while_stuck_does_a_hit_count_the_rest_glance() -> void:
 	var e := _engine()
 	var glances := [0]
@@ -319,6 +360,7 @@ func test_a_roll_that_meets_the_player_costs_two_hearts_and_opens_no_window() ->
 	_player._iframe_t = 0.0
 	var hp := _player.hp
 	assert_float(_until(e, "brake")).is_greater(0.0)
+	assert_bool(e.roll_warning().has_area()).is_false()
 	assert_int(_player.hp).is_equal(hp - ForemanEngine.BITE)
 	assert_int(ForemanEngine.BITE).is_equal(2)
 	assert_bool(e.take_hit(1, Vector2.UP)).is_false()               # no window: a hit is not a miss
@@ -328,6 +370,8 @@ func test_a_roll_that_meets_the_player_costs_two_hearts_and_opens_no_window() ->
 	while e.state != "tell" and t < 8.0:
 		e.step(DT)
 		t += DT
+		if e.state == "back":
+			assert_bool(e.roll_warning().has_area()).is_false()
 		if not seen.has(e.state):
 			seen.append(e.state)
 	assert_array(seen).contains(["back", "shunt"])
@@ -396,6 +440,7 @@ func test_at_none_it_is_freed_winds_down_and_pays_as_a_boss_once() -> void:
 	assert_bool(e.freed).is_true()
 	assert_bool(e.dead).is_false()
 	assert_str(e.state).is_equal("freed")
+	assert_bool(e.roll_warning().has_area()).is_false()
 	assert_int(e.hp).is_equal(0)
 	assert_bool(e.is_in_group("enemy")).is_false()
 	assert_int(e.collision_layer).is_equal(0)

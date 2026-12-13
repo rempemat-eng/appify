@@ -20,6 +20,7 @@ const PLAYER_R := 9.0
 const PLAYER_UP := 4.0
 const STEP := 6.0
 const ROAD_LEAD := "The line is clear past Fernhollow. Cogsworth is up the Foothill Road, and the town is not built yet"
+const PINE_FALLBACK := "A pine the storm brought down lies across the road and the crossing. Past it the Foothill Road climbs on through the trees to Cogsworth. That part of the way is not built yet."
 
 var _holder: Node2D
 var _player: Player
@@ -257,6 +258,7 @@ func test_the_road_on_opens_past_the_pine_once_the_last_stop_is_done_and_the_doo
 	assert_bool(pine.is_visible_in_tree()).is_true()
 	assert_str(_said("fallen_pine")).contains("That part of the way is not built yet")
 	assert_str(_said("fallen_pine")).not_contains("up to the town")
+	assert_str(_said("fallen_pine")).is_equal(PINE_FALLBACK)
 	# the burner's talk ends The last stop and sets line_open:cogsworth: the way opens, the pine stays
 	Quests.notify("talk:charcoal_burner")
 	assert_str(Quests.state("a2_the_last_stop")).is_equal("done")
@@ -264,10 +266,12 @@ func test_the_road_on_opens_past_the_pine_once_the_last_stop_is_done_and_the_doo
 	assert_bool(pine.is_visible_in_tree()).is_true()
 	assert_str(_said("fallen_pine")).contains("That part of the way is not built yet")
 	assert_str(_said("fallen_pine")).contains("a step past the pine takes you up to the town")
+	assert_str(_said("fallen_pine")).ends_with("Look for the tinkerer on Workshop Street.")
 	# shut in a build without the town, and the pine says what it said before
 	Zones.table.erase(ZONE)
 	assert_bool(door.is_open()).is_false()
 	assert_str(_said("fallen_pine")).not_contains("up to the town")
+	assert_str(_said("fallen_pine")).is_equal(PINE_FALLBACK)
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
 	# at the road's north end, under the pine, against the zone's north edge, walked to from where he gets up
 	var plan := _plan(ROAD)
@@ -643,12 +647,17 @@ func test_the_leads_hand_on_from_the_first_strand() -> void:
 	_after_road()
 	assert_str(Quests.tracked_text()).is_equal("Cogsworth: " + ROAD_LEAD + " past its square and Workshop Street. The tinkerer there has news")
 	assert_str(Quests.tracked_text().to_lower()).contains("the foothill road")
+	SaveGame.set_flag("line_open:cogsworth", false)
+	assert_str(Quests.tracked_text()).not_contains(ROAD_LEAD)
+	SaveGame.set_flag("line_open:cogsworth")
+	assert_str(Quests.tracked_text()).is_equal("Cogsworth: " + ROAD_LEAD + " past its square and Workshop Street. The tinkerer there has news")
 	Zones.table.erase(ZONE)
 	assert_str(Quests.tracked_text()).is_equal("The Foothill Road: " + ROAD_LEAD)
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
 	# the eel-catcher's side quest, if left, still has its say first, as in the first strand
 	SaveGame.data.quests.erase("a2_the_eel_catchers_trap")
 	assert_str(Quests.tracked_text()).starts_with("Fernhollow: ")
+	assert_str(Quests.tracked_text()).is_equal("Fernhollow: The line is clear past Fernhollow. The eel-catcher at the pond has lost her trap in the reeds")
 	_finish(["a2_the_eel_catchers_trap"])
 	Quests.notify("talk:tinkerer")
 	assert_str(Quests.tracked_text()).starts_with("The stopped clock: ")
