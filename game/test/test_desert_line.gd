@@ -579,6 +579,37 @@ func _mosses() -> Array:
 			seen.append(pair[1])
 	return seen
 
+func test_moss_at_the_halt_remembers_the_way_west_after_the_card() -> void:
+	assert_str(_said("moss_halt")).is_equal("The platform's mended, and the timetable under the board is still blank.")
+	_after_seam()
+	var early := _said("moss_halt")
+	assert_str(early).contains("The line's clear past Fernhollow?")
+	_narrows()
+	_diggers()
+	_finish([WORKSHOP, DESERT])
+	SaveGame.set_flag("act2_done")
+	# Completing the strand alone does not replace the earlier halt reply or move Moss.
+	assert_str(_said("moss_halt")).is_equal(early)
+	var halt := _go("millrace_slip")
+	await _ticks(2)
+	assert_bool((halt.get_node("Actors/If_moss_halt_back") as Conditional).visible).is_false()
+	SaveGame.set_flag("seen:act2_end")
+	halt = _go("millrace_slip")
+	await _ticks(2)
+	var back := halt.get_node("Actors/If_moss_halt_back/MossHaltBack") as Interactable
+	assert_bool((halt.get_node("Actors/If_moss_halt_back") as Conditional).visible).is_true()
+	assert_bool((halt.get_node("Actors/If_moss_halt") as Conditional).visible).is_false()
+	assert_vector(back.position).is_equal(Vector2(192, 396))
+	assert_str(back.speaker_id).is_equal("moss_halt")
+	var progress := SaveGame.data.duplicate(true)
+	assert_str(_said(back.speaker_id)).is_equal("Good to be back at the halt. When the way west opens, come and tell me first.")
+	assert_dict(SaveGame.data).is_equal(progress)
+	# The existing quest instructions keep priority, even over a retained final-card flag.
+	SaveGame.data.quests["a2_the_last_stop"] = {"state": "active", "step": 0}
+	assert_str(_said(back.speaker_id)).contains("The train's standing where the rails leave the cutting")
+	SaveGame.data.quests["a2_the_last_stop"].step = 1
+	assert_str(_said(back.speaker_id)).is_equal("Up the Foothill Road from Fernhollow, through the coal forest. Tinkerers always have news.")
+
 func test_exactly_one_moss_stands_anywhere_through_act_2() -> void:
 	_after_seam()
 	var halt := _go("millrace_slip")

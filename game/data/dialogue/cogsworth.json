@@ -28,6 +28,17 @@
       },
       {
         "if": {
+          "flags": [
+            "seen:act2_end"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "Good to be back at the halt. When the way west opens, come and tell me first."
+        ]
+      },
+      {
+        "if": {
           "done": [
             "a2_the_last_stop"
           ]
