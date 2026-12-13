@@ -1,0 +1,75 @@
+name: Review Crossroads at homecoming
+on:
+  push:
+    branches: [codex/road-screen-1213]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mygame-road-screen
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/road-screen-1213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: b5133b85bfe33fb1c0973e0d6111808ca6611f0c
+      SOURCE_TREE: 1184b2368af262f37df57090413e4c5caf673a41
+      BASE_SHA: dfd1e817a430937cd219fcdfdc940d2978b477d4
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      WORLD_AUDIT_NO_IMAGES: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EXPO_OFFLINE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check candidate ancestry and clean checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.19.0'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Prepare the existing playtest environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
+          python -m pip install 'Pillow==12.3.0' 'numpy==2.5.3' 'scipy==1.18.1'
+          GODOT=$(bash game/tools/get_godot.sh "$RUNNER_TEMP/godot")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+      - name: Review the homecoming scene in Godot at every Crossroads spawn
+        run: |
+          mkdir -p "$RUNNER_TEMP/crossroads"
+          set +e
+          npm run review:scene -- crossroads --stage homecoming --out "$RUNNER_TEMP/crossroads" 2>&1 | tee "$RUNNER_TEMP/crossroads/scene.log"
+          code=${PIPESTATUS[0]}
+          echo "$code" > "$RUNNER_TEMP/crossroads/exit.txt"
+          exit "$code"
+      - name: Check final source
+        if: always()
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git status --short
+          test -z "$(git status --porcelain)"
+      - name: Preserve the raw scene captures, detector report and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: crossroads-homecoming-${{ env.SOURCE_SHA }}
+          path: ${{ runner.temp }}/crossroads/
+          if-no-files-found: error
+          retention-days: 7
