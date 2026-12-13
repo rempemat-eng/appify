@@ -1,0 +1,198 @@
+name: Played Foundry through the Deep Seam to the workshop and the westbound train
+on:
+  push:
+    branches: [codex/played-home-1213]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mygame-act2
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/played-home-1213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SOURCE_SHA: e2b0b228f8d296b3aaeb75ed09aac1e3f83895d9
+      SOURCE_TREE: 7660af237280d2cff4607e6e9a2443c6f7448039
+      BASE_SHA: 0660c8d08e3347239b5396fbe57e92be98c89725
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      WORLD_AUDIT_NO_IMAGES: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EXPO_OFFLINE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check candidate ancestry and clean checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
+          test -z "$(git status --porcelain)"
+          git diff --exit-code "$SOURCE_SHA" -- game/tools/playtest.sh 'game/tools/routes/*.txt' 'game/tools/routes/*.save.json'
+          sha256sum game/tools/routes/*.save.json > "$RUNNER_TEMP/fixtures.sha256"
+          test "$(wc -l < "$RUNNER_TEMP/fixtures.sha256")" = 19
+      - name: Use the existing debug player in a private display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
+          GODOT=$(bash game/tools/get_godot.sh "$RUNNER_TEMP/godot")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          echo "PLAYTEST_OUT=$RUNNER_TEMP/played" >> "$GITHUB_ENV"
+      - name: Keep the same exit capture on isolated test profiles
+        run: |
+          mkdir -p "$PLAYTEST_OUT" "$RUNNER_TEMP/handoff"
+          test ! -e game/tools/keep-exit.sh
+          # Only retain the isolated test profile after success. Keep the original runner intact.
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          p=Path('game/tools/playtest.sh')
+          s=p.read_text()
+          needle='    echo "ok   $NAME'
+          assert s.count(needle)==1
+          capture='''    cmp "$SEED" "$PROFILE/data/MyGame/save_0.json" || exit 1
+              cp "$PROFILE/data/MyGame/test_build_save.json" "$DIR/exit.json" || exit 1
+              sha256sum "$DIR/exit.json"'''
+          p.with_name('keep-exit.sh').write_text(s.replace(needle,capture+'\n'+needle))
+          PYTHON
+          diff -u game/tools/playtest.sh game/tools/keep-exit.sh || test "$?" = 1
+      - name: Verify the played Foundry exit and prepare the unchanged routes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/handoff"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16689301079/zip" > played-road.zip
+          echo 'b3aedeaa570b2081f998093e931c51734da9279df3816c45c3f097e08fae9b1b  played-road.zip' | sha256sum -c -
+          unzip -t played-road.zip
+          unzip -p played-road.zip foundry/exit.json > foundry.json
+          echo '14beec582b20cf1f0f0f1ab83ad61024b65b07b16b3a935a675ac90bab06853e  foundry.json' | sha256sum -c -
+          routes="$GITHUB_WORKSPACE/game/tools/routes"
+          cp "$routes"/{deep_seam,towpath,diggers,workshop_gear,desert_line}.txt .
+          python3 - "$routes" <<'PYTHON'
+          import json, sys
+          from pathlib import Path
+          s = json.loads(Path('foundry.json').read_bytes())
+          assert (s['zone'], s['spawn'], s['glint']) == ('cogsworth', 'foundry', 787)
+          assert s['player'] == {'hp': 2, 'max_hp': 5}
+          assert s['flags']['act1_done'] and s['flags']['wolf_moon_held']
+          assert s['raid']['id'] == 'wolf_moon' and s['raid']['state'] == 'won'
+          assert not s['caches'] and not s['gear']['receipts'] and not s['gear']['tiers']
+          assert s['quests']['a2_the_cold_foundry']['state'] == 'done'
+          assert s['tracked'] == 'a2_the_fenced_seam'
+          assert s['quests'][s['tracked']] == {'state': 'active', 'step': 0}
+          for name, count, shots in [('deep_seam',186,17), ('towpath',118,8), ('diggers',111,5),
+                                     ('workshop_gear',106,5), ('desert_line',126,9)]:
+              route = Path(name + '.txt')
+              assert route.read_bytes() == (Path(sys.argv[1])/route).read_bytes()
+              lines = route.read_text().splitlines()
+              seed = 'desert_line' if name == 'workshop_gear' else name
+              assert lines[:2] == ['#! args: --test-build', '#! save: ' + seed + '.save.json']
+              commands = [s for s in lines if s.strip() and not s.startswith('#')]
+              assert len(commands) == count and commands.count('restart') == 1
+              assert sum(s.startswith('shot ') for s in commands) == shots
+              assert commands[-1] == 'end' and commands.count('end') == 1
+          PYTHON
+          sha256sum *.txt foundry.json > "$PLAYTEST_OUT/inputs.sha256"
+      - name: Carry each actual save forward and fork both purchases at the Diggers exit
+        run: |
+          set -euo pipefail
+          handoff="$RUNNER_TEMP/handoff"
+          for leg in deep_seam towpath diggers workshop_gear desert_line; do
+            echo "Playing $leg"
+            case "$leg" in
+              deep_seam) previous="$handoff/foundry.json" ;;
+              towpath) previous="$PLAYTEST_OUT/deep_seam/exit.json" ;;
+              diggers) previous="$PLAYTEST_OUT/towpath/exit.json" ;;
+              workshop_gear|desert_line) previous="$PLAYTEST_OUT/diggers/exit.json" ;;
+            esac
+            # Both purchases name desert_line.save.json. Keep a separate copy beside each route.
+            folder="$handoff/$leg"
+            mkdir "$folder"
+            cp "$handoff/$leg.txt" "$folder/"
+            cmp "$GITHUB_WORKSPACE/game/tools/routes/$leg.txt" "$folder/$leg.txt"
+            seed="$folder/$leg.save.json"
+            if test "$leg" = workshop_gear; then seed="$folder/desert_line.save.json"; fi
+            cp "$previous" "$seed"
+            cmp "$previous" "$seed"
+            sha256sum "$seed" | tee -a "$PLAYTEST_OUT/seeds.sha256"
+            bash game/tools/keep-exit.sh "$folder/$leg.txt"
+            cmp "$previous" "$seed"
+            cmp "$GITHUB_WORKSPACE/game/tools/routes/$leg.txt" "$folder/$leg.txt"
+            python3 - "$leg" "$PLAYTEST_OUT/$leg/exit.json" "$folder/$leg.txt" <<'PYTHON'
+          import json, sys
+          from pathlib import Path
+          name, save, script = sys.argv[1:]
+          folder = Path(save).parent
+          log = (folder/'log.txt').read_text()
+          lines = Path(script).read_text().splitlines()
+          assert log.count('DRIVER resumed at line ') == lines.count('restart') == 1
+          for line in lines:
+              if line.startswith('shot '):
+                  shot = folder/(line.split()[1] + '.png')
+                  assert shot.is_file() and shot.stat().st_size > 0, shot
+          s = json.loads(Path(save).read_bytes())
+          print(name, s['zone'], s['spawn'], s['glint'], s['player'], flush=True)
+          expected = {
+              'deep_seam': ('deep_seam', 'cage', 866, 2, 'a2_the_fenced_seam'),
+              'towpath': ('cogsworth', 'towpath', 918, 2, 'a2_the_narrows_signal'),
+              'diggers': ('crossroads', 'woodland', 978, 5, 'a2_the_diggers'),
+              'workshop_gear': ('cogsworth', 'foothill_road', 668, 5, 'a2_the_workshop'),
+              'desert_line': ('cogsworth', 'foothill_road', 958, 5, 'a2_the_desert_line'),
+          }
+          zone, spawn, glint, hp, quest = expected[name]
+          assert (s['zone'], s['spawn'], s['glint']) == (zone, spawn, glint)
+          assert s['player'] == {'hp': hp, 'max_hp': 5}, s['player']
+          assert not s['caches'] and s['quests'][quest]['state'] == 'done'
+          flags, gear = s['flags'], s['gear']
+          assert flags['act1_done'] and flags['wolf_moon_held'] and flags['foreman_engine_freed']
+          if name != 'deep_seam':
+              assert flags['folk:clack'] and flags['mover:journeyman']
+          if name in ('diggers', 'workshop_gear', 'desert_line'):
+              assert flags['diggers_held'] and s['raid']['id'] == 'diggers' and s['raid']['state'] == 'won'
+          if name in ('workshop_gear', 'desert_line'):
+              assert flags['workshop_open'] and s['village']['restored']['workshop'] == 1
+          if name == 'workshop_gear':
+              assert gear['tiers'] == {'bow': 3} and len(gear['receipts']) == 3
+              assert not flags.get('act2_done')
+          else:
+              assert not gear['tiers'] and not gear['receipts']
+          if name == 'desert_line':
+              assert flags['act2_done'] and flags['seen:act2_end']
+          PYTHON
+            sha256sum "$PLAYTEST_OUT/$leg/exit.json" | tee -a "$PLAYTEST_OUT/exits.sha256"
+          done
+          cmp "$handoff/workshop_gear/desert_line.save.json" "$handoff/desert_line/desert_line.save.json"
+          ( cd "$handoff" && sha256sum -c "$PLAYTEST_OUT/inputs.sha256" )
+          sha256sum -c "$PLAYTEST_OUT/seeds.sha256"
+          sha256sum -c "$PLAYTEST_OUT/exits.sha256"
+      - name: Confirm unchanged source
+        if: always()
+        run: |
+          rm -f game/tools/keep-exit.sh
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          sha256sum -c "$RUNNER_TEMP/fixtures.sha256"
+          ( cd "$RUNNER_TEMP/handoff" && sha256sum -c "$PLAYTEST_OUT/inputs.sha256" )
+          if test -e "$PLAYTEST_OUT/seeds.sha256"; then sha256sum -c "$PLAYTEST_OUT/seeds.sha256"; fi
+          if test -e "$PLAYTEST_OUT/exits.sha256"; then sha256sum -c "$PLAYTEST_OUT/exits.sha256"; fi
+          git status --short
+          test -z "$(git status --porcelain)"
+      - name: Keep completed exits, logs and frames even if a later leg fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: played-home-exits
+          path: ${{ runner.temp }}/played
+          if-no-files-found: error
+          retention-days: 7
