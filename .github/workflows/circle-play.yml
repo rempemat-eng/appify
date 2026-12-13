@@ -1,7 +1,7 @@
 name: Recover the dark round after the wind has stopped
 on:
   push:
-    branches: [codex/circle-play]
+    branches: [codex/circle-ring-replay-1213]
 
 permissions:
   contents: read
@@ -12,12 +12,12 @@ concurrency:
 
 jobs:
   play:
-    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/circle-play'
+    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/circle-ring-replay-1213'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
-      SOURCE_SHA: 4776f7eca3e2263b007bd888c98c747c69754ca7
-      SOURCE_TREE: c61ccdf7c1c8c7fdfbed48b2c622ff79abad11f0
+      SOURCE_SHA: eaf4f03bd7e5fe5ac18e330924755fad66c376a2
+      SOURCE_TREE: 4c6e603bc60375a59fb676b9f3b13b254e2a2027
       BASE_SHA: dfd1e817a430937cd219fcdfdc940d2978b477d4
       LIBGL_ALWAYS_SOFTWARE: '1'
       GALLIUM_DRIVER: llvmpipe
