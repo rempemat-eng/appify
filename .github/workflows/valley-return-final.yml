@@ -1,0 +1,90 @@
+name: Valley return, winter gear and Wolf Moon recovery
+on:
+  push:
+    branches: [codex/valley-final-1213]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mygame-act2
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/valley-final-1213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      SOURCE_SHA: e2b0b228f8d296b3aaeb75ed09aac1e3f83895d9
+      SOURCE_TREE: 7660af237280d2cff4607e6e9a2443c6f7448039
+      BASE_SHA: 0660c8d08e3347239b5396fbe57e92be98c89725
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      WORLD_AUDIT_NO_IMAGES: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EXPO_OFFLINE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check candidate ancestry and clean checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test "$(git log -1 --format=%P)" = "0660c8d08e3347239b5396fbe57e92be98c89725 3d81e959f2ae6ad9dad3d1e5f5b1b6e7afdfd421 7584870521a9564d143502c01c3bb9b522f851b1 0d7c60d59f9223de27f54c845f927a836f634aa9"
+          test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
+          test "$(git ls-files 'game/tools/routes/*.json' | wc -l)" -eq 19
+          git diff --exit-code "$BASE_SHA" HEAD -- 'game/tools/routes/*.json'
+          git diff --check "$BASE_SHA" HEAD
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.19.0'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Prepare the existing playtest environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
+          python -m pip install 'Pillow==12.3.0' 'numpy==2.5.3' 'scipy==1.18.1'
+          GODOT=$(bash game/tools/get_godot.sh "$RUNNER_TEMP/godot")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+      - name: Play winter gear, Wolf Moon recovery and the paid workshop
+        run: npm run playtest:repeat -- winter_gear wolf_moon_retry workshop_gear --base=HEAD --repeat=1 --keep-going
+      - name: Retain all three early logs and frames
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: valley-early-${{ env.SOURCE_SHA }}
+          include-hidden-files: true
+          path: .cache/stream-checks/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Install verification dependencies
+        run: npm ci
+      - name: Run all final checks on the same source and reuse only the matching route passes
+        run: npm run stream:checks -- --final --keep-going --base="$BASE_SHA"
+      - name: Check final source
+        if: always()
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git status --short
+          test -z "$(git status --porcelain)"
+      - name: Preserve the final ledger, reports and route captures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: valley-final-${{ env.SOURCE_SHA }}
+          include-hidden-files: true
+          path: |
+            .cache/stream-checks/
+            game/reports/
+          if-no-files-found: error
+          retention-days: 7
