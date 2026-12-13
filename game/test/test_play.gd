@@ -115,6 +115,162 @@ class FangInput extends FightInput:
 			motion.axis_value = dir.x if axis == JOY_AXIS_RIGHT_X else dir.y
 			Input.parse_input_event(motion)
 
+## Headless has no mouse. Observe the real world-to-screen projection at the event boundary;
+## this does not substitute the player's aim or claim a displayed mouse playthrough.
+class RouteInput extends PlayDriver:
+	var motions: Array[Vector2] = []
+	var clicks: Array[Vector2] = []
+
+	func _ready() -> void:
+		set_process(false)
+
+	func out(_s: String) -> void:
+		pass
+
+	func _move_mouse(screen: Vector2) -> void:
+		motions.append(screen)
+
+	func click() -> void:
+		clicks.append(motions.back())
+
+func _route_input_room() -> Dictionary:
+	var viewport: SubViewport = auto_free(SubViewport.new())
+	viewport.size = Vector2i(960, 540)
+	add_child(viewport)
+	var room := Zone.new()
+	room.bounds = Rect2(0, 0, 960, 540)
+	var actors := Node2D.new()
+	actors.name = "Actors"
+	room.add_child(actors)
+	viewport.add_child(room)
+	Zones.current = room
+	var p := load("res://actors/player.tscn").instantiate() as Player
+	p.position = Vector2(100, 100)
+	actors.add_child(p)
+	p.set_physics_process(false)
+	var driver: RouteInput = auto_free(RouteInput.new())
+	add_child(driver)
+	return {"viewport": viewport, "room": room, "player": p, "driver": driver}
+
+func test_light_expect_uses_the_players_feet_and_actual_brazier_state() -> void:
+	var f := _route_input_room()
+	var driver: RouteInput = f.driver
+	var p: Player = f.player
+	var pool := LightPool.new()
+	pool.name = "Daylight"
+	pool.position = p.position
+	pool.radius = 6.0
+	f.room.add_child(pool)
+	assert_bool(Dark.lit(get_tree(), p.global_position + Vector2(0, -8 * Player.DENSITY))).is_false()
+	assert_str(driver.expect(["expect", "lit", "yes"])).is_empty()
+	assert_str(driver.expect(["expect", "lit", "no"])).is_not_empty()
+	p.position += Vector2(24, 0)
+	assert_str(driver.expect(["expect", "lit", "no"])).is_empty()
+	assert_str(driver.expect(["expect", "lit", "yes"])).is_not_empty()
+	var bowl := Brazier.new()
+	bowl.name = "Bowl"
+	bowl.position = p.position
+	f.room.add_child(bowl)
+	bowl.set_physics_process(false)
+	assert_str(driver.expect(["expect", "burning", "Bowl", "no"])).is_empty()
+	bowl.kindle()
+	assert_str(driver.expect(["expect", "burning", "Bowl", "yes"])).is_not_empty()
+	assert_str(driver.expect(["expect", "burning", "Bowl", "no"])).is_empty()
+	bowl.step(Brazier.KINDLE)
+	assert_str(driver.expect(["expect", "burning", "Bowl", "yes"])).is_empty()
+	assert_str(driver.expect(["expect", "burning", "Bowl", "no"])).is_not_empty()
+	assert_str(driver.expect(["expect", "lit", "yes"])).is_empty()
+	bowl.douse(Brazier.COLD)
+	assert_str(driver.expect(["expect", "burning", "Bowl", "no"])).is_empty()
+	assert_str(driver.expect(["expect", "lit", "no"])).is_empty()
+
+func test_light_expect_rejects_invalid_arguments_and_negative_missing_or_wrong_nodes() -> void:
+	var f := _route_input_room()
+	var driver: RouteInput = f.driver
+	var wrong := LightPool.new()   # it has burning(), but is not a Brazier
+	wrong.name = "Wrong"
+	f.room.add_child(wrong)
+	for args: PackedStringArray in [
+		["expect"], ["expect", "lit"], ["expect", "lit", "false"], ["expect", "lit", "YES"], ["expect", "lit", "no", "extra"],
+		["expect", "burning"], ["expect", "burning", "Wrong"], ["expect", "burning", "Wrong", "false"],
+		["expect", "burning", "Wrong", "no", "extra"], ["expect", "burning", "/root", "no"],
+		["expect", "burning", "Wrong:state", "no"], ["expect", "burning", "Missing", "yes"],
+		["expect", "burning", "Missing", "no"], ["expect", "burning", "Wrong", "yes"], ["expect", "burning", "Wrong", "no"]]:
+		assert_str(driver.expect(args)).is_not_empty()
+	f.player.remove_from_group("player")
+	assert_str(driver.expect(["expect", "lit", "no"])).is_not_empty()
+	assert_str(driver.expect(["expect", "lit", "yes"])).is_not_empty()
+	Zones.current = null
+	assert_str(driver.expect(["expect", "burning", "Missing", "no"])).is_not_empty()
+
+func test_route_aim_holds_its_world_point_during_busy_frames_and_before_each_click() -> void:
+	var f := _route_input_room()
+	var driver: RouteInput = f.driver
+	var viewport: SubViewport = f.viewport
+	var target := Vector2(230, 120)
+	assert_str(await driver.run("aim 230 120")).is_empty()
+	assert_vector(driver.motions.back()).is_equal(target)
+	# Camera movement changes this same viewport canvas transform under a stationary pointer.
+	viewport.canvas_transform = Transform2D(0.0, Vector2(-42, 18))
+	driver._busy = true
+	driver._process(0.016)
+	assert_vector(driver.motions.back()).is_equal(viewport.canvas_transform * target)
+	viewport.canvas_transform = Transform2D(0.0, Vector2(-66, 21))
+	assert_str(await driver.run("click")).is_empty()
+	assert_vector(driver.clicks.back()).is_equal(viewport.canvas_transform * target)
+	viewport.canvas_transform = Transform2D(0.0, Vector2(-84, 24))
+	assert_str(await driver.run("click")).is_empty()
+	assert_vector(driver.clicks.back()).is_equal(viewport.canvas_transform * target)
+
+func test_route_aim_relinquishes_combat_hud_and_ui_targets() -> void:
+	var f := _route_input_room()
+	var driver: RouteInput = f.driver
+	f.player.position = Vector2(60, 124)
+	var hud := Control.new()
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_to_group("hud")
+	f.viewport.add_child(hud)
+	var button := Button.new()
+	button.position = Vector2(200, 100)
+	button.size = Vector2(60, 40)
+	hud.add_child(button)
+	assert_str(await driver.run("aim 230 120")).is_empty()
+	assert_bool(driver._aim_for_fight(Vector2(230, 120))).is_true()
+	assert_vector(driver._route_aim).is_equal(Vector2.INF)
+	assert_bool(button.get_global_rect().grow(1).has_point(driver.motions.back())).is_false()
+	var fight_point: Vector2 = driver.motions.back()
+	driver._busy = true
+	driver._process(0.016)
+	assert_vector(driver.motions.back()).is_equal(fight_point)
+	assert_str(await driver.run("aim 230 120")).is_empty()
+	assert_str(await driver.press_button("__missing_pilot_light_button__")).is_not_empty()
+	assert_vector(driver._route_aim).is_equal(Vector2.INF)
+	assert_str(await driver.run("aim 230 120")).is_empty()
+	assert_str(await driver.run("pad invalid")).is_not_empty()
+	assert_vector(driver._route_aim).is_equal(Vector2.INF)
+
+func test_route_aim_drops_old_scene_player_and_paused_targets() -> void:
+	var f := _route_input_room()
+	var driver: RouteInput = f.driver
+	for mode in ["zone", "player", "dialogue", "pause", "defeat"]:
+		assert_str(await driver.run("aim 230 120")).is_empty()
+		var count := driver.motions.size()
+		match mode:
+			"zone": Zones.current = null
+			"player": f.player.remove_from_group("player")
+			"dialogue": Dialogue.busy = true
+			"pause": get_tree().paused = true
+			"defeat": f.player.state = &"defeat"
+		driver._refresh_route_aim()
+		get_tree().paused = false
+		Dialogue.busy = false
+		f.player.state = &"idle"
+		if not f.player.is_in_group("player"):
+			f.player.add_to_group("player")
+		Zones.current = f.room
+		assert_int(driver.motions.size()).is_equal(count)
+		assert_vector(driver._route_aim).is_equal(Vector2.INF)
+
 func test_fang_pilot_steps_clear_of_the_locked_spot_without_walking_into_a_bowl() -> void:
 	var room: Zone = auto_free(load("res://zones/the_barrow/the_barrow.tscn").instantiate())
 	add_child(room)

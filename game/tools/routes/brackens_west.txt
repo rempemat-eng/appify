@@ -3,9 +3,12 @@
 # The road west on the Brackens moor in the test build (docs/vision/regions/brackens.md), played with real input:
 # the last chapter of the Brackens strand, after The cut rope. brackens_west.save.json is the test build's save
 # that routes/the_barrow_old_fang.txt leaves behind, copied byte for byte from its profile after a passing run on
-# this branch (Old Fang freed, the shard taken, walked home across the moor and set in the lantern in Crossroads,
+# the original source branch (Old Fang freed, the shard taken, walked home across the moor and set in the lantern in Crossroads,
 # The cut rope done with its 60 Glint; a quit and a load there). Nothing in it was written by hand for this
 # route; the one hand-finished step earlier in the chain is the barrow's chamber (see that route's header).
+# That inherited fixture is unchanged; it is not a played receipt for this continuation. For joined acceptance,
+# copy the untouched test_build_save.json from a passing, unchanged the_barrow.txt first leg on the exact joined
+# source into a private brackens_west.save.json, byte for byte. Keep the original fixture and seed guard intact.
 # Under the snout is still active in that save, so the tracker shows it until the drover speaks (the lead back
 # to the drover is held by game/test/test_brackens.gd). West to the moor, the drover asks for the old ram, across
 # the moor to the Heather spur, the ram among the standing stones (one elite; the spur's mouth is out of his leash, so the fight is on the spur), back to the gap, and Iona joins.
@@ -47,6 +50,9 @@ goto 420 520 10
 ?fight 5
 shot 11_ram_fight
 fight 240
+caches
+expect cached 0
+expect glint 269
 expect flag camp_cleared:spur_tor
 expect quest a1_the_road_west active iona
 expect hud Find Iona at the gap
@@ -68,6 +74,7 @@ expect prompt Talk
 talk Iona
 expect said Let me come
 expect quest a1_the_road_west done
+expect glint 299
 expect flag folk:iona
 expect flag mover:drover_niece
 expect flag region_free:brackens
@@ -78,4 +85,23 @@ step the drover can take the road west
 goto 2328 828 10
 talk Drover
 expect said West again when the grass says so
+
+step reload on the moor: the ram's purse and Iona's road home persist
+restart
+wait 1.0
+expect zone brackens
+expect at 2496 888 30
+expect quest a1_the_cut_rope done
+expect quest a1_the_road_west done
+expect flag camp_cleared:spur_tor
+expect flag shard_home:brackens
+expect flag folk:iona
+expect flag mover:drover_niece
+expect flag region_free:brackens
+expect flag visited:brackens
+expect shown Props/If_ram_calm yes
+expect enemies 0
+expect cached 0
+expect glint 299
+shot 14_road_west_reload
 end

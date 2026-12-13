@@ -35,7 +35,7 @@ extends Node
 ##   waitfor <secs> <what>   wait, standing, until `expect <what>` holds (fails after <secs>)
 ##   key <Name>              tap a key (Escape, E, Space, Enter, Down, ...)
 ##   hold <left|right|up|down|upleft|...> <secs>
-##   aim x y, click, roll    the mouse at a world point, a left click, Space
+##   aim x y, click, roll    hold the mouse at a world point through camera drift, a left click, Space
 ##   wait <secs>
 ##   shot <name>             save <out>/<name>.png (the window, 960 x 540)
 ##   winshot <name>          save <out>/<name>.png at the window's own size (bars and all)
@@ -64,6 +64,7 @@ extends Node
 ##       the player aims from)
 ##       fitted (the picture is centred in the window at the pixel screen's scale, wholly inside it)
 ##       shown <path> <yes|no> (a node of the zone scene by its path, drawn now or hidden: Props/If_cupola_hung/CupolaHung)
+##       lit <yes|no> (Dark.lit at the player's feet) | burning <path> <yes|no> (a Brazier of this zone)
 ##       framed <path> <yes|no> [margin] (a picture of the zone scene by its path, drawn now, wholly inside the
 ##       960 x 540 picture, at least <margin> texels from its edges, default 0, and under none of the HUD's top
 ##       pieces, ui/hud.gd top_panels: world/camera_framing.gd)
@@ -110,6 +111,9 @@ var _boss_last := ""
 var _doors: Array = []          # the current zone's Door nodes (`_door_rects`), found once per zone
 var _doors_zone: Node = null
 var _fighting := false         # while `fight` runs, `_process` keeps the nearest the player came to a door
+var _route_aim := Vector2.INF   # only an explicit route `aim`, never a combat or UI target
+var _route_aim_player := 0
+var _route_aim_zone := 0
 var _fight_gap := 1e9
 var _door_turns := 0           # how often the pilot was turned from a door: `_door_safe` turns plus `fight`'s step-out ticks (the FIGHT line logs it)
 
@@ -173,6 +177,7 @@ func _process(_d: float) -> void:
 		p.hit_landed.connect(func(_t: Node, _heavy: bool) -> void: _landed_t = now())
 	if _fighting and p != null and p.is_inside_tree():
 		_fight_gap = minf(_fight_gap, _door_gap(p.global_position))
+	_refresh_route_aim()
 	if _busy or p == null:
 		return
 	if follow:
@@ -254,15 +259,37 @@ func aim_at(world: Vector2) -> void:
 	var screen: Vector2 = sv
 	if main != null and main.get("screen") != null:
 		screen = main.screen.position + sv * main.scale_k
+	_move_mouse(screen)
+
+func _move_mouse(screen: Vector2) -> void:
 	var e := InputEventMouseMotion.new()
 	e.position = screen
 	e.global_position = screen
 	Input.parse_input_event(e)
 	Input.warp_mouse(screen)
 
+func _clear_route_aim() -> void:
+	_route_aim = Vector2.INF
+	_route_aim_player = 0
+	_route_aim_zone = 0
+
+## A stationary screen pointer drifts off the route's world point as the camera looks ahead.
+## Refresh even while a route command waits, but relinquish the pointer to other input modes.
+func _refresh_route_aim() -> void:
+	if _route_aim == Vector2.INF:
+		return
+	var p := player()
+	var zone_id := Zones.current.get_instance_id() if is_instance_valid(Zones.current) else 0
+	if p == null or p.get_instance_id() != _route_aim_player or zone_id != _route_aim_zone \
+			or _fighting or get_tree().paused or Dialogue.busy or p.is_defeated():
+		_clear_route_aim()
+		return
+	aim_at(_route_aim)
+
 ## Combat keeps the same aim ray, but does not click a HUD control under the cursor.
 ## Both the ray and the HUD rectangles are on the player's viewport, before the window's pixel scale.
 func _aim_for_fight(world: Vector2) -> bool:
+	_clear_route_aim()
 	var p := player()
 	var origin := p.global_position + Vector2(0, -8 * Player.DENSITY)   # Player._update_aim's origin
 	var ray := world - origin
@@ -380,6 +407,10 @@ func grid() -> WalkGrid:
 ## Runs one command; returns "" or what went wrong.
 func run(c: String) -> String:
 	var a := c.split(" ", false)
+	if a.is_empty():
+		return "empty command"
+	if a[0] not in ["aim", "click", "wait", "waitfor", "expect", "shot", "winshot", "st", "en", "info", "step", "hold", "roll", "window", "fullscreen"]:
+		_clear_route_aim()
 	var p := player()
 	match a[0]:
 		"step":
@@ -449,10 +480,18 @@ func run(c: String) -> String:
 		"buy":
 			return await buy(a[1] if a.size() > 1 else "")
 		"aim":
-			aim_at(Vector2(float(a[1]), float(a[2])))
+			if a.size() != 3 or not a[1].is_valid_float() or not a[2].is_valid_float() or p == null:
+				_clear_route_aim()
+				return "aim needs x y and a player"
+			_route_aim = Vector2(float(a[1]), float(a[2]))
+			_route_aim_player = p.get_instance_id()
+			_route_aim_zone = Zones.current.get_instance_id() if is_instance_valid(Zones.current) else 0
+			_refresh_route_aim()
 			await _sleep(0.15)
 			out("AIM -> player.aim=%s" % p.aim)
 		"click":
+			_refresh_route_aim()
+			await get_tree().process_frame
 			await click()
 			await _sleep(0.1)
 			out("CLICK state=%s" % p.state)
@@ -521,9 +560,28 @@ func run(c: String) -> String:
 	return ""
 
 func expect(a: PackedStringArray) -> String:
+	if a.size() < 2:
+		return "expect needs an assertion"
 	var p := player()
 	var rest := " ".join(a.slice(2))
 	match a[1]:
+		"lit":
+			if a.size() != 3 or a[2] not in ["yes", "no"]:
+				return "expect lit needs yes or no"
+			if p == null:
+				return "no player for expect lit"
+			var lit := Dark.lit(get_tree(), p.global_position)
+			return "" if lit == (a[2] == "yes") else "player lit is %s" % lit
+		"burning":
+			if a.size() != 4 or a[3] not in ["yes", "no"]:
+				return "expect burning needs a path and yes or no"
+			var path := NodePath(a[2])
+			if path.is_absolute() or path.get_subname_count() > 0 or not is_instance_valid(Zones.current):
+				return "expect burning needs a Brazier path in the current zone"
+			var brazier := Zones.current.get_node_or_null(path) as Brazier
+			if brazier == null or not Zones.current.is_ancestor_of(brazier):
+				return "no Brazier at '%s'" % a[2]
+			return "" if brazier.burning() == (a[3] == "yes") else "Brazier '%s' burning is %s" % [a[2], brazier.burning()]
 		"zone":
 			return "" if SaveGame.data.zone == a[2] and Zones.current != null and Zones.current.zone_id == a[2] else "the zone is %s" % SaveGame.data.zone
 		"quest":
@@ -799,6 +857,7 @@ func _find_button(node: Node, what: String) -> BaseButton:
 ## With `touch`, a finger instead: a screen touch pressed and lifted there, and no mouse at all (the
 ## engine makes the mouse press of it, as on a phone).
 func press_button(what: String, touch := false) -> String:
+	_clear_route_aim()
 	var b := _find_button(get_tree().root, what)
 	if b == null:
 		return "no visible button '%s'" % what
@@ -856,6 +915,7 @@ const BESIDE := 60.0
 const COMING := 200.0               ## a raider coming for the archer this near is shot first
 
 func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> String:
+	_clear_route_aim()
 	var p := player()
 	var start := now()
 	if station == Vector2.INF:
@@ -991,6 +1051,7 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 
 ## Presses E at the focus and on through every line. Fails when nothing is in reach.
 func talk(expected: String) -> String:
+	_clear_route_aim()
 	var p := player()
 	if p.focus == null or not is_instance_valid(p.focus):
 		out("TALK no focus  " + status())
@@ -1016,6 +1077,7 @@ func talk(expected: String) -> String:
 
 ## `talk`, but at the offer at the talk's end (its answers on the box) it clicks Buy as a player would.
 func buy(expected: String) -> String:
+	_clear_route_aim()
 	var p := player()
 	if p.focus == null or not is_instance_valid(p.focus):
 		return "nothing is in reach (no prompt)"
@@ -1374,6 +1436,7 @@ func _set_fight_lanes(at: Vector2, live: Array) -> void:
 ## round doors, and when every turn is blocked it goes straight away from the nearest door (`_door_safe`).
 ## Ends when no enemy that can be walked to is left in the zone, or after `limit` seconds (a failure).
 func fight(limit: float) -> String:
+	_clear_route_aim()
 	var p := player()
 	var start := now()
 	var hurt0 := _hurt
@@ -1707,6 +1770,7 @@ func _near_a_door(at: Vector2) -> bool:
 
 ## Walks to within a few steps of the nearest enemy and takes every hit, to see what being downed does.
 func down(limit: float, first_hit_only := false) -> String:
+	_clear_route_aim()
 	var p := player()
 	var start := now()
 	var downs0 := _downs
