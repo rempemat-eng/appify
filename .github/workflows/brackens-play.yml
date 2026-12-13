@@ -1,0 +1,102 @@
+name: Barrow exit into Brackens West
+on:
+  push:
+    branches: [codex/brackens-play-1213]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mygame-brackens-play
+  cancel-in-progress: false
+
+jobs:
+  play:
+    if: github.repository == 'rempemat-eng/appify' && github.ref == 'refs/heads/codex/brackens-play-1213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      SOURCE_SHA: d43bf023193f5c3709e44b0f3a6509375146302a
+      SOURCE_TREE: 1d9b4f29301c883207a1d665ab4726cb8094d4db
+      BASE_SHA: dfd1e817a430937cd219fcdfdc940d2978b477d4
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      WORLD_AUDIT_NO_IMAGES: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EXPO_OFFLINE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check candidate ancestry and clean checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test -z "$(git status --porcelain)"
+      - name: Use the existing debug player in a private display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
+          GODOT=$(bash game/tools/get_godot.sh "$RUNNER_TEMP/godot")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          echo "PLAYTEST_OUT=$RUNNER_TEMP/played" >> "$GITHUB_ENV"
+      - name: Prepare the two isolated test profiles
+        run: |
+          mkdir -p "$PLAYTEST_OUT" "$RUNNER_TEMP/handoff"
+          # Only retain the isolated test profile after success. Keep the original runner intact.
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          p=Path('game/tools/playtest.sh')
+          s=p.read_text()
+          needle='    echo "ok   $NAME'
+          assert s.count(needle)==1
+          capture='''    cmp "$SEED" "$PROFILE/data/MyGame/save_0.json" || exit 1
+              cp "$PROFILE/data/MyGame/test_build_save.json" "$DIR/exit.json" || exit 1
+              sha256sum "$DIR/exit.json"'''
+          p.with_name('keep-exit.sh').write_text(s.replace(needle,capture+'\n'+needle))
+          PYTHON
+          diff -u game/tools/playtest.sh game/tools/keep-exit.sh || test "$?" = 1
+      - name: Play the Barrow and keep the unchanged test exit
+        run: |
+          bash game/tools/keep-exit.sh game/tools/routes/the_barrow.txt
+          python3 - "$PLAYTEST_OUT/the_barrow/exit.json" <<'PYTHON'
+          import sys,json
+          x=json.load(open(sys.argv[1]))
+          assert x['zone']=='crossroads' and x['spawn']=='brackens' and x['glint']==266
+          assert x['quests']['a1_the_cut_rope']['state']=='done'
+          assert x['flags']['shard_home:brackens'] and x['flags']['old_fang_freed']
+          assert all(x['flags']['camp_cleared:'+k] for k in ['barrow_passage','barrow_rooms','old_fang'])
+          PYTHON
+          cp "$PLAYTEST_OUT/the_barrow/exit.json" "$RUNNER_TEMP/handoff/brackens_west.save.json"
+          cp game/tools/routes/brackens_west.txt "$RUNNER_TEMP/handoff/"
+      - name: Play the road west with those bytes and check the moor after reload
+        run: |
+          cmp game/tools/routes/brackens_west.txt "$RUNNER_TEMP/handoff/brackens_west.txt"
+          cmp "$PLAYTEST_OUT/the_barrow/exit.json" "$RUNNER_TEMP/handoff/brackens_west.save.json"
+          bash game/tools/keep-exit.sh "$RUNNER_TEMP/handoff/brackens_west.txt"
+          cmp "$PLAYTEST_OUT/the_barrow/exit.json" "$RUNNER_TEMP/handoff/brackens_west.save.json"
+          python3 - "$PLAYTEST_OUT/brackens_west/exit.json" <<'PYTHON'
+          import sys,json
+          x=json.load(open(sys.argv[1]))
+          assert x['zone']=='brackens' and x['spawn']=='crossroads' and x['glint']==299
+          assert x['quests']['a1_the_road_west']['state']=='done'
+          assert all(x['flags'][k] for k in ['folk:iona','region_free:brackens','camp_cleared:spur_tor'])
+          PYTHON
+      - name: Confirm unchanged source
+        if: always()
+        run: |
+          rm -f game/tools/keep-exit.sh
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+      - name: Keep the two played exits and frames
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: brackens-play-exits
+          path: ${{ runner.temp }}/played
+          if-no-files-found: error
+          retention-days: 7
