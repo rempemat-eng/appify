@@ -1,0 +1,260 @@
+#! args: --test-build
+#! save: desert_line.save.json
+# Finish The desert line before asking the journeyman to restore the optional workshop.
+# Use the original 978-Glint save unchanged: Moss pays 40, then the late roof costs 60.
+# This fixture was captured after the integrated Deep Seam, Towpath and Diggers routes.
+# Its earlier ancestors include hand-entered barrow, Frostline, dark-round and Wolf Moon
+# progress, as their original route headers disclose. This route grants no progress or money.
+# Static preparation only; real navigation, conversations, payment, card and reloads need lead play.
+
+step Leave the burnt lot untouched after the Diggers siege
+wait 1.0
+expect zone crossroads
+expect quest a2_the_narrows_signal done
+expect quest a2_the_diggers done
+expect quest a2_the_workshop none
+expect quest a2_the_desert_line none
+expect notrestored workshop
+expect noflag workshop_open
+expect noflag act2_done
+expect noflag seen:act2_end
+expect glint 978
+expect hp 5
+expect gear bow 0
+expect gear coat 0
+expect gear boots 0
+expect hudgear none
+expect shown Actors/If_journeyman yes
+expect shown Actors/If_burnt_workshop yes
+expect shown Actors/If_workshop_site no
+expect hud Crossroads: The tinkerer's journeyman has come down to Crossroads
+shot 01_unpaid_lot
+
+step Skip the lot and take the open halt road to Cogsworth's platform
+goto 600 888 12
+goto 120 888 10
+door 54 900 millrace_slip
+expect zone millrace_slip
+goto 372 396 12
+goto 1680 540 12
+door 1812 516 foothill_road
+expect zone foothill_road
+goto 636 600 12
+goto 636 120 12
+goto 636 100 8
+door 636 60 cogsworth
+expect zone cogsworth
+expect quest a2_the_workshop none
+expect notrestored workshop
+expect glint 978
+
+step Moss offers The desert line without requiring the workshop
+goto 384 300 12
+goto 324 210 6
+expect focus MossCogsworth
+expect marker Actors/If_moss_cogsworth/MossCogsworth yes
+talk MossCogsworth
+expect said Ask the stationmaster where it was bound
+expect quest a2_the_desert_line active stationmaster
+expect quest a2_the_workshop none
+expect hud Ask the stationmaster where the train at the platform was bound
+expect glint 978
+
+step Looking at the train early does not skip the stationmaster
+goto 444 180 6
+expect focus DesertTrain
+talk DesertTrain
+expect said WEST, says the board on its carriage
+expect quest a2_the_desert_line active stationmaster
+goto 516 300 6
+expect focus Stationmaster
+talk Stationmaster
+expect said Pendle went west with the last train before it
+expect said viaduct over the Rift is down
+expect quest a2_the_desert_line active train
+expect hud Look over the desert line's train
+expect glint 978
+shot 02_stationmaster
+
+step Inspect the train and bring the stationmaster's news back to Moss
+goto 444 180 6
+expect focus DesertTrain
+talk DesertTrain
+expect said Its tender is still full of coal
+expect quest a2_the_desert_line active moss
+expect hud Tell Moss what the stationmaster said
+goto 324 210 6
+expect focus MossCogsworth
+talk MossCogsworth
+expect said everything on this line was going west
+expect quest a2_the_desert_line done
+expect flag act2_done
+expect glint 1018
+expect quest a2_the_workshop none
+expect notrestored workshop
+expect noflag workshop_open
+waitfor 4 banner The way west
+expect flag seen:act2_end
+# The unfinished side quest's lead comes before the ending lead, even during this card.
+expect hud Crossroads: The tinkerer's journeyman has come down to Crossroads
+shot 03_ending_before_roof
+
+step Moss's repeated conversation pays nothing and the one ending card expires
+talk MossCogsworth
+expect said going back down to the halt
+expect quest a2_the_desert_line done
+expect glint 1018
+waitfor 20 banner none
+expect flag seen:act2_end
+expect quest a2_the_workshop none
+expect notrestored workshop
+expect noflag workshop_open
+
+step Quit and load with the ending seen but the optional lot still unpaid
+restart
+expect zone cogsworth
+expect at 120 624 24
+expect quest a2_the_desert_line done
+expect quest a2_the_workshop none
+expect flag act2_done
+expect flag seen:act2_end
+expect notrestored workshop
+expect noflag workshop_open
+expect glint 1018
+expect banner none
+expect shown Actors/If_moss_cogsworth no
+expect shown Actors/If_stationmaster yes
+expect hud Crossroads: The tinkerer's journeyman has come down to Crossroads
+shot 04_ending_reload
+
+step Return down the Foothill Road and east along the halt road to the burnt lot
+goto 800 620 10
+door 12 624 foothill_road
+expect zone foothill_road
+goto 636 600 12
+goto 690 960 12
+goto 820 996 8
+door 876 996 millrace_slip
+expect zone millrace_slip
+goto 372 396 12
+goto 264 300 12
+goto 1650 132 12
+door 1812 132 crossroads
+wait 1.0
+expect zone crossroads
+expect quest a2_the_desert_line done
+expect quest a2_the_workshop none
+expect glint 1018
+expect notrestored workshop
+expect noflag workshop_open
+expect shown Actors/If_journeyman yes
+expect shown Actors/If_burnt_workshop yes
+expect shown Actors/If_workshop_site no
+
+step Ask the journeyman for the roof after the ending, with the full reward still in hand
+goto 600 888 12
+goto 264 975 6
+expect focus Journeyman
+expect marker Actors/If_journeyman/Journeyman yes
+talk Journeyman
+expect said box of his spare tools
+expect quest a2_the_workshop active restore
+expect quest a2_the_desert_line done
+expect hud The workshop: Restore the burnt lot on the halt road as the workshop
+expect glint 1018
+expect shown Actors/If_burnt_workshop no
+expect shown Actors/If_workshop_site yes
+expect banner none
+
+step Pay the ordinary 60 Glint once at the workshop's mark
+goto 144 920 6
+expect focus WorkshopSite
+expect prompt Restore
+expect marker Actors/If_workshop_site/WorkshopSite yes
+talk WorkshopSite
+expect said You pay 60 Glint
+expect restored workshop
+expect glint 958
+expect quest a2_the_workshop active journeyman
+expect noflag workshop_open
+expect quest a2_the_desert_line done
+expect flag act2_done
+expect flag seen:act2_end
+expect hud The workshop: Show the journeyman his workshop
+expect shown Actors/If_workshop_site no
+expect shown Actors/If_burnt_workshop no
+expect shown Actors/If_workshop_standin yes
+shot 05_late_roof_paid
+
+step Quit and load before settling: the one payment and the unfinished hand-in persist
+restart
+expect zone crossroads
+expect restored workshop
+expect glint 958
+expect quest a2_the_workshop active journeyman
+expect noflag workshop_open
+expect quest a2_the_desert_line done
+expect flag act2_done
+expect flag seen:act2_end
+expect banner none
+expect hud The workshop: Show the journeyman his workshop
+expect shown Actors/If_workshop_site no
+expect shown Actors/If_workshop_standin yes
+shot 06_paid_reload
+
+step Settle with the journeyman for no second story reward
+goto 600 888 12
+goto 264 975 6
+expect focus Journeyman
+talk Journeyman
+expect said forge-pit drawing again
+expect quest a2_the_workshop done
+expect flag workshop_open
+expect quest a2_the_desert_line done
+expect glint 958
+expect flag seen:act2_end
+expect banner none
+expect hud The way west: Act 2 is done. The desert line west is the way on, and the journey there is not built yet
+shot 07_late_workshop_open
+talk Journeyman
+expect said My own bench
+expect quest a2_the_workshop done
+expect glint 958
+goto 170 1110 6
+expect focus Workshop
+talk Workshop
+expect said The workshop on the halt road is open
+expect restored workshop
+expect glint 958
+expect banner none
+
+step Quit and load again: both quests stay done, the roof stays paid, and no card or reward repeats
+restart
+expect zone crossroads
+expect quest a2_the_workshop done
+expect quest a2_the_desert_line done
+expect restored workshop
+expect flag workshop_open
+expect flag act2_done
+expect flag seen:act2_end
+expect glint 958
+expect gear bow 0
+expect gear coat 0
+expect gear boots 0
+expect hudgear none
+expect banner none
+expect shown Actors/If_workshop_site no
+expect shown Actors/If_burnt_workshop no
+expect shown Actors/If_workshop_standin yes
+expect hud The way west: Act 2 is done. The desert line west is the way on, and the journey there is not built yet
+goto 600 888 12
+goto 264 975 6
+expect focus Journeyman
+talk Journeyman
+expect said My own bench
+expect glint 958
+expect banner none
+expect quest a2_the_workshop done
+expect quest a2_the_desert_line done
+shot 08_final_reload
+end
