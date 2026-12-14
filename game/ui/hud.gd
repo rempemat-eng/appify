@@ -22,6 +22,9 @@ extends Control
 ## Coat 1/2"), in the cream text colour, hidden until something is bought. It stands left of the pause button,
 ## on the button's top line, and the button never makes room for it: the button stays where it was before the
 ## first purchase. The roll meter counts the boots' charges.
+## Right of the roll meter, in a zone under the sun and nowhere else (world/glare.gd; docs/story/act3.md, the
+## glare): a small sun that fills as the glare's count runs and stands in the hot tone while the roll's charges
+## are not coming back. It shows a count: it does not blink or move, and it reads the glare and changes nothing.
 
 const MARGIN := 8
 const CARD_FADE := 0.4
@@ -51,6 +54,7 @@ var _glint_box: HBoxContainer
 var _gear := UiStyle.label()   ## the owned gear tiers, under the Glint count, left of the pause button
 var _pause_menu: Control
 var _pause_button: PauseButton
+var _sun := SunDial.new()            ## the glare's count beside the roll meter, shown only under the sun
 
 const PAUSE_GAP := 4                 ## texels between the pause button and a HUD piece above it
 
@@ -75,6 +79,20 @@ class PauseButton extends Button:
 			var r := Rect2(at + Vector2(i * (bar.x + gap), 0.0), bar)
 			draw_rect(Rect2(r.position + Vector2.ONE, r.size), UiStyle.INK)
 			draw_rect(r, UiStyle.TITLE if is_pressed() else UiStyle.TEXT)
+
+## The glare's count as a small sun (world/glare.gd draws the same dial over the player's head).
+class SunDial extends Control:
+	var fill := 0.0
+	var hot := false
+
+	func _init() -> void:
+		name = "SunDial"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visible = false
+
+	func _draw() -> void:
+		var r := floorf(minf(size.x, size.y) / 2.0) - 3.0
+		Glare.draw_dial(self, (size / 2.0).floor(), r, fill, hot)
 
 func _ready() -> void:
 	add_to_group("hud")
@@ -158,6 +176,7 @@ func _ready() -> void:
 	_card.add_child(card_lines)
 	_card.visible = false
 	add_child(_card)
+	add_child(_sun)
 	# the pause button, under the menu (hidden while it shows anyway)
 	_pause_button = PauseButton.new()
 	_pause_button.custom_minimum_size = Vector2(UiStyle.TOUCH, UiStyle.TOUCH)
@@ -212,6 +231,7 @@ func _process(delta: float) -> void:
 		return
 	_meter(_hearts, "hearts", player.hp, player.max_hp, "heart")
 	_meter(_rolls, "rolls", player.roll_charges, player.max_rolls, "roll")
+	_show_sun(get_tree().get_first_node_in_group(Glare.GROUP) as Glare)
 	_show_gear(Gear.summary())
 	var g := str(int(SaveGame.data.glint))
 	if _shown.get("glint") != g:
@@ -260,7 +280,7 @@ func pause_button_clear_of() -> Array[Control]:
 ## picture, and moving the camera for it would swing it twice.
 func top_panels() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var pieces: Array[Control] = [_hearts, _rolls, _quest, _glint_box, _gear, _pause_button]
+	var pieces: Array[Control] = [_hearts, _rolls, _sun, _quest, _glint_box, _gear, _pause_button]
 	for piece: Control in pieces:
 		if piece == null or not piece.is_visible_in_tree():
 			continue
@@ -336,6 +356,28 @@ func shown_text() -> Dictionary:
 		"banner_text": _card_text.text if (_card.visible or _card_paused) and _card_left > 0.0 else "",
 		"lantern": "%d/%d" % [_shown.lantern.x, _shown.lantern.y] if _lantern.visible else "",
 	}
+
+## The glare's sun, right of the roll meter and as tall as it: shown while a Glare is in the tree (a zone under
+## the sun), redrawn only when what it shows changes.
+func _show_sun(glare: Glare) -> void:
+	_sun.visible = glare != null
+	if glare == null:
+		_shown.erase("sun")
+		return
+	var side := maxf(_rolls.size.y, 15.0)
+	_sun.size = Vector2(side, side)
+	_sun.global_position = _rolls.global_position + Vector2(_rolls.size.x + 4.0, floorf((_rolls.size.y - side) / 2.0))
+	var now := [snappedf(glare.shown_fill(), 0.01), glare.hot()]
+	if _shown.get("sun") != now:
+		_shown.sun = now
+		_sun.fill = float(now[0])
+		_sun.hot = bool(now[1])
+		_sun.queue_redraw()
+
+## What the glare's sun shows now: {} when there is none (no zone under the sun), else its fill (0 to 1) and
+## whether the glare is on.
+func sun_shown() -> Dictionary:
+	return {"fill": _sun.fill, "hot": _sun.hot} if _sun.visible else {}
 
 ## A row of `total` icons, the first `full` of them filled.
 func _meter(row: HBoxContainer, key: String, full: int, total: int, art: String) -> void:

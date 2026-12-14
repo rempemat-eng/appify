@@ -57,6 +57,9 @@ var arrow_damage := 1
 var _roll_t := 0.0
 var _iframe_t := 0.0
 var _recharge_t := 0.0
+## The glare (world/glare.gd) sets this while Bramble has stood too long in the open sun: the roll's charges stop
+## coming back until it is cleared. False everywhere else, and then nothing here is changed by it.
+var roll_recharge_paused := false
 var _roll_dir := Vector2.DOWN
 var _swing_t := 0.0
 var _since_swing := 99.0
@@ -177,7 +180,7 @@ func _physics_process(delta: float) -> void:
 	_since_swing += delta
 	if _since_swing > COMBO_RESET and not is_swinging():
 		combo = 0
-	if roll_charges < max_rolls:
+	if roll_charges < max_rolls and not roll_recharge_paused:
 		_recharge_t -= delta
 		if _recharge_t <= 0.0:
 			roll_charges += 1
