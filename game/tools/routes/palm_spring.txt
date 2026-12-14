@@ -1,0 +1,203 @@
+#! args: --test-build
+#! save: palm_spring.save.json
+# Palm Spring, Act 3 build order 3. The input is the unedited test build exit of
+# drovers_road.txt played at 62430654. The last session comes back through the gate.
+# The fight pilot walks to both reachable camps. Leave the barrel where it lies
+# until after Mirra's report so The dry pool is playable without handing it in.
+
+step back from the Rift after The dry road, no gear bought
+wait 1
+expect zone drovers_road
+expect tag test build: unfinished art
+expect quest a3_the_dry_road done
+expect flag road_open:sunstone
+expect quest a3_the_dry_pool none
+expect quest a3_the_last_barrel none
+expect enemies 0
+expect glint 1039
+expect gear coat 0
+expect hudgear none
+expect shown Ground/If_sellers_cart yes
+expect shown Actors/If_water_seller_spring/WaterSellerSpring yes
+expect hud Ask the water-seller at Palm Spring
+goto 2136 384 12
+goto 1296 384 12
+goto 900 384 12
+goto 204 384 8
+expect focus PalmGroveWay
+expect prompt Look
+expect shown Actors/Pic_GroveHurdle yes
+shot 01_closed_hurdle
+
+step Not now leaves both jobs waiting and the road quiet
+goto 630 408 6
+expect focus WaterSellerSpring
+talk WaterSellerSpring
+expect said The grove and the orchard are past the hurdle
+expect quest a3_the_dry_pool none
+expect quest a3_the_last_barrel none
+expect enemies 0
+expect shown Actors/Pic_GroveHurdle yes
+expect glint 1039
+
+step hear both jobs and choose Yes with the mouse
+key E
+waitfor 3 line The grove and the orchard
+wait 2.2
+key E
+waitfor 3 line I lost a barrel
+wait 2
+key E
+waitfor 3 line Will you see if Mirra
+wait 2
+key E
+waitfor 3 choices Yes | Not now
+expect uifocus Choice1
+shot 02_both_jobs
+button Yes
+waitfor 3 quest a3_the_dry_pool active palm_grove
+expect quest a3_the_last_barrel active rock_arch
+expect hud The last barrel: Free the rock arch
+expect enemies 6
+expect shown Actors/PalmSpring/Mirra yes
+expect glint 1039
+shot 03_seller_and_tracker
+
+step past the hurdle and south under the palms
+goto 60 384 8
+wait 0.5
+shot 04_open_bank
+goto 60 732 8
+goto 180 732 8
+waitfor 4 shown Glare/Hot no
+shot 05_grove
+fight 180
+expect enemies 0
+expect flag camp_cleared:palm_grove
+expect flag camp_cleared:rock_arch
+expect quest a3_the_dry_pool active mirra
+expect quest a3_the_last_barrel active lost_barrel
+caches
+expect glint 1057
+goto 432 720 8
+wait 0.8
+shot 06_arch_from_bank
+
+step what Mirra saw and what is left in the cut
+goto 216 705 8
+expect focus Mirra
+talk Mirra
+expect said north, under the Lode
+expect quest a3_the_dry_pool active pool_outlet
+expect hud Look at the outlet of the dry pool
+goto 420 684 8
+expect focus PoolOutlet
+expect prompt Look
+key E
+waitfor 3 line Sand fills the cut
+wait 2
+shot 07_dry_outlet
+key E
+waitfor 3 quest a3_the_dry_pool active water_seller_spring
+expect noflag met_mirra
+expect noflag spring_flows
+expect noflag folk:mirra
+expect glint 1057
+
+step leave the barrel for later and report what happened to the water
+restart
+expect zone drovers_road
+expect quest a3_the_dry_pool active water_seller_spring
+expect hud Tell the water-seller what Mirra saw
+expect quest a3_the_last_barrel active lost_barrel
+expect enemies 0
+expect glint 1057
+goto 2136 384 12
+goto 1296 384 12
+goto 900 384 12
+goto 630 408 6
+expect focus WaterSellerSpring
+key E
+waitfor 3 line North, you say?
+wait 2
+shot 08_pool_report
+key E
+waitfor 3 quest a3_the_dry_pool done
+expect flag met_mirra
+expect noflag folk:mirra
+expect noflag spring_flows
+expect glint 1097
+expect quest a3_the_last_barrel active lost_barrel
+expect hud Find the lost barrel
+expect gear coat 0
+
+step the rock arch and the missing barrel
+goto 60 384 8
+goto 60 732 8
+goto 432 720 8
+goto 540 912 8
+goto 798 972 8
+waitfor 4 shown Glare/Hot no
+shot 09_arch_shade
+goto 678 1044 8
+expect focus LostBarrel
+expect prompt Look
+talk LostBarrel
+expect said Wedged between two stones
+expect quest a3_the_last_barrel active water_seller_spring
+expect glint 1097
+goto 540 912 8
+goto 432 720 8
+goto 60 732 8
+goto 60 384 8
+goto 630 408 6
+expect focus WaterSellerSpring
+key E
+waitfor 3 line Still sealed?
+wait 2
+shot 10_barrel_report
+key E
+waitfor 3 quest a3_the_last_barrel done
+expect glint 1112
+expect hud Mirra saw the water run north under the Lode
+
+step both jobs still done on reload, one seller, no duplicate pay or tier skip
+restart
+expect zone drovers_road
+expect enemies 0
+expect quest a3_the_dry_pool done
+expect quest a3_the_last_barrel done
+expect flag met_mirra
+expect flag camp_cleared:palm_grove
+expect flag camp_cleared:rock_arch
+expect noflag folk:mirra
+expect noflag spring_flows
+expect shown Actors/PalmSpring/Mirra yes
+expect glint 1112
+goto 2136 384 12
+goto 1296 384 12
+goto 900 384 12
+goto 630 408 6
+talk WaterSellerSpring
+expect said The cart can go round again tomorrow
+expect gear coat 0
+expect glint 1112
+expect hudgear none
+shot 11_after_reload
+
+step the road east still leads to the empty bank at the Rift
+goto 900 384 12
+goto 1296 384 12
+goto 2136 384 12
+goto 2700 384 10
+door 2868 384 rift_crossing
+expect zone rift_crossing
+expect shown Actors/WaterSeller no
+expect glint 1112
+door 396 290 drovers_road
+expect zone drovers_road
+expect enemies 0
+expect shown Actors/If_water_seller_spring/WaterSellerSpring yes
+expect hud Mirra saw the water run north
+shot 12_back_from_rift
+end
