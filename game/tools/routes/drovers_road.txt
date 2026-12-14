@@ -137,7 +137,6 @@ expect enemies 0
 waitfor 3 banner The wagon wreck is clear
 expect quest a3_the_dry_road active water_seller_spring
 expect hud Meet the water-seller at Palm Spring's dry pool
-expect flag water_seller_crossed
 expect shown Actors/If_water_seller_spring/WaterSellerSpring yes
 shot 10_road_clear
 caches

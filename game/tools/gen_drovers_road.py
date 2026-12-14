@@ -12,7 +12,8 @@ generator's pieces (tools/gen_blockout.py: its Scene, polygons, solids and Condi
 crossing's generator does: stand-in polygons for the sand and its tufts, the road drawn on past both ends, the
 mesa with its banded face, the dry pool's cracked mud, the floors, and everything tall that stands north of a
 floor's edge on ground nobody walks (the thorn tree, the wind pump with its wheel and vane, the rock stack, the
-palms, the awning and its barrels), drawn flat with the ground; solids for every cell that is no floor (the scrub
+palms, the awning), drawn flat with the ground, and with them, in a Conditional of her own condition, what the
+water-seller brings once she has come (her barrels under the awning and her handcart beside it); solids for every cell that is no floor (the scrub
 a full wall, the pool low, so shots fly over it: tools/gen_physics.py); the blocks (the trough and the hurdle,
 each low) and the wagon wreck's foot, each a solid; every picture that stands on a floor (the blocks and the
 wreck) y-sorted with the people by its foot; the shade (world/shade_pool.gd), which draws itself, and the glare
@@ -63,6 +64,10 @@ def drawn_boxes(plan):
     for palm in plan['palms']:
         fx, fy = palm['foot']
         out.append([fx - 22, fy - palm['height'], 44, palm['height']])
+    cart = plan['sellers_cart']
+    cx, cy, cw, ch = cart['foot']
+    sx = cart['shafts'][0]
+    out.append([sx, cy + ch - cart['parasol'], cx + cw + 4 - sx, cart['parasol']])
     return out
 
 
@@ -164,15 +169,32 @@ def build(plan):
             tipx, tipy = x + 1 + dx, top + 10 + dy
             s.polygon('Palm%dFrond%d' % (i, k), 'Ground', [[x + 1, top + 8], [x + 1 + dx * 0.5, top + 2 + dy * 0.2], [tipx, tipy], [x + 1 + dx * 0.4, top + 12 + dy * 0.3]]
                       if dx else [[x - 3, top + 10], [x + 1, top], [x + 5, top + 10]], B.colour(col[tone]))
-    # the awning: two poles, the canvas over them with its darker valance, and two barrels under it
+    # the awning: two poles and the canvas over them with its darker valance. Between the poles and the canvas, so
+    # under it, what the water-seller brings, in a Conditional on her own condition (drawn only once she is here):
+    # two barrels under the awning and, east of it by the road's north edge, her handcart as it stood on the Rift's
+    # east bank (tools/gen_rift_crossing.py), its barrels off: shafts, bed, wheels, the parasol's pole and cloth
     aw = plan['awning']
     ax, ay, aww, ah = aw['rect']
     for k, x in enumerate((ax + 2, ax + aww - 4)):
         s.polygon('AwningPole%d' % k, 'Ground', B.rect_points([x, ay + 6, 2, ah - 6]), B.colour(col['timber']))
-    for k, (x, y) in enumerate(aw['barrels']):
-        s.polygon('AwningBarrel%d' % k, 'Ground', B.rect_points([x, y, 12, 14]), B.colour(col['barrel']))
-        for m, hy_ in enumerate((y + 3, y + 10)):
-            s.polygon('AwningBarrel%dHoop%d' % (k, m), 'Ground', B.rect_points([x, hy_, 12, 1]), B.colour(col['hoop']))
+    cart = plan['sellers_cart']
+    hers = s.wrap('Ground', cart, 'If_sellers_cart')
+    for k, (x, y) in enumerate(cart['barrels']):
+        s.polygon('SellersBarrel%d' % k, hers, B.rect_points([x, y, 12, cart['barrel']]), B.colour(col['barrel']))
+        for m, hy_ in enumerate((y + 3, y + cart['barrel'] - 4)):
+            s.polygon('SellersBarrel%dHoop%d' % (k, m), hers, B.rect_points([x, hy_, 12, 1]), B.colour(col['hoop']))
+    x, y, w, h = cart['foot']
+    foot = y + h
+    sx, sy, sw, sh = cart['shafts']
+    for k, yy in enumerate((sy, sy + sh - 2)):
+        s.polygon('SellersCartShaft%d' % k, hers, B.rect_points([sx, yy, sw, 2]), B.colour(col['timber']))
+    s.polygon('SellersCartBed', hers, B.rect_points([x, foot - cart['bed'], w, cart['bed'] - 4]), B.colour(col['plank']))
+    for k, wx_ in enumerate((x + 4, x + w - 14)):
+        s.polygon('SellersCartWheel%d' % k, hers, [[wx_ + 3, foot - 10], [wx_ + 7, foot - 10], [wx_ + 10, foot - 7], [wx_ + 10, foot - 3],
+                                                  [wx_ + 7, foot], [wx_ + 3, foot], [wx_, foot - 3], [wx_, foot - 7]], B.colour(col['iron']))
+    s.polygon('SellersCartPole', hers, B.rect_points([x + w / 2 - 1, foot - cart['parasol'] + 4, 2, cart['parasol'] - cart['bed'] - 4]), B.colour(col['timber']))
+    s.polygon('SellersCartParasol', hers, [[x - 4, foot - cart['parasol'] + 8], [x + w / 2 - 8, foot - cart['parasol']], [x + w / 2 + 8, foot - cart['parasol']],
+                                           [x + w + 4, foot - cart['parasol'] + 8]], B.colour(col['canvas']))
     s.polygon('AwningCanvas', 'Ground', [[ax - 2, ay + 8], [ax + 6, ay], [ax + aww - 6, ay], [ax + aww + 2, ay + 8]], B.colour(col['canvas']))
     s.polygon('AwningValance', 'Ground', B.rect_points([ax - 2, ay + 8, aww + 4, 3]), B.colour(col['canvas_dark']))
 

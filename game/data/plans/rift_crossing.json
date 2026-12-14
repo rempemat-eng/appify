@@ -368,7 +368,13 @@
       12,
       8
     ],
-    "why": "the water-seller's handcart on the road's north edge (size guide: a handcart with a parasol 28 to 44 long, its counter 13 and its parasol 36 to 40 high; a barrel 14): a bed 40 long and 12 high on two wheels, two water barrels standing on it, a parasol over them 38 px above the road, its shafts down on the road to the west. A solid at its foot, flush with the road's edge so nobody stands behind it; taller than a person with its parasol, so a full solid, not a low one (docs/physics.md)"
+    "gone_if": {
+      "past": [
+        "a3_the_dry_road",
+        "wagon_wreck"
+      ]
+    },
+    "why": "the water-seller's handcart on the road's north edge (size guide: a handcart with a parasol 28 to 44 long, its counter 13 and its parasol 36 to 40 high; a barrel 14): a bed 40 long and 12 high on two wheels, two water barrels standing on it, a parasol over them 38 px above the road, its shafts down on the road to the west. A solid at its foot, flush with the road's edge so nobody stands behind it; taller than a person with its parasol, so a full solid, not a low one (docs/physics.md). `gone_if` is hers (`people` water_seller): the cart goes with her, its solid and its picture each taken out by a GoneIf of their own (world/gone_if.gd), and it is drawn at Palm Spring from then on (data/plans/drovers_road.json sellers_cart)"
   },
   "blocks": [
     {
@@ -636,10 +642,11 @@
         94
       ],
       "colour": "#3a6a7a",
-      "why": "the water-seller, held up on the east bank beside her handcart (docs/story/act3.md, Speakers: water_seller on the Rift's east bank). Gone from here on water_seller_crossed, the flag The dry road sets as its step wagon_wreck is passed, when she stands at Palm Spring instead (data/plans/drovers_road.json water_seller_spring, shown on the same flag): never both. `gone_if` is a GoneIf under her own node (world/gone_if.gd), not a Conditional round it, so her node keeps its path. More than a leash (140 px) from every creature's home",
+      "why": "the water-seller, held up on the east bank beside her handcart (docs/story/act3.md, Speakers: water_seller on the Rift's east bank). Gone from here once The dry road has left its step wagon_wreck behind (`past`, core/quests.gd is_past: no flag of its own, so a save whose quest is shelved in a build without the road has her back here, offering it again), when she stands at Palm Spring instead (data/plans/drovers_road.json water_seller_spring, shown on the same condition): never both. `gone_if` is a GoneIf under her own node (world/gone_if.gd), not a Conditional round it, so her node keeps its path. More than a leash (140 px) from every creature's home",
       "gone_if": {
-        "flags": [
-          "water_seller_crossed"
+        "past": [
+          "a3_the_dry_road",
+          "wagon_wreck"
         ]
       }
     }

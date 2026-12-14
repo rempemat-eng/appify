@@ -45,10 +45,7 @@
         "flags": [
           "camp_cleared:wagon_wreck"
         ]
-      },
-      "set_flags": [
-        "water_seller_crossed"
-      ]
+      }
     },
     {
       "id": "water_seller_spring",

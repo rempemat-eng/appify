@@ -1448,6 +1448,10 @@ metadata/impact_material = "timber"
 position = Vector2(1272, 213)
 shape = SubResource("s21")
 
+[node name="Gone" type="Node" parent="Props/CartBody"]
+script = ExtResource("gone")
+gone_if = "{\"past\":[\"a3_the_dry_road\",\"wagon_wreck\"]}"
+
 [node name="Draughts" type="Node2D" parent="."]
 
 [node name="DeckWind" type="Node2D" parent="Draughts"]
@@ -1681,6 +1685,10 @@ polygon = PackedVector2Array(1269, -102, 1275, -102, 1275, -36, 1269, -36)
 color = Color(0.847, 0.808, 0.690, 1.000)
 polygon = PackedVector2Array(1200, -90, 1248, -114, 1296, -114, 1344, -90)
 
+[node name="Gone" type="Node" parent="Actors/Pic_Cart"]
+script = ExtResource("gone")
+gone_if = "{\"past\":[\"a3_the_dry_road\",\"wagon_wreck\"]}"
+
 [node name="BrokenSpan" type="Area2D" parent="Actors"]
 position = Vector2(834, 1140)
 script = ExtResource("talk")
@@ -1750,7 +1758,7 @@ shape = SubResource("s24")
 
 [node name="Gone" type="Node" parent="Actors/WaterSeller"]
 script = ExtResource("gone")
-gone_if = "{\"flags\":[\"water_seller_crossed\"]}"
+gone_if = "{\"past\":[\"a3_the_dry_road\",\"wagon_wreck\"]}"
 
 [node name="DroversBridgeCamp" type="Node2D" parent="Actors"]
 y_sort_enabled = true

@@ -19,8 +19,8 @@ tools/gen_physics.py); the blocks (the parapets, the rim's rails, the gate and t
 handcart's foot, each a solid, the gate's leaf only while it is shut (it stands open, with the door to the Drover's
 Road in it, once The broken span is done in a build with that zone); the gorge's wind over the deck (world/draught.gd) with a dust look; every picture
 that stands up (the blocks and the handcart) y-sorted with the people by its foot; the things to look at
-(world/interactable.gd); the water-seller as a stand-in figure with her name (as the Towpath's Clack), gone once she
-has crossed to Palm Spring (world/gone_if.gd); the bridge's
+(world/interactable.gd); the water-seller as a stand-in figure with her name (as the Towpath's Clack), gone with her
+handcart (its solid and its picture) once she has crossed to Palm Spring (world/gone_if.gd); the bridge's
 creatures in the woodland looks (enemies/creature_dresser.gd); a CampNews; spawns and the door. No art: the test
 build tags the zone "unfinished art" (core/test_build.gd).
 """
@@ -212,6 +212,10 @@ def build(plan):
         s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], low=True, face=face)
     cart = plan['cart']
     s.solid('CartBody', 'Props', cart['foot'], face=(cart['parasol'] * B.DENSITY, 'timber'))
+    gone = json.dumps(json.dumps(cart['gone_if'], separators=(',', ':'))) if 'gone_if' in cart else None
+    if gone:
+        # the cart goes with her (world/gone_if.gd): its solid off and, below, its picture hidden, each node keeping its path
+        s.node('Gone', 'Node', 'Props/CartBody', {'script': 'ExtResource("gone")', 'gone_if': gone})
 
     # the gorge's wind over the deck: the ice caves' draught (world/draught.gd) with a dust look. Nothing on the
     # deck gives a lee (`lee_mask` 0), so its streaks are drawn exactly where it shoves; they draw over the deck
@@ -277,6 +281,8 @@ def build(plan):
     s.polygon('CartPole', at, up(B.rect_points([x + w / 2 - 1, foot - cart['parasol'] + 4, 2, cart['parasol'] - cart['bed'] - 4])), B.colour(col['timber']))
     s.polygon('CartParasol', at, up([[x - 4, foot - cart['parasol'] + 8], [x + w / 2 - 8, foot - cart['parasol']], [x + w / 2 + 8, foot - cart['parasol']],
                                      [x + w + 4, foot - cart['parasol'] + 8]]), B.colour(col['canvas']))
+    if gone:
+        s.node('Gone', 'Node', at, {'script': 'ExtResource("gone")', 'gone_if': gone})
 
     for p in plan.get('things', []):
         parent = s.wrap('Actors', p, 'If_' + p['id'])

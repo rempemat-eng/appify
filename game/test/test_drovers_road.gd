@@ -38,6 +38,11 @@ const TRACKER := [
 	"The dry road: Free the wagon wreck under the mesa",
 	"The dry road: Meet the water-seller at Palm Spring's dry pool"]
 const GATE_OPEN := {"flags": ["rift_crossed", "zone_built:drovers_road"]}
+## She has crossed: the one condition both plans ask (no flag of its own; the audit of #602, F2).
+const CROSSED := {"past": [QUEST, "wagon_wreck"]}
+const CART_EAST := "Actors/Pic_Cart"
+const CART_EAST_BODY := "Props/CartBody"
+const CART_SPRING := "Ground/If_sellers_cart"
 
 var _holder: Node2D
 var _player: Player
@@ -112,13 +117,15 @@ func _at_step(step: int) -> void:
 		SaveGame.set_flag("camp_cleared:dust_runner")
 	if step >= 4:
 		SaveGame.set_flag("camp_cleared:wagon_wreck")
-		SaveGame.set_flag("water_seller_crossed")
 
 func _done() -> void:
 	_at_step(4)
 	_finish([QUEST])
 	SaveGame.set_flag("road_open:sunstone")
 	SaveGame.data.tracked = ""
+
+func _crossed() -> bool:
+	return Quests.check(CROSSED)
 
 func _go(zone_id: String, spawn := "start") -> Zone:
 	assert_bool(Zones.go_to(zone_id, spawn)).is_true()
@@ -317,9 +324,67 @@ func test_a_save_with_the_quest_active_is_shelved_in_a_build_without_the_zone() 
 		assert_bool(Quests.notify(event)).is_true()
 	# both camps already clear: their steps are passed over as they are reached, and she has crossed
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("water_seller_spring")
-	assert_bool(SaveGame.has_flag("water_seller_crossed")).is_true()
+	assert_bool(_crossed()).is_true()
 	assert_bool(Quests.notify("talk:water_seller_spring")).is_true()
 	assert_str(Quests.state(QUEST)).is_equal("done")
+
+## The save the audit of #602 shelved (F2): the quest at its last step, the wreck freed and the water-seller at Palm
+## Spring, loaded in a build without the zone and then in one with it again. Nothing is set by hand here. Without the
+## zone she and her handcart are back on the Rift's east bank and she can be talked to; with the zone back the quest
+## is still not started, she is still on the bank and offers it again, in words that are true of a road already
+## clear; it runs on past both camps from the wind pump's Look, and only then is she at Palm Spring.
+func test_a_save_shelved_at_the_last_step_finds_her_on_the_bank_and_starts_again() -> void:
+	_at_step(4)
+	assert_bool(_crossed()).is_true()
+	Zones.table.erase(ZONE)
+	Quests.shelve_unbuilt()
+	assert_str(Quests.state(QUEST)).is_equal("none")
+	assert_bool(_crossed()).is_false()
+	assert_bool(SaveGame.has_flag("water_seller_crossed")).is_false()
+	var rift := _go(RIFT, "bridgehead")
+	await _ticks(2)
+	var east := rift.get_node(SELLER_EAST) as Interactable
+	assert_bool(east.is_visible_in_tree()).is_true()
+	assert_bool(east.usable()).is_true()
+	assert_bool((rift.get_node(CART_EAST) as Node2D).is_visible_in_tree()).is_true()
+	assert_int(rift.get_node(CART_EAST_BODY).process_mode).is_equal(Node.PROCESS_MODE_INHERIT)
+	assert_bool(east.wants_talk()).is_false()                  # nothing to start in a build without the road
+	assert_str(_said("water_seller")).is_not_empty()
+	assert_str(String(Quests.lead().get("text", ""))).is_equal(RIFT_LEAD)
+	# the zone is back: not started, the lead sends the player to her, and she is where the lead says
+	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
+	Quests.shelve_unbuilt()
+	assert_str(Quests.state(QUEST)).is_equal("none")
+	assert_str(String(Quests.lead().get("text", ""))).is_equal(MY_LEAD)
+	rift = _go(RIFT, "bridgehead")
+	await _ticks(2)
+	east = rift.get_node(SELLER_EAST) as Interactable
+	assert_bool(east.is_visible_in_tree()).is_true()
+	assert_bool(east.usable()).is_true()
+	assert_bool(east.wants_talk()).is_true()
+	assert_bool((rift.get_node(CART_EAST) as Node2D).is_visible_in_tree()).is_true()
+	east.interact()
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("enter")
+	await _ticks(2)
+	assert_bool(east.is_visible_in_tree()).is_true()
+	var road := _go(ZONE, RIFT)
+	await _ticks(2)
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("wind_pump")
+	var spring := road.get_node(SELLER_SPRING) as Interactable
+	assert_bool(spring.is_visible_in_tree()).is_false()
+	assert_bool((road.get_node(CART_SPRING) as Node2D).is_visible_in_tree()).is_false()
+	assert_bool(Quests.notify("talk:water_seller_spring")).is_false()
+	(road.get_node("Actors/WindPump") as Interactable).interact()
+	# both camps were freed before: their steps are passed over, and she has come on behind
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("water_seller_spring")
+	await _ticks(2)
+	assert_bool(spring.is_visible_in_tree()).is_true()
+	assert_bool(spring.usable()).is_true()
+	assert_bool((road.get_node(CART_SPRING) as Node2D).is_visible_in_tree()).is_true()
+	var glint := int(SaveGame.data.glint)
+	spring.interact()
+	assert_str(Quests.state(QUEST)).is_equal("done")
+	assert_int(int(SaveGame.data.glint) - glint).is_equal(30)
 
 # --- the way there -----------------------------------------------------------------------------------
 ## The drovers' gate on the Rift's far pier: shut, a low solid across the road, until The broken span is done; then,
@@ -525,13 +590,23 @@ func test_there_is_one_water_seller_in_one_place() -> void:
 	for i in states.size():
 		SaveGame.reset()
 		(states[i] as Callable).call()
-		var crossed := SaveGame.has_flag("water_seller_crossed")
+		var crossed := _crossed()
 		assert_bool(crossed).override_failure_message(str(i)).is_equal(i >= 6)
 		var rift := _go(RIFT, "bridgehead")
 		await _ticks(2)
 		var east := rift.get_node(SELLER_EAST) as Interactable
 		assert_bool(east.is_visible_in_tree()).override_failure_message("east bank, state %d" % i).is_equal(not crossed)
 		assert_bool(east.usable()).override_failure_message("east bank, state %d" % i).is_equal(not crossed)
+		# her handcart goes with her (the audit of #602, F1): its picture and its solid, each node keeping its path
+		assert_bool((rift.get_node(CART_EAST) as Node2D).is_visible_in_tree()).override_failure_message("the cart on the east bank, state %d" % i).is_equal(not crossed)
+		var cart_body := rift.get_node(CART_EAST_BODY) as StaticBody2D
+		assert_int(cart_body.process_mode).override_failure_message("the cart's solid, state %d" % i).is_equal(Node.PROCESS_MODE_DISABLED if crossed else Node.PROCESS_MODE_INHERIT)
+		assert_bool(cart_body.can_process()).override_failure_message("the cart's solid, state %d" % i).is_equal(not crossed)
+		var hit := PhysicsPointQueryParameters2D.new()
+		hit.position = (cart_body.get_node("Shape") as Node2D).global_position
+		hit.collision_mask = 1
+		assert_bool(rift.get_world_2d().direct_space_state.intersect_point(hit).any(func(h: Dictionary) -> bool: return h.collider == cart_body)) \
+			.override_failure_message("the cart's solid in the physics, state %d" % i).is_equal(not crossed)
 		if crossed:
 			# gone: no prompt where she stood, and nothing holds the focus
 			_player.global_position = east.global_position + Vector2(0, 30)
@@ -542,6 +617,11 @@ func test_there_is_one_water_seller_in_one_place() -> void:
 		var spring := road.get_node(SELLER_SPRING) as Interactable
 		assert_bool(spring.is_visible_in_tree()).override_failure_message("Palm Spring, state %d" % i).is_equal(crossed)
 		assert_bool(spring.usable()).override_failure_message("Palm Spring, state %d" % i).is_equal(crossed)
+		# and at Palm Spring the cart and her barrels are drawn only once she is there
+		var hers := road.get_node(CART_SPRING) as Conditional
+		assert_bool(hers.is_visible_in_tree()).override_failure_message("the cart at Palm Spring, state %d" % i).is_equal(crossed)
+		assert_dict(JSON.parse_string(hers.only_if)).is_equal(CROSSED)
+		assert_dict(JSON.parse_string((spring.get_parent() as Conditional).only_if)).is_equal(CROSSED)
 	# she leaves the bank the moment the wreck is freed, with the player far away on the road
 	SaveGame.reset()
 	_at_step(3)
@@ -549,7 +629,10 @@ func test_there_is_one_water_seller_in_one_place() -> void:
 	await _ticks(2)
 	var east := rift.get_node(SELLER_EAST) as Interactable
 	var gone := east.get_node("Gone") as GoneIf
-	assert_dict(JSON.parse_string(gone.gone_if)).is_equal({"flags": ["water_seller_crossed"]})
+	assert_dict(JSON.parse_string(gone.gone_if)).is_equal(CROSSED)
+	for path: String in [CART_EAST, CART_EAST_BODY]:
+		assert_dict(JSON.parse_string((rift.get_node(path + "/Gone") as GoneIf).gone_if)).override_failure_message(path).is_equal(CROSSED)
+	assert_bool((rift.get_node(CART_EAST) as Node2D).visible).is_true()
 	_player.global_position = east.global_position + Vector2(0, 30)
 	await _ticks(4)
 	assert_object(_player.focus).is_same(east)
@@ -557,6 +640,8 @@ func test_there_is_one_water_seller_in_one_place() -> void:
 	assert_bool(gone.gone()).is_true()
 	assert_bool(east.visible).is_false()
 	assert_object(_player.focus).is_null()
+	assert_bool((rift.get_node(CART_EAST) as Node2D).visible).is_false()
+	assert_int(rift.get_node(CART_EAST_BODY).process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
 	# the two never carry the same lines' names apart: one person, one name
 	assert_str(String(Dialogue.speakers["water_seller"].name)).is_equal(String(Dialogue.speakers["water_seller_spring"].name))
 	# a GoneIf with nothing to wait for touches nothing
@@ -975,11 +1060,11 @@ func test_the_quest_is_the_outlines_row() -> void:
 		# only the two camps can be done early, and each is passed over when it has been
 		assert_bool((def.steps[i] as Dictionary).has("done_if")).override_failure_message(STEPS[i]).is_equal(i == 2 or i == 3)
 		assert_bool((def.steps[i] as Dictionary).has("if")).is_false()
-		# one step sets a flag of its own: the water-seller crosses as the wreck's step is passed
-		assert_bool((def.steps[i] as Dictionary).has("set_flags")).override_failure_message(STEPS[i]).is_equal(i == 3)
+		# no step sets a flag of its own: the water-seller's crossing is read from the quest's own step (CROSSED)
+		assert_bool((def.steps[i] as Dictionary).has("set_flags")).override_failure_message(STEPS[i]).is_false()
 	assert_dict(def.steps[2].done_if).is_equal({"flags": ["camp_cleared:dust_runner"]})
 	assert_dict(def.steps[3].done_if).is_equal({"flags": ["camp_cleared:wagon_wreck"]})
-	assert_array(def.steps[3].set_flags).is_equal(["water_seller_crossed"])
+	assert_bool(FileAccess.get_file_as_string("res://data/quests/a3_the_dry_road.json").contains("water_seller_crossed")).is_false()
 	assert_int(int(def.rewards.glint)).is_equal(30)
 	assert_array(def.rewards.flags).is_equal(["road_open:sunstone"])
 	assert_int((def.rewards as Dictionary).size()).is_equal(2)
@@ -1018,18 +1103,18 @@ func test_no_step_is_skipped_and_the_tracker_names_each() -> void:
 			assert_str(Quests.state(QUEST)).is_equal("done")
 		else:
 			assert_str(Quests.current_step(QUEST).get("id", "")).is_equal(STEPS[step + 1])
-		assert_bool(SaveGame.has_flag("water_seller_crossed")).override_failure_message(str(step)).is_equal(step >= 3)
+		assert_bool(_crossed()).override_failure_message(str(step)).is_equal(step >= 3)
 		SaveGame.reset()
 	# the wreck freed before the runner: the runner's step still waits for the runner, then both are passed
 	_at_step(1)
 	SaveGame.set_flag("camp_cleared:wagon_wreck")
 	assert_bool(Quests.notify("talk:wind_pump")).is_true()
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("dust_runner")
-	assert_bool(SaveGame.has_flag("water_seller_crossed")).is_false()
+	assert_bool(_crossed()).is_false()
 	SaveGame.set_flag("camp_cleared:dust_runner")
 	assert_bool(Quests.notify("camp:dust_runner")).is_true()
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("water_seller_spring")
-	assert_bool(SaveGame.has_flag("water_seller_crossed")).is_true()
+	assert_bool(_crossed()).is_true()
 	# both freed before the pump is looked at: the Look is still next
 	SaveGame.reset()
 	_at_step(1)
@@ -1099,7 +1184,7 @@ func test_the_dry_road_from_the_east_bank_to_palm_spring_with_its_own_rewards() 
 	assert_str(Quests.tracked_text()).is_equal(TRACKER[3])
 	assert_int(int(SaveGame.data.glint)).is_equal(30 + GlintCache.fight_glint("creature"))
 	assert_str(String(Quests.beat("camp:dust_runner").get("title", ""))).is_equal("The dust runner is free")
-	assert_bool(SaveGame.has_flag("water_seller_crossed")).is_false()
+	assert_bool(_crossed()).is_false()
 	assert_bool(spring.is_visible_in_tree()).is_false()
 	# the wreck: three more, the beat, and she is at Palm Spring
 	_free(zone, WRECK)
@@ -1111,7 +1196,7 @@ func test_the_dry_road_from_the_east_bank_to_palm_spring_with_its_own_rewards() 
 	assert_int(GlintCache.pay_once("wagon_wreck/Shield1", "creature")).is_equal(0)
 	assert_int(GlintCache.pay_once("dust_runner/Rusher1", "creature")).is_equal(0)
 	assert_str(String(Quests.beat("camp:wagon_wreck").get("title", ""))).is_equal("The wagon wreck is clear")
-	assert_bool(SaveGame.has_flag("water_seller_crossed")).is_true()
+	assert_bool(_crossed()).is_true()
 	assert_bool(spring.is_visible_in_tree()).is_true()
 	assert_bool(spring.wants_talk()).is_true()
 	assert_str(_said("water_seller_spring")).contains("I came on behind you with the cart")
@@ -1355,8 +1440,9 @@ func test_in_the_game_itself_the_tag_the_beat_the_sun_and_the_file() -> void:
 	assert_str(String(game.hud.shown_text().banner)).is_equal("The wagon wreck is clear")
 	assert_str(String(game.hud.shown_text().quest_step)).is_equal("Meet the water-seller at Palm Spring's dry pool")
 	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-	for f: String in ["camp_cleared:dust_runner", "camp_cleared:wagon_wreck", "water_seller_crossed"]:
+	for f: String in ["camp_cleared:dust_runner", "camp_cleared:wagon_wreck"]:
 		assert_bool(on_disk.flags.has(f)).override_failure_message(f).is_true()
+	assert_bool(on_disk.flags.has("water_seller_crossed")).is_false()     # her crossing is the quest's step, below
 	assert_int(int(on_disk.quests[QUEST].step)).is_equal(4)
 	# nothing of the glare is in the save: it is the zone's, counted afresh on every visit
 	assert_bool(JSON.stringify(on_disk).contains("glare")).is_false()

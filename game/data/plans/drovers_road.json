@@ -230,6 +230,24 @@
       48,
       34
     ],
+    "why": "the water-seller's awning at Palm Spring (docs/story/act3.md, build order 2: the water-seller's awning): canvas on two poles, 48 px wide and 34 high, at the bank's north edge east of the pool. It stands empty until she has come: her barrels and her handcart are `sellers_cart`. On ground nobody walks, drawn flat. Its shadow is `shade` awning_shadow, where she stands"
+  },
+  "sellers_cart": {
+    "foot": [
+      248,
+      90,
+      40,
+      14
+    ],
+    "bed": 12,
+    "barrel": 14,
+    "parasol": 38,
+    "shafts": [
+      236,
+      94,
+      12,
+      8
+    ],
     "barrels": [
       [
         188,
@@ -240,7 +258,13 @@
         90
       ]
     ],
-    "why": "the water-seller's awning at Palm Spring (docs/story/act3.md, build order 2: the water-seller's awning): canvas on two poles, 48 px wide and 34 high, at the bank's north edge east of the pool, with two of her barrels under it. On ground nobody walks, drawn flat. Its shadow is `shade` awning_shadow, where she stands"
+    "if": {
+      "past": [
+        "a3_the_dry_road",
+        "wagon_wreck"
+      ]
+    },
+    "why": "what the water-seller brings with her, drawn only once she is here (`if` is hers, `people` water_seller_spring): her handcart, the one that stood on the Rift's east bank (data/plans/rift_crossing.json cart, gone from there on the same condition; the same sizes: a bed 40 long and 12 high on two wheels, a parasol 38 px up, its shafts down to the west), emptied and left by the road's north edge just east of the awning, and the two barrels off it stood under the awning. All on ground nobody walks (the scrub north of the road and of the bank), so drawn flat and no solid; the cart casts no `shade` of its own, so the road's shade is what it was"
   },
   "wreck": {
     "foot": [
@@ -394,11 +418,12 @@
       ],
       "colour": "#3a6a7a",
       "if": {
-        "flags": [
-          "water_seller_crossed"
+        "past": [
+          "a3_the_dry_road",
+          "wagon_wreck"
         ]
       },
-      "why": "the water-seller at Palm Spring (docs/story/act3.md, Speakers: water_seller_spring), under her awning by the dry pool, from the moment the road behind the player is clear: The dry road's step wagon_wreck sets water_seller_crossed as it is passed, and the Rift's east bank loses her on the same flag (data/plans/rift_crossing.json), so she is never in both places. More than a leash (140 px) from every creature's home"
+      "why": "the water-seller at Palm Spring (docs/story/act3.md, Speakers: water_seller_spring), under her awning by the dry pool, from the moment the road behind the player is clear: once The dry road has left its step wagon_wreck behind (`past`, core/quests.gd is_past), and the Rift's east bank loses her and her handcart on the same condition (data/plans/rift_crossing.json), so she is never in both places. No flag of its own: a save whose quest is shelved has her back on the bank. More than a leash (140 px) from every creature's home"
     }
   ],
   "camps": [
