@@ -977,12 +977,10 @@ func _defend_walk_stop(p: Player, seen: Dictionary, guard: Vector2, deadline: fl
 	return (d <= BESIDE and str(target.get("role")) == "shooter") \
 		or (d <= 320.0 and not Arrow.walled_off(p.get_world_2d().direct_space_state, p.global_position, target.global_position))
 
-func _defend_walk(p: Player, station: Vector2, tol: float, deadline: float) -> void:
+func _defend_walk(p: Player, station: Vector2, tol: float, deadline: float, guard: Vector2) -> void:
 	var seen := {}
 	for e: Node2D in enemies():
 		seen[e.get_instance_id()] = true
-	var lantern := get_tree().get_first_node_in_group("raid_lantern") as Node2D
-	var guard := lantern.global_position if lantern != null else station
 	await goto(station, tol, "", func() -> bool: return _defend_walk_stop(p, seen, guard, deadline))
 
 func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> String:
@@ -1007,16 +1005,16 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 			await _sleep(0.2)
 			continue
 		var es := enemies()
+		var lantern := get_tree().get_first_node_in_group("raid_lantern") as Node2D
+		var guard := lantern.global_position if lantern != null else station
 		if es.is_empty():
 			_landed_t = now()                          # between waves nothing is there to hit
 			if p.global_position.distance_to(station) > 30.0:
-				await _defend_walk(p, station, 20.0, start + limit)
+				await _defend_walk(p, station, 20.0, start + limit, guard)
 			else:
 				hold(Vector2.ZERO)
 				await _sleep(0.2)
 			continue
-		var lantern := get_tree().get_first_node_in_group("raid_lantern") as Node2D
-		var guard := lantern.global_position if lantern != null else station
 		# the target: a raider coming for the archer, nearest first (a player shoots what is about to hit them);
 		# else the raider nearest the lantern
 		var target := _defend_target(p, es, guard)
@@ -1088,14 +1086,14 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 				break
 		if goal == target.global_position and not standing and fallback != Vector2.INF and str(target.get("state")) == "leash":
 			if p.global_position.distance_to(fallback) > 30.0:
-				await _defend_walk(p, fallback, 24.0, start + limit)
+				await _defend_walk(p, fallback, 24.0, start + limit, guard)
 			else:
 				hold(Vector2.ZERO)
 				await _sleep(0.1)
 			continue
 		if goal != target.global_position and p.global_position.distance_to(goal) > 30.0:
 			# to that station with the routes' own walker (plans round the well, sidesteps when stuck)
-			await _defend_walk(p, goal, 24.0, start + limit)
+			await _defend_walk(p, goal, 24.0, start + limit, guard)
 			continue
 		var plan := g.path(p.global_position, goal, 30.0)
 		var want := goal

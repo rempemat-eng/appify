@@ -202,6 +202,29 @@ class StationInput extends RouteInput:
 			dodges.append(player().global_position)
 		super.key(code, down)
 
+## Stop after one real walker call, so the old immediate-cancel bug cannot spin in defend.
+class GuardInput extends StationInput:
+	var stopped_immediately := false
+	var walk_frames := 0
+	var walked := 0.0
+	var destination := Vector2.INF
+
+	func goto(target: Vector2, tol: float, until_zone := "", stop_when := Callable()) -> String:
+		destination = target
+		stopped_immediately = stop_when.call()
+		var frames := Engine.get_physics_frames()
+		var from := player().global_position
+		var result := await super.goto(target, tol, until_zone, stop_when)
+		walk_frames = Engine.get_physics_frames() - frames
+		walked = from.distance_to(player().global_position)
+		SaveGame.data.raid.state = "lost"
+		return result
+
+class QuietRaidNight extends RaidNight:
+	func _ready() -> void:
+		set_process(false)
+		set_physics_process(false)
+
 func _route_input_room() -> Dictionary:
 	var viewport: SubViewport = auto_free(SubViewport.new())
 	viewport.size = Vector2i(960, 540)
@@ -401,6 +424,34 @@ func test_defender_stops_a_station_return_when_the_player_goes_down() -> void:
 	assert_int(Time.get_ticks_msec() - started).is_less(1500)
 	assert_float(p.position.x).is_less(570.0)
 	assert_bool(driver._held.get(KEY_D, false)).is_false()
+
+func test_defender_station_walk_keeps_the_outer_guard_with_two_leash_targets() -> void:
+	var f := _route_input_room()
+	f.room.bounds = Rect2(0, 0, 960, 720)
+	var driver: GuardInput = auto_free(GuardInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.set_physics_process(true)
+	var night: QuietRaidNight = QuietRaidNight.new()
+	night.name = "RaidNight"
+	f.room.add_child(night)
+	night.barricades.append(auto_free(RaidBarricade.new()))
+	var a: SliceEnemy = auto_free(SliceEnemy.new())
+	var b: SliceEnemy = auto_free(SliceEnemy.new())
+	a.position = Vector2(300, 500)
+	b.position = Vector2(100, 380)
+	a.state = "leash"
+	b.state = "leash"
+	driver.foes = [a, b]
+	SaveGame.data.raid.id = "first_night"
+	SaveGame.data.raid.state = "running"
+	get_tree().create_timer(0.2).timeout.connect(func() -> void: SaveGame.data.raid.state = "lost")
+	assert_str(await driver.defend(2.0, Vector2(600, 100), Vector2(100, 600))).is_empty()
+	assert_vector(driver.destination).is_equal(Vector2(100, 600))
+	assert_bool(driver.stopped_immediately).is_false()
+	assert_int(driver.walk_frames).is_greater(0)
+	assert_float(driver.walked).is_greater(0.0)
+	assert_bool(driver._held.get(KEY_S, false)).is_false()
 
 func test_ordinary_goto_keeps_walking_when_a_night_ends() -> void:
 	var f := _route_input_room()
