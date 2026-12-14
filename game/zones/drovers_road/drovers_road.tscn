@@ -3,95 +3,118 @@
 [ext_resource type="Script" path="res://world/zone.gd" id="zone"]
 [ext_resource type="Script" path="res://world/conditional.gd" id="cond"]
 [ext_resource type="Script" path="res://world/interactable.gd" id="talk"]
-[ext_resource type="Script" path="res://world/restore_site.gd" id="site"]
 [ext_resource type="Script" path="res://world/door.gd" id="door"]
 [ext_resource type="Script" path="res://world/camp.gd" id="camp"]
-[ext_resource type="PackedScene" path="res://actors/enemy.tscn" id="enemy"]
 [ext_resource type="Script" path="res://enemies/slice_enemy.gd" id="slice"]
 [ext_resource type="Script" path="res://enemies/road_runner.gd" id="runner"]
 [ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
 [ext_resource type="Script" path="res://world/camp_news.gd" id="news"]
 [ext_resource type="Script" path="res://world/glare.gd" id="glare"]
 [ext_resource type="Script" path="res://world/shade_pool.gd" id="shade"]
+[ext_resource type="Script" path="res://zones/drovers_road/palm_spring.gd" id="gate"]
 
 [sub_resource type="RectangleShape2D" id="s0"]
 size = Vector2(2880, 24)
 
 [sub_resource type="RectangleShape2D" id="s1"]
-size = Vector2(24, 720)
+size = Vector2(24, 1152)
 
 [sub_resource type="RectangleShape2D" id="s2"]
-size = Vector2(2880, 168)
+size = Vector2(96, 144)
 
 [sub_resource type="RectangleShape2D" id="s3"]
-size = Vector2(192, 144)
+size = Vector2(2880, 168)
 
 [sub_resource type="RectangleShape2D" id="s4"]
-size = Vector2(2376, 48)
+size = Vector2(192, 144)
 
 [sub_resource type="RectangleShape2D" id="s5"]
-size = Vector2(576, 96)
+size = Vector2(2376, 48)
 
 [sub_resource type="RectangleShape2D" id="s6"]
-size = Vector2(1368, 48)
+size = Vector2(576, 96)
 
 [sub_resource type="RectangleShape2D" id="s7"]
-size = Vector2(696, 48)
+size = Vector2(1368, 48)
 
 [sub_resource type="RectangleShape2D" id="s8"]
-size = Vector2(384, 48)
+size = Vector2(696, 48)
 
 [sub_resource type="RectangleShape2D" id="s9"]
-size = Vector2(120, 264)
+size = Vector2(384, 48)
 
 [sub_resource type="RectangleShape2D" id="s10"]
-size = Vector2(384, 96)
+size = Vector2(24, 480)
 
 [sub_resource type="RectangleShape2D" id="s11"]
-size = Vector2(696, 96)
+size = Vector2(24, 120)
 
 [sub_resource type="RectangleShape2D" id="s12"]
-size = Vector2(2184, 24)
+size = Vector2(384, 96)
 
 [sub_resource type="RectangleShape2D" id="s13"]
-size = Vector2(2880, 144)
+size = Vector2(696, 96)
 
 [sub_resource type="RectangleShape2D" id="s14"]
-size = Vector2(312, 144)
+size = Vector2(2184, 24)
 
 [sub_resource type="RectangleShape2D" id="s15"]
-size = Vector2(72, 24)
+size = Vector2(2784, 48)
 
 [sub_resource type="RectangleShape2D" id="s16"]
-size = Vector2(12, 144)
+size = Vector2(2280, 240)
 
 [sub_resource type="RectangleShape2D" id="s17"]
-size = Vector2(192, 48)
+size = Vector2(120, 168)
 
-[sub_resource type="CircleShape2D" id="s18"]
-radius = 30
+[sub_resource type="RectangleShape2D" id="s18"]
+size = Vector2(2184, 96)
 
-[sub_resource type="CircleShape2D" id="s19"]
-radius = 40
+[sub_resource type="RectangleShape2D" id="s19"]
+size = Vector2(624, 144)
 
-[sub_resource type="CircleShape2D" id="s20"]
-radius = 5
+[sub_resource type="RectangleShape2D" id="s20"]
+size = Vector2(1968, 144)
 
 [sub_resource type="RectangleShape2D" id="s21"]
+size = Vector2(2880, 48)
+
+[sub_resource type="RectangleShape2D" id="s22"]
+size = Vector2(312, 144)
+
+[sub_resource type="RectangleShape2D" id="s23"]
+size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="s24"]
+size = Vector2(12, 144)
+
+[sub_resource type="RectangleShape2D" id="s25"]
+size = Vector2(192, 48)
+
+[sub_resource type="CircleShape2D" id="s26"]
+radius = 30
+
+[sub_resource type="CircleShape2D" id="s27"]
+radius = 40
+
+[sub_resource type="CircleShape2D" id="s28"]
+radius = 5
+
+[sub_resource type="RectangleShape2D" id="s29"]
 size = Vector2(24, 144)
 
 [node name="DroversRoad" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("zone")
 zone_id = "drovers_road"
-bounds = Rect2(0, 0, 2880, 720)
+bounds = Rect2(0, 0, 2880, 1152)
 
 [node name="Ground" type="Node2D" parent="."]
 z_index = -10
 
 [node name="Sand" type="Polygon2D" parent="Ground"]
 color = Color(0.769, 0.667, 0.471, 1.000)
-polygon = PackedVector2Array(-192, -192, 3072, -192, 3072, 912, -192, 912)
+polygon = PackedVector2Array(-192, -192, 3072, -192, 3072, 1344, -192, 1344)
 
 [node name="Tuft0" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
@@ -295,183 +318,647 @@ polygon = PackedVector2Array(2820, 228, 2829, 216, 2838, 228)
 
 [node name="Tuft50" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(84, 516, 93, 504, 102, 516)
+polygon = PackedVector2Array(756, 516, 765, 504, 774, 516)
 
 [node name="Tuft51" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(756, 516, 765, 504, 774, 516)
+polygon = PackedVector2Array(852, 516, 861, 504, 870, 516)
 
 [node name="Tuft52" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(852, 516, 861, 504, 870, 516)
+polygon = PackedVector2Array(948, 516, 957, 504, 966, 516)
 
 [node name="Tuft53" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(948, 516, 957, 504, 966, 516)
+polygon = PackedVector2Array(1044, 516, 1053, 504, 1062, 516)
 
 [node name="Tuft54" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1044, 516, 1053, 504, 1062, 516)
+polygon = PackedVector2Array(1524, 516, 1533, 504, 1542, 516)
 
 [node name="Tuft55" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1524, 516, 1533, 504, 1542, 516)
+polygon = PackedVector2Array(1620, 516, 1629, 504, 1638, 516)
 
 [node name="Tuft56" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1620, 516, 1629, 504, 1638, 516)
+polygon = PackedVector2Array(1716, 516, 1725, 504, 1734, 516)
 
 [node name="Tuft57" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1716, 516, 1725, 504, 1734, 516)
+polygon = PackedVector2Array(1812, 516, 1821, 504, 1830, 516)
 
 [node name="Tuft58" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1812, 516, 1821, 504, 1830, 516)
+polygon = PackedVector2Array(1908, 516, 1917, 504, 1926, 516)
 
 [node name="Tuft59" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1908, 516, 1917, 504, 1926, 516)
+polygon = PackedVector2Array(2004, 516, 2013, 504, 2022, 516)
 
 [node name="Tuft60" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2004, 516, 2013, 504, 2022, 516)
+polygon = PackedVector2Array(2100, 516, 2109, 504, 2118, 516)
 
 [node name="Tuft61" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2100, 516, 2109, 504, 2118, 516)
+polygon = PackedVector2Array(2580, 516, 2589, 504, 2598, 516)
 
 [node name="Tuft62" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2580, 516, 2589, 504, 2598, 516)
+polygon = PackedVector2Array(2676, 516, 2685, 504, 2694, 516)
 
 [node name="Tuft63" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2676, 516, 2685, 504, 2694, 516)
+polygon = PackedVector2Array(2772, 516, 2781, 504, 2790, 516)
 
 [node name="Tuft64" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2772, 516, 2781, 504, 2790, 516)
+polygon = PackedVector2Array(612, 612, 621, 600, 630, 612)
 
 [node name="Tuft65" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(36, 612, 45, 600, 54, 612)
+polygon = PackedVector2Array(708, 612, 717, 600, 726, 612)
 
 [node name="Tuft66" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(132, 612, 141, 600, 150, 612)
+polygon = PackedVector2Array(804, 612, 813, 600, 822, 612)
 
 [node name="Tuft67" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(228, 612, 237, 600, 246, 612)
+polygon = PackedVector2Array(900, 612, 909, 600, 918, 612)
 
 [node name="Tuft68" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(324, 612, 333, 600, 342, 612)
+polygon = PackedVector2Array(996, 612, 1005, 600, 1014, 612)
 
 [node name="Tuft69" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(420, 612, 429, 600, 438, 612)
+polygon = PackedVector2Array(1092, 612, 1101, 600, 1110, 612)
 
 [node name="Tuft70" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(516, 612, 525, 600, 534, 612)
+polygon = PackedVector2Array(1188, 612, 1197, 600, 1206, 612)
 
 [node name="Tuft71" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(612, 612, 621, 600, 630, 612)
+polygon = PackedVector2Array(1284, 612, 1293, 600, 1302, 612)
 
 [node name="Tuft72" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(708, 612, 717, 600, 726, 612)
+polygon = PackedVector2Array(1380, 612, 1389, 600, 1398, 612)
 
 [node name="Tuft73" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(804, 612, 813, 600, 822, 612)
+polygon = PackedVector2Array(1476, 612, 1485, 600, 1494, 612)
 
 [node name="Tuft74" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(900, 612, 909, 600, 918, 612)
+polygon = PackedVector2Array(1572, 612, 1581, 600, 1590, 612)
 
 [node name="Tuft75" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(996, 612, 1005, 600, 1014, 612)
+polygon = PackedVector2Array(1668, 612, 1677, 600, 1686, 612)
 
 [node name="Tuft76" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1092, 612, 1101, 600, 1110, 612)
+polygon = PackedVector2Array(1764, 612, 1773, 600, 1782, 612)
 
 [node name="Tuft77" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1188, 612, 1197, 600, 1206, 612)
+polygon = PackedVector2Array(1860, 612, 1869, 600, 1878, 612)
 
 [node name="Tuft78" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1284, 612, 1293, 600, 1302, 612)
+polygon = PackedVector2Array(1956, 612, 1965, 600, 1974, 612)
 
 [node name="Tuft79" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1380, 612, 1389, 600, 1398, 612)
+polygon = PackedVector2Array(2052, 612, 2061, 600, 2070, 612)
 
 [node name="Tuft80" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1476, 612, 1485, 600, 1494, 612)
+polygon = PackedVector2Array(2148, 612, 2157, 600, 2166, 612)
 
 [node name="Tuft81" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1572, 612, 1581, 600, 1590, 612)
+polygon = PackedVector2Array(2244, 612, 2253, 600, 2262, 612)
 
 [node name="Tuft82" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1668, 612, 1677, 600, 1686, 612)
+polygon = PackedVector2Array(2340, 612, 2349, 600, 2358, 612)
 
 [node name="Tuft83" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1764, 612, 1773, 600, 1782, 612)
+polygon = PackedVector2Array(2436, 612, 2445, 600, 2454, 612)
 
 [node name="Tuft84" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1860, 612, 1869, 600, 1878, 612)
+polygon = PackedVector2Array(2532, 612, 2541, 600, 2550, 612)
 
 [node name="Tuft85" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(1956, 612, 1965, 600, 1974, 612)
+polygon = PackedVector2Array(2628, 612, 2637, 600, 2646, 612)
 
 [node name="Tuft86" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2052, 612, 2061, 600, 2070, 612)
+polygon = PackedVector2Array(2724, 612, 2733, 600, 2742, 612)
 
 [node name="Tuft87" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2148, 612, 2157, 600, 2166, 612)
+polygon = PackedVector2Array(2820, 612, 2829, 600, 2838, 612)
 
 [node name="Tuft88" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2244, 612, 2253, 600, 2262, 612)
+polygon = PackedVector2Array(660, 708, 669, 696, 678, 708)
 
 [node name="Tuft89" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2340, 612, 2349, 600, 2358, 612)
+polygon = PackedVector2Array(756, 708, 765, 696, 774, 708)
 
 [node name="Tuft90" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2436, 612, 2445, 600, 2454, 612)
+polygon = PackedVector2Array(852, 708, 861, 696, 870, 708)
 
 [node name="Tuft91" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2532, 612, 2541, 600, 2550, 612)
+polygon = PackedVector2Array(948, 708, 957, 696, 966, 708)
 
 [node name="Tuft92" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2628, 612, 2637, 600, 2646, 612)
+polygon = PackedVector2Array(1044, 708, 1053, 696, 1062, 708)
 
 [node name="Tuft93" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2724, 612, 2733, 600, 2742, 612)
+polygon = PackedVector2Array(1140, 708, 1149, 696, 1158, 708)
 
 [node name="Tuft94" type="Polygon2D" parent="Ground"]
 color = Color(0.541, 0.510, 0.314, 1.000)
-polygon = PackedVector2Array(2820, 612, 2829, 600, 2838, 612)
+polygon = PackedVector2Array(1236, 708, 1245, 696, 1254, 708)
+
+[node name="Tuft95" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1332, 708, 1341, 696, 1350, 708)
+
+[node name="Tuft96" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1428, 708, 1437, 696, 1446, 708)
+
+[node name="Tuft97" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1524, 708, 1533, 696, 1542, 708)
+
+[node name="Tuft98" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1620, 708, 1629, 696, 1638, 708)
+
+[node name="Tuft99" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1716, 708, 1725, 696, 1734, 708)
+
+[node name="Tuft100" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1812, 708, 1821, 696, 1830, 708)
+
+[node name="Tuft101" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1908, 708, 1917, 696, 1926, 708)
+
+[node name="Tuft102" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2004, 708, 2013, 696, 2022, 708)
+
+[node name="Tuft103" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2100, 708, 2109, 696, 2118, 708)
+
+[node name="Tuft104" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2196, 708, 2205, 696, 2214, 708)
+
+[node name="Tuft105" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2292, 708, 2301, 696, 2310, 708)
+
+[node name="Tuft106" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2388, 708, 2397, 696, 2406, 708)
+
+[node name="Tuft107" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2484, 708, 2493, 696, 2502, 708)
+
+[node name="Tuft108" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2580, 708, 2589, 696, 2598, 708)
+
+[node name="Tuft109" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2676, 708, 2685, 696, 2694, 708)
+
+[node name="Tuft110" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2772, 708, 2781, 696, 2790, 708)
+
+[node name="Tuft111" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(36, 804, 45, 792, 54, 804)
+
+[node name="Tuft112" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(612, 804, 621, 792, 630, 804)
+
+[node name="Tuft113" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(708, 804, 717, 792, 726, 804)
+
+[node name="Tuft114" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(804, 804, 813, 792, 822, 804)
+
+[node name="Tuft115" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(900, 804, 909, 792, 918, 804)
+
+[node name="Tuft116" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(996, 804, 1005, 792, 1014, 804)
+
+[node name="Tuft117" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1092, 804, 1101, 792, 1110, 804)
+
+[node name="Tuft118" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1188, 804, 1197, 792, 1206, 804)
+
+[node name="Tuft119" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1284, 804, 1293, 792, 1302, 804)
+
+[node name="Tuft120" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1380, 804, 1389, 792, 1398, 804)
+
+[node name="Tuft121" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1476, 804, 1485, 792, 1494, 804)
+
+[node name="Tuft122" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1572, 804, 1581, 792, 1590, 804)
+
+[node name="Tuft123" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1668, 804, 1677, 792, 1686, 804)
+
+[node name="Tuft124" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1764, 804, 1773, 792, 1782, 804)
+
+[node name="Tuft125" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1860, 804, 1869, 792, 1878, 804)
+
+[node name="Tuft126" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1956, 804, 1965, 792, 1974, 804)
+
+[node name="Tuft127" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2052, 804, 2061, 792, 2070, 804)
+
+[node name="Tuft128" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2148, 804, 2157, 792, 2166, 804)
+
+[node name="Tuft129" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2244, 804, 2253, 792, 2262, 804)
+
+[node name="Tuft130" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2340, 804, 2349, 792, 2358, 804)
+
+[node name="Tuft131" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2436, 804, 2445, 792, 2454, 804)
+
+[node name="Tuft132" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2532, 804, 2541, 792, 2550, 804)
+
+[node name="Tuft133" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2628, 804, 2637, 792, 2646, 804)
+
+[node name="Tuft134" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2724, 804, 2733, 792, 2742, 804)
+
+[node name="Tuft135" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2820, 804, 2829, 792, 2838, 804)
+
+[node name="Tuft136" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(84, 900, 93, 888, 102, 900)
+
+[node name="Tuft137" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(756, 900, 765, 888, 774, 900)
+
+[node name="Tuft138" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(852, 900, 861, 888, 870, 900)
+
+[node name="Tuft139" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(948, 900, 957, 888, 966, 900)
+
+[node name="Tuft140" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1044, 900, 1053, 888, 1062, 900)
+
+[node name="Tuft141" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1140, 900, 1149, 888, 1158, 900)
+
+[node name="Tuft142" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1236, 900, 1245, 888, 1254, 900)
+
+[node name="Tuft143" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1332, 900, 1341, 888, 1350, 900)
+
+[node name="Tuft144" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1428, 900, 1437, 888, 1446, 900)
+
+[node name="Tuft145" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1524, 900, 1533, 888, 1542, 900)
+
+[node name="Tuft146" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1620, 900, 1629, 888, 1638, 900)
+
+[node name="Tuft147" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1716, 900, 1725, 888, 1734, 900)
+
+[node name="Tuft148" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1812, 900, 1821, 888, 1830, 900)
+
+[node name="Tuft149" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1908, 900, 1917, 888, 1926, 900)
+
+[node name="Tuft150" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2004, 900, 2013, 888, 2022, 900)
+
+[node name="Tuft151" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2100, 900, 2109, 888, 2118, 900)
+
+[node name="Tuft152" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2196, 900, 2205, 888, 2214, 900)
+
+[node name="Tuft153" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2292, 900, 2301, 888, 2310, 900)
+
+[node name="Tuft154" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2388, 900, 2397, 888, 2406, 900)
+
+[node name="Tuft155" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2484, 900, 2493, 888, 2502, 900)
+
+[node name="Tuft156" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2580, 900, 2589, 888, 2598, 900)
+
+[node name="Tuft157" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2676, 900, 2685, 888, 2694, 900)
+
+[node name="Tuft158" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2772, 900, 2781, 888, 2790, 900)
+
+[node name="Tuft159" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(36, 996, 45, 984, 54, 996)
+
+[node name="Tuft160" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(132, 996, 141, 984, 150, 996)
+
+[node name="Tuft161" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(228, 996, 237, 984, 246, 996)
+
+[node name="Tuft162" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(324, 996, 333, 984, 342, 996)
+
+[node name="Tuft163" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(420, 996, 429, 984, 438, 996)
+
+[node name="Tuft164" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(516, 996, 525, 984, 534, 996)
+
+[node name="Tuft165" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(996, 996, 1005, 984, 1014, 996)
+
+[node name="Tuft166" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1092, 996, 1101, 984, 1110, 996)
+
+[node name="Tuft167" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1188, 996, 1197, 984, 1206, 996)
+
+[node name="Tuft168" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1284, 996, 1293, 984, 1302, 996)
+
+[node name="Tuft169" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1380, 996, 1389, 984, 1398, 996)
+
+[node name="Tuft170" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1476, 996, 1485, 984, 1494, 996)
+
+[node name="Tuft171" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1572, 996, 1581, 984, 1590, 996)
+
+[node name="Tuft172" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1668, 996, 1677, 984, 1686, 996)
+
+[node name="Tuft173" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1764, 996, 1773, 984, 1782, 996)
+
+[node name="Tuft174" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1860, 996, 1869, 984, 1878, 996)
+
+[node name="Tuft175" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1956, 996, 1965, 984, 1974, 996)
+
+[node name="Tuft176" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2052, 996, 2061, 984, 2070, 996)
+
+[node name="Tuft177" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2148, 996, 2157, 984, 2166, 996)
+
+[node name="Tuft178" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2244, 996, 2253, 984, 2262, 996)
+
+[node name="Tuft179" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2340, 996, 2349, 984, 2358, 996)
+
+[node name="Tuft180" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2436, 996, 2445, 984, 2454, 996)
+
+[node name="Tuft181" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2532, 996, 2541, 984, 2550, 996)
+
+[node name="Tuft182" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2628, 996, 2637, 984, 2646, 996)
+
+[node name="Tuft183" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2724, 996, 2733, 984, 2742, 996)
+
+[node name="Tuft184" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2820, 996, 2829, 984, 2838, 996)
+
+[node name="Tuft185" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(84, 1092, 93, 1080, 102, 1092)
+
+[node name="Tuft186" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(180, 1092, 189, 1080, 198, 1092)
+
+[node name="Tuft187" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(276, 1092, 285, 1080, 294, 1092)
+
+[node name="Tuft188" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(372, 1092, 381, 1080, 390, 1092)
+
+[node name="Tuft189" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(468, 1092, 477, 1080, 486, 1092)
+
+[node name="Tuft190" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(564, 1092, 573, 1080, 582, 1092)
+
+[node name="Tuft191" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(948, 1092, 957, 1080, 966, 1092)
+
+[node name="Tuft192" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1044, 1092, 1053, 1080, 1062, 1092)
+
+[node name="Tuft193" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1140, 1092, 1149, 1080, 1158, 1092)
+
+[node name="Tuft194" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1236, 1092, 1245, 1080, 1254, 1092)
+
+[node name="Tuft195" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1332, 1092, 1341, 1080, 1350, 1092)
+
+[node name="Tuft196" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1428, 1092, 1437, 1080, 1446, 1092)
+
+[node name="Tuft197" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1524, 1092, 1533, 1080, 1542, 1092)
+
+[node name="Tuft198" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1620, 1092, 1629, 1080, 1638, 1092)
+
+[node name="Tuft199" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1716, 1092, 1725, 1080, 1734, 1092)
+
+[node name="Tuft200" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1812, 1092, 1821, 1080, 1830, 1092)
+
+[node name="Tuft201" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(1908, 1092, 1917, 1080, 1926, 1092)
+
+[node name="Tuft202" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2004, 1092, 2013, 1080, 2022, 1092)
+
+[node name="Tuft203" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2100, 1092, 2109, 1080, 2118, 1092)
+
+[node name="Tuft204" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2196, 1092, 2205, 1080, 2214, 1092)
+
+[node name="Tuft205" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2292, 1092, 2301, 1080, 2310, 1092)
+
+[node name="Tuft206" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2388, 1092, 2397, 1080, 2406, 1092)
+
+[node name="Tuft207" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2484, 1092, 2493, 1080, 2502, 1092)
+
+[node name="Tuft208" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2580, 1092, 2589, 1080, 2598, 1092)
+
+[node name="Tuft209" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2676, 1092, 2685, 1080, 2694, 1092)
+
+[node name="Tuft210" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.510, 0.314, 1.000)
+polygon = PackedVector2Array(2772, 1092, 2781, 1080, 2790, 1092)
 
 [node name="RoadEast" type="Polygon2D" parent="Ground"]
 color = Color(0.839, 0.745, 0.557, 1.000)
@@ -874,113 +1361,169 @@ shape = SubResource("s0")
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/EdgeS"]
-position = Vector2(1440, 732)
+position = Vector2(1440, 1164)
 shape = SubResource("s0")
 
 [node name="EdgeW" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/EdgeW"]
-position = Vector2(-12, 360)
+position = Vector2(-12, 576)
 shape = SubResource("s1")
 
 [node name="EdgeE" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/EdgeE"]
-position = Vector2(2892, 360)
+position = Vector2(2892, 576)
 shape = SubResource("s1")
+
+[node name="GroveBank" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/GroveBank"]
+position = Vector2(72, 384)
+shape = SubResource("s2")
 
 [node name="Bank0" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank0"]
 position = Vector2(1440, 84)
-shape = SubResource("s2")
+shape = SubResource("s3")
 
 [node name="Bank1" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank1"]
 position = Vector2(96, 240)
-shape = SubResource("s3")
+shape = SubResource("s4")
 
 [node name="Bank2" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank2"]
 position = Vector2(1692, 192)
-shape = SubResource("s4")
+shape = SubResource("s5")
 
 [node name="Bank3" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank3"]
 position = Vector2(792, 264)
-shape = SubResource("s5")
+shape = SubResource("s6")
 
 [node name="Bank4" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank4"]
 position = Vector2(2196, 240)
-shape = SubResource("s6")
+shape = SubResource("s7")
 
 [node name="Bank5" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank5"]
 position = Vector2(1860, 288)
-shape = SubResource("s7")
+shape = SubResource("s8")
 
 [node name="Bank6" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank6"]
 position = Vector2(2688, 288)
-shape = SubResource("s8")
+shape = SubResource("s9")
 
 [node name="Bank7" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank7"]
-position = Vector2(60, 444)
-shape = SubResource("s9")
+position = Vector2(12, 552)
+shape = SubResource("s10")
 
 [node name="Bank8" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank8"]
-position = Vector2(888, 504)
-shape = SubResource("s10")
+position = Vector2(108, 516)
+shape = SubResource("s11")
 
 [node name="Bank9" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank9"]
-position = Vector2(1860, 504)
-shape = SubResource("s11")
+position = Vector2(888, 504)
+shape = SubResource("s12")
 
 [node name="Bank10" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank10"]
-position = Vector2(2688, 504)
-shape = SubResource("s10")
+position = Vector2(1860, 504)
+shape = SubResource("s13")
 
 [node name="Bank11" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank11"]
-position = Vector2(1788, 564)
+position = Vector2(2688, 504)
 shape = SubResource("s12")
 
 [node name="Bank12" type="StaticBody2D" parent="Walls"]
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Bank12"]
-position = Vector2(1440, 648)
-shape = SubResource("s13")
+position = Vector2(1788, 564)
+shape = SubResource("s14")
+
+[node name="Bank13" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Bank13"]
+position = Vector2(1488, 600)
+shape = SubResource("s15")
+
+[node name="Bank14" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Bank14"]
+position = Vector2(1740, 744)
+shape = SubResource("s16")
+
+[node name="Bank15" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Bank15"]
+position = Vector2(60, 876)
+shape = SubResource("s17")
+
+[node name="Bank16" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Bank16"]
+position = Vector2(1788, 912)
+shape = SubResource("s18")
+
+[node name="Bank17" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Bank17"]
+position = Vector2(312, 1032)
+shape = SubResource("s19")
+
+[node name="Bank18" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Bank18"]
+position = Vector2(1896, 1032)
+shape = SubResource("s20")
+
+[node name="Bank19" type="StaticBody2D" parent="Walls"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls/Bank19"]
+position = Vector2(1440, 1128)
+shape = SubResource("s21")
 
 [node name="Pool0" type="StaticBody2D" parent="Walls"]
 collision_layer = 17
@@ -988,7 +1531,7 @@ collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Walls/Pool0"]
 position = Vector2(348, 240)
-shape = SubResource("s14")
+shape = SubResource("s22")
 
 [node name="Props" type="Node2D" parent="."]
 z_index = -5
@@ -1001,7 +1544,7 @@ metadata/impact_material = "timber"
 
 [node name="Shape" type="CollisionShape2D" parent="Props/TroughBody"]
 position = Vector2(2460, 276)
-shape = SubResource("s15")
+shape = SubResource("s23")
 
 [node name="GroveHurdleBody" type="StaticBody2D" parent="Props"]
 collision_layer = 17
@@ -1011,7 +1554,7 @@ metadata/impact_material = "timber"
 
 [node name="Shape" type="CollisionShape2D" parent="Props/GroveHurdleBody"]
 position = Vector2(126, 384)
-shape = SubResource("s16")
+shape = SubResource("s24")
 
 [node name="WreckBody" type="StaticBody2D" parent="Props"]
 collision_mask = 0
@@ -1020,7 +1563,7 @@ metadata/impact_material = "timber"
 
 [node name="Shape" type="CollisionShape2D" parent="Props/WreckBody"]
 position = Vector2(1296, 240)
-shape = SubResource("s17")
+shape = SubResource("s25")
 
 [node name="Shades" type="Node2D" parent="."]
 
@@ -1165,7 +1708,7 @@ speaker_id = "wind_pump"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/WindPump"]
-shape = SubResource("s18")
+shape = SubResource("s26")
 
 [node name="PalmGroveWay" type="Area2D" parent="Actors"]
 position = Vector2(180, 384)
@@ -1174,7 +1717,7 @@ speaker_id = "palm_grove_way"
 verb = "Look"
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/PalmGroveWay"]
-shape = SubResource("s18")
+shape = SubResource("s26")
 
 [node name="If_water_seller_spring" type="Node2D" parent="Actors"]
 script = ExtResource("cond")
@@ -1187,7 +1730,7 @@ speaker_id = "water_seller_spring"
 marker_height = 82.0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_water_seller_spring/WaterSellerSpring"]
-shape = SubResource("s19")
+shape = SubResource("s27")
 
 [node name="Body" type="Polygon2D" parent="Actors/If_water_seller_spring/WaterSellerSpring"]
 color = Color(0.227, 0.416, 0.478, 1.000)
@@ -1209,7 +1752,7 @@ horizontal_alignment = 1
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape2D" parent="Actors/If_water_seller_spring/WaterSellerSpring/Post"]
-shape = SubResource("s20")
+shape = SubResource("s28")
 
 [node name="DustRunnerCamp" type="Node2D" parent="Actors"]
 y_sort_enabled = true
@@ -1253,6 +1796,9 @@ role = "rusher"
 [node name="CampNews" type="Node" parent="."]
 script = ExtResource("news")
 
+[node name="PalmSpringGate" type="Node" parent="."]
+script = ExtResource("gate")
+
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="start" type="Marker2D" parent="Spawns"]
@@ -1276,4 +1822,4 @@ target_zone = "rift_crossing"
 target_spawn = "far_pier"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToRiftCrossing"]
-shape = SubResource("s21")
+shape = SubResource("s29")

@@ -1,0 +1,26 @@
+extends Node
+## The bank beyond the hurdle is part of this zone. Spawn its camps and shade
+## only once the player accepts the job, both in a live conversation and on load.
+## Hiding them alone would still register the shade and the enemies in their groups.
+
+const POOL := "a3_the_dry_pool"
+const BANK := preload("res://zones/drovers_road/palm_spring.tscn")
+
+func _ready() -> void:
+	if Quests.check({"started": [POOL]}):
+		_open()
+	else:
+		Quests.started.connect(_on_started)
+
+func _on_started(id: String) -> void:
+	if id == POOL:
+		_open()
+		# On load CampNews sees every camp. A live acceptance adds two after its scan.
+		(get_parent().get_node("CampNews") as CampNews)._listen()
+
+func _open() -> void:
+	var zone := get_parent()
+	for path: String in ["Walls/GroveBank", "Props/GroveHurdleBody", "Actors/Pic_GroveHurdle", "Actors/PalmGroveWay"]:
+		zone.get_node(path).queue_free()
+	zone.get_node("Actors").add_child(BANK.instantiate())
+	queue_free()

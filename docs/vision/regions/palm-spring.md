@@ -1,6 +1,6 @@
 # Palm Spring · Act 3, build order 3
 
-**Build plan only.** Wait for [Drover's Road, #602](https://github.com/rempemat-eng/appify/pull/602) on main before writing code. Recheck its landed map, dialogue and exit save first. This follows [the Act 3 outline](../../story/act3.md#build-order). Use [Claude A’s review](https://github.com/rempemat-eng/appify/pull/603#issuecomment-7710418525) for this build. The lines below are drafts. Check them with the house tests for dash characters and claims of sound.
+Palm Spring extends the test build of [Drover's Road at 62430654](https://github.com/rempemat-eng/appify/pull/602). The [build order](../../story/act3.md#build-order), [review](https://github.com/rempemat-eng/appify/pull/603#issuecomment-7710418525) and [decision to grow south](https://github.com/rempemat-eng/appify/issues/149#issuecomment-7711870643) set its scope.
 
 The player comes out of the glare to find plenty of shade and no water. By the time they leave they can point to two clues, a channel full of sand and a witness who saw the water run north. The pool stays dry.
 
@@ -17,16 +17,11 @@ Keep every existing coordinate in `drovers_road`, including its shade and the re
 
 Use the existing unfinished-art tag and stand-ins. Give the cart, palms and loose barrels no incidental pickups or fees. Keep the glare as shipped. No change to the player, raids or waves.
 
-### Layout options for Claude A
+### The bank
 
-These are estimates in world pixels from [#602 at 62430654](https://github.com/rempemat-eng/appify/blob/624306547517061dd2093878f3f7166942d2dd6c/game/data/plans/drovers_road.json). Choose before implementation. The bank starts at (40, 104) and measures 192 × 88. The hurdle at (40, 104) is 4 × 48. A path can turn south on the west side without shifting the origin.
+The map grows south from 960 × 240 to 960 × 384 world pixels. The 18 new rows leave the origin, spawns, existing shade and every road coordinate in place. The west bend at (8, 104) feeds a path to the grove at (40, 208). An east cut at (200, 288) leads under the arch. The arch starts at y = 288. From the seller approach (210, 136), even maximum downward look reaches only y = 266. From the far bank at (144, 240), the unshifted view reaches y = 322.
 
-| Option | Space and tradeoff |
-| --- | --- |
-| Keep 960 × 240 | No extra map area. Only 40 pixels lie west of the hurdle and 48 below the bank. A 192 × 40 strip from (40, 192) fits, with 8 pixels left at the bottom. A 320 × 180 view can expose this strip from the cart. Hiding the arch would need another visual barrier or a different approach. |
-| Grow south to 960 × 384 | Add 144 pixels of height, or 18 rows on the 8-pixel grid. Allow a 40-pixel turn west of the gate, a 160 × 112 grove from (40, 208) and a 96 × 80 arch pocket from (208, 288), joined by a short 8 × 32 passage. Leave the last 16 pixels as a boundary. |
-
-**I recommend growing south.** This costs more map area but keeps the existing coordinates and uses the camera for the reveal. At the seller approach (210, 136), the screen reaches at most y = 266 with full downward look (136 − 8 + 48 + 90). Keep the arch's highest visible pixel at y = 288 or lower on screen. From (144, 240) on the new bank, the unshifted view reaches y = 322. Check the silhouette from the cart, the bank and both return paths in play. Check collision clearance, shade and enemy leashes before settling the layout.
+The generator writes both scenes. `palm_spring.gd` adds the far bank to the road on quest start or load. This keeps its enemies and shade out of the live groups while the hurdle is shut. The road retains its own glare, camp notifications and arrival points.
 
 ## Conversations and quest state
 
@@ -34,7 +29,7 @@ These are estimates in world pixels from [#602 at 62430654](https://github.com/r
 2. **Offer both jobs on the next talk.** The seller offers the pool and the barrel together. Keep the tracker’s existing priority. Record which objective it actually displays, including after reload.
 3. **Open on quest start.** Use `{"started": ["a3_the_dry_pool"]}` for access and `not_started` for the closed state. The path stays open after completion. Spawn neither camp before the start and keep cleared camps cleared. No new flag. She never asks the player to buy water or rest to progress.
 
-**Resolve the offer before coding.** At #602’s current head, [the road route](https://github.com/rempemat-eng/appify/blob/624306547517061dd2093878f3f7166942d2dd6c/game/tools/routes/drovers_road.txt#L153-L198) hands in the road at line 153 and talks again at 161. It then checks the closed hurdle at 167–170 and zero enemies at 195. The road test also expects a later seller notification to leave state unchanged. In `Quests.notify`, completion precedes new starts on the same event. A bare check for road completion on `talk:water_seller_spring` could start both jobs during hand-in. Even automatic start on talk two would open the gate too soon. One option for Claude A to consider is an explicit choice with "Not now" focused, so the road player can hear the offer and leave. Check the existing dialogue path first. Today it handles gear offers. Keep the road route intact. Only a lead-text substitution is authorised, if needed, at the two places it appears (159 and 191). List that change in the implementation PR. Stop for review before changing any other existing expectation.
+The existing dialogue buttons show **Yes** and **Not now** with the latter focused. A normal talk advances the road and any due replies. Only an explicit Yes emits `accept:water_seller_spring` and starts the jobs. This keeps the second talk, hurdle Look and quiet re-entry in `drovers_road.txt` intact. Its two lead checks point to the seller. If a save returns from a build that shelved just one unfinished job, the seller offers that job again.
 
 **The dry pool** (`a3_the_dry_pool`, resident chapter 1)
 
@@ -55,10 +50,8 @@ Test both orders, early visits, both reports due together, and talking again aft
 
 ## Play it from the road
 
-1. On the landed build, play `drovers_road.txt` to a real pass. Capture its actual private `MyGame/test_build_save.json` after the final session, before cleanup. Verify that the normal `MyGame/save_0.json` seed was untouched. Record commit, route and exit SHA-256, and compare the seed byte for byte. The file named `drovers_road.save.json` is the **input** from the Rift. Using it would start one quest too early.
-2. Start the proposed `palm_spring.txt` with `--test-build` from a copy of that exit. At #602 head `62430654`, the player has crossed back from the Rift, with The dry road done, `road_open:sunstone`, 1,039 Glint and no gear. Check the actual landed exit, the one seller and cart, and the return path. Preserve the original save unchanged.
-3. Check that the hurdle is closed before acceptance. Take both jobs, record the tracker, walk into shade, clear the grove, speak to Mirra and Look at the outlet. Restart there. Check the tracker, report back and verify the 40-Glint delta against the pre-talk balance. Leave the barrel open through this hand-in. Capture the grove, dry outlet and reply.
-4. Walk the arch, clear its camp, find the barrel, report and check the 15-Glint delta. Restart, repeat the talk and walk back east. Verify one payout per quest, both clear flags, dry pool, no early join, no second seller at the Rift and no premature Dust Gulch prompt. Keep the exit for the next strand.
-5. Use an actual Act 2 exit with coat tier 3 if one exists. Otherwise cover the purchase in Godot and say explicitly that no played profile bought the coat. Never edit a save. The no-gear route must prove no tier skip.
-6. Cover reversed and simultaneous reports in Godot. Check that bank-only states still pass #602’s room reachability test, which currently visits every listed room even before unlocking the grove. Keep the pre-existing access checks. Run quest and dialogue validation, scene regeneration checks, real input and the full final chain with three consecutive passes on each changed route. Preserve first failures.
-7. Attach the route screenshots to the implementation draft for one independent audit by Claude A’s side. Include the closed hurdle, open bank, first sight of the arch, both reports and the exit after reload.
+1. Run `drovers_road.txt` with the test build on. Preserve the private `MyGame/test_build_save.json` from its final session and compare the untouched normal seed byte for byte. The file called `drovers_road.save.json` is the earlier Rift input.
+2. Use the real exit for `palm_spring.txt`. Check the closed hurdle and the quiet road after declining, then accept. The existing tracker chooses the last quest started. Check both quest states, active shade and the open bank.
+3. The fight pilot visits both reachable camps, so it clears the arch too. Leave the barrel untouched. Talk to Mirra and Look at the outlet, then restart. Report the water first for 40 Glint, find the barrel and report it separately for 15. Walk back through the Rift after reloading and check that neither payment repeats.
+4. Check the reverse and simultaneous report orders in Godot. The road exit has no gear. Use real purchases in the receipt test to reach coat tier 3 and check Caravan cloth without editing a save.
+5. Keep the original failure evidence. Give Claude A the closed and open bank, arch, outlet, both replies and reload captures for one independent audit.

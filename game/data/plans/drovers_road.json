@@ -1,5 +1,5 @@
 {
-  "_about": "The Drover's Road, act 3's second zone (Claude A's reading, 14 Dec 2026; docs/vision/regions/drovers-road.md; docs/story/act3.md, build order 2). Act 3's second strand is played here: The dry road (data/quests/a3_the_dry_road.json). A block-out about three screens long, walked from east to west: the road in from the drovers' gate at the Rift, the wind pump's yard, the stretch of road the dust runner runs, the wagon wreck's ground under the mesa, and the east edge of Palm Spring with its pool drawn dry, three palms and the water-seller's awning, where a hurdle closes the way on into the grove until Palm Spring's own strand is built. It is the first zone under the sun: one Glare (world/glare.gd) and the `shade` below (world/shade_pool.gd), each drawn on the ground south-east of what casts it, since the house light is from the upper left. In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_drovers_road.py writes zones/drovers_road/drovers_road.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `rooms` are the floor; every other cell of the box is scrub and rock (a full wall) or, inside `low`, the dry pool (low: it stops feet and lets shots over, as water does). Everything tall (the thorn tree, the wind pump, the rock stack, the mesa, the palms, the awning) stands north of a floor's edge on ground nobody walks, so it is drawn flat with the ground and nobody is ever behind it; `blocks` (low) and the wagon wreck (a full solid) stand on the floor and sort with the people. `camps` are Codex's creatures (enemies/slice_enemy.gd, enemies/road_runner.gd) in the woodland's looks. `people` are stand-in figures with their name over them. No rule, price or reward here: the quest is as written.",
+  "_about": "The Drover's Road, act 3's second zone (Claude A's reading, 14 Dec 2026; docs/vision/regions/drovers-road.md; docs/story/act3.md, build order 2). Act 3's second strand is played here: The dry road (data/quests/a3_the_dry_road.json). A block-out about three screens long, walked from east to west: the road in from the drovers' gate at the Rift, the wind pump's yard, the stretch of road the dust runner runs, the wagon wreck's ground under the mesa, and the east edge of Palm Spring with its pool drawn dry, three palms and the water-seller's awning, where a hurdle opens into the grove once The dry pool starts. It is the first zone under the sun: one Glare (world/glare.gd) and the `shade` below (world/shade_pool.gd), each drawn on the ground south-east of what casts it, since the house light is from the upper left. In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_drovers_road.py writes zones/drovers_road/{drovers_road,palm_spring}.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `rooms` are the road floor, `palm_spring.rooms` the bank beyond the hurdle; every other cell of the box is scrub and rock (a full wall) or, inside `low`, the dry pool (low: it stops feet and lets shots over, as water does). Everything tall (the thorn tree, the wind pump, the rock stack, the mesa, the palms, the awning) stands north of a floor's edge on ground nobody walks, so it is drawn flat with the ground and nobody is ever behind it; `blocks` (low) and the wagon wreck (a full solid) stand on the floor and sort with the people. `camps` are Codex's creatures (enemies/slice_enemy.gd, enemies/road_runner.gd) in the woodland's looks. `people` are stand-in figures with their name over them. No rule, price or reward here: the quest is as written.",
   "id": "drovers_road",
   "owner": "claude-a",
   "tool": "game/tools/gen_drovers_road.py",
@@ -8,7 +8,7 @@
     0,
     0,
     960,
-    240
+    384
   ],
   "colours": {
     "sand": "#c4aa78",
@@ -132,7 +132,7 @@
       40,
       48
     ],
-    "why": "the Drover's Road drawn on past both ends (world-rules 9.1): east past the zone's edge toward the drovers' gate and the Rift, and west beyond the hurdle to the zone's west edge, into Palm Spring's grove. The west stretch is no floor: the hurdle is shut"
+    "why": "The road continues beyond both edges. At the west end a wall closes the bend until the hurdle opens, then the player can turn south into Palm Spring."
   },
   "mesa": {
     "top": [
@@ -299,7 +299,7 @@
       ],
       "height": 12,
       "kind": "hurdle",
-      "why": "a thorn hurdle across the Drover's Road at the bank's west edge, on the road's line, 48 px between its posts (size guide: a field gate 32 to 48 wide, 12 to 22 high): the way on into Palm Spring's grove is shut until its strand is built (docs/story/act3.md, build order 3). Its Look says so"
+      "why": "The 48 px thorn hurdle across the bank's west edge stays shut until the seller's offer is accepted."
     }
   ],
   "glare": {
@@ -404,7 +404,7 @@
         60,
         128
       ],
-      "why": "the hurdle across the road on into Palm Spring's grove: says the grove and the orchard are not built yet (docs/story/act3.md, build order 3)"
+      "why": "Look at the thorn hurdle until The dry pool starts."
     }
   ],
   "people": [
@@ -529,5 +529,265 @@
       "spawn": "far_pier",
       "why": "the road's east end, back through the drovers' gate on to the Rift's far pier. Always open: a player who is here came through it"
     }
-  ]
+  ],
+  "palm_spring": {
+    "why": "The dry pool and The last barrel, docs/story/act3.md build order 3. The hurdle opens once The dry pool starts. Follow the inside of the west wall south to the far bank of the dried pool. The rock arch is a side turn to the east past the silted outlet. No new spawn, door, water, fee or pickup.",
+    "rooms": [
+      {
+        "id": "bend",
+        "rect": [
+          8,
+          104,
+          32,
+          48
+        ],
+        "tone": "road"
+      },
+      {
+        "id": "south_path",
+        "rect": [
+          8,
+          152,
+          24,
+          56
+        ],
+        "tone": "road"
+      },
+      {
+        "id": "palms",
+        "rect": [
+          8,
+          208,
+          32,
+          56
+        ],
+        "tone": "spring"
+      },
+      {
+        "id": "palm_grove",
+        "rect": [
+          40,
+          208,
+          160,
+          112
+        ],
+        "tone": "spring"
+      },
+      {
+        "id": "east_cut",
+        "rect": [
+          200,
+          288,
+          8,
+          32
+        ],
+        "tone": "ground"
+      },
+      {
+        "id": "arch_turn",
+        "rect": [
+          208,
+          288,
+          24,
+          32
+        ],
+        "tone": "ground"
+      },
+      {
+        "id": "rock_arch",
+        "rect": [
+          208,
+          320,
+          96,
+          48
+        ],
+        "tone": "ground"
+      }
+    ],
+    "palms": [
+      {
+        "foot": [
+          54,
+          208
+        ],
+        "height": 56
+      },
+      {
+        "foot": [
+          110,
+          208
+        ],
+        "height": 56
+      },
+      {
+        "foot": [
+          174,
+          208
+        ],
+        "height": 56
+      },
+      {
+        "foot": [
+          24,
+          326
+        ],
+        "height": 58
+      },
+      {
+        "foot": [
+          226,
+          276
+        ],
+        "height": 64
+      }
+    ],
+    "lip": [
+      40,
+      192,
+      160,
+      16
+    ],
+    "outlet": [
+      130,
+      192,
+      20,
+      24
+    ],
+    "arch": [
+      232,
+      288,
+      64,
+      32
+    ],
+    "barrel": [
+      208,
+      356,
+      24,
+      12
+    ],
+    "shade": [
+      {
+        "id": "west_fronds",
+        "rect": [
+          40,
+          208,
+          52,
+          96
+        ]
+      },
+      {
+        "id": "middle_fronds",
+        "rect": [
+          92,
+          208,
+          56,
+          104
+        ]
+      },
+      {
+        "id": "east_fronds",
+        "rect": [
+          148,
+          208,
+          52,
+          96
+        ]
+      },
+      {
+        "id": "arch_shadow",
+        "rect": [
+          242,
+          320,
+          56,
+          24
+        ]
+      }
+    ],
+    "people": [
+      {
+        "id": "mirra",
+        "speaker": "mirra",
+        "name": "Mirra",
+        "at": [
+          72,
+          224
+        ],
+        "colour": "#467a64"
+      }
+    ],
+    "things": [
+      {
+        "id": "pool_outlet",
+        "speaker": "pool_outlet",
+        "verb": "Look",
+        "at": [
+          140,
+          218
+        ]
+      },
+      {
+        "id": "lost_barrel",
+        "speaker": "lost_barrel",
+        "verb": "Look",
+        "at": [
+          226,
+          358
+        ]
+      }
+    ],
+    "camps": [
+      {
+        "id": "palm_grove",
+        "enemies": [
+          {
+            "at": [
+              56,
+              296
+            ],
+            "role": "rusher"
+          },
+          {
+            "at": [
+              90,
+              310
+            ],
+            "role": "shooter"
+          },
+          {
+            "at": [
+              126,
+              294
+            ],
+            "role": "shield"
+          },
+          {
+            "at": [
+              162,
+              306
+            ],
+            "role": "rusher"
+          }
+        ]
+      },
+      {
+        "id": "rock_arch",
+        "enemies": [
+          {
+            "at": [
+              286,
+              330
+            ],
+            "role": "shooter"
+          },
+          {
+            "at": [
+              270,
+              354
+            ],
+            "role": "rusher"
+          }
+        ]
+      }
+    ]
+  }
 }
