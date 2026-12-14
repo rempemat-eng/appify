@@ -953,6 +953,64 @@ func test_under_the_sun_the_roll_stops_coming_back_until_shade_and_nowhere_else(
 	assert_int(_player.roll_charges).is_equal(_player.max_rolls)
 	assert_bool(_player.roll_recharge_paused).is_false()
 
+## Going down under the glare, in the game itself: with the glare on and no charge left he falls in the open; while
+## he lies there the count stands still; the game gets him up by the gate in the thorn tree's shadow, in the zone
+## loaded afresh, with a new Glare at nothing, the flag cleared, the roll icons their own tone again and both
+## charges back at his own rate.
+func test_going_down_under_the_glare_he_gets_up_in_shade_and_the_charges_return() -> void:
+	_at_step(2)
+	var game: Node2D = auto_free(load("res://game.tscn").instantiate())
+	add_child(game)
+	await _ticks(2)
+	assert_bool(Zones.go_to(ZONE, RIFT)).is_true()
+	await _ticks(2)
+	_player = game.player
+	var zone: Zone = Zones.current
+	var glare := zone.get_node("Glare") as Glare
+	var open := zone.spawn_position(RIFT)
+	assert_bool(game.hud.rolls_held_shown()).is_false()
+	glare.count = glare.limit
+	await _ticks(3)
+	assert_bool(_player.roll_recharge_paused).is_true()
+	while _player.roll_charges > 0:
+		assert_bool(_player.start_roll(Vector2.UP)).is_true()
+		await _ticks(30)
+		_player.global_position = open
+	await _ticks(40)
+	assert_int(_player.roll_charges).is_equal(0)
+	await get_tree().process_frame
+	assert_bool(game.hud.rolls_held_shown()).is_true()
+	assert_bool(bool(game.hud.sun_shown().hot)).is_true()
+	_player.hp = 1
+	assert_bool(_player.take_damage(1)).is_true()
+	assert_bool(_player.is_defeated()).is_true()
+	await _ticks(6)
+	assert_float(glare.count).is_equal(glare.limit)
+	assert_int(_player.roll_charges).is_equal(0)
+	# the fall plays, then the game gets him up (game.gd _on_downed: the zone again, deferred, at `start`)
+	for i in 600:
+		if Zones.current != zone:
+			break
+		await get_tree().physics_frame
+	assert_object(Zones.current).is_not_same(zone)
+	await _ticks(4)
+	var again: Zone = Zones.current
+	assert_str(again.zone_id).is_equal(ZONE)
+	var fresh := again.get_node("Glare") as Glare
+	assert_object(fresh).is_not_same(glare)
+	assert_bool(_player.is_defeated()).is_false()
+	assert_int(_player.hp).is_equal(_player.max_hp)
+	assert_float(_player.global_position.distance_to(again.spawn_position("start"))).is_less(1.0)
+	assert_bool(fresh.in_shade).is_true()
+	assert_float(fresh.count).is_equal(0.0)
+	assert_bool(_player.roll_recharge_paused).is_false()
+	await _ticks(int(_player.roll_recharge * 60.0) * _player.max_rolls + 10)
+	assert_int(_player.roll_charges).is_equal(_player.max_rolls)
+	assert_bool(_player.roll_recharge_paused).is_false()
+	await get_tree().process_frame
+	assert_bool(game.hud.rolls_held_shown()).is_false()
+	assert_bool(bool(game.hud.sun_shown().hot)).is_false()
+
 # --- the camps ---------------------------------------------------------------------------------------
 ## The dust runner is a road runner (enemies/road_runner.gd, unchanged) with the rusher's role and the runner's own
 ## strength, on a run along the road's middle between the wind pump and the wreck. The wagon wreck is the outline's
@@ -1439,6 +1497,7 @@ func test_in_the_game_itself_the_tag_the_beat_the_sun_and_the_file() -> void:
 	assert_bool(sun.is_empty()).is_false()
 	assert_bool(bool(sun.hot)).is_false()
 	assert_float(float(sun.fill)).is_between(0.02, 0.2)
+	assert_bool(game.hud.rolls_held_shown()).is_false()
 	assert_int(game.hud.top_panels().size()).is_equal(panels_before + 1)
 	var dial := game.hud.get_node("SunDial") as Control
 	assert_bool(dial.is_visible_in_tree()).is_true()
@@ -1463,6 +1522,11 @@ func test_in_the_game_itself_the_tag_the_beat_the_sun_and_the_file() -> void:
 	assert_bool(bool(sun.hot)).is_true()
 	assert_float(float(sun.fill)).is_equal(1.0)
 	assert_bool(_player.roll_recharge_paused).is_true()
+	# on: the roll icons take the held tone, steadily, and the dial keeps its box (its rays are drawn inside it)
+	assert_bool(game.hud.rolls_held_shown()).is_true()
+	assert_bool((rolls[0] as Control).get_parent_control().modulate.is_equal_approx(game.hud.ROLLS_HELD)).is_true()
+	assert_bool(dial.get_global_rect().is_equal_approx(dial_rect)).is_true()
+	assert_bool(bool(dial.hot)).is_true()
 	# the fights and the file
 	_free(zone, RUNNER)
 	await get_tree().create_timer(0.4).timeout          # the HUD writes the tracker on its own frame
@@ -1500,3 +1564,4 @@ func test_in_the_game_itself_the_tag_the_beat_the_sun_and_the_file() -> void:
 	await get_tree().create_timer(0.3).timeout
 	assert_dict(game.hud.sun_shown()).is_empty()
 	assert_bool(game.player.roll_recharge_paused).is_false()
+	assert_bool(game.hud.rolls_held_shown()).is_false()

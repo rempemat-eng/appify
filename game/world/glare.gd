@@ -16,9 +16,12 @@ extends Node2D
 ## is open or the player is down. Leaving the tree clears the player's flag, so no other zone is touched.
 ##
 ## What is seen (stand-in drawing, the test build's "unfinished art"): a small sun over the player's head that
-## fills as the count runs (`Dial`), and a ring of rays round it while the glare is on (`Hot`); the HUD draws the
-## same dial beside the roll meter (ui/hud.gd). Both are steady: they show a count, they do not blink or move on
-## their own, and they are gone when the count is nothing. Under reduced motion the dial fills in four steps.
+## fills as the count runs (`Dial`), and a ring of rays round it while the glare is on (`Hot`); both are gone
+## when the count is nothing. The HUD draws the same dial beside the roll meter (ui/hud.gd) for as long as a
+## Glare is in the tree, empty while the count is nothing, with rays of its own while the glare is on, and tones
+## its roll icons while the charges are held back. All of it is steady: it shows a count and a state, and does
+## not blink or move on its own. Under reduced motion the dial fills in four steps, each shown once it is
+## reached (a quarter from 2 s, a half from 4, three quarters from 6), so it is full only while the glare is on.
 
 signal turned(on: bool)
 
@@ -81,10 +84,11 @@ func hot() -> bool:
 func fill() -> float:
 	return clampf(count / maxf(limit, 0.01), 0.0, 1.0)
 
-## What the dial shows: the fill, or under reduced motion the fill in four steps.
+## What the dial shows: the fill, or under reduced motion the fill in four steps, each shown once the count has
+## reached it, so the full disc is shown only while the glare is on (hot), as it is in normal motion.
 func shown_fill() -> float:
 	if bool(SaveGame.setting("reduced_motion", false)):
-		return ceilf(fill() * 4.0 - 0.0001) / 4.0
+		return floorf(fill() * 4.0 + 0.0001) / 4.0
 	return fill()
 
 ## True when `feet` (global texels) stand in shade: in a ShadePool of the tree, or in the lee of a tall solid.
@@ -141,10 +145,10 @@ func _release() -> void:
 		_player.roll_recharge_paused = false
 	_player = null
 
-## The sun as a dial: a rim, a dim disc, and the part of it that `fill` (0 to 1) has lit, from the top round by
-## the right; the whole disc in the hot tone while the glare is on.
-static func draw_dial(on: CanvasItem, at: Vector2, r: float, fill: float, hot: bool) -> void:
-	on.draw_circle(at, r + 3.0, RIM)
+## The sun as a dial: a rim (`rim` texels wide), a dim disc, and the part of it that `fill` (0 to 1) has lit,
+## from the top round by the right; the whole disc in the hot tone while the glare is on.
+static func draw_dial(on: CanvasItem, at: Vector2, r: float, fill: float, hot: bool, rim := 3.0) -> void:
+	on.draw_circle(at, r + rim, RIM)
 	on.draw_circle(at, r, EMPTY)
 	if hot or fill >= 1.0:
 		on.draw_circle(at, r, HOT if hot else FULL)
@@ -158,9 +162,10 @@ static func draw_dial(on: CanvasItem, at: Vector2, r: float, fill: float, hot: b
 		points.append(at + Vector2(cos(a), sin(a)) * r)
 	on.draw_colored_polygon(points, FULL)
 
-## Eight short rays round a dial of radius `r`.
-static func draw_rays(on: CanvasItem, at: Vector2, r: float) -> void:
+## Eight short rays round a dial of radius `r`: each starts `gap` texels off the disc, is `length` long and
+## `width` wide in the hot tone, with a dark edge of `edge` texels each side.
+static func draw_rays(on: CanvasItem, at: Vector2, r: float, gap := 6.0, length := 6.0, width := 3.0, edge := 1.0) -> void:
 	for i in 8:
 		var way := Vector2.RIGHT.rotated(TAU * float(i) / 8.0)
-		on.draw_line(at + way * (r + 6.0), at + way * (r + 12.0), RIM, 5.0)
-		on.draw_line(at + way * (r + 6.0), at + way * (r + 12.0), HOT, 3.0)
+		on.draw_line(at + way * (r + gap), at + way * (r + gap + length), RIM, width + 2.0 * edge)
+		on.draw_line(at + way * (r + gap), at + way * (r + gap + length), HOT, width)

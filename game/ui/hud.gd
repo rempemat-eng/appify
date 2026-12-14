@@ -23,8 +23,11 @@ extends Control
 ## on the button's top line, and the button never makes room for it: the button stays where it was before the
 ## first purchase. The roll meter counts the boots' charges.
 ## Right of the roll meter, in a zone under the sun and nowhere else (world/glare.gd; docs/story/act3.md, the
-## glare): a small sun that fills as the glare's count runs and stands in the hot tone while the roll's charges
-## are not coming back. It shows a count: it does not blink or move, and it reads the glare and changes nothing.
+## glare): a small sun that fills as the glare's count runs and, while the glare is on, stands in the hot tone
+## as a smaller disc with eight rays, so on differs from nearly full by its shape. While the roll's charges are
+## held back (the player's `roll_recharge_paused`, which only a Glare sets) the roll icons take a dimmed hot
+## tone. Both show a state: nothing blinks or moves, the HUD reads the glare and the flag and changes neither,
+## and in a zone with no Glare the flag is never set, so nothing there looks different.
 
 const MARGIN := 8
 const CARD_FADE := 0.4
@@ -56,6 +59,7 @@ var _pause_menu: Control
 var _pause_button: PauseButton
 var _sun := SunDial.new()            ## the glare's count beside the roll meter, shown only under the sun
 
+const ROLLS_HELD := Color(0.86, 0.5, 0.3)   ## the roll icons while their charges are held back (world/glare.gd)
 const PAUSE_GAP := 4                 ## texels between the pause button and a HUD piece above it
 
 ## The on-screen pause button: the HUD's panel and two upright bars, cream on an ink shadow.
@@ -91,8 +95,15 @@ class SunDial extends Control:
 		visible = false
 
 	func _draw() -> void:
+		var at := (size / 2.0).floor()
 		var r := floorf(minf(size.x, size.y) / 2.0) - 3.0
-		Glare.draw_dial(self, (size / 2.0).floor(), r, fill, hot)
+		if hot:
+			# on: the rays take the rim's room, inside the same box (it stands between the meters), round a disc one
+			# texel smaller, so the sun's outline is a star and no longer a circle
+			Glare.draw_rays(self, at, r - 1.0, 1.5, 2.5, 1.5, 0.5)
+			Glare.draw_dial(self, at, r - 1.0, 1.0, true, 1.0)
+			return
+		Glare.draw_dial(self, at, r, fill, false)
 
 func _ready() -> void:
 	add_to_group("hud")
@@ -231,6 +242,7 @@ func _process(delta: float) -> void:
 		return
 	_meter(_hearts, "hearts", player.hp, player.max_hp, "heart")
 	_meter(_rolls, "rolls", player.roll_charges, player.max_rolls, "roll")
+	_tone_rolls(player.roll_recharge_paused)
 	_show_sun(get_tree().get_first_node_in_group(Glare.GROUP) as Glare)
 	_show_gear(Gear.summary())
 	var g := str(int(SaveGame.data.glint))
@@ -376,6 +388,18 @@ func _show_sun(glare: Glare) -> void:
 		_sun.fill = float(now[0])
 		_sun.hot = bool(now[1])
 		_sun.queue_redraw()
+
+## The roll icons' tone: their own while the charges come back as ever, ROLLS_HELD (dimmed, toward the sun's hot
+## tone) while they are held back. Steady, and written only when it changes.
+func _tone_rolls(held: bool) -> void:
+	if _shown.get("rolls_held", false) == held:
+		return
+	_shown.rolls_held = held
+	_rolls.modulate = ROLLS_HELD if held else Color.WHITE
+
+## True while the roll icons are shown in the held tone.
+func rolls_held_shown() -> bool:
+	return _rolls.modulate == ROLLS_HELD
 
 ## What the glare's sun shows now: {} when there is none (no zone under the sun), else its fill (0 to 1) and
 ## whether the glare is on.

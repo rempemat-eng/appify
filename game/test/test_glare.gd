@@ -4,8 +4,10 @@ extends GdUnitTestSuite
 ## open the count runs to its limit and the roll's charges stop coming back; in shade the count empties in about a
 ## second and the charges return at the rate he owns; a charge he holds can be spent; the glare costs no heart and
 ## changes nothing of the roll itself (its length, its time, its invulnerability) nor of a hit taken; shade is the
-## circle, the rectangle and the lee of a tall solid, never a low one; a talk holds the count; leaving the tree
-## hands the player back as he was; and with no Glare anywhere the roll is byte for byte the roll it was.
+## circle, the rectangle and the lee of a tall solid, never a low one; a talk holds the count, and so does being
+## down; with the boots' tiers the three charges are held and come back at the boots' rate; leaving the tree hands
+## the player back as he was; and with no Glare anywhere the charges come back inside the time windows
+## test_player.gd measures (a regression check on two windows, not a frame-exact comparison).
 
 const OPEN := Vector2(0, 0)
 const POOL := Vector2(600, 0)
@@ -278,7 +280,8 @@ func test_a_talk_holds_the_count_and_leaving_the_tree_hands_the_player_back() ->
 	assert_bool(_p.roll_recharge_paused).is_true()
 	await _spend_all()
 	_p.global_position = OPEN
-	# the zone goes (a door, a defeat, a quit): the flag is cleared with it and the charges come back in the open
+	# the Glare leaves the tree, as it does with its zone: the flag is cleared with it and the charges come back in
+	# the open. Only the removal is played here; test_drovers_road.gd plays the door and going down in the zone
 	_lab.remove_child(_glare)
 	assert_bool(_p.roll_recharge_paused).is_false()
 	_glare.free()
@@ -289,9 +292,12 @@ func test_a_talk_holds_the_count_and_leaving_the_tree_hands_the_player_back() ->
 # --- what is seen ----------------------------------------------------------------------------------
 ## The sun over his head: nothing while the count is nothing, the dial while it runs, the rays only while the glare
 ## is on, both gone again in shade. They show a count and nothing else moves: under reduced motion the dial fills
-## in four steps and the timing is the same.
+## in four steps, each shown once it is reached, so it is full only while the glare is on. `turned` is told once
+## each way, heard from before the glare first comes on.
 func test_the_tell_shows_the_count_and_is_steady() -> void:
 	_sun_lab()
+	var turns := []
+	_glare.turned.connect(func(on: bool) -> void: turns.append(on))
 	var dial := _glare.get_node("Dial") as Node2D
 	var rays := _glare.get_node("Hot") as Node2D
 	assert_bool(dial.visible).is_false()
@@ -301,29 +307,105 @@ func test_the_tell_shows_the_count_and_is_steady() -> void:
 	assert_bool(rays.visible).is_false()
 	assert_vector(dial.global_position).is_equal(_p.global_position + Vector2(0, -Glare.HEAD))
 	assert_float(_glare.shown_fill()).is_equal(_glare.fill())
-	_glare.count = 3.0
+	assert_array(turns).is_empty()
 	SaveGame.data.settings["reduced_motion"] = true
-	assert_float(_glare.shown_fill()).is_equal(0.5)
-	_glare.count = 0.1
-	assert_float(_glare.shown_fill()).is_equal(0.25)
-	_glare.count = 7.9
+	# four steps, each shown once the count has reached it: never "full" before the glare is on
+	for pair: Array in [[0.1, 0.0], [1.9, 0.0], [2.0, 0.25], [3.0, 0.25], [4.0, 0.5], [5.9, 0.5], [6.0, 0.75], [7.9, 0.75]]:
+		_glare.count = float(pair[0])
+		assert_float(_glare.shown_fill()).override_failure_message(str(pair)).is_equal(float(pair[1]))
+		assert_bool(_glare.hot()).is_false()
 	await _frames(12)
-	assert_bool(_glare.hot()).is_true()                    # the same 8 s under reduced motion
-	assert_float(_glare.shown_fill()).is_equal(1.0)
+	assert_bool(_glare.hot()).is_true()                    # the glare still turns on under reduced motion (its timing
+	assert_float(_glare.shown_fill()).is_equal(1.0)        # from nothing is the next test's)
 	assert_bool(rays.visible).is_true()
 	assert_bool(_p.roll_recharge_paused).is_true()
 	SaveGame.data.settings["reduced_motion"] = false
-	# it is told once each way, not every frame
-	var turns := []
-	_glare.turned.connect(func(on: bool) -> void: turns.append(on))
+	# it is told once each way, not every frame: on once, as it came on, and nothing more while it stays on
+	assert_array(turns).is_equal([true])
 	await _frames(30)
-	assert_array(turns).is_empty()
+	assert_array(turns).is_equal([true])
 	_p.global_position = POOL
 	await _frames(70)
-	assert_array(turns).is_equal([false])
+	assert_array(turns).is_equal([true, false])
 	assert_bool(rays.visible).is_false()
 	assert_bool(dial.visible).is_false()
 	# nothing of it is a body, an area or a timer: it cannot be walked into and leaves nothing running
 	assert_array(_glare.find_children("*", "CollisionObject2D", true, false)).is_empty()
 	assert_array(_glare.find_children("*", "Timer", true, false)).is_empty()
 	assert_array(_glare.find_children("*", "AnimationPlayer", true, false)).is_empty()
+
+## Under reduced motion the timing is the same, counted from nothing: not on at 7.5 s in the open, the dial at three
+## quarters and not full; on just past 8 s, and only then full.
+func test_under_reduced_motion_the_glare_comes_on_at_the_same_8_s() -> void:
+	SaveGame.data.settings["reduced_motion"] = true
+	_sun_lab()
+	assert_float(_glare.count).is_equal(0.0)
+	await _frames(60 * 7 + 30)
+	assert_bool(_glare.hot()).is_false()
+	assert_float(_glare.count).is_between(7.4, 7.6)
+	assert_float(_glare.shown_fill()).is_equal(0.75)
+	assert_bool(_p.roll_recharge_paused).is_false()
+	await _frames(45)
+	assert_bool(_glare.hot()).is_true()
+	assert_float(_glare.shown_fill()).is_equal(1.0)
+	assert_bool(_p.roll_recharge_paused).is_true()
+	# and it empties in the same second of shade
+	_p.global_position = POOL
+	await _frames(66)
+	assert_float(_glare.count).is_equal(0.0)
+	assert_float(_glare.shown_fill()).is_equal(0.0)
+
+## While he is down the count stands still, in the open and in shade, as it does while a talk is open.
+func test_the_count_stands_still_while_he_is_down() -> void:
+	_sun_lab()
+	await _frames(60 * 5)
+	_p.hp = 1
+	assert_bool(_p.take_damage(1)).is_true()
+	assert_bool(_p.is_defeated()).is_true()
+	await _frames(1)
+	var held := _glare.count
+	assert_float(held).is_between(4.9, 5.2)
+	await _frames(90)
+	assert_bool(_p.is_defeated()).is_true()
+	assert_float(_glare.count).is_equal(held)
+	assert_bool(_glare.hot()).is_false()
+	_p.global_position = POOL                              # nor does shade run it down while he lies there
+	await _frames(30)
+	assert_bool(_glare.in_shade).is_true()
+	assert_float(_glare.count).is_equal(held)
+
+## The boots' tiers under the glare (data/gear.json: a third charge, then 0.8 s and 0.6 s a charge): all three
+## charges are held back in the sun, and in shade each comes back at the rate he owns.
+func test_with_the_boots_three_charges_are_held_and_come_back_at_the_boots_rate() -> void:
+	_sun_lab()
+	for tier: int in [2, 3]:
+		SaveGame.data.gear.tiers["boots"] = tier
+		Gear.apply(_p)
+		var rate := 0.8 if tier == 2 else 0.6
+		assert_int(_p.max_rolls).is_equal(3)
+		assert_float(_p.roll_recharge).is_equal(rate)
+		_p.global_position = POOL
+		await _frames(int(rate * 60.0) * 3 + 12)
+		assert_int(_p.roll_charges).is_equal(3)
+		_p.global_position = OPEN
+		_glare.count = 8.0
+		await _frames(2)
+		assert_bool(_p.roll_recharge_paused).is_true()
+		await _spend_all()
+		assert_int(_p.roll_charges).is_equal(0)
+		_p.global_position = OPEN
+		await _frames(60 * 3)                               # 3 s in the sun: more than three recharges at either rate
+		assert_int(_p.roll_charges).override_failure_message("tier %d" % tier).is_equal(0)
+		assert_bool(_p.start_roll(Vector2.DOWN)).is_false()
+		_p.global_position = POOL
+		var back: Array = []
+		var every := int(roundf(rate * 60.0))
+		for frame: int in range(1, every * 3 + 13):
+			await get_tree().physics_frame
+			if _p.roll_charges > back.size():
+				back.append(frame)
+		assert_int(back.size()).override_failure_message("tier %d: %s" % [tier, back]).is_equal(3)
+		for k: int in back.size():
+			# each a recharge after the one before, from the first frame of shade (a frame or two for the step the
+			# glare and the player each take)
+			assert_int(int(back[k])).override_failure_message("tier %d: %s" % [tier, back]).is_between(every * (k + 1) - 1, every * (k + 1) + 4)
