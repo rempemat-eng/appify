@@ -1271,11 +1271,48 @@ func test_the_leads_hand_on_from_act_2s_end() -> void:
 	assert_int(act2).is_greater(-1)
 	for mine: String in [MY_LEAD, AFTER_LEAD]:
 		assert_int(texts.find(mine)).override_failure_message(mine).is_between(journeyman + 1, act2 - 1)
-	# act 2's card is as it was
-	for card: Dictionary in Quests.cards:
-		if String(card.id) == "act2_end":
-			assert_str(String(card.text)).is_equal("Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet. The story goes on when it is.")
-			assert_dict(card["if"]).is_equal({"flags": ["act2_done"]})
+	# act 2's card is as it was, and it is the one a build without the zone shows. A build with the zone shows a
+	# second card of the same id before it, the same but for its end, which says how far the train goes instead of
+	# "The story goes on when it is" (the audit of #601, 3: the card said nothing was built over a tracker that
+	# named the train). Both say the journey past the Rift is not built, which is true of both builds
+	var ends: Array = Quests.cards.filter(func(c: Dictionary) -> bool: return String(c.id) == "act2_end")
+	assert_int(ends.size()).is_equal(2)
+	var with_zone: Dictionary = ends[0]
+	var without_zone: Dictionary = ends[1]
+	assert_str(String(without_zone.text)).is_equal("Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet. The story goes on when it is.")
+	assert_dict(without_zone["if"]).is_equal({"flags": ["act2_done"]})
+	assert_str(String(with_zone.text)).is_equal("Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet past the Rift. The stationmaster at Cogsworth can run the desert line's train as far as its east rim.")
+	assert_dict(with_zone["if"]).is_equal({"flags": ["act2_done", "zone_built:rift_crossing"]})
+	for key: String in ["id", "title", "subtitle", "seconds"]:
+		assert_str(str(with_zone[key])).override_failure_message(key).is_equal(str(without_zone[key]))
+	assert_str(String(with_zone.text)).not_contains("The story goes on when it is")
+	# which is due: act 2 just done and its card not seen yet, with the zone and without it; game.gd sets seen:<id>
+	# for the one it shows, so one flag covers both and neither is shown twice, whichever build loads the save next
+	SaveGame.reset()
+	_after_act2()
+	SaveGame.data.flags.erase("seen:act2_end")
+	assert_bool(Quests.has_flag("zone_built:rift_crossing")).is_true()
+	assert_dict(Quests.due_card()).is_equal(with_zone)
+	# the card and the lead under it no longer contradict each other: both name the stationmaster's train
+	SaveGame.set_flag("seen:act2_end")
+	assert_dict(Quests.due_card()).is_empty()
+	assert_str(String(Quests.lead().text)).is_equal(MY_LEAD)
+	var train := "stationmaster at Cogsworth can run the desert line's train as far as"
+	assert_str(String(with_zone.text)).contains(train)
+	assert_str(MY_LEAD).contains(train)
+	Zones.table.erase(ZONE)
+	assert_dict(Quests.due_card()).is_empty()                       # seen in a build with the zone, not shown again without it
+	SaveGame.data.flags.erase("seen:act2_end")
+	assert_dict(Quests.due_card()).is_equal(without_zone)
+	assert_str(String(Quests.lead().text)).is_equal(ACT2_LEAD)
+	SaveGame.set_flag("seen:act2_end")
+	assert_dict(Quests.due_card()).is_empty()
+	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
+	assert_dict(Quests.due_card()).is_empty()                       # seen without the zone, not shown again with it
+	# before act 2 is done neither is due
+	SaveGame.data.flags.erase("seen:act2_end")
+	SaveGame.data.flags.erase("act2_done")
+	assert_str(String(Quests.due_card().get("id", ""))).is_not_equal("act2_end")
 	# a fixture with every quest marked done and no flags set shows act 1's end, as before
 	SaveGame.reset()
 	_finish(Quests.defs.keys())
@@ -1309,10 +1346,13 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
+	for card: Dictionary in Quests.cards:
+		if JSON.stringify(card.get("if", {})).contains("zone_built:rift_crossing"):
+			texts.append_array([String(card.title), String(card.subtitle), String(card.text)])
 	# the file's 7 names and 35 lines (the stationmaster's 7, the two trains' 4 and 2, the gap's 4, the
 	# water-seller's 14, the gate's 2 and the waymark's 2), the beat's 2, the 2 leads' 4, the quest's title, summary
-	# and 5 steps, and the water-seller's stand-in name
-	assert_int(texts.size()).is_equal(56)
+	# and 5 steps, the water-seller's stand-in name, and the 3 of act 2's card as a build with the zone shows it
+	assert_int(texts.size()).is_equal(59)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()

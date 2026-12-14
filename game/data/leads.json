@@ -179,6 +179,20 @@
       "id": "act2_end",
       "if": {
         "flags": [
+          "act2_done",
+          "zone_built:rift_crossing"
+        ]
+      },
+      "title": "The way west",
+      "subtitle": "Here act 2 ends",
+      "text": "Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet past the Rift. The stationmaster at Cogsworth can run the desert line's train as far as its east rim.",
+      "seconds": 14,
+      "why": "The same act2_end card in a build with the Rift crossing (docs/vision/regions/rift-crossing.md; the audit of #601, 3): the fallback below said the journey was not built and that the story goes on when it is, over a tracker that names the stationmaster's train. Identity, title, subtitle, duration and the seen:act2_end flag match the fallback, so it is shown once whichever build shows it (core/quests.gd due_card takes the first card not seen whose condition holds). It keeps the fallback's words up to what is still true, that the journey is not built, now past the Rift, and ends on the lead's own next step. Before the fallback, whose own condition is left as it was and holds here too, so the order decides"
+    },
+    {
+      "id": "act2_end",
+      "if": {
+        "flags": [
           "act2_done"
         ]
       },
