@@ -504,6 +504,19 @@ func test_defender_station_walk_keeps_the_outer_guard_with_two_leash_targets() -
 	assert_float(driver.walked).is_greater(0.0)
 	assert_bool(driver._held.get(KEY_S, false)).is_false()
 
+func test_goto_walks_past_the_last_grid_point_to_a_reachable_target() -> void:
+	var f := _route_input_room()
+	var driver: RouteInput = f.driver
+	var p: Player = f.player
+	# Same grid offset as the ice gallery. The last cell centre (105, 99)
+	# is already close, but the requested point is still over six texels away.
+	p.position = Vector2(102.25, 100)
+	p.set_physics_process(true)
+	assert_str(await driver.run("goto 108 98 4")).is_empty()
+	assert_str(driver.expect(["expect", "at", "108", "98", "6"])).is_empty()
+	assert_float(p.position.distance_to(Vector2(108, 98))).is_less_equal(4.0)
+	assert_bool(driver._held.get(KEY_D, false)).is_false()
+
 func test_ordinary_goto_keeps_walking_when_a_night_ends() -> void:
 	var f := _route_input_room()
 	var driver: StationInput = auto_free(StationInput.new())

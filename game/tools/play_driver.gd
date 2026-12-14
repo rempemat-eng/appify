@@ -834,11 +834,13 @@ func goto(target: Vector2, tol: float, until_zone := "", stop_when := Callable()
 				if g.clear_line(pos, plan[i]):
 					want = plan[i]
 					break
-			if until_zone == "" and want == plan[plan.size() - 1] and pos.distance_to(want) < 3.0:
-				slack = WalkGrid.CELL   # as near as the walk grid gets: a cell's width of grace
-				break
+			# The last grid point can still be short of the requested walk.
+			# Steer to the point itself whenever the remaining path is clear.
 			if want == plan[plan.size() - 1] and g.clear_line(pos, target):
 				want = target
+			elif until_zone == "" and want == plan[plan.size() - 1] and pos.distance_to(want) < 3.0:
+				slack = WalkGrid.CELL   # as near as the walk grid gets: a cell's width of grace
+				break
 		var to := want - pos
 		hold(to, to.length() < 9.0)
 		if await _walk_wait(0.05, stop_when):
