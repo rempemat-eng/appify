@@ -1,0 +1,56 @@
+{
+  "id": "a3_the_dry_pool",
+  "title": "The dry pool",
+  "kind": "resident",
+  "region": "sunstone",
+  "chapter": [
+    "sunstone",
+    1
+  ],
+  "summary": "The pool at Palm Spring has gone to mud. The water-seller wants to know if Mirra is safe beyond the palms, and where the water went.",
+  "start": {
+    "on": "accept:water_seller_spring",
+    "if": {
+      "done": [
+        "a3_the_dry_road"
+      ],
+      "flags": [
+        "zone_built:drovers_road"
+      ]
+    },
+    "why_if": "The water-seller's first chapter. She pays for The dry road before offering the two Palm Spring jobs on the next talk. Only Yes starts them. Both wait for the road in the test build."
+  },
+  "steps": [
+    {
+      "id": "palm_grove",
+      "text": "Free the palm grove beyond the hurdle at Palm Spring",
+      "on": "camp:palm_grove",
+      "done_if": {
+        "flags": [
+          "camp_cleared:palm_grove"
+        ]
+      }
+    },
+    {
+      "id": "mirra",
+      "text": "Ask Mirra at the far lip of the pool where the water went",
+      "on": "talk:mirra"
+    },
+    {
+      "id": "pool_outlet",
+      "text": "Look at the outlet of the dry pool",
+      "on": "talk:pool_outlet"
+    },
+    {
+      "id": "water_seller_spring",
+      "text": "Tell the water-seller what Mirra saw",
+      "on": "talk:water_seller_spring"
+    }
+  ],
+  "rewards": {
+    "glint": 40,
+    "flags": [
+      "met_mirra"
+    ]
+  }
+}

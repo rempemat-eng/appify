@@ -1,0 +1,166 @@
+{
+  "water_seller_spring": {
+    "name": "Water-seller",
+    "entries": [
+      {
+        "priority": 30,
+        "if": {
+          "step": [
+            "a3_the_dry_pool",
+            "water_seller_spring"
+          ]
+        },
+        "report": true,
+        "lines": [
+          "North, you say? Then it's the folk up the fan we need to ask."
+        ]
+      },
+      {
+        "priority": 30,
+        "if": {
+          "step": [
+            "a3_the_last_barrel",
+            "water_seller_spring"
+          ]
+        },
+        "report": true,
+        "lines": [
+          "Still sealed? I'll take the cart round for it."
+        ]
+      },
+      {
+        "priority": 20,
+        "if": {
+          "done": [
+            "a3_the_dry_road"
+          ],
+          "not_started": [
+            "a3_the_dry_pool",
+            "a3_the_last_barrel"
+          ],
+          "flags": [
+            "zone_built:drovers_road"
+          ]
+        },
+        "accept": true,
+        "lines": [
+          "The grove and the orchard are past the hurdle. I used to fill the cart here. Now I bring it back full.",
+          "I lost a barrel on the bend. If you go by the arch, see where it came to rest.",
+          "Will you see if Mirra's safe beyond the palms? She might know where the water went."
+        ]
+      },
+      {
+        "priority": 20,
+        "if": {
+          "done": [
+            "a3_the_dry_road",
+            "a3_the_last_barrel"
+          ],
+          "not_started": [
+            "a3_the_dry_pool"
+          ],
+          "flags": [
+            "zone_built:drovers_road"
+          ]
+        },
+        "accept": true,
+        "lines": [
+          "The barrel's safe. Will you see if Mirra's all right beyond the palms?"
+        ]
+      },
+      {
+        "priority": 20,
+        "if": {
+          "done": [
+            "a3_the_dry_road",
+            "a3_the_dry_pool"
+          ],
+          "not_started": [
+            "a3_the_last_barrel"
+          ],
+          "flags": [
+            "zone_built:drovers_road"
+          ]
+        },
+        "accept": true,
+        "lines": [
+          "One barrel's still missing. Will you look for it by the arch?"
+        ]
+      },
+      {
+        "priority": 10,
+        "if": {
+          "active": [
+            "a3_the_dry_pool"
+          ]
+        },
+        "lines": [
+          "Mirra keeps to the far bank. Look for the channel where the water used to run out."
+        ]
+      },
+      {
+        "priority": 10,
+        "if": {
+          "active": [
+            "a3_the_last_barrel"
+          ]
+        },
+        "lines": [
+          "If you pass the arch, have a look for my barrel. No need to lift it."
+        ]
+      },
+      {
+        "priority": 10,
+        "if": {
+          "flags": [
+            "met_mirra"
+          ]
+        },
+        "lines": [
+          "The cart can go round again tomorrow. A cartful won't last a grove long."
+        ]
+      }
+    ]
+  },
+  "mirra": {
+    "name": "Mirra",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a3_the_dry_pool",
+            "palm_grove"
+          ]
+        },
+        "lines": [
+          "Keep to the shade. There are still some of them in the palms."
+        ]
+      },
+      {
+        "lines": [
+          "See the line on that stone? The water went down in a week. I watched the last of it go north, under the Lode."
+        ]
+      }
+    ]
+  },
+  "pool_outlet": {
+    "name": "The pool outlet",
+    "entries": [
+      {
+        "lines": [
+          "Sand fills the cut right up to the roots. Under the crust the mud is still wet."
+        ]
+      }
+    ]
+  },
+  "lost_barrel": {
+    "name": "A lost barrel",
+    "entries": [
+      {
+        "lines": [
+          "Wedged between two stones. The bung's still in."
+        ]
+      }
+    ]
+  }
+}

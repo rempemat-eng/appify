@@ -156,7 +156,7 @@ expect said That was a pool
 expect quest a3_the_dry_road done
 expect flag road_open:sunstone
 expect glint 1039
-expect hud The dry road is clear and the water-seller is at Palm Spring, where the pool has gone to mud. The grove beyond her is next, and it is not built yet
+expect hud The dry road is clear. Ask the water-seller at Palm Spring about the grove beyond the hurdle
 shot 13_road_open
 talk WaterSellerSpring
 expect said The grove and the orchard are past the hurdle
@@ -188,7 +188,7 @@ expect zone rift_crossing
 expect quest a3_the_dry_road done
 expect flag road_open:sunstone
 expect glint 1039
-expect hud The grove beyond her is next, and it is not built yet
+expect hud Ask the water-seller at Palm Spring about the grove beyond the hurdle
 expect shown Actors/WaterSeller no
 door 396 290 drovers_road
 expect zone drovers_road

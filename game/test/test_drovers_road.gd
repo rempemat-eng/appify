@@ -28,7 +28,7 @@ const STEP := 6.0
 const VIEW := Vector2(960, 540)
 const RIFT_LEAD := "Drover's bridge is clear and the Rift is crossed. The dry road west to Palm Spring is next, and it is not built yet"
 const MY_LEAD := "Drover's bridge is clear and the Rift is crossed. The water-seller at the bridge's east end knows the dry road west to Palm Spring"
-const AFTER_LEAD := "The dry road is clear and the water-seller is at Palm Spring, where the pool has gone to mud. The grove beyond her is next, and it is not built yet"
+const AFTER_LEAD := "The dry road is clear. Ask the water-seller at Palm Spring about the grove beyond the hurdle"
 const STEPS := ["enter", "wind_pump", "dust_runner", "wagon_wreck", "water_seller_spring"]
 const EVENTS := ["enter:drovers_road", "talk:wind_pump", "camp:dust_runner", "camp:wagon_wreck", "talk:water_seller_spring"]
 const TRACKER := [
@@ -88,7 +88,7 @@ func _finish(ids: Array) -> void:
 ## Acts 1 and 2 done and their cards seen, the Rift's bridge freed and The broken span at its last step: every
 ## quest before act 3 done with its flags. The dry road is not started.
 func _before_telling() -> void:
-	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return id != QUEST and id != SPAN))
+	_finish(Quests.defs.keys().filter(func(id: String) -> bool: return not id.begins_with("a3_")))
 	for f: String in ["first_night_won", "shard_home:woodland", "shard_home:frostline", "shard_home:brackens",
 			"shard_home:cogsworth", "seen:opening", "seen:act1_end", "act1_done", "line_open:cogsworth",
 			"met_company_buyer", "foundry_free", "foreman_engine_freed", "visited:foothill_road", "visited:cogsworth",
@@ -1416,7 +1416,7 @@ func test_no_earlier_line_of_the_water_seller_or_the_gate_is_hidden() -> void:
 # --- the leads ---------------------------------------------------------------------------------------
 ## The Rift's lead ("the dry road ... is not built yet") gives way, in a build with the road, to one that sends a
 ## save back to the water-seller, keeping its first words; then the quest's steps; after it a lead that says the
-## grove is next and not built. Without the zone the Rift's lead stands. Both new leads stand before the Rift's, and
+## seller has work beyond the hurdle. Without the zone the Rift's lead stands. Both new leads stand before the Rift's, and
 ## a fixture with every quest done and no flags still shows act 1's end.
 func test_the_leads_hand_on_from_the_rift() -> void:
 	_after_span()
@@ -1432,7 +1432,7 @@ func test_the_leads_hand_on_from_the_rift() -> void:
 		Quests.notify(EVENTS[step])
 	assert_str(Quests.state(QUEST)).is_equal("done")
 	assert_str(Quests.tracked_text()).is_equal("Palm Spring: " + AFTER_LEAD)
-	assert_str(AFTER_LEAD).contains("not built yet")
+	assert_str(AFTER_LEAD).contains("Ask the water-seller at Palm Spring about the grove")
 	Zones.table.erase(ZONE)
 	assert_str(String(Quests.lead().text)).is_equal(AFTER_LEAD)     # what was done stays done
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
@@ -1469,7 +1469,7 @@ func test_act_2s_end_card_says_how_far_this_build_goes() -> void:
 	for key: String in ["id", "title", "subtitle", "seconds"]:
 		assert_str(str(road[key])).override_failure_message(key).is_equal(str(rift[key]))
 		assert_str(str(road[key])).override_failure_message(key).is_equal(str(bare[key]))
-	# what it says is this build's end: the hurdle on Palm Spring's bank says the grove is not built
+	# what it says is this build's end: the hurdle on Palm Spring's bank says the orchard is not built
 	assert_str(_said("palm_grove_way")).contains("That part of Palm Spring is not built yet")
 	# act 2 just done and its card not seen: this build shows the road's, a build with the Rift alone the Rift's, a
 	# build with neither the fallback; seen once, none is due again in any build

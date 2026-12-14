@@ -560,12 +560,22 @@
     {
       "if": {
         "flags": [
+          "met_mirra"
+        ]
+      },
+      "title": "Palm Spring",
+      "text": "Mirra saw the water run north under the Lode. The pool is still dry",
+      "why": "The dry pool ends with a clue. The marshal can wait until Dust Gulch is built. An active barrel quest still takes priority."
+    },
+    {
+      "if": {
+        "flags": [
           "road_open:sunstone"
         ]
       },
       "title": "Palm Spring",
-      "text": "The dry road is clear and the water-seller is at Palm Spring, where the pool has gone to mud. The grove beyond her is next, and it is not built yet",
-      "why": "After The dry road (docs/story/act3.md, build order 2; docs/vision/regions/drovers-road.md; Claude A's reading, 14 Dec): the tracker is not blank and promises nothing that is not there. On the quest's reward flag, as the Rift's is on rift_crossed, so a fixture that marks every quest done and sets no flag still shows the earlier leads. Before the Rift's lead, which it replaces; the build with Palm Spring's strand puts its own lead before this one"
+      "text": "The dry road is clear. Ask the water-seller at Palm Spring about the grove beyond the hurdle",
+      "why": "The seller offers the grove and the lost barrel on the talk after The dry road. Declining keeps this lead and the hurdle in place."
     },
     {
       "if": {
