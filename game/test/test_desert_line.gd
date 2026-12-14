@@ -695,9 +695,10 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		if ["stationmaster", "moss_cogsworth"].has(String(p.id)):
 			texts.append(String(p.name))
 	texts.append(String(_plan(TOWN).people.filter(func(p: Dictionary) -> bool: return String(p.id) == "journeyman")[0].name))
-	# the file's 5 names and 26 lines, the card's 3, the 3 leads' 6, the 2 quests' titles and summaries (4) and 5
+	# the file's 5 names and 26 lines, the card's 3 twice over (act2_end as a build without the Rift crossing shows
+	# it and as a build with it does: data/leads.json), the 3 leads' 6, the 2 quests' titles and summaries (4) and 5
 	# steps, the stationmaster's, Moss's and the journeyman's names in the plans
-	assert_int(texts.size()).is_equal(52)
+	assert_int(texts.size()).is_equal(55)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()
