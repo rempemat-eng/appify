@@ -29,6 +29,27 @@
             "a3_the_dry_road"
           ],
           "flags": [
+            "zone_built:drovers_road",
+            "camp_cleared:dust_runner",
+            "camp_cleared:wagon_wreck"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "You again, and the dry road gone quiet behind you. Nothing runs it past the wind pump now, and the wagon wreck under the mesa is clear. Was that you?",
+          "Then I can bring this water on to Palm Spring. Go ahead of me through the drovers' gate, will you, and look at the wind pump on your way. The sun out there is not the sun you know.",
+          "I'll meet you at Palm Spring's dry pool."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a3_the_broken_span"
+          ],
+          "not_started": [
+            "a3_the_dry_road"
+          ],
+          "flags": [
             "zone_built:drovers_road"
           ]
         },

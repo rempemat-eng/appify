@@ -363,6 +363,7 @@ func test_a_save_shelved_at_the_last_step_finds_her_on_the_bank_and_starts_again
 	assert_bool(east.usable()).is_true()
 	assert_bool(east.wants_talk()).is_true()
 	assert_bool((rift.get_node(CART_EAST) as Node2D).is_visible_in_tree()).is_true()
+	assert_str(_said("water_seller")).contains("the dry road gone quiet")
 	east.interact()
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("enter")
 	await _ticks(2)
@@ -1233,6 +1234,38 @@ func test_the_dry_road_from_the_east_bank_to_palm_spring_with_its_own_rewards() 
 	east.interact()
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("enter")
 	assert_int(int(SaveGame.data.glint)).is_equal(glint)
+	# the same save after its player walked through the open gate and freed both camps before she asked (the audit
+	# of #602, F4): her words are true of a road already clear, the quest starts, and it runs on past both camps
+	for freed: Array in [["dust_runner"], ["wagon_wreck"], ["dust_runner", "wagon_wreck"]]:
+		SaveGame.reset()
+		_after_span()
+		for camp: String in freed:
+			SaveGame.set_flag("camp_cleared:" + camp)
+		var words := _said("water_seller")
+		if freed.size() == 2:
+			assert_str(words).contains("You again, and the dry road gone quiet behind you")
+			assert_str(words).contains("look at the wind pump")
+			assert_str(words).contains("Palm Spring's dry pool")
+			for untrue: String in ["Something runs the dry road", "there are more of them", "Clear the road"]:
+				assert_str(words).override_failure_message(untrue).not_contains(untrue)
+		else:
+			# one camp still stands: the road is not clear, and she says what she says to any older save
+			assert_str(words).override_failure_message(str(freed)).contains("You again, and the bridge still clear behind you")
+	assert_str(Quests.tracked_text()).is_equal("The Rift: " + MY_LEAD)
+	rift = _go(RIFT, "bridgehead")
+	await _ticks(2)
+	east = rift.get_node(SELLER_EAST) as Interactable
+	assert_bool(east.wants_talk()).is_true()
+	glint = int(SaveGame.data.glint)
+	east.interact()
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("enter")
+	assert_int(int(SaveGame.data.glint)).is_equal(glint)
+	assert_bool(_crossed()).is_false()
+	assert_bool(Quests.notify("enter:drovers_road")).is_true()
+	assert_bool(Quests.notify("talk:wind_pump")).is_true()
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("water_seller_spring")
+	assert_bool(_crossed()).is_true()
+	assert_int(int(SaveGame.data.glint)).is_equal(glint)
 
 ## Going down on the road costs Glint, never progress: the game's own rule. A camp freed stays freed, and a downed
 ## player gets up by the gate, in shade, out of every creature's notice.
@@ -1368,10 +1401,10 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# the file's 5 names and 25 lines (the water-seller's 9 on the east bank, the gate's 3, the wind pump's 5, the
+	# the file's 5 names and 28 lines (the water-seller's 12 on the east bank, the gate's 3, the wind pump's 5, the
 	# water-seller's 6 at Palm Spring and the hurdle's 2), the 2 beats' 4, the 2 leads' 4, the quest's title, summary
 	# and 5 steps, and the water-seller's stand-in name
-	assert_int(texts.size()).is_equal(5 + 9 + 3 + 5 + 6 + 2 + 4 + 4 + 2 + 5 + 1)
+	assert_int(texts.size()).is_equal(5 + 12 + 3 + 5 + 6 + 2 + 4 + 4 + 2 + 5 + 1)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()
