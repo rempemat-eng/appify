@@ -1279,9 +1279,10 @@ func test_the_leads_hand_on_from_act_2s_end() -> void:
 	# "The story goes on when it is" (the audit of #601, 3: the card said nothing was built over a tracker that
 	# named the train). Both say the journey past the Rift is not built, which is true of both builds
 	var ends: Array = Quests.cards.filter(func(c: Dictionary) -> bool: return String(c.id) == "act2_end")
-	assert_int(ends.size()).is_equal(2)
-	var with_zone: Dictionary = ends[0]
-	var without_zone: Dictionary = ends[1]
+	# (a third stands before both since the audit of #602, for a build with the Drover's Road: test_drovers_road.gd)
+	assert_int(ends.size()).is_equal(3)
+	var with_zone: Dictionary = ends[1]
+	var without_zone: Dictionary = ends[2]
 	assert_str(String(without_zone.text)).is_equal("Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet. The story goes on when it is.")
 	assert_dict(without_zone["if"]).is_equal({"flags": ["act2_done"]})
 	assert_str(String(with_zone.text)).is_equal("Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet past the Rift. The stationmaster at Cogsworth can run the desert line's train as far as its east rim.")

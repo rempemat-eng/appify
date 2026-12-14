@@ -1432,6 +1432,51 @@ func test_the_leads_hand_on_from_the_rift() -> void:
 		SaveGame.set_flag("shard_home:" + region)
 	assert_str(String(Quests.lead().text)).is_equal("Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet")
 
+## Act 2's end card in a build with this road (the audit of #602, F5): a third card of the same id stands before the
+## Rift's and says the journey is not built past the edge of Palm Spring, which is where this build ends, and not
+## "past the Rift". Identity, title, subtitle and duration are the other two's, so one seen flag covers all three;
+## which is due follows the build, and none is shown twice.
+func test_act_2s_end_card_says_how_far_this_build_goes() -> void:
+	var ends: Array = Quests.cards.filter(func(c: Dictionary) -> bool: return String(c.id) == "act2_end")
+	assert_int(ends.size()).is_equal(3)
+	var road: Dictionary = ends[0]
+	var rift: Dictionary = ends[1]
+	var bare: Dictionary = ends[2]
+	assert_dict(road["if"]).is_equal({"flags": ["act2_done", "zone_built:drovers_road"]})
+	assert_dict(rift["if"]).is_equal({"flags": ["act2_done", "zone_built:rift_crossing"]})
+	assert_dict(bare["if"]).is_equal({"flags": ["act2_done"]})
+	assert_str(String(road.text)).is_equal("Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet past the edge of Palm Spring. The stationmaster at Cogsworth can run the desert line's train as far as the Rift.")
+	assert_str(String(road.text)).not_contains("past the Rift")
+	assert_str(String(road.text)).not_contains("The story goes on when it is")
+	assert_str(String(rift.text)).contains("not built yet past the Rift")
+	for key: String in ["id", "title", "subtitle", "seconds"]:
+		assert_str(str(road[key])).override_failure_message(key).is_equal(str(rift[key]))
+		assert_str(str(road[key])).override_failure_message(key).is_equal(str(bare[key]))
+	# what it says is this build's end: the hurdle on Palm Spring's bank says the grove is not built
+	assert_str(_said("palm_grove_way")).contains("That part of Palm Spring is not built yet")
+	# act 2 just done and its card not seen: this build shows the road's, a build with the Rift alone the Rift's, a
+	# build with neither the fallback; seen once, none is due again in any build
+	_before_telling()
+	SaveGame.data.flags.erase("seen:act2_end")
+	assert_dict(Quests.due_card()).is_equal(road)
+	Zones.table.erase(ZONE)
+	assert_dict(Quests.due_card()).is_equal(rift)
+	var rift_scene := String(Zones.table[RIFT])
+	Zones.table.erase(RIFT)
+	assert_dict(Quests.due_card()).is_equal(bare)
+	Zones.table[RIFT] = rift_scene
+	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
+	assert_dict(Quests.due_card()).is_equal(road)
+	SaveGame.set_flag("seen:act2_end")
+	assert_dict(Quests.due_card()).is_empty()
+	Zones.table.erase(ZONE)
+	assert_dict(Quests.due_card()).is_empty()
+	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
+	# before act 2 is done none is due
+	SaveGame.data.flags.erase("seen:act2_end")
+	SaveGame.data.flags.erase("act2_done")
+	assert_str(String(Quests.due_card().get("id", ""))).is_not_equal("act2_end")
+
 # --- the words ---------------------------------------------------------------------------------------
 const SOUNDS := ["hear", "hears", "heard", "ring", "rings", "rang", "clank", "clanks", "clang", "rattle", "rattles",
 	"hiss", "hisses", "roar", "roars", "thud", "boom", "rumble", "rumbles", "creak", "creaks", "tick", "ticking",
@@ -1459,10 +1504,13 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
+	for card: Dictionary in Quests.cards:
+		if JSON.stringify(card.get("if", {})).contains("zone_built:drovers_road"):
+			texts.append_array([String(card.title), String(card.subtitle), String(card.text)])
 	# the file's 5 names and 28 lines (the water-seller's 12 on the east bank, the gate's 3, the wind pump's 5, the
 	# water-seller's 6 at Palm Spring and the hurdle's 2), the 2 beats' 4, the 2 leads' 4, the quest's title, summary
-	# and 5 steps, and the water-seller's stand-in name
-	assert_int(texts.size()).is_equal(5 + 12 + 3 + 5 + 6 + 2 + 4 + 4 + 2 + 5 + 1)
+	# and 5 steps, the water-seller's stand-in name, and the 3 of act 2's card as a build with the road shows it
+	assert_int(texts.size()).is_equal(5 + 12 + 3 + 5 + 6 + 2 + 4 + 4 + 2 + 5 + 1 + 3)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()
