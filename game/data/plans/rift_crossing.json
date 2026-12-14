@@ -225,18 +225,18 @@
       72
     ],
     "door": [
-      454,
-      363,
+      456,
+      350,
       12,
-      13
+      26
     ],
     "step": [
-      452,
+      454,
       380,
       16,
       5
     ],
-    "why": "the desert line's train at the rail's end, headed west, the very shapes it has at Cogsworth's platform (data/plans/cogsworth.json desert_train; size guide: a locomotive 52 to 68 px tall and 96 to 160 long, a carriage 36 to 56 tall and 64 to 128 long): the engine 72 long and 52 tall with its chimney, its tender 24, one carriage 72 long and 40 tall with its WEST board, and here its carriage door open with a step down to the trackside. `band` is the line's bed under it and the ground behind it, no floor: nobody walks behind the train, so it is drawn flat with the ground, under everyone, and needs no solid of its own, as at Cogsworth. Its Look is `things` rails_end_train; the door back is `doors` ToCogsworth, under the carriage door"
+    "why": "the desert line's train at the rail's end, headed west, the very shapes it has at Cogsworth's platform (data/plans/cogsworth.json desert_train; size guide: a locomotive 52 to 68 px tall and 96 to 160 long, a carriage 36 to 56 tall and 64 to 128 long): the engine 72 long and 52 tall with its chimney, its tender 24, one carriage 72 long and 40 tall with its WEST board, and here its carriage door open with a step down to the trackside. The door is 12 wide and 26 tall, as tall as the people who step through it (world-rules 12.2: no door shorter than a resident; the audit of #601, 2), so the WEST board is over it and the windows stand either side of it, as at Cogsworth. `band` is the line's bed under it and the ground behind it, no floor: nobody walks behind the train, so it is drawn flat with the ground, under everyone, and needs no solid of its own, as at Cogsworth. Its Look is `things` rails_end_train; the door back is `doors` ToCogsworth, under the carriage door"
   },
   "viaduct": {
     "deck_y": [

@@ -164,8 +164,20 @@ def build(plan):
     for k, c in enumerate(tr['carriages']):
         cx_, cy_, cw_, ch_ = c
         s.polygon('TrainCarriage%d' % k, 'Ground', I.block_points(c, tall * B.DENSITY), B.colour(col['carriage']))
-        s.polygon('TrainBoard%d' % k, 'Ground', B.rect_points([cx_ + cw_ / 2 - 12, cy_ + ch_ - tall + 2, 24, 4]), B.colour(col['edge']))
-        for j_, wx_ in enumerate(range(cx_ + 6, cx_ + cw_ - 6, 14)):
+        # a carriage with a door (12 wide and as tall as a person: world-rules 12.2) has its board over the door and
+        # its windows either side of it, so the door covers neither; one without keeps its board and its row of windows
+        door = tr.get('door')
+        if door is not None and not (cx_ <= door[0] and door[0] + door[2] <= cx_ + cw_):
+            door = None
+        board_y = cy_ + ch_ - tall + 2 if door is None else door[1] - 6
+        board_x = cx_ + cw_ / 2 - 12 if door is None else door[0] + door[2] / 2 - 12
+        s.polygon('TrainBoard%d' % k, 'Ground', B.rect_points([board_x, board_y, 24, 4]), B.colour(col['edge']))
+        if door is None:
+            window_xs = list(range(cx_ + 6, cx_ + cw_ - 6, 14))
+        else:
+            window_xs = (list(range(cx_ + 6, door[0] - 4 - 8 + 1, 12))
+                         + list(range(door[0] + door[2] + 4, cx_ + cw_ - 4 - 8 + 1, 12)))
+        for j_, wx_ in enumerate(window_xs):
             s.polygon('TrainWindow%d_%d' % (k, j_), 'Ground', B.rect_points([wx_, cy_ + ch_ - tall + 9, 8, 6]), B.colour(col['window_dark']))
     for k, (wx0, wx1) in enumerate([(ex, ex + ew), (tx, tx + tw)] + [(c[0], c[0] + c[2]) for c in tr['carriages']]):
         for m, wx_ in enumerate(range(wx0 + 4, wx1 - 6, 12)):
