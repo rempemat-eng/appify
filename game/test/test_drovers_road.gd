@@ -1217,7 +1217,7 @@ func test_no_earlier_line_of_the_water_seller_or_the_gate_is_hidden() -> void:
 			assert_int(int(entry.get("priority", 0))).is_greater(0)
 	# and the Rift's own file is as it was written: this strand's lines are all in its own
 	var rift_file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/rift_crossing.json"))
-	assert_int((rift_file["water_seller"].entries as Array).size()).is_equal(6)
+	assert_int((rift_file["water_seller"].entries as Array).size()).is_equal(7)
 	assert_int((rift_file["drovers_gate"].entries as Array).size()).is_equal(1)
 
 # --- the leads ---------------------------------------------------------------------------------------
