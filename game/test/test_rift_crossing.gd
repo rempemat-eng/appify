@@ -21,6 +21,7 @@ const SELLER := "Actors/WaterSeller"
 const PX := 3.0
 const PLAYER_R := 9.0
 const PLAYER_UP := 4.0
+const PLAYER_TALL := 74.0           ## texels, feet to crown (docs/vision/size-guide.md: an adult is 74 art px at density 3)
 const CREATURE_R := 12.0
 const STEP := 6.0
 const VIEW := Vector2(960, 540)
@@ -214,6 +215,18 @@ func _view(zone: Zone, feet: Vector2, look := Vector2.ZERO) -> Rect2:
 	centre.y = clampf(centre.y, zone.bounds.position.y + VIEW.y / 2.0, zone.bounds.end.y - VIEW.y / 2.0)
 	return Rect2(centre - VIEW / 2.0, VIEW)
 
+## Asserts that the carriage's drawn door covers nothing else drawn on the carriage: its WEST board and each of its
+## windows lie on the carriage, clear of the door. Returns how many of them there are.
+func _uncovered_by(zone: Zone, door: Rect2, carriage: Rect2) -> int:
+	var n := 0
+	for part: Node in zone.get_node("Ground").get_children():
+		if String(part.name).begins_with("TrainBoard") or String(part.name).begins_with("TrainWindow"):
+			n += 1
+			var drawn := _box(part)
+			assert_bool(carriage.encloses(drawn)).override_failure_message("%s is drawn off the carriage" % part.name).is_true()
+			assert_bool(door.intersects(drawn)).override_failure_message("the carriage door covers %s" % part.name).is_false()
+	return n
+
 func _door_rect(door: Node) -> Rect2:
 	var shape := (door.get_node("Shape") as CollisionShape2D).shape as RectangleShape2D
 	return Rect2((door as Node2D).position - shape.size / 2.0, shape.size)
@@ -343,13 +356,20 @@ func test_the_train_is_a_door_once_the_stationmaster_has_been_asked_and_the_door
 	assert_bool(carriage.encloses(drawn_door)).is_true()
 	assert_float(drawn_door.position.x).is_greater_equal(rect.position.x)
 	assert_float(drawn_door.end.x).is_less_equal(rect.end.x)
+	# no door is shorter than who steps through it (world-rules 12.2; the audit of #601, 2): the player, and the
+	# stand-in figure of the man who sends him to it; and it covers neither the WEST board nor a window
+	assert_float(drawn_door.size.y).is_greater_equal(PLAYER_TALL)
+	assert_float(drawn_door.size.y).is_greater_equal(_box(master.get_node("Body")).merge(_box(master.get_node("Head"))).size.y)
+	assert_int(_uncovered_by(town, drawn_door, carriage)).is_greater(2)
 	assert_float(board.position.y).is_less_equal(carriage.end.y)
 	assert_float(board.end.y).is_greater_equal(platform.position.y)
-	# no talk on the platform or the square is within reach of the door, so none is walked into it
+	# no talk on the platform or the square is within reach of the door, so none is walked into it: a prompt shows
+	# while the player's body touches its circle and the door takes him when his body touches its rect, so the two
+	# are a body's width apart and more (the audit of #601, 4: at 16 px wide the door met the buyer's prompt)
 	for it: Node in town.get_node("Actors").find_children("*", "Interactable", true, false):
 		if (it as Node2D).is_visible_in_tree():
 			var at := (it as Node2D).global_position
-			assert_float(at.distance_to(_nearest(rect, at))).override_failure_message(String(it.name)).is_greater((it as Interactable).reach())
+			assert_float(at.distance_to(_nearest(rect, at))).override_failure_message(String(it.name)).is_greater((it as Interactable).reach() + 2.0 * PLAYER_R)
 	var seen := _reach(town, town.spawn_position("start"))
 	assert_bool(_reached(seen, door.global_position, 12.0)).is_true()
 	assert_bool(_reached(seen, town.spawn_position(ZONE), 6.0)).is_true()
@@ -382,6 +402,12 @@ func test_the_train_is_a_door_once_the_stationmaster_has_been_asked_and_the_door
 	assert_bool(_box(here.get_node("Ground/TrainCarriage0")).encloses(open_door)).is_true()
 	assert_float(open_door.position.x).is_greater_equal(back_rect.position.x)
 	assert_float(open_door.end.x).is_less_equal(back_rect.end.x)
+	# as tall as the player and as the water-seller's stand-in figure, the same door as at the platform, and over
+	# neither the WEST board nor a window
+	assert_float(open_door.size.y).is_greater_equal(PLAYER_TALL)
+	assert_float(open_door.size.y).is_greater_equal(_box(here.get_node(SELLER + "/Body")).merge(_box(here.get_node(SELLER + "/Head"))).size.y)
+	assert_vector(open_door.size).is_equal(drawn_door.size)
+	assert_int(_uncovered_by(here, open_door, _box(here.get_node("Ground/TrainCarriage0")))).is_greater(2)
 	assert_bool(_reached(_reach(here, here.spawn_position("start")), back.global_position, 12.0)).is_true()
 	assert_bool(Zones.go_to(back.target_zone, back.target_spawn)).is_true()
 	assert_vector(_player.global_position).is_equal(Zones.current.spawn_position(ZONE))
@@ -830,7 +856,6 @@ func test_no_spot_shelters_the_player_from_a_creature_and_none_holds_a_creature(
 	for c in _creatures(zone):
 		(c as Node).queue_free()
 	await _ticks(2)
-	var space := zone.get_world_2d().direct_space_state
 	var mine := _reach(zone, zone.spawn_position("start"))
 	var theirs := _reach(zone, home, CREATURE_R, 0.0)
 	assert_int(theirs.size()).is_greater(1000)
@@ -863,7 +888,6 @@ func test_no_spot_shelters_the_player_from_a_creature_and_none_holds_a_creature(
 					or is_equal_approx(r.position.y, f.position.y) or is_equal_approx(r.end.y, f.end.y)):
 				flush = true
 		assert_bool(flush).override_failure_message("%s stands off every edge" % r).is_true()
-	assert_bool(space != null).is_true()
 
 ## One Draught crosses the deck: the ice caves' draught with a dust look, blowing down the gorge over the 40 px
 ## between the parapets. Nothing gives a lee, so it shoves wherever its dust is drawn. A gust shoves the player
@@ -929,8 +953,58 @@ func test_the_gorges_wind_shoves_to_the_downwind_parapet_and_costs_no_heart() ->
 		d.clock = d.calm + d.tell + 0.02
 		await _ticks(30)
 		assert_float(_player.global_position.distance_to(at)).is_less(1.0)
-	# and the creatures keep their footing: only the player is shoved (world/draught.gd)
+	# none of it cost a heart: still the one heart the last gusts were taken at
 	assert_int(_player.hp).is_equal(1)
+	# at the lane's two ends, the bridge's mouths, a gust shoves nobody off the deck: he ends against the south
+	# parapet, on the deck, where a body stands, as in its middle
+	var space := zone.get_world_2d().direct_space_state
+	for x: float in [lane.position.x + 1.0, lane.position.x + PLAYER_R, lane.end.x - PLAYER_R, lane.end.x - 1.0]:
+		var from := Vector2(x, lane.position.y + 18.0)
+		assert_bool(_stands(space, from)).override_failure_message("no standing at %s" % (from / PX)).is_true()
+		_player.global_position = from
+		d.clock = d.calm + d.tell + 0.02
+		await _ticks(70)
+		var to := _player.global_position
+		assert_float(to.y).override_failure_message("not shoved at the lane's end %s" % (from / PX)).is_greater(from.y + 30.0 * PX)
+		assert_float(to.y).override_failure_message("shoved off the deck from %s to %s" % [from / PX, to / PX]).is_less(south.position.y)
+		assert_float(south.position.y - to.y).is_less(PLAYER_R + PLAYER_UP + 1.5)
+		assert_float(absf(to.x - from.x)).is_less(1.0)
+		assert_bool(deck.has_point(to)).override_failure_message("shoved off the deck from %s to %s" % [from / PX, to / PX]).is_true()
+		assert_bool(_stands(space, to)).is_true()
+		assert_int(_player.hp).is_equal(1)
+	# and the creatures keep their footing: only the player is shoved (world/draught.gd). The bridge held again, all
+	# three of its creatures stood in the lane and held still, the player in it too: gust after gust shoves him to
+	# the parapet and moves none of them
+	_player.hp = _player.max_hp
+	SaveGame.data.flags.erase("camp_cleared:drovers_bridge")
+	SaveGame.data.quests[QUEST] = {"state": "active", "step": 3}
+	zone = _go(ZONE, "bridgehead")
+	await _ticks(2)
+	d = zone.get_node("Draughts/DeckWind") as Draught
+	lane = d.lane_rect()
+	var beasts := _creatures(zone)
+	assert_int(beasts.size()).is_equal(3)
+	var stood_at: Array[Vector2] = []
+	for i: int in beasts.size():
+		var c := beasts[i] as SliceEnemy
+		c.set_physics_process(false)             # it neither walks nor strikes: whatever moves it now is the wind
+		if not lane.has_point(c.global_position):
+			c.global_position = Vector2(lane.position.x + 36.0 + 48.0 * i, lane.position.y + 30.0)   # the shooter, off its pier
+		assert_bool(d.exposed(c.global_position)).override_failure_message("%s is out of the wind" % c.name).is_true()
+		stood_at.append(c.global_position)
+	var shoved: Array = []
+	d.pushed.connect(func(who: Node2D) -> void: shoved.append(who))
+	for gusts: int in 3:
+		var from := Vector2(lane.end.x - 24.0, lane.position.y + 18.0)
+		_player.global_position = from
+		d.clock = d.calm + d.tell + 0.02
+		await _ticks(70)
+		assert_float(_player.global_position.y).override_failure_message("the gust did not blow").is_greater(from.y + 30.0 * PX)
+		for i: int in beasts.size():
+			assert_vector((beasts[i] as Node2D).global_position).override_failure_message("the gust moved %s" % beasts[i].name).is_equal(stood_at[i])
+	assert_int(shoved.size()).is_greater(0)
+	for who: Node2D in shoved:
+		assert_object(who).is_same(_player)
 
 # --- the quest ---------------------------------------------------------------------------------------
 ## The quest is the outline's row: main, started at the stationmaster once The desert line is done in a build with
@@ -1003,6 +1077,20 @@ func test_no_step_is_skipped_and_the_tracker_names_each() -> void:
 	SaveGame.set_flag("camp_cleared:drovers_bridge")
 	assert_bool(Quests.notify("talk:water_seller")).is_false()
 	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("broken_span")
+	# and she says so: the deck is quiet, which is true, and the gap at the rail's end comes first (the audit of
+	# #601, 1: she said the bridge was still held seconds after it was freed). Her two lines, word for word; not the
+	# line she has while the bridge is held, and not the asking or the thanks, which are the next steps'
+	assert_array(Array(Dialogue.lines_for("water_seller"))).is_equal([
+		"The deck has gone quiet. Was that you? Then you walked straight past the viaduct to get here.",
+		"Go back down the rim path to the rail's end and look at the gap where the rails run out. Then come and tell me the bridge is clear."])
+	assert_str(Quests.tracked_text()).is_equal(TRACKER[1])
+	# the Look done, she asks as she does of anyone who freed the bridge first
+	assert_bool(Quests.notify("talk:broken_span")).is_true()
+	assert_str(_said("water_seller")).contains("Was that you on the bridge just now")
+	# while the bridge is held she still says what she said, at this step
+	SaveGame.reset()
+	_at_step(1)
+	assert_str(_said("water_seller")).is_equal("Water for Palm Spring, if I ever get it over that bridge. Don't go near the deck unless you mean it.")
 
 func test_the_broken_span_from_the_stationmaster_to_the_water_seller_with_its_own_rewards() -> void:
 	_after_act2()
@@ -1221,10 +1309,10 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# the file's 7 names and 33 lines (the stationmaster's 7, the two trains' 4 and 2, the gap's 4, the
-	# water-seller's 12, the gate's 2 and the waymark's 2), the beat's 2, the 2 leads' 4, the quest's title, summary
+	# the file's 7 names and 35 lines (the stationmaster's 7, the two trains' 4 and 2, the gap's 4, the
+	# water-seller's 14, the gate's 2 and the waymark's 2), the beat's 2, the 2 leads' 4, the quest's title, summary
 	# and 5 steps, and the water-seller's stand-in name
-	assert_int(texts.size()).is_equal(54)
+	assert_int(texts.size()).is_equal(56)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()
@@ -1267,3 +1355,77 @@ func test_in_the_game_itself_the_tag_the_beat_and_the_file() -> void:
 			assert_bool(panel.grow(6.0).has_point(at)).override_failure_message("%s is under the HUD at %s" % [spot.name, panel]).is_false()
 			# nor is the head of whoever stands there (26 px up)
 			assert_bool(panel.has_point(at + Vector2(0, -26.0 * PX))).override_failure_message("%s's head is under the HUD at %s" % [spot.name, panel]).is_false()
+
+## Going down on the deck with the bridge half fought, in the game itself (game.gd _on_downed): the player gets up at
+## the rail's end with full hearts, a share of his Glint lies where he fell, on the deck, where he can walk back to
+## it, the quest is where it was, and the bridge is whole again and at rest. From there it is finished as before.
+func test_going_down_on_the_deck_mid_camp_leaves_a_state_that_can_be_finished() -> void:
+	_at_step(3)
+	SaveGame.data.glint = 100
+	var game: Node2D = auto_free(load("res://game.tscn").instantiate())
+	add_child(game)
+	await _ticks(2)
+	assert_bool(Zones.go_to(ZONE, "start")).is_true()
+	await _ticks(2)
+	_player = game.player
+	var zone: Zone = Zones.current
+	var deck := _room(_plan(), "deck")
+	# one of the deck's is hurt and one is freed, then he goes down between the parapets
+	var first := _creatures(zone)
+	assert_int(first.size()).is_equal(3)
+	for c in first:
+		c.set_physics_process(false)
+		c.set("target", _player)
+	_player.global_position = (first[0] as Node2D).global_position + Vector2(-60, 0)
+	assert_bool(first[0].take_hit(1, Vector2.RIGHT, 0.0)).is_true()
+	assert_int(int(first[0].get("hp"))).is_less(int(first[0].get("max_hp")))
+	_player.global_position = (first[1] as Node2D).global_position + Vector2(-60, 0)
+	assert_bool(first[1].take_hit(int(first[1].get("hp")) * 2, Vector2.RIGHT, 0.0)).is_true()
+	await _ticks(2)
+	assert_int(_creatures(zone).size()).is_equal(2)
+	assert_bool(SaveGame.has_flag("camp_cleared:drovers_bridge")).is_false()
+	var fell := Vector2(232, 96) * PX
+	assert_bool(deck.has_point(fell)).is_true()
+	_player.global_position = fell
+	var glint := int(SaveGame.data.glint)
+	_player.downed.emit()
+	await _ticks(4)
+	assert_object(Zones.current).is_not_same(zone)
+	zone = Zones.current
+	assert_str(String(SaveGame.data.zone)).is_equal(ZONE)
+	assert_float(_player.global_position.distance_to(zone.spawn_position("start"))).is_less(6.0)
+	assert_int(_player.hp).is_equal(_player.max_hp)
+	assert_bool(_player.is_defeated()).is_false()
+	# the quest is where it was and nothing was given or taken but the cache
+	assert_str(Quests.state(QUEST)).is_equal("active")
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("camp")
+	assert_str(Quests.tracked_text()).is_equal(TRACKER[3])
+	assert_bool(SaveGame.has_flag("camp_cleared:drovers_bridge")).is_false()
+	assert_bool(SaveGame.has_flag("rift_crossed")).is_false()
+	var caches := GlintCache.in_zone(ZONE)
+	assert_int(caches.size()).is_equal(1)
+	assert_int(int(caches[0].glint)).is_greater(0)
+	assert_int(int(SaveGame.data.glint)).is_equal(glint - int(caches[0].glint))
+	var lies := Vector2(float(caches[0].x), float(caches[0].y))
+	assert_float(lies.distance_to(fell)).is_less(3.0)
+	assert_bool(_reached(_reach(zone, zone.spawn_position("start")), lies, 9.0)).override_failure_message("the cache cannot be walked back to").is_true()
+	# the bridge is whole again, all three at full strength, and none of them has noticed him at the rail's end
+	var again := _creatures(zone)
+	assert_int(again.size()).is_equal(3)
+	for c: SliceEnemy in again:
+		assert_int(c.hp).override_failure_message(String(c.name)).is_equal(c.max_hp)
+		assert_float(c.global_position.distance_to(_player.global_position)).override_failure_message("%s notices where he gets up" % c.name).is_greater(SliceEnemy.NOTICE)
+	# the water-seller says what she said, and the door back is open: nobody is held at the rail's end
+	var seller := zone.get_node(SELLER) as Interactable
+	assert_bool(seller.is_visible_in_tree()).is_true()
+	assert_str(_said("water_seller")).contains("They're still on the bridge")
+	assert_bool((zone.get_node("Doors/ToCogsworth") as Door).is_open()).is_true()
+	# and it is finished from here: the bridge freed, her last talk, the quest's own rewards
+	_free(zone)
+	await _ticks(2)
+	assert_bool(SaveGame.has_flag("camp_cleared:drovers_bridge")).is_true()
+	assert_str(Quests.current_step(QUEST).get("id", "")).is_equal("tell")
+	assert_bool(seller.wants_talk()).is_true()
+	assert_bool(Quests.notify("talk:water_seller")).is_true()
+	assert_str(Quests.state(QUEST)).is_equal("done")
+	assert_bool(SaveGame.has_flag("rift_crossed")).is_true()

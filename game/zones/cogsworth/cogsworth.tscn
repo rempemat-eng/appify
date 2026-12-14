@@ -79,7 +79,7 @@ radius = 5
 size = Vector2(96, 24)
 
 [sub_resource type="RectangleShape2D" id="s22"]
-size = Vector2(48, 24)
+size = Vector2(36, 24)
 
 [node name="Cogsworth" type="Node2D"]
 y_sort_enabled = true
@@ -368,7 +368,7 @@ polygon = PackedVector2Array(612, -12, 828, -12, 828, 108, 612, 108)
 
 [node name="TrainBoard0" type="Polygon2D" parent="Ground"]
 color = Color(0.910, 0.886, 0.784, 1.000)
-polygon = PackedVector2Array(684, 42, 756, 42, 756, 54, 684, 54)
+polygon = PackedVector2Array(690, 0, 762, 0, 762, 12, 690, 12)
 
 [node name="TrainWindow0_0" type="Polygon2D" parent="Ground"]
 color = Color(0.165, 0.165, 0.188, 1.000)
@@ -376,19 +376,15 @@ polygon = PackedVector2Array(630, 63, 654, 63, 654, 81, 630, 81)
 
 [node name="TrainWindow0_1" type="Polygon2D" parent="Ground"]
 color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(672, 63, 696, 63, 696, 81, 672, 81)
+polygon = PackedVector2Array(666, 63, 690, 63, 690, 81, 666, 81)
 
 [node name="TrainWindow0_2" type="Polygon2D" parent="Ground"]
 color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(714, 63, 738, 63, 738, 81, 714, 81)
+polygon = PackedVector2Array(756, 63, 780, 63, 780, 81, 756, 81)
 
 [node name="TrainWindow0_3" type="Polygon2D" parent="Ground"]
 color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(756, 63, 780, 63, 780, 81, 756, 81)
-
-[node name="TrainWindow0_4" type="Polygon2D" parent="Ground"]
-color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(798, 63, 822, 63, 822, 81, 798, 81)
+polygon = PackedVector2Array(792, 63, 816, 63, 816, 81, 792, 81)
 
 [node name="TrainWheel0_0" type="Polygon2D" parent="Ground"]
 color = Color(0.200, 0.212, 0.227, 1.000)
@@ -452,11 +448,11 @@ only_if = "{\"started\":[\"a3_the_broken_span\"],\"flags\":[\"zone_built:rift_cr
 
 [node name="CarriageDoorOpen" type="Polygon2D" parent="Ground/If_train_boarding"]
 color = Color(0.847, 0.722, 0.376, 1.000)
-polygon = PackedVector2Array(702, 57, 738, 57, 738, 96, 702, 96)
+polygon = PackedVector2Array(708, 18, 744, 18, 744, 96, 708, 96)
 
 [node name="BoardingStep" type="Polygon2D" parent="Ground/If_train_boarding"]
 color = Color(0.659, 0.518, 0.353, 1.000)
-polygon = PackedVector2Array(696, 108, 744, 108, 744, 123, 696, 123)
+polygon = PackedVector2Array(702, 108, 750, 108, 750, 123, 702, 123)
 
 [node name="FoundryGate" type="Polygon2D" parent="Ground"]
 color = Color(0.361, 0.376, 0.408, 1.000)
@@ -1161,7 +1157,7 @@ only_if = "{\"started\":[\"a2_the_narrows_signal\"],\"flags\":[\"zone_built:towp
 shape = SubResource("s17")
 
 [node name="ToRiftCrossing" type="Area2D" parent="Doors"]
-position = Vector2(720, 132)
+position = Vector2(726, 132)
 script = ExtResource("door")
 target_zone = "rift_crossing"
 target_spawn = "cogsworth"

@@ -1069,7 +1069,7 @@ polygon = PackedVector2Array(1272, 1020, 1488, 1020, 1488, 1140, 1272, 1140)
 
 [node name="TrainBoard0" type="Polygon2D" parent="Ground"]
 color = Color(0.910, 0.886, 0.784, 1.000)
-polygon = PackedVector2Array(1344, 1074, 1416, 1074, 1416, 1086, 1344, 1086)
+polygon = PackedVector2Array(1350, 1032, 1422, 1032, 1422, 1044, 1350, 1044)
 
 [node name="TrainWindow0_0" type="Polygon2D" parent="Ground"]
 color = Color(0.165, 0.165, 0.188, 1.000)
@@ -1077,19 +1077,15 @@ polygon = PackedVector2Array(1290, 1095, 1314, 1095, 1314, 1113, 1290, 1113)
 
 [node name="TrainWindow0_1" type="Polygon2D" parent="Ground"]
 color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(1332, 1095, 1356, 1095, 1356, 1113, 1332, 1113)
+polygon = PackedVector2Array(1326, 1095, 1350, 1095, 1350, 1113, 1326, 1113)
 
 [node name="TrainWindow0_2" type="Polygon2D" parent="Ground"]
 color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(1374, 1095, 1398, 1095, 1398, 1113, 1374, 1113)
+polygon = PackedVector2Array(1416, 1095, 1440, 1095, 1440, 1113, 1416, 1113)
 
 [node name="TrainWindow0_3" type="Polygon2D" parent="Ground"]
 color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(1416, 1095, 1440, 1095, 1440, 1113, 1416, 1113)
-
-[node name="TrainWindow0_4" type="Polygon2D" parent="Ground"]
-color = Color(0.165, 0.165, 0.188, 1.000)
-polygon = PackedVector2Array(1458, 1095, 1482, 1095, 1482, 1113, 1458, 1113)
+polygon = PackedVector2Array(1452, 1095, 1476, 1095, 1476, 1113, 1452, 1113)
 
 [node name="TrainWheel0_0" type="Polygon2D" parent="Ground"]
 color = Color(0.200, 0.212, 0.227, 1.000)
@@ -1149,11 +1145,11 @@ polygon = PackedVector2Array(1464, 1128, 1482, 1128, 1482, 1140, 1464, 1140)
 
 [node name="TrainDoor" type="Polygon2D" parent="Ground"]
 color = Color(0.847, 0.722, 0.376, 1.000)
-polygon = PackedVector2Array(1362, 1089, 1398, 1089, 1398, 1128, 1362, 1128)
+polygon = PackedVector2Array(1368, 1050, 1404, 1050, 1404, 1128, 1368, 1128)
 
 [node name="TrainStep" type="Polygon2D" parent="Ground"]
 color = Color(0.659, 0.518, 0.353, 1.000)
-polygon = PackedVector2Array(1356, 1140, 1404, 1140, 1404, 1155, 1356, 1155)
+polygon = PackedVector2Array(1362, 1140, 1410, 1140, 1410, 1155, 1362, 1155)
 
 [node name="Walls" type="Node2D" parent="."]
 

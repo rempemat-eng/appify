@@ -130,6 +130,14 @@
         ]
       },
       {
+        "if": { "step": ["a3_the_broken_span", "broken_span"], "flags": ["camp_cleared:drovers_bridge"] },
+        "priority": 9,
+        "lines": [
+          "The deck has gone quiet. Was that you? Then you walked straight past the viaduct to get here.",
+          "Go back down the rim path to the rail's end and look at the gap where the rails run out. Then come and tell me the bridge is clear."
+        ]
+      },
+      {
         "lines": [
           "Water for Palm Spring, if I ever get it over that bridge. Don't go near the deck unless you mean it."
         ]
