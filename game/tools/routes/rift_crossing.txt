@@ -1,0 +1,193 @@
+#! args: --test-build
+#! save: rift_crossing.save.json
+# Act 3's first strand in the test build (docs/vision/regions/rift-crossing.md; docs/story/act3.md, build order 1),
+# played with real input: on Cogsworth's platform after act 2, the carriage door shut; the stationmaster (The broken
+# span offered, the door open); the train to the rail's end; the train's Look and the Look at the gap in the viaduct;
+# north along the rim path and round its bend to the water-seller at Drover's bridge, the bridge still asleep; the
+# bridge with the driver's own pilot, in the gorge's wind; a gust taken on the open deck (shoved to the south parapet);
+# the drovers' gate on the far pier; back over to the water-seller: 30 Glint, rift_crossed, and The dry road started
+# by the same talk in a build with the Drover's Road (docs/vision/regions/drovers-road.md); the waymark
+# on the road east; the train back to Cogsworth and the stationmaster; a quit and a load, and the train out again.
+#
+# rift_crossing.save.json is the test build's save that routes/desert_line.txt leaves behind, copied byte for byte
+# from its profile after a passing run on this branch (14 Dec; nothing in it is written by hand): act 2 done and its
+# card seen, on Cogsworth's platform, 958 Glint, five hearts, The broken span never offered. It inherits what
+# desert_line.save.json says of itself (The wolf moon written into its ancestor millrace_slip.save.json by hand);
+# everything since was played.
+# The driver has no command that compares hearts before and after, and the hearts left by the fight are not the same
+# every run, so the gust on the deck is held here by where it leaves the player (`expect at`) with `st` logging the
+# hearts either side; that a gust costs no heart is held by game/test/test_rift_crossing.gd.
+# Commands: tools/play_driver.gd.
+
+step on Cogsworth's platform after act 2: the lead names the stationmaster, and the carriage door is shut
+wait 1.0
+expect zone cogsworth
+expect tag test build: unfinished art
+expect quest a2_the_desert_line done
+expect quest a3_the_broken_span none
+expect flag seen:act2_end
+expect glint 958
+expect hp 5
+expect hud Act 2 is done. The stationmaster at Cogsworth can run the desert line's train as far as the Rift
+expect shown Ground/If_train_boarding no
+shot 01_lead
+goto 720 138 6
+wait 0.8
+expect zone cogsworth
+
+step the stationmaster, with his "!": he offers The broken span, and the carriage door stands open
+goto 516 300 6
+expect focus Stationmaster
+expect marker Actors/If_stationmaster/Stationmaster yes
+talk Stationmaster
+expect said as far as the Rift's east rim
+expect quest a3_the_broken_span active enter
+expect hud Step up into the carriage at Cogsworth's platform and ride to the rail's end
+expect shown Ground/If_train_boarding yes
+expect marker Actors/If_stationmaster/Stationmaster no
+shot 02_stationmaster
+goto 444 180 6
+expect focus DesertTrain
+talk DesertTrain
+expect said It goes as far as the Rift
+expect quest a3_the_broken_span active enter
+
+step up into the carriage: the rail's end, under the unfinished art tag, the bridge far off and asleep
+door 720 132 rift_crossing
+expect zone rift_crossing
+expect tag test build: unfinished art
+expect at 1380 1260 24
+expect quest a3_the_broken_span active broken_span
+expect hud Look at the gap in the viaduct, where the rails run out over the Rift
+expect enemies 3
+expect hp 5
+shot 03_rails_end
+goto 1068 1190 6
+expect focus RailsEndTrain
+expect prompt Look
+talk RailsEndTrain
+expect said Step up into it to ride back to Cogsworth
+expect quest a3_the_broken_span active broken_span
+
+step the gap in the viaduct: both stumps and the fallen span
+goto 858 1146 6
+expect focus BrokenSpan
+expect prompt Look
+expect marker Actors/BrokenSpan yes
+shot 04_the_gap
+talk BrokenSpan
+expect said The span that joined them lies broken across the stream
+expect quest a3_the_broken_span active water_seller
+expect hud Follow the rim path north to Drover's bridge and ask the water-seller what holds her up
+
+step north along the rim path and round its bend to the water-seller: the bridge does not wake on the way
+goto 876 636 10
+shot 05_rim_path
+goto 1140 636 10
+goto 1140 330 10
+en
+expect hp 5
+goto 1150 302 6
+expect focus WaterSeller
+expect marker Actors/WaterSeller yes
+shot 06_water_seller
+talk WaterSeller
+expect said Their pool has gone to mud
+expect said Mind the wind on the deck
+expect quest a3_the_broken_span active camp
+expect hud Free Drover's bridge
+expect marker Actors/WaterSeller no
+expect hp 5
+expect enemies 3
+
+step Drover's bridge: two on the deck and one on the far pier, in the gorge's wind
+# one fight, begun out of the bridge's notice while both rushers stand on the deck: the pilot keeps out of a
+# draught's lane that neither it nor an enemy stands in when a fight begins (tools/play_driver.gd), so a second
+# `fight` begun once the rushers have come off the deck would never cross it to the far pier
+goto 1044 288 8
+shot 07_bridge_mouth
+expect enemies 3
+fight 240
+expect flag camp_cleared:drovers_bridge
+expect enemies 0
+expect quest a3_the_broken_span active tell
+expect hud Tell the water-seller the bridge is clear
+shot 08_bridge_freed
+caches
+expect glint 967
+
+step a gust on the open deck: shoved to the south parapet, still on the deck
+goto 846 288 8
+waitfor 12 calm Draughts/DeckWind 3.2
+goto 700 252 8
+expect at 700 252 12
+st
+shot 09_before_the_gust
+wait 2.9
+expect at 700 343 10
+st
+shot 10_after_the_gust
+
+step the far pier: the drovers' gate is shut, and its Look says the drovers keep it so until the bridge is safe
+goto 460 290 10
+expect focus DroversGate
+expect prompt Look
+shot 11_far_pier
+talk DroversGate
+expect said The drovers keep it shut while the bridge is not safe to cross
+expect quest a3_the_broken_span active tell
+
+step back over the bridge to the water-seller: The broken span done, 30 Glint, and the same talk starts The dry road
+goto 1000 290 12
+goto 1150 302 6
+expect focus WaterSeller
+expect marker Actors/WaterSeller yes
+talk WaterSeller
+expect said Clear? All of it
+expect quest a3_the_broken_span done
+expect flag rift_crossed
+expect glint 997
+expect hud Cross Drover's bridge and go through the drovers' gate on to the dry road
+shot 12_rift_crossed
+talk WaterSeller
+expect said The drovers keep a gate shut on the far side
+expect glint 997
+
+step the waymark where the Drover's Road leaves east
+goto 1632 300 8
+expect focus RiftWaymark
+talk RiftWaymark
+expect said That stretch of the road is not built yet
+
+step back down the rim path to the train, and the train back to Cogsworth's platform
+goto 1140 330 12
+goto 1140 636 10
+goto 876 636 10
+goto 876 1200 10
+goto 1380 1236 8
+door 1380 1164 cogsworth
+expect zone cogsworth
+expect at 696 258 24
+expect shown Ground/If_train_boarding yes
+goto 516 300 6
+expect focus Stationmaster
+talk Stationmaster
+expect said Drover's bridge is clear, they tell me
+expect glint 997
+shot 13_back_at_cogsworth
+
+step quit and load: the quest done, The dry road on the tracker, and the train still runs out to the rail's end
+restart
+expect zone cogsworth
+expect quest a3_the_broken_span done
+expect flag rift_crossed
+expect glint 997
+expect hud Cross Drover's bridge and go through the drovers' gate on to the dry road
+expect shown Ground/If_train_boarding yes
+door 720 132 rift_crossing
+expect zone rift_crossing
+expect enemies 0
+expect quest a3_the_broken_span done
+expect shown Actors/WaterSeller yes
+shot 14_after
+end

@@ -1,0 +1,533 @@
+{
+  "_about": "The Drover's Road, act 3's second zone (Claude A's reading, 14 Dec 2026; docs/vision/regions/drovers-road.md; docs/story/act3.md, build order 2). Act 3's second strand is played here: The dry road (data/quests/a3_the_dry_road.json). A block-out about three screens long, walked from east to west: the road in from the drovers' gate at the Rift, the wind pump's yard, the stretch of road the dust runner runs, the wagon wreck's ground under the mesa, and the east edge of Palm Spring with its pool drawn dry, three palms and the water-seller's awning, where a hurdle closes the way on into the grove until Palm Spring's own strand is built. It is the first zone under the sun: one Glare (world/glare.gd) and the `shade` below (world/shade_pool.gd), each drawn on the ground south-east of what casts it, since the house light is from the upper left. In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_drovers_road.py writes zones/drovers_road/drovers_road.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `rooms` are the floor; every other cell of the box is scrub and rock (a full wall) or, inside `low`, the dry pool (low: it stops feet and lets shots over, as water does). Everything tall (the thorn tree, the wind pump, the rock stack, the mesa, the palms, the awning) stands north of a floor's edge on ground nobody walks, so it is drawn flat with the ground and nobody is ever behind it; `blocks` (low) and the wagon wreck (a full solid) stand on the floor and sort with the people. `camps` are Codex's creatures (enemies/slice_enemy.gd, enemies/road_runner.gd) in the woodland's looks. `people` are stand-in figures with their name over them. No rule, price or reward here: the quest is as written.",
+  "id": "drovers_road",
+  "owner": "claude-a",
+  "tool": "game/tools/gen_drovers_road.py",
+  "stand_in": true,
+  "box": [
+    0,
+    0,
+    960,
+    240
+  ],
+  "colours": {
+    "sand": "#c4aa78",
+    "tuft": "#8a8250",
+    "road": "#d6be8e",
+    "yard": "#bca474",
+    "ground": "#b89c6a",
+    "spring": "#c8b282",
+    "rock": "#8a7a68",
+    "rock_light": "#a4947e",
+    "mesa_top": "#b87048",
+    "mesa_face": "#9a5638",
+    "mesa_band": "#7c4430",
+    "mesa_foot": "#6a3a2a",
+    "mud": "#7a6850",
+    "mud_dark": "#5a4c3a",
+    "crack": "#4a3e30",
+    "timber": "#6e5434",
+    "plank": "#a8845a",
+    "iron": "#5a5e62",
+    "vane": "#c84a3a",
+    "trunk": "#7a6040",
+    "frond": "#5a7a3a",
+    "frond_dark": "#46622e",
+    "thorn": "#6e7444",
+    "canvas": "#d8ceb0",
+    "canvas_dark": "#b8ae90",
+    "barrel": "#7a5a3a",
+    "hoop": "#33363a",
+    "hurdle": "#7a6a48"
+  },
+  "rooms": [
+    {
+      "id": "road_gate",
+      "rect": [
+        832,
+        104,
+        128,
+        48
+      ],
+      "tone": "road",
+      "why": "the Drover's Road in from the Rift, 48 px wide (size guide: a two-way road 48 to 64), from the zone's east edge, where the door back to the drovers' gate is, to the wind pump's yard. Where the player arrives and where a downed player gets up, more than 160 px from the dust runner's run"
+    },
+    {
+      "id": "pump_yard",
+      "rect": [
+        736,
+        88,
+        96,
+        96
+      ],
+      "tone": "yard",
+      "why": "the wind pump's yard (sunstone-basin-fire-country.md and art/regions/sunstone.json: the named thing 'wind pump' on the Drover's Road): trodden ground round the pump's foot and its trough, wider than the road, with the pump's shadow across it. The Look that teaches the glare is here"
+    },
+    {
+      "id": "road_run",
+      "rect": [
+        504,
+        104,
+        232,
+        48
+      ],
+      "tone": "road",
+      "why": "the road between the wind pump and the wagon wreck: the dust runner runs it to and fro (docs/story/act3.md, Fights: a RoadRunner on the road between the wind pump and the wreck, with shade only at each end of its run)"
+    },
+    {
+      "id": "wreck_ground",
+      "rect": [
+        360,
+        72,
+        144,
+        112
+      ],
+      "tone": "ground",
+      "why": "the wagon wreck's ground under the mesa (the plan's named thing 'wagon wreck'): the road widens where a wagon went over, north to the mesa's foot. The camp of three stands here and the mesa's shadow lies across its north half"
+    },
+    {
+      "id": "road_west",
+      "rect": [
+        232,
+        104,
+        128,
+        48
+      ],
+      "tone": "road",
+      "why": "the road on west from the wreck to Palm Spring, in the open sun"
+    },
+    {
+      "id": "spring",
+      "rect": [
+        40,
+        104,
+        192,
+        88
+      ],
+      "tone": "spring",
+      "why": "the east edge of Palm Spring (the plan's place palm-spring): the bank south of the pool, where the road comes in, the water-seller sets up under her awning and three palms stand at the pool's rim. More than 150 px from the wreck's nearest creature, out of its notice and beyond its leash. The road goes on west past a hurdle; the grove, the orchard and Mirra are Palm Spring's own strand (build order 3)"
+    }
+  ],
+  "low": {
+    "rects": [
+      [
+        64,
+        56,
+        104,
+        48
+      ]
+    ],
+    "why": "Palm Spring's pool, drawn dry (docs/story/act3.md: Palm Spring's pool is mud): cracked mud with a darker damp patch in its middle. No floor, so solid to feet, but low, so a shot flies over it (tools/gen_physics.py LOW_LAYER, as a pond). Every other cell that is no floor is scrub and rock, a full wall"
+  },
+  "road_on": {
+    "east": [
+      960,
+      104,
+      0,
+      48
+    ],
+    "west": [
+      0,
+      104,
+      40,
+      48
+    ],
+    "why": "the Drover's Road drawn on past both ends (world-rules 9.1): east past the zone's edge toward the drovers' gate and the Rift, and west beyond the hurdle to the zone's west edge, into Palm Spring's grove. The west stretch is no floor: the hurdle is shut"
+  },
+  "mesa": {
+    "top": [
+      328,
+      0,
+      224,
+      32
+    ],
+    "face": [
+      328,
+      32,
+      224,
+      40
+    ],
+    "bands": [
+      44,
+      56
+    ],
+    "why": "the mesa north of the wreck (docs/story/act3.md: the wagon wreck under the mesa; size guide: a mesa's tier face is 40): its top runs off the zone's north edge and its face, 40 px high with two darker bands, comes down to the wreck ground's north edge. All of it stands on ground nobody walks, so it is drawn flat. Its shadow is `shade` mesa_shadow"
+  },
+  "pump": {
+    "foot": [
+      772,
+      80,
+      24,
+      8
+    ],
+    "height": 72,
+    "wheel": 14,
+    "vane": 14,
+    "why": "the wind pump (size guide: a windpump 24 to 64 wide and 72 to 120 tall, troughs at its foot): a timber lattice tower 24 px wide at its foot and 72 tall with an iron wheel of 14 px radius and a red tail vane at its head, 86 px in all and wholly inside the zone's north edge, standing on the ground just north of the yard's edge, so it is drawn flat and nobody walks behind it. Its wheel is still: nothing here moves. Its shadow is `shade` pump_shadow and its trough is `blocks` trough"
+  },
+  "thorn_tree": {
+    "foot": [
+      872,
+      104
+    ],
+    "trunk": 20,
+    "crown": [
+      856,
+      60,
+      40,
+      28
+    ],
+    "why": "a thorn tree at the road's north edge near the gate (sunstone-basin-fire-country.md: thorn scrub): a trunk 20 px tall under a flat crown 40 wide, 44 px in all (size guide: a young tree 40 to 80). North of the road's edge, drawn flat. Its shadow is `shade` tree_shadow, where a downed player gets up"
+  },
+  "rock_stack": {
+    "rects": [
+      [
+        680,
+        84,
+        28,
+        20
+      ],
+      [
+        688,
+        68,
+        18,
+        16
+      ]
+    ],
+    "why": "a stack of two boulders at the road's north edge, at the east end of the dust runner's run. North of the road's edge, drawn flat. Its shadow is `shade` rock_shadow"
+  },
+  "palms": [
+    {
+      "foot": [
+        52,
+        104
+      ],
+      "height": 60,
+      "why": "a palm at the pool's west rim (size guide: a palm 56 to 104 tall, 40 to 64 wide)"
+    },
+    {
+      "foot": [
+        92,
+        104
+      ],
+      "height": 68,
+      "why": "a palm on the pool's south rim, the tallest"
+    },
+    {
+      "foot": [
+        148,
+        104
+      ],
+      "height": 58,
+      "why": "a palm on the pool's south rim, by the awning"
+    }
+  ],
+  "why_palms": "three palms at the dry pool's rim, each on ground nobody walks (the pool and the scrub west of it), drawn flat, its fronds 44 px across. Each casts a `shade` south-east of its foot on the bank",
+  "awning": {
+    "rect": [
+      180,
+      70,
+      48,
+      34
+    ],
+    "why": "the water-seller's awning at Palm Spring (docs/story/act3.md, build order 2: the water-seller's awning): canvas on two poles, 48 px wide and 34 high, at the bank's north edge east of the pool. It stands empty until she has come: her barrels and her handcart are `sellers_cart`. On ground nobody walks, drawn flat. Its shadow is `shade` awning_shadow, where she stands"
+  },
+  "sellers_cart": {
+    "foot": [
+      248,
+      90,
+      40,
+      14
+    ],
+    "bed": 12,
+    "barrel": 14,
+    "parasol": 38,
+    "shafts": [
+      236,
+      94,
+      12,
+      8
+    ],
+    "barrels": [
+      [
+        188,
+        90
+      ],
+      [
+        204,
+        90
+      ]
+    ],
+    "if": {
+      "past": [
+        "a3_the_dry_road",
+        "wagon_wreck"
+      ]
+    },
+    "why": "what the water-seller brings with her, drawn only once she is here (`if` is hers, `people` water_seller_spring): her handcart, the one that stood on the Rift's east bank (data/plans/rift_crossing.json cart, gone from there on the same condition; the same sizes: a bed 40 long and 12 high on two wheels, a parasol 38 px up, its shafts down to the west), emptied and left by the road's north edge just east of the awning, and the two barrels off it stood under the awning. All on ground nobody walks (the scrub north of the road and of the bank), so drawn flat and no solid; the cart casts no `shade` of its own, so the road's shade is what it was"
+  },
+  "wreck": {
+    "foot": [
+      400,
+      72,
+      64,
+      16
+    ],
+    "height": 30,
+    "why": "the wagon wreck (size guide: a covered wagon 56 to 72 long with its shafts, its bed 14 to 18 high): a wagon on its side against the mesa's foot, 64 long, its bed a wall of planks 16 high, one wheel in the air to 30 px and two bare canvas hoops. A solid at its foot, flush with the ground's north edge so nobody stands behind it; taller than a person's shoulder with its wheel, so a full solid, not a low one (docs/physics.md)"
+  },
+  "blocks": [
+    {
+      "id": "trough",
+      "rect": [
+        808,
+        88,
+        24,
+        8
+      ],
+      "height": 7,
+      "kind": "timber",
+      "why": "the wind pump's trough at its foot, dry (size guide: troughs at a windpump's foot), in the yard's north-east corner, flush with its north and east edges so no body-wide slot is left beside it (docs/physics.md, rule 3)"
+    },
+    {
+      "id": "grove_hurdle",
+      "rect": [
+        40,
+        104,
+        4,
+        48
+      ],
+      "height": 12,
+      "kind": "hurdle",
+      "why": "a thorn hurdle across the Drover's Road at the bank's west edge, on the road's line, 48 px between its posts (size guide: a field gate 32 to 48 wide, 12 to 22 high): the way on into Palm Spring's grove is shut until its strand is built (docs/story/act3.md, build order 3). Its Look says so"
+    }
+  ],
+  "glare": {
+    "limit": 8.0,
+    "clear": 1.0,
+    "lee": 0,
+    "why": "the glare (docs/story/act3.md, The two new mechanics, 1): 8 s in the open and the roll's charges stop coming back; a full count clears in 1 s of shade. `lee` 0: here shade is the `shade` list alone, since the scrub off the road is a wall with nothing tall drawn on it and would shade the whole road's edge by the lee test"
+  },
+  "shade": [
+    {
+      "id": "tree_shadow",
+      "at": [
+        888,
+        126
+      ],
+      "radius": 24,
+      "why": "the thorn tree's shadow on the road, south-east of its foot: the first shade from the gate, 12 px from where the player arrives, and where a downed player gets up"
+    },
+    {
+      "id": "pump_shadow",
+      "at": [
+        804,
+        116
+      ],
+      "radius": 26,
+      "why": "the wind pump's shadow across its yard and the road's north half, south-east of its foot (docs/story/act3.md: the wind pump's shade). The Look that teaches the glare stands in it"
+    },
+    {
+      "id": "rock_shadow",
+      "at": [
+        704,
+        124
+      ],
+      "radius": 22,
+      "why": "the rock stack's shadow on the road, at the east end of the dust runner's run (docs/story/act3.md, Fights: shade only at each end of its run)"
+    },
+    {
+      "id": "mesa_shadow",
+      "rect": [
+        360,
+        72,
+        168,
+        64
+      ],
+      "why": "the mesa's shadow: across the north half of the wreck's ground (docs/story/act3.md, Fights: the mesa's shadow lies across half of its ground) and 24 px on east over the road's north side, the west end of the dust runner's run"
+    },
+    {
+      "id": "palm_shadow_west",
+      "at": [
+        62,
+        126
+      ],
+      "radius": 20,
+      "why": "the west palm's shadow on the bank, by the hurdle"
+    },
+    {
+      "id": "palm_shadow_mid",
+      "at": [
+        108,
+        126
+      ],
+      "radius": 22,
+      "why": "the tallest palm's shadow on the bank"
+    },
+    {
+      "id": "palm_shadow_east",
+      "at": [
+        160,
+        124
+      ],
+      "radius": 20,
+      "why": "the east palm's shadow on the bank"
+    },
+    {
+      "id": "awning_shadow",
+      "rect": [
+        176,
+        104,
+        56,
+        36
+      ],
+      "why": "the awning's shadow on the bank in front of it, where the water-seller stands and the road comes in"
+    }
+  ],
+  "why_shade": "what is drawn as shade is shade (world/shade_pool.gd): along the road no two shades are further apart than a walker covers in the glare's 8 s (26 px a second, 208 px), so the glare never stops a walk; it decides where a fight is stood (docs/story/act3.md). game/test/test_drovers_road.gd walks it",
+  "things": [
+    {
+      "id": "wind_pump",
+      "speaker": "wind_pump",
+      "verb": "Look",
+      "at": [
+        788,
+        106
+      ],
+      "why": "the wind pump (docs/story/act3.md: talk:wind_pump, a Look that teaches the glare), looked at from its yard, in its shadow"
+    },
+    {
+      "id": "palm_grove_way",
+      "speaker": "palm_grove_way",
+      "verb": "Look",
+      "at": [
+        60,
+        128
+      ],
+      "why": "the hurdle across the road on into Palm Spring's grove: says the grove and the orchard are not built yet (docs/story/act3.md, build order 3)"
+    }
+  ],
+  "people": [
+    {
+      "id": "water_seller_spring",
+      "speaker": "water_seller_spring",
+      "name": "Water-seller",
+      "at": [
+        204,
+        124
+      ],
+      "colour": "#3a6a7a",
+      "if": {
+        "past": [
+          "a3_the_dry_road",
+          "wagon_wreck"
+        ]
+      },
+      "why": "the water-seller at Palm Spring (docs/story/act3.md, Speakers: water_seller_spring), under her awning by the dry pool, from the moment the road behind the player is clear: once The dry road has left its step wagon_wreck behind (`past`, core/quests.gd is_past), and the Rift's east bank loses her and her handcart on the same condition (data/plans/rift_crossing.json), so she is never in both places. No flag of its own: a save whose quest is shelved has her back on the bank. More than a leash (140 px) from every creature's home"
+    }
+  ],
+  "camps": [
+    {
+      "id": "dust_runner",
+      "enemies": [
+        {
+          "at": [
+            600,
+            128
+          ],
+          "role": "rusher",
+          "run": [
+            [
+              664,
+              128
+            ],
+            [
+              536,
+              128
+            ]
+          ],
+          "why": "the dust runner (docs/story/act3.md, Fights: a RoadRunner on the road between the wind pump and the wreck, the shepherd's dog's run and strength): it runs 128 px of the road's middle to and fro and darts at whoever comes near. Its east end is 18 px from the rock stack's shadow and its west end 8 px from the mesa's; 126 px from the wind pump's Look and more than 160 px from both arrivals"
+        }
+      ],
+      "why": "one creature that runs the road (enemies/road_runner.gd, unchanged: the rusher's tell and strike, the road runner's own strength of 8). The words call it a dust runner; it wears the woodland's look. Nothing new"
+    },
+    {
+      "id": "wagon_wreck",
+      "enemies": [
+        {
+          "at": [
+            420,
+            116
+          ],
+          "role": "shield",
+          "why": "a desert tortoise in front of the wreck, in the mesa's shadow"
+        },
+        {
+          "at": [
+            384,
+            156
+          ],
+          "role": "rusher",
+          "why": "a lizard on the ground's south-west, in the sun"
+        },
+        {
+          "at": [
+            452,
+            160
+          ],
+          "role": "rusher",
+          "why": "a lizard on the ground's south-east, in the sun"
+        }
+      ],
+      "why": "the wagon wreck (docs/story/act3.md, Fights: a camp of a shield bearer and two rushers; the mesa's shadow lies across half of its ground): Codex's creatures unchanged, in the woodland's looks. Every home is more than 150 px from Palm Spring's bank and more than 100 px from the pump's yard and both arrivals. Nothing new"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "start",
+      "at": [
+        888,
+        128
+      ],
+      "why": "where a downed player gets up: on the road by the gate, in the thorn tree's shadow, out of every creature's notice"
+    },
+    {
+      "id": "rift_crossing",
+      "at": [
+        924,
+        128
+      ],
+      "why": "in from the drovers' gate (zones/rift_crossing ToDroversRoad): on the road, 28 px clear of the door back, in the open sun 12 px from the first shade"
+    },
+    {
+      "id": "pump",
+      "at": [
+        776,
+        150
+      ],
+      "why": "the wind pump's yard (tests and screenshots)"
+    },
+    {
+      "id": "spring",
+      "at": [
+        212,
+        164
+      ],
+      "why": "Palm Spring's bank (tests and screenshots)"
+    }
+  ],
+  "doors": [
+    {
+      "id": "ToRiftCrossing",
+      "rect": [
+        952,
+        104,
+        8,
+        48
+      ],
+      "to": "rift_crossing",
+      "spawn": "far_pier",
+      "why": "the road's east end, back through the drovers' gate on to the Rift's far pier. Always open: a player who is here came through it"
+    }
+  ]
+}

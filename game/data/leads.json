@@ -100,6 +100,21 @@
       "title": "The quay is clear",
       "subtitle": "The shardstruck slip off the stones into the bay. The way to the lighthouse is open",
       "seconds": 4
+    },
+    "camp:drovers_bridge": {
+      "title": "Drover's bridge is clear",
+      "subtitle": "The splinters drop out of the lizards and the vulture, and they go back down the gorge wall",
+      "seconds": 4
+    },
+    "camp:dust_runner": {
+      "title": "The dust runner is free",
+      "subtitle": "The splinter drops out of it. It stops, shakes off the dust and goes off the road into the scrub",
+      "seconds": 4
+    },
+    "camp:wagon_wreck": {
+      "title": "The wagon wreck is clear",
+      "subtitle": "The splinters drop out of the tortoise and the lizards, and they go back under the mesa",
+      "seconds": 4
     }
   },
   "cards": [
@@ -169,6 +184,34 @@
       "text": "Valley Halt has a platform again and the Millrace cutting is clear, so the line to Cogsworth is open. Moss is waiting on Valley Halt's platform. Talk to her about the Foothill Road.",
       "seconds": 14,
       "why": "The same act1_end card when the Foothill Road is built: Moss offers the next step from Valley Halt's platform. Identity, title, subtitle, duration and the seen:act1_end flag match the absent-road fallback; no train is promised before her offer."
+    },
+    {
+      "id": "act2_end",
+      "if": {
+        "flags": [
+          "act2_done",
+          "zone_built:drovers_road"
+        ]
+      },
+      "title": "The way west",
+      "subtitle": "Here act 2 ends",
+      "text": "Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet past the edge of Palm Spring. The stationmaster at Cogsworth can run the desert line's train as far as the Rift.",
+      "seconds": 14,
+      "why": "The same act2_end card in a build with the Drover's Road (docs/vision/regions/drovers-road.md; the audit of #602, F5): the card below says the journey is not built past the Rift, which is no longer true once the road beyond it is in the build; here it is built as far as Palm Spring's east edge, where a hurdle shuts the grove. Identity, title, subtitle, duration and the seen:act2_end flag match the other two, so it is shown once whichever build shows it (core/quests.gd due_card takes the first card not seen whose condition holds). It keeps their words up to what is still true and ends on the lead's own next step, the stationmaster's train. Before the Rift's card and the fallback, whose own conditions are left as they were and hold here too, so the order decides"
+    },
+    {
+      "id": "act2_end",
+      "if": {
+        "flags": [
+          "act2_done",
+          "zone_built:rift_crossing"
+        ]
+      },
+      "title": "The way west",
+      "subtitle": "Here act 2 ends",
+      "text": "Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet past the Rift. The stationmaster at Cogsworth can run the desert line's train as far as its east rim.",
+      "seconds": 14,
+      "why": "The same act2_end card in a build with the Rift crossing (docs/vision/regions/rift-crossing.md; the audit of #601, 3): the fallback below said the journey was not built and that the story goes on when it is, over a tracker that names the stationmaster's train. Identity, title, subtitle, duration and the seen:act2_end flag match the fallback, so it is shown once whichever build shows it (core/quests.gd due_card takes the first card not seen whose condition holds). It keeps the fallback's words up to what is still true, that the journey is not built, now past the Rift, and ends on the lead's own next step. Before the fallback, whose own condition is left as it was and holds here too, so the order decides"
     },
     {
       "id": "act2_end",
@@ -513,6 +556,56 @@
       "title": "Crossroads",
       "text": "The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road",
       "why": "Act 2's village quest (docs/vision/regions/desert-line.md; Claude A's reading, 8 Dec): once The Narrows signal and The diggers are both done, the journeyman stands on the burnt lot and the tracker sends the player to him, where The workshop starts. A side quest left over has its say first, as act 1's do, so it stands before Moss's lead and act 2's end; and before the leads of The Narrows signal and The diggers (\"The workshop is next, and it is not built yet\" among them), which it replaces now that the workshop is built. It asks for quest states, so a fixture that marks every quest done shows none of act 2's last leads"
+    },
+    {
+      "if": {
+        "flags": [
+          "road_open:sunstone"
+        ]
+      },
+      "title": "Palm Spring",
+      "text": "The dry road is clear and the water-seller is at Palm Spring, where the pool has gone to mud. The grove beyond her is next, and it is not built yet",
+      "why": "After The dry road (docs/story/act3.md, build order 2; docs/vision/regions/drovers-road.md; Claude A's reading, 14 Dec): the tracker is not blank and promises nothing that is not there. On the quest's reward flag, as the Rift's is on rift_crossed, so a fixture that marks every quest done and sets no flag still shows the earlier leads. Before the Rift's lead, which it replaces; the build with Palm Spring's strand puts its own lead before this one"
+    },
+    {
+      "if": {
+        "flags": [
+          "zone_built:drovers_road"
+        ],
+        "done": [
+          "a3_the_broken_span"
+        ],
+        "not_started": [
+          "a3_the_dry_road"
+        ]
+      },
+      "title": "The Rift",
+      "text": "Drover's bridge is clear and the Rift is crossed. The water-seller at the bridge's east end knows the dry road west to Palm Spring",
+      "why": "The dry road's first step (docs/story/act3.md, build order 2; docs/vision/regions/drovers-road.md; Claude A's reading, 14 Dec): in a build with the Drover's Road, a save that finished The broken span before the road was built is sent back to the water-seller, whose next talk starts The dry road; it stands before the Rift's own lead, which says the road is not built yet and stays for builds without the zone, and keeps that lead's first words. A save that tells her the bridge is clear in a build with the road never sees it: the same talk starts the quest, and the tracker shows its steps"
+    },
+    {
+      "if": {
+        "flags": [
+          "rift_crossed"
+        ]
+      },
+      "title": "The Rift",
+      "text": "Drover's bridge is clear and the Rift is crossed. The dry road west to Palm Spring is next, and it is not built yet",
+      "why": "After The broken span (docs/story/act3.md, build order 1; docs/vision/regions/rift-crossing.md; Claude A's reading, 14 Dec): the tracker is not blank and promises nothing that is not there. On the quest's reward flag, as the Towpath's is on folk:clack, so a fixture that marks every quest done and sets no flag still shows the earlier leads. Before act 2's end, which it replaces; the build with the Drover's Road puts its own lead before this one"
+    },
+    {
+      "if": {
+        "flags": [
+          "seen:act2_end",
+          "zone_built:rift_crossing"
+        ],
+        "not_started": [
+          "a3_the_broken_span"
+        ]
+      },
+      "title": "The way west",
+      "text": "Act 2 is done. The stationmaster at Cogsworth can run the desert line's train as far as the Rift",
+      "why": "Act 3's first step (docs/story/act3.md, build order 1; docs/vision/regions/rift-crossing.md; Claude A's reading, 14 Dec): in a build with the Rift crossing, once act 2's card has been seen, the tracker names the stationmaster in place of act 2's own lead, which says the journey is not built yet and stays for builds without the zone. It keeps that lead's first words. The card itself is as it was. While the quest runs the tracker shows its steps; after it, the lead above"
     },
     {
       "if": {

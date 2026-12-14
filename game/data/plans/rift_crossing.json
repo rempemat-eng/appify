@@ -1,0 +1,758 @@
+{
+  "_about": "The Rift crossing, act 3's first zone (Claude A's reading, 14 Dec 2026; docs/vision/regions/rift-crossing.md; docs/story/act3.md, build order 1). Act 3's first strand is played here: The broken span (data/quests/a3_the_broken_span.json). A block-out of the W5 way's two crossings on the Rift's east rim (docs/vision/regions/routes-thresholds-edges.md: Drover's bridge and the desert line viaduct, 280 px apart; 275 here): the rail's end, where the desert line's train stops at a buffer of sleepers; the viaduct's two stumps with its span fallen in the gorge (drawn, never walked); the rim path north; Drover's bridge with its parapets and its pier; the water-seller with her handcart on the east bank; and the far pier on the west bank, where a drover's gate is shut across the road until the next zone is built. In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_rift_crossing.py writes zones/rift_crossing/rift_crossing.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `rooms` are the floor; every other cell of the box is scrub and rock (a full wall) or, inside `low`, the Rift's gorge (low: it stops feet and lets shots over, tools/gen_physics.py, as water does). `blocks` are low too (the parapets, the rim's rails, the gate and the waymark); the handcart, taller than a person under its parasol, is a full solid. `camps` are Codex's creatures (enemies/slice_enemy.gd) in the woodland's looks. `people` are stand-in figures with their name over them, until the cast draws them. No rule, price or reward here: the quest is as written.",
+  "id": "rift_crossing",
+  "owner": "claude-a",
+  "tool": "game/tools/gen_rift_crossing.py",
+  "stand_in": true,
+  "box": [
+    0,
+    0,
+    576,
+    448
+  ],
+  "colours": {
+    "scrub": "#7a7048",
+    "tuft": "#5e5a38",
+    "boulder": "#8a7a68",
+    "road": "#b89c6c",
+    "path": "#a8926a",
+    "trackside": "#8e8064",
+    "deck": "#b4aa94",
+    "deck_joint": "#8e8672",
+    "gorge": "#33241f",
+    "band_1": "#a8704c",
+    "band_2": "#8a5238",
+    "band_3": "#6a3e2c",
+    "green": "#5a7a44",
+    "water": "#4a8088",
+    "water_light": "#7ab0b4",
+    "stone": "#9a94a0",
+    "stone_dark": "#6e687a",
+    "rail": "#3d3a3a",
+    "sleeper": "#4f3f30",
+    "ballast": "#6a6258",
+    "iron": "#33363a",
+    "engine": "#2f3a34",
+    "carriage": "#6a3030",
+    "edge": "#e8e2c8",
+    "window_dark": "#2a2a30",
+    "window_lit": "#d8b860",
+    "heap": "#2e2824",
+    "timber": "#6e5434",
+    "plank": "#a8845a",
+    "canvas": "#d8ceb0",
+    "barrel": "#7a5a3a",
+    "hoop": "#33363a",
+    "board": "#c84a3a",
+    "dust": "#e8d8b0",
+    "dust_tell": "#c8b890"
+  },
+  "rooms": [
+    {
+      "id": "trackside",
+      "rect": [
+        312,
+        384,
+        240,
+        48
+      ],
+      "tone": "trackside",
+      "why": "the ground beside the line at the rail's end, south of the train: where the player steps down from the carriage and gets up when downed. More than 260 px from the bridge, out of every creature's notice and leash"
+    },
+    {
+      "id": "crossing",
+      "rect": [
+        272,
+        344,
+        40,
+        88
+      ],
+      "tone": "path",
+      "why": "the rim path over the rails, between the buffer of sleepers and the viaduct's east stump: the Look at the gap is here, on the track, at the rim. A rail and a red board across the track keep walkers off the stump (world-rules 3.7)"
+    },
+    {
+      "id": "rim_path",
+      "rect": [
+        272,
+        192,
+        40,
+        152
+      ],
+      "tone": "path",
+      "why": "the rim path north along the Rift's east rim, 40 px wide, railed on its open side (world-rules 3.7; size guide: a ledge path gets a rail on the open side)"
+    },
+    {
+      "id": "path_east",
+      "rect": [
+        312,
+        192,
+        88,
+        40
+      ],
+      "tone": "path",
+      "why": "the path's one bend (world-rules 9.5): it leaves the rim round an outcrop of boulders, so that it comes up to the bridge from the east and every point of it is out of the bridge's notice"
+    },
+    {
+      "id": "path_north",
+      "rect": [
+        360,
+        128,
+        40,
+        64
+      ],
+      "tone": "path",
+      "why": "the path's last leg north, up to the Drover's Road at the bridge's east end"
+    },
+    {
+      "id": "bridgehead_east",
+      "rect": [
+        272,
+        64,
+        200,
+        64
+      ],
+      "tone": "road",
+      "why": "the Drover's Road at the bridge's east end (routes-thresholds-edges.md: Drover's bridge, where a water-seller crosses to trade): the water-seller is held up here with her handcart, 168 px from the nearest creature's home, beyond its leash. Only the bridge's mouth, its west 56 px, is in the deck's notice"
+    },
+    {
+      "id": "road_east",
+      "rect": [
+        472,
+        72,
+        104,
+        48
+      ],
+      "tone": "road",
+      "why": "the Drover's Road back east toward the Brackens gap, 48 px wide (size guide: a two-way road 48 to 64), to the zone's east edge, where the land carries on (world-rules 9.1). No door yet: a waymark's Look says that stretch is not built (docs/story/act3.md, open question 3: a second way in from the Brackens' west reach comes later)"
+    },
+    {
+      "id": "deck",
+      "rect": [
+        192,
+        72,
+        80,
+        48
+      ],
+      "tone": "deck",
+      "why": "Drover's bridge over the Rift (docs/story/act3.md, Fights: a deck about 40 px wide over the gorge): 80 px long, exactly the gorge (world-rules 7.5), a parapet 4 px thick along each side and 40 px open between them (size guide: a road bridge 40 to 56). The camp's two rushers stand on it and the gorge's wind crosses it"
+    },
+    {
+      "id": "pier_west",
+      "rect": [
+        128,
+        64,
+        64,
+        64
+      ],
+      "tone": "road",
+      "why": "the bridge's far pier on the Rift's west bank, where the camp's shooter stands. The Drover's Road goes on west from it through a drovers' gate at its west edge: shut until the bridge is clear, then open in a build with the Drover's Road, with the door to that zone in it (`doors` ToDroversRoad)"
+    }
+  ],
+  "low": {
+    "rects": [
+      [
+        192,
+        0,
+        80,
+        448
+      ]
+    ],
+    "why": "the Rift's gorge, 80 px wide, down the whole zone from its north edge to its south (it carries on past both: world-rules 9.1): no floor, so solid to feet, but low, so a shot flies over it (tools/gen_physics.py LOW_LAYER, as the Towpath's Narrows). Every other cell that is no floor is scrub and rock on the two banks and the line's bed under the train, a full wall"
+  },
+  "gorge": {
+    "band": 6,
+    "stream": [
+      220,
+      24
+    ],
+    "green": 6,
+    "why": "the gorge as drawn (sunstone-basin-fire-country.md: banded walls, its green strip a thread in the gorge): three 6 px bands of rock down each wall, a dark floor, and the stream 24 px wide in the middle with 6 px of green either side. All of it runs 64 px past the zone's north and south edges"
+  },
+  "rails": {
+    "ys": [
+      364,
+      376
+    ],
+    "spans": [
+      [
+        0,
+        212
+      ],
+      [
+        252,
+        576
+      ]
+    ],
+    "sleeper_every": 12,
+    "why": "the desert line: in from the east edge to the rail's end, out on to the viaduct's east stump as far as it stands (x 252), and from the west stump (x 212) on west to the zone's edge, where the line carries on to Dust Gulch (world-rules 9.1). The rails are 12 px apart on a bed 24 px wide, as along Cogsworth's platform. Drawn flat; the path crosses them between the buffer and the rim"
+  },
+  "buffer": {
+    "rect": [
+      312,
+      358,
+      6,
+      26
+    ],
+    "why": "the buffer at the rail's end (docs/story/act3.md, build order 1: the train at a sleeper buffer): old sleepers stacked across the rails 8 px short of the engine, with a red lamp board. On the line's bed, which is a wall, so it needs no solid of its own"
+  },
+  "train": {
+    "engine": [
+      320,
+      364,
+      72,
+      16
+    ],
+    "engine_height": 36,
+    "tender": [
+      396,
+      364,
+      24,
+      16
+    ],
+    "carriages": [
+      [
+        424,
+        364,
+        72,
+        16
+      ]
+    ],
+    "height": 24,
+    "band": [
+      312,
+      312,
+      264,
+      72
+    ],
+    "door": [
+      456,
+      350,
+      12,
+      26
+    ],
+    "step": [
+      454,
+      380,
+      16,
+      5
+    ],
+    "why": "the desert line's train at the rail's end, headed west, the very shapes it has at Cogsworth's platform (data/plans/cogsworth.json desert_train; size guide: a locomotive 52 to 68 px tall and 96 to 160 long, a carriage 36 to 56 tall and 64 to 128 long): the engine 72 long and 52 tall with its chimney, its tender 24, one carriage 72 long and 40 tall with its WEST board, and here its carriage door open with a step down to the trackside. The door is 12 wide and 26 tall, as tall as the people who step through it (world-rules 12.2: no door shorter than a resident; the audit of #601, 2), so the WEST board is over it and the windows stand either side of it, as at Cogsworth. `band` is the line's bed under it and the ground behind it, no floor: nobody walks behind the train, so it is drawn flat with the ground, under everyone, and needs no solid of its own, as at Cogsworth. Its Look is `things` rails_end_train; the door back is `doors` ToCogsworth, under the carriage door"
+  },
+  "viaduct": {
+    "deck_y": [
+      358,
+      384
+    ],
+    "east_stump": [
+      252,
+      272
+    ],
+    "west_stump": [
+      192,
+      212
+    ],
+    "piers": [
+      [
+        255,
+        384,
+        12,
+        6
+      ],
+      [
+        197,
+        384,
+        12,
+        6
+      ]
+    ],
+    "fallen": [
+      [
+        215,
+        364
+      ],
+      [
+        247,
+        370
+      ],
+      [
+        245,
+        382
+      ],
+      [
+        213,
+        376
+      ]
+    ],
+    "fallen_pier": [
+      225,
+      378,
+      14,
+      10
+    ],
+    "why": "the desert line's viaduct over the Rift (W5), down since the Starfall night: its east stump carries the rails 20 px out from the east rim and its west stump 20 px out from the west rim, each on its pier (world-rules: a pier under every span), of which the head shows under the stump's south edge; the 40 px between them are open, and the span that joined them lies broken across the stream between them, down in the gorge, askew and in the darker stone, on the foot of its middle pier. Drawn flat, never walked. The whole of it lies within 86 px west and 4 px south of the Look at the crossing, so that it is in the picture from every spot the Look is read from wherever the camera's look-ahead (48 px, game.gd) has gone (game/test/test_rift_crossing.gd): this is why the gorge is 80 px wide here and the fallen span lies between the stumps, not south of them"
+  },
+  "bridge": {
+    "pier": [
+      224,
+      120,
+      16,
+      36
+    ],
+    "abutments": [
+      [
+        192,
+        120,
+        8,
+        20
+      ],
+      [
+        264,
+        120,
+        8,
+        20
+      ]
+    ],
+    "why": "Drover's bridge's stonework under its deck, seen below its south parapet: one pier in the stream under the middle of the 80 px span (size guide: piers every 64 to 96) and an abutment on each wall of the gorge"
+  },
+  "road_west": {
+    "rect": [
+      0,
+      72,
+      128,
+      48
+    ],
+    "why": "the Drover's Road beyond the gate on the west bank, drawn on to the zone's west edge, where the land carries on (world-rules 9.1 and 9.6). No floor: the next zone begins at the gate (docs/story/act3.md, build order 2: the door is the west end of Drover's bridge), and the gate's open leaf lies back along this road's north side"
+  },
+  "outcrop": {
+    "rects": [
+      [
+        280,
+        140,
+        28,
+        16
+      ],
+      [
+        300,
+        156,
+        36,
+        20
+      ],
+      [
+        276,
+        164,
+        20,
+        14
+      ],
+      [
+        330,
+        138,
+        22,
+        14
+      ]
+    ],
+    "why": "boulders in the corner the path bends round (sunstone-basin-fire-country.md: thorn scrub and boulders in uneven patches), drawn flat on the scrub, which is a wall there"
+  },
+  "cart": {
+    "foot": [
+      404,
+      64,
+      40,
+      14
+    ],
+    "bed": 12,
+    "barrel": 14,
+    "parasol": 38,
+    "shafts": [
+      392,
+      68,
+      12,
+      8
+    ],
+    "gone_if": {
+      "past": [
+        "a3_the_dry_road",
+        "wagon_wreck"
+      ],
+      "flags": [
+        "zone_built:drovers_road"
+      ]
+    },
+    "why": "the water-seller's handcart on the road's north edge (size guide: a handcart with a parasol 28 to 44 long, its counter 13 and its parasol 36 to 40 high; a barrel 14): a bed 40 long and 12 high on two wheels, two water barrels standing on it, a parasol over them 38 px above the road, its shafts down on the road to the west. A solid at its foot, flush with the road's edge so nobody stands behind it; taller than a person with its parasol, so a full solid, not a low one (docs/physics.md). `gone_if` is hers (`people` water_seller): the cart goes with her, its solid and its picture each taken out by a GoneIf of their own (world/gone_if.gd), and it is drawn at Palm Spring from then on (data/plans/drovers_road.json sellers_cart)"
+  },
+  "blocks": [
+    {
+      "id": "parapet_north",
+      "rect": [
+        192,
+        72,
+        80,
+        4
+      ],
+      "height": 9,
+      "kind": "stone",
+      "why": "the bridge's north parapet, the upwind one (size guide: rails 9; world-rules 3.7)"
+    },
+    {
+      "id": "parapet_south",
+      "rect": [
+        192,
+        116,
+        80,
+        4
+      ],
+      "height": 9,
+      "kind": "stone",
+      "why": "the bridge's south parapet, the downwind one: it stops the wind's shove as a wall does"
+    },
+    {
+      "id": "wing_east_north",
+      "rect": [
+        272,
+        64,
+        4,
+        8
+      ],
+      "height": 9,
+      "kind": "stone",
+      "why": "the north parapet's wing on the east rim, beside the bridge's mouth"
+    },
+    {
+      "id": "wing_east_south",
+      "rect": [
+        272,
+        120,
+        4,
+        8
+      ],
+      "height": 9,
+      "kind": "stone",
+      "why": "the south parapet's wing on the east rim"
+    },
+    {
+      "id": "wing_west_north",
+      "rect": [
+        188,
+        64,
+        4,
+        8
+      ],
+      "height": 9,
+      "kind": "stone",
+      "why": "the north parapet's wing on the west rim"
+    },
+    {
+      "id": "wing_west_south",
+      "rect": [
+        188,
+        120,
+        4,
+        8
+      ],
+      "height": 9,
+      "kind": "stone",
+      "why": "the south parapet's wing on the west rim"
+    },
+    {
+      "id": "rail_rim",
+      "rect": [
+        272,
+        192,
+        4,
+        152
+      ],
+      "height": 9,
+      "kind": "timber",
+      "why": "the rim path's rail along its open side over the gorge (world-rules 3.7; size guide: rails 9)"
+    },
+    {
+      "id": "rail_crossing_north",
+      "rect": [
+        272,
+        344,
+        4,
+        14
+      ],
+      "height": 9,
+      "kind": "timber",
+      "why": "the rail along the crossing's rim, north of the track"
+    },
+    {
+      "id": "line_closed",
+      "rect": [
+        272,
+        358,
+        4,
+        26
+      ],
+      "height": 9,
+      "kind": "board",
+      "why": "a red board across the track where the stump begins: the line is closed (size guide: buffers at the end of a track)"
+    },
+    {
+      "id": "rail_crossing_south",
+      "rect": [
+        272,
+        384,
+        4,
+        48
+      ],
+      "height": 9,
+      "kind": "timber",
+      "why": "the rail along the crossing's rim, south of the track"
+    },
+    {
+      "id": "drovers_gate",
+      "rect": [
+        128,
+        72,
+        4,
+        48
+      ],
+      "height": 14,
+      "kind": "gate",
+      "why": "a drover's field gate across the Drover's Road at the far pier's west edge, 48 px between its heavier posts (size guide: a field gate 32 to 48 wide so a cart passes, 12 to 22 high; world-rules 9.6). Shut, a low solid across the road, until The broken span is done (rift_crossed) and for good in a build without the Drover's Road; open once rift_crossed holds in a build with that zone (`open_if`, the condition of the door ToDroversRoad): the solid is gone and the leaf is drawn swung back west along the road's north side, 40 px long. `shut_ifs` are the two cases of not open, since a condition cannot say 'not both': each is a Conditional with the leaf's solid and its picture, and never more than one holds. The posts stand either way",
+      "open_if": {
+        "flags": [
+          "rift_crossed",
+          "zone_built:drovers_road"
+        ]
+      },
+      "shut_ifs": [
+        {
+          "not_flags": [
+            "rift_crossed"
+          ]
+        },
+        {
+          "flags": [
+            "rift_crossed"
+          ],
+          "not_flags": [
+            "zone_built:drovers_road"
+          ]
+        }
+      ],
+      "leaf": 40
+    },
+    {
+      "id": "gate_fence_north",
+      "rect": [
+        128,
+        64,
+        4,
+        8
+      ],
+      "height": 9,
+      "kind": "timber",
+      "why": "the fence from the gate's north post to the pier's corner, so the gate's line ends on something (world-rules 9.6)"
+    },
+    {
+      "id": "gate_fence_south",
+      "rect": [
+        128,
+        120,
+        4,
+        8
+      ],
+      "height": 9,
+      "kind": "timber",
+      "why": "the fence from the gate's south post to the pier's corner"
+    },
+    {
+      "id": "waymark",
+      "rect": [
+        538,
+        72,
+        8,
+        6
+      ],
+      "height": 16,
+      "kind": "stone",
+      "why": "a waymark stone on the road's north edge near the zone's east edge (size guide: a cairn 12 to 28)"
+    }
+  ],
+  "draughts": [
+    {
+      "id": "deck_wind",
+      "rect": [
+        192,
+        76,
+        80,
+        40
+      ],
+      "wind": [
+        0,
+        1
+      ],
+      "calm": 2.5,
+      "tell": 1.0,
+      "gust": 1.0,
+      "phase": 0.0,
+      "push": 180,
+      "lee_mask": 0,
+      "why": "the gorge's wind across the deck (docs/story/act3.md, Fights: one Draught with a dust look, shoving toward the downwind parapet, which stops the shove as a wall does): down the gorge, north to south, over the 40 px between the parapets, the ice caves' gallery rhythm (calm 2.5 s, tell 1 s, gust 1 s) with the hall draught's push (60 px of ground a gust), so a gust puts whoever is on the deck against the south parapet. A push, never a heart (Matt, 3 Dec: \"None, just pushback\"). Nothing on the deck gives a lee (lee_mask 0): the parapets are knee-high to the wind, so the dust is drawn exactly where it shoves. Only the player is shoved (world/draught.gd)"
+    }
+  ],
+  "things": [
+    {
+      "id": "broken_span",
+      "speaker": "broken_span",
+      "verb": "Look",
+      "at": [
+        278,
+        380
+      ],
+      "why": "the gap in the viaduct (docs/story/act3.md: talk:broken_span), looked at from the crossing, at the rim's rail beside the track: both stumps, the heads of their piers and the fallen span are in the picture from every spot within its reach"
+    },
+    {
+      "id": "rails_end_train",
+      "speaker": "rails_end_train",
+      "verb": "Look",
+      "at": [
+        356,
+        392
+      ],
+      "why": "the train at the rail's end, looked at from the trackside under its engine: says where the carriage door is, since a door draws nothing"
+    },
+    {
+      "id": "drovers_gate",
+      "speaker": "drovers_gate",
+      "verb": "Look",
+      "at": [
+        146,
+        96
+      ],
+      "why": "the drover's gate across the road on the west bank. Its words are true in each state (data/dialogue/rift_crossing.json, data/dialogue/drovers_road.json): shut and the road beyond not built; shut until the bridge is clear; open, with the dry road beyond"
+    },
+    {
+      "id": "rift_waymark",
+      "speaker": "rift_waymark",
+      "verb": "Look",
+      "at": [
+        544,
+        96
+      ],
+      "why": "the waymark where the Drover's Road leaves the zone east: says the stretch back to the Brackens gap is not built yet"
+    }
+  ],
+  "people": [
+    {
+      "id": "water_seller",
+      "speaker": "water_seller",
+      "name": "Water-seller",
+      "at": [
+        392,
+        94
+      ],
+      "colour": "#3a6a7a",
+      "why": "the water-seller, held up on the east bank beside her handcart (docs/story/act3.md, Speakers: water_seller on the Rift's east bank). Gone from here once The dry road has left its step wagon_wreck behind in a build with the Drover's Road (`past`, core/quests.gd is_past, and zone_built:drovers_road: no flag of its own, so a save whose quest is shelved in a build without the road has her back here, offering it again, and in a build without the road she is here whatever the save holds, the quest done included, since there is no Palm Spring for her to be at), when she stands at Palm Spring instead (data/plans/drovers_road.json water_seller_spring, shown on the same condition): never both. `gone_if` is a GoneIf under her own node (world/gone_if.gd), not a Conditional round it, so her node keeps its path. More than a leash (140 px) from every creature's home",
+      "gone_if": {
+        "past": [
+          "a3_the_dry_road",
+          "wagon_wreck"
+        ],
+        "flags": [
+          "zone_built:drovers_road"
+        ]
+      }
+    }
+  ],
+  "camps": [
+    {
+      "id": "drovers_bridge",
+      "enemies": [
+        {
+          "at": [
+            204,
+            90
+          ],
+          "role": "rusher",
+          "why": "a lizard off the rocks on the deck's west end (routes-thresholds-edges.md: lizards on the parapet)"
+        },
+        {
+          "at": [
+            224,
+            102
+          ],
+          "role": "rusher",
+          "why": "a second on the deck's west half: the one that notices the bridge's mouth, and only its mouth"
+        },
+        {
+          "at": [
+            164,
+            88
+          ],
+          "role": "shooter",
+          "why": "a vulture on the far pier (routes-thresholds-edges.md: a vulture over the gorge), throwing across the deck"
+        }
+      ],
+      "why": "Drover's bridge (docs/story/act3.md, Fights: two rushers on the deck and a shooter on the far pier; existing roles only): Codex's creatures unchanged, in the woodland's looks. Every home is more than 100 px from every point of the trackside, the crossing, the rim path and both legs of its bend, the road east, and the east bridgehead but its west 56 px, and more than 140 px from the water-seller; the bridge's mouth wakes it. Nothing new"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "start",
+      "at": [
+        344,
+        412
+      ],
+      "why": "where a downed player gets up: on the trackside at the rail's end, out of every creature's notice"
+    },
+    {
+      "id": "cogsworth",
+      "at": [
+        460,
+        420
+      ],
+      "why": "down from the train (zones/cogsworth ToRiftCrossing): on the trackside under the carriage, 28 px clear of the door back"
+    },
+    {
+      "id": "bridgehead",
+      "at": [
+        348,
+        96
+      ],
+      "why": "the bridge's east end, out of the deck's notice (tests and screenshots)"
+    },
+    {
+      "id": "far_pier",
+      "at": [
+        168,
+        108
+      ],
+      "why": "the far pier: where the player arrives back from the Drover's Road (zones/drovers_road ToRiftCrossing), 32 px clear of the door in the gate and beyond the reach of the gate's Look; also for tests and screenshots"
+    }
+  ],
+  "doors": [
+    {
+      "id": "ToCogsworth",
+      "rect": [
+        448,
+        384,
+        24,
+        8
+      ],
+      "to": "cogsworth",
+      "spawn": "rift_crossing",
+      "why": "the carriage's step, at the trackside's north edge under the carriage door: the train back to Cogsworth's platform. Always open: a player who is here came on it"
+    },
+    {
+      "id": "ToDroversRoad",
+      "rect": [
+        128,
+        72,
+        8,
+        48
+      ],
+      "to": "drovers_road",
+      "spawn": "rift_crossing",
+      "if": {
+        "flags": [
+          "rift_crossed",
+          "zone_built:drovers_road"
+        ]
+      },
+      "why": "the drovers' gate as the way west (docs/story/act3.md, build order 2: the door is the west end of Drover's bridge): the far pier's west edge between the gate's posts, 8 px deep. Open in a build with the Drover's Road once The broken span is done (rift_crossed), when the gate's leaf is drawn open and its solid is gone, and from then on"
+    }
+  ]
+}

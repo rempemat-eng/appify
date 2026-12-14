@@ -1,0 +1,57 @@
+{
+  "id": "a3_the_broken_span",
+  "title": "The broken span",
+  "kind": "main",
+  "region": "sunstone",
+  "summary": "The stationmaster can run the desert line's train as far as the line is whole: the east rim of the Rift, where the viaduct came down. From there the way west is on foot, over Drover's bridge.",
+  "start": {
+    "on": "talk:stationmaster",
+    "if": {
+      "done": [
+        "a2_the_desert_line"
+      ],
+      "flags": [
+        "zone_built:rift_crossing"
+      ]
+    },
+    "why_if": "Act 3 opens at the stationmaster on Cogsworth's platform once The desert line is done (docs/story/act3.md, The chain and build order 1; docs/vision/regions/rift-crossing.md; Claude A's reading, 14 Dec 2026). zone_built:rift_crossing holds once a zone with that id is in the build (the test build: data/test_build.json), so a save that holds the quest active is shelved in a build without the Rift crossing"
+  },
+  "steps": [
+    {
+      "id": "enter",
+      "text": "Step up into the carriage at Cogsworth's platform and ride to the rail's end",
+      "on": "enter:rift_crossing"
+    },
+    {
+      "id": "broken_span",
+      "text": "Look at the gap in the viaduct, where the rails run out over the Rift",
+      "on": "talk:broken_span"
+    },
+    {
+      "id": "water_seller",
+      "text": "Follow the rim path north to Drover's bridge and ask the water-seller what holds her up",
+      "on": "talk:water_seller"
+    },
+    {
+      "id": "camp",
+      "text": "Free Drover's bridge",
+      "on": "camp:drovers_bridge",
+      "done_if": {
+        "flags": [
+          "camp_cleared:drovers_bridge"
+        ]
+      }
+    },
+    {
+      "id": "tell",
+      "text": "Tell the water-seller the bridge is clear",
+      "on": "talk:water_seller"
+    }
+  ],
+  "rewards": {
+    "glint": 30,
+    "flags": [
+      "rift_crossed"
+    ]
+  }
+}
