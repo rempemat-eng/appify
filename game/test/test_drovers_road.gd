@@ -1283,9 +1283,9 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# the file's 5 names and 24 lines (the water-seller's 9 on the east bank and 6 at Palm Spring, the gate's 3, the
-	# wind pump's 5... counted below), the 2 beats' 4, the 2 leads' 4, the quest's title, summary and 5 steps, and
-	# the water-seller's stand-in name
+	# the file's 5 names and 25 lines (the water-seller's 9 on the east bank, the gate's 3, the wind pump's 5, the
+	# water-seller's 6 at Palm Spring and the hurdle's 2), the 2 beats' 4, the 2 leads' 4, the quest's title, summary
+	# and 5 steps, and the water-seller's stand-in name
 	assert_int(texts.size()).is_equal(5 + 9 + 3 + 5 + 6 + 2 + 4 + 4 + 2 + 5 + 1)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:

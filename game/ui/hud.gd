@@ -357,7 +357,7 @@ func shown_text() -> Dictionary:
 		"lantern": "%d/%d" % [_shown.lantern.x, _shown.lantern.y] if _lantern.visible else "",
 	}
 
-## The glare's sun, right of the roll meter and as tall as it: shown while a Glare is in the tree (a zone under
+## The glare's sun, right of the roll meter on its line: shown while a Glare is in the tree (a zone under
 ## the sun), redrawn only when what it shows changes.
 func _show_sun(glare: Glare) -> void:
 	_sun.visible = glare != null

@@ -163,7 +163,7 @@
     "height": 72,
     "wheel": 14,
     "vane": 14,
-    "why": "the wind pump (size guide: a windpump 24 to 64 wide and 72 to 120 tall, troughs at its foot): a timber lattice tower 24 px wide at its foot and 72 tall, an iron wheel of 14 px radius, 86 px in all and inside the zone's north edge, at its head with a red tail vane, standing on the ground just north of the yard's edge, so it is drawn flat and nobody walks behind it. Its wheel is still: nothing here moves. Its shadow is `shade` pump_shadow and its trough is `blocks` trough"
+    "why": "the wind pump (size guide: a windpump 24 to 64 wide and 72 to 120 tall, troughs at its foot): a timber lattice tower 24 px wide at its foot and 72 tall with an iron wheel of 14 px radius and a red tail vane at its head, 86 px in all and wholly inside the zone's north edge, standing on the ground just north of the yard's edge, so it is drawn flat and nobody walks behind it. Its wheel is still: nothing here moves. Its shadow is `shade` pump_shadow and its trough is `blocks` trough"
   },
   "thorn_tree": {
     "foot": [
@@ -292,7 +292,7 @@
         126
       ],
       "radius": 24,
-      "why": "the thorn tree's shadow on the road, south-east of its foot: the first shade from the gate, 28 px from where the player arrives, and where a downed player gets up"
+      "why": "the thorn tree's shadow on the road, south-east of its foot: the first shade from the gate, 12 px from where the player arrives, and where a downed player gets up"
     },
     {
       "id": "pump_shadow",
