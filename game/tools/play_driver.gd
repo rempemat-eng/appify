@@ -160,6 +160,12 @@ func player() -> Player:
 	return get_tree().get_first_node_in_group("player") as Player
 
 func _sleep(secs: float) -> void:
+	# Aimed shots and dodges share the enemy's physics clock. Each input edge
+	# lasts at least its requested duration even when several ticks are drawn together.
+	if _route_aim != Vector2.INF:
+		for i in ceili(secs * Engine.physics_ticks_per_second):
+			await get_tree().physics_frame
+		return
 	await get_tree().create_timer(secs, true).timeout
 
 func _process(_d: float) -> void:
@@ -189,6 +195,13 @@ func _process(_d: float) -> void:
 			continue
 		_busy = true
 		await _run_line(line)
+		# An aimed sequence can cross several line boundaries in one slow render.
+		# Keep the dispatcher busy until the next tick so _process cannot race it.
+		if _route_aim != Vector2.INF and not _done and not follow and _next < _lines.size():
+			await get_tree().physics_frame
+			_refresh_route_aim()
+			_busy = false
+			continue
 		_busy = false
 		return
 	if not follow:
@@ -497,7 +510,10 @@ func run(c: String) -> String:
 			out("AIM -> player.aim=%s" % p.aim)
 		"click":
 			_refresh_route_aim()
-			await get_tree().process_frame
+			if _route_aim != Vector2.INF:
+				await get_tree().physics_frame
+			else:
+				await get_tree().process_frame
 			await click()
 			await _sleep(0.1)
 			out("CLICK state=%s" % p.state)

@@ -295,6 +295,57 @@ func test_light_expect_rejects_invalid_arguments_and_negative_missing_or_wrong_n
 	Zones.current = null
 	assert_str(driver.expect(["expect", "burning", "Missing", "no"])).is_not_empty()
 
+## Feed the dispatcher just one render callback per six physics ticks (10 FPS).
+## Keep the real click duration and observe Space at key-down, before the tap ends.
+class TimedInput extends PlayDriver:
+	var clicked := -1
+	var pressed := -1
+	var released := -1
+
+	func _ready() -> void:
+		set_process(false)
+
+	func out(_s: String) -> void:
+		pass
+
+	func _move_mouse(_screen: Vector2) -> void:
+		pass
+
+	func click() -> void:
+		clicked = Engine.get_physics_frames()
+		await super.click()
+
+	func key(code: int, down: bool) -> void:
+		if code == KEY_SPACE:
+			if down:
+				pressed = Engine.get_physics_frames()
+			else:
+				released = Engine.get_physics_frames()
+
+	func _finish(_ok: bool, _why: String) -> void:
+		_done = true
+
+func test_aimed_click_wait_and_roll_keep_physics_time_on_slow_frames() -> void:
+	var room := _route_input_room()
+	var tell := Node2D.new()
+	tell.name = "Tell"
+	room.room.add_child(tell)
+	var driver: TimedInput = auto_free(TimedInput.new())
+	add_child(driver)
+	assert_str(await driver.run("aim 230 120")).is_empty()
+	driver._lines = PackedStringArray(["waitfor 8 shown Tell yes", "click", "wait 0.45", "roll"])
+	var start := Engine.get_physics_frames()
+	for i in 14:
+		driver._process(0.1)
+		await _ticks(6)
+		if driver._done:
+			break
+	assert_bool(driver._done).is_true()
+	# One tick per line change, one for mouse motion, then 60 ms down and up, 100 ms settle, 450 ms wait.
+	assert_int(driver.clicked - start).is_equal(2)
+	assert_int(driver.pressed - driver.clicked).is_equal(4 + 4 + 6 + 27 + 2)
+	assert_int(driver.released - driver.pressed).is_equal(5)
+
 func test_route_aim_holds_its_world_point_during_busy_frames_and_before_each_click() -> void:
 	var f := _route_input_room()
 	var driver: RouteInput = f.driver
