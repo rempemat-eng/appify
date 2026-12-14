@@ -85,6 +85,9 @@ func test_the_hurdle_opens_on_acceptance_and_the_bank_leads_back_to_the_road() -
 	grid.forget()
 	var seen := grid.reachable(arrival)
 	assert_bool(seen.has(WalkGrid.cell_of(bend))).is_true()
+	# A continuous west aisle beside the first solid trunk. The old ledge
+	# ended under these feet and cut off the way south to the shooting ground.
+	assert_bool(grid.clear_line(Vector2(113, 787), Vector2(132, 936))).is_true()
 	var bank := zone.get_node(BANK)
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/plans/drovers_road.json"))
 	for room: Dictionary in plan.palm_spring.rooms:

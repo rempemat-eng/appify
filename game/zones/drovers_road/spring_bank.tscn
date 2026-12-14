@@ -27,7 +27,7 @@ polygon = PackedVector2Array(24, 456, 96, 456, 96, 624, 24, 624)
 
 [node name="Floor_palms" type="Polygon2D" parent="Ground"]
 color = Color(0.784, 0.698, 0.510, 1.000)
-polygon = PackedVector2Array(24, 624, 120, 624, 120, 792, 24, 792)
+polygon = PackedVector2Array(24, 624, 120, 624, 120, 960, 24, 960)
 
 [node name="Floor_palm_grove" type="Polygon2D" parent="Ground"]
 color = Color(0.784, 0.698, 0.510, 1.000)
@@ -466,55 +466,55 @@ position = Vector2(0, 846)
 
 [node name="Palm5Trunk" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.478, 0.376, 0.251, 1.000)
-polygon = PackedVector2Array(78, 0, 90, 0, 93, -228, 81, -228)
+polygon = PackedVector2Array(9, 0, 21, 0, 24, -228, 12, -228)
 
 [node name="Palm5Ring0" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(78, -204, 93, -204, 93, -201, 78, -201)
+polygon = PackedVector2Array(9, -204, 24, -204, 24, -201, 9, -201)
 
 [node name="Palm5Ring1" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(78, -174, 93, -174, 93, -171, 78, -171)
+polygon = PackedVector2Array(9, -174, 24, -174, 24, -171, 9, -171)
 
 [node name="Palm5Ring2" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(78, -144, 93, -144, 93, -141, 78, -141)
+polygon = PackedVector2Array(9, -144, 24, -144, 24, -141, 9, -141)
 
 [node name="Palm5Ring3" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(78, -114, 93, -114, 93, -111, 78, -111)
+polygon = PackedVector2Array(9, -114, 24, -114, 24, -111, 9, -111)
 
 [node name="Palm5Ring4" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(78, -84, 93, -84, 93, -81, 78, -81)
+polygon = PackedVector2Array(9, -84, 24, -84, 24, -81, 9, -81)
 
 [node name="Palm5Ring5" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(78, -54, 93, -54, 93, -51, 78, -51)
+polygon = PackedVector2Array(9, -54, 24, -54, 24, -51, 9, -51)
 
 [node name="Palm5Ring6" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(78, -24, 93, -24, 93, -21, 78, -21)
+polygon = PackedVector2Array(9, -24, 24, -24, 24, -21, 9, -21)
 
 [node name="Palm5Frond0" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.275, 0.384, 0.180, 1.000)
-polygon = PackedVector2Array(87, -240, 54, -249.6, 21, -192, 60.6, -215.4)
+polygon = PackedVector2Array(18, -240, -15, -249.6, -48, -192, -8.4, -215.4)
 
 [node name="Palm5Frond1" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.275, 0.384, 0.180, 1.000)
-polygon = PackedVector2Array(87, -240, 120, -249.6, 153, -192, 113.4, -215.4)
+polygon = PackedVector2Array(18, -240, 51, -249.6, 84, -192, 44.4, -215.4)
 
 [node name="Palm5Frond2" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.353, 0.478, 0.227, 1.000)
-polygon = PackedVector2Array(87, -240, 60, -256.8, 33, -228, 65.4, -226.2)
+polygon = PackedVector2Array(18, -240, -9, -256.8, -36, -228, -3.6, -226.2)
 
 [node name="Palm5Frond3" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.353, 0.478, 0.227, 1.000)
-polygon = PackedVector2Array(87, -240, 114, -256.8, 141, -228, 108.6, -226.2)
+polygon = PackedVector2Array(18, -240, 45, -256.8, 72, -228, 39.6, -226.2)
 
 [node name="Palm5Frond4" type="Polygon2D" parent="Pic_Palm5"]
 color = Color(0.353, 0.478, 0.227, 1.000)
-polygon = PackedVector2Array(75, -234, 87, -264, 99, -234)
+polygon = PackedVector2Array(6, -234, 18, -264, 30, -234)
 
 [node name="Pic_Palm6" type="Node2D" parent="."]
 position = Vector2(0, 978)
@@ -854,7 +854,7 @@ script = ExtResource("shade")
 radius = 66.0
 
 [node name="PalmShadow5" type="Node2D" parent="Shades"]
-position = Vector2(114, 912)
+position = Vector2(45, 912)
 script = ExtResource("shade")
 radius = 66.0
 
