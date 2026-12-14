@@ -14,9 +14,9 @@ Act 3's first strand, build order 1 of `docs/story/act3.md`: the zone `rift_cros
 
 | Thing | Where (world px) | Why there |
 | --- | --- | --- |
-| The zone | 576 x 448, about 1.8 screens by 2.5 | the two crossings 280 px apart along the east rim, as in the brief, with a strip of the west bank |
+| The zone | 576 x 448, about 1.8 screens by 2.5 | the two crossings 275 px apart along the east rim (280 in the brief), with a strip of the west bank |
 | The Rift | a gorge 80 px wide down the whole zone, x 192 to 272 | drawn past the north and south edges with its banded walls, its green strip and its stream (world-rules 9.1); low, so shots cross it |
-| The rail's end | the trackside, 240 x 48, south of the line | where the player steps down and where a downed player gets up; 280 px from the bridge |
+| The rail's end | the trackside, 240 x 48, south of the line | where the player steps down and where a downed player gets up; more than 260 px from the bridge |
 | The train | on the line north of the trackside, headed west: the engine 72 long and 52 tall, its tender, one carriage 72 long and 40 tall with its WEST board | the very rectangles it has at Cogsworth's platform (size guide: a locomotive 52 to 68 tall and 96 to 160 long). The line's bed and the ground behind it are no floor, so nobody walks behind it and it is drawn flat, as at Cogsworth. Its carriage door stands open over a step; the door back is under it |
 | The buffer | old sleepers across the rails 8 px short of the engine, with a red board | the outline's "sleeper buffer" |
 | The crossing | 40 x 88, the rim path over the rails between the buffer and the rim | the Look at the gap is here. A rail and a red board across the track keep walkers off the stump |
@@ -49,7 +49,7 @@ In a build with the zone, once act 2's card has been seen, a lead stands before 
 ## How it is checked, and what is not
 
 - `game/test/test_rift_crossing.gd` (20 tests): the zone is in the test build only, under its tag; both scenes are what their plans write; switching the test build off changes nothing a player can reach; a save with the quest active is shelved at every step without the zone; the train is a door only once the stationmaster has been asked and only with the zone, its drawn door on the door's own condition, clear of every talk, the doors meeting with every arrival 20 px clear, open at every step and after; the place is closed and on the grid, every room, talk spot and arrival walked to in every state, no talk behind a picture, no two meeting, one water-seller; the gorge low, the banks walls, the blocks low and the handcart not; the gorge, the stream, the line and the roads carried on past the edges; every standing picture sorted by its foot; every rim railed, 40 px between the parapets, a pier under every span; the train and the handcart to the size guide, no floor behind the train; both stumps, their piers and the fallen span in the camera's view from the Look at every look-ahead; the bridge's creatures in the outline's roles at homes they can stand on, out of notice everywhere but the bridge's mouth and beyond a leash from the water-seller; no spot the player fits where a creature cannot come beside him, none a creature can reach and the player cannot; the wind's lane, its look, a gust that shoves to the south parapet and costs no heart at five hearts and at one, with and without reduced motion; the quest as the outline's row; no step skipped, the tracker's line in each state, the bridge freed early; the quest played from the stationmaster to the water-seller with its own rewards; a freed bridge stays freed; no earlier line of the stationmaster, the train, Moss or the tinkerer hidden; the leads; no dash in any word added and no word claiming a sound; and, in the whole game scene, the tag, the beat, the tracker, the save file and every talk spot clear of the HUD's top pieces.
-- `game/tools/routes/rift_crossing.txt` plays the strand with real input in the test build from the save `routes/desert_line.txt` leaves, copied byte for byte, the bridge with the driver's own pilot.
+- `game/tools/routes/rift_crossing.txt` plays the strand with real input in the test build from the save `routes/desert_line.txt` leaves, copied byte for byte, the bridge with the driver's own pilot in one `fight` begun while the rushers stand on the deck (the pilot keeps out of a draught's lane that a fight did not begin in, so a second `fight` begun after they have left it never crosses to the far pier). The route holds the gust by where it leaves the player; the driver has no command that compares hearts before and after a wait.
 - `test_test_build.gd` lists the zone; `test_menu_model.gd` counts 31 quests.
 - **Not checked:** anything by a person's hands or on a pad; touch; whether the wind on a 40 px deck is fun or only a nuisance; the fight with act 2's gear compared with none.
 
@@ -65,13 +65,13 @@ Known faults of the stand-in:
 - The rim's rail and the parapets are drawn as strips seen from above; a walker's body overlaps the rim rail by a pixel or two.
 - The gate reads as two posts and a bar seen end on.
 - The stand-in figure's collision post (5 texels) is the same open fault the foundry's and the Towpath's pages list.
-- The brief's two crossings are 280 px apart; here the bridge's centre line and the rails' are 274 px apart.
+- The brief's two crossings are 280 px apart; here the bridge's centre line and the rails' are 275 px apart. The brief gives the Rift no width at the crossings; here it is 80 px, set by what the Look at the gap must show.
 
 ## Open for Matt
 
 None of this is decided. All of it is Claude A's reading or its builder's (14 Dec).
 
-1. **The way there**: the desert line's train as a door on Cogsworth's platform, opened by the stationmaster, with a fireman who is spoken of and not seen; the train drawn at both ends and never seen moving.
+1. **The way there**: the desert line's train as a door on Cogsworth's platform, opened by the stationmaster, with a fireman who is spoken of and not seen; the train drawn at both ends and never seen moving. The door is walked into, as every door is: a player who walks along the platform's north edge under the open carriage door rides out, and rides back the same way.
 2. **The place**: one zone of 576 x 448 with the rail's end, the broken viaduct, the rim path, Drover's bridge, a strip of each bank; the Rift 80 px wide, so that the whole broken viaduct is on screen from the Look.
 3. **The wind**: every gust pins the player to the south parapet (60 px of push on a 40 px deck), every 4.5 s, with no shelter on the deck. Softer would be a weaker push or a longer calm.
 4. **The water-seller**: nameless, with a handcart and a parasol, no animal; staying on the east bank after the quest until Palm Spring is built.
