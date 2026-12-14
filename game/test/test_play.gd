@@ -103,6 +103,63 @@ class FightInput extends PlayDriver:
 	func _ready() -> void:
 		set_process(false)
 
+## Observe the keys the door guard actually sends, rather than its unrounded aim vector.
+class DoorInput extends PlayDriver:
+	var keys := {}
+
+	func _ready() -> void:
+		set_process(false)
+
+	func key(code: int, down: bool) -> void:
+		keys[code] = down
+
+	func movement() -> Vector2:
+		return Vector2(int(keys.get(KEY_D, false)) - int(keys.get(KEY_A, false)),
+			int(keys.get(KEY_S, false)) - int(keys.get(KEY_W, false))).normalized()
+
+func test_door_guard_checks_the_keyboard_dodge_that_can_reach_the_trigger() -> void:
+	var room: Zone = auto_free(Zone.new())
+	room.bounds = Rect2(0, 0, 1800, 1600)
+	var actors := Node2D.new()
+	actors.name = "Actors"
+	room.add_child(actors)
+	add_child(room)
+	Zones.current = room
+	# The authored woodland ToCrossroads trigger, including its actual transform.
+	var door := Door.new()
+	door.position = Vector2(951, 1356)
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(18, 72)
+	shape.shape = rect
+	door.add_child(shape)
+	room.add_child(door)
+	var driver: DoorInput = auto_free(DoorInput.new())
+	add_child(driver)
+	driver._grid_zone = room
+	driver._grid = WalkGrid.new(room.get_world_2d(), room.bounds)
+	await _ticks(2)
+	var at := Vector2(850, 1280)
+	var request := Vector2(0.425, 1)
+	var reach := PlayDriver.DODGE_REACH
+	var guarded := driver._door_rects()
+	assert_int(guarded.size()).is_equal(1)
+	# The continuous ray misses even the margin; the same keys cut diagonally into the real trigger.
+	assert_bool(driver._door_on_way(at, request, reach, guarded)).is_false()
+	driver.hold(request)
+	var raw: Array[Rect2] = [shape.global_transform * rect.get_rect()]
+	assert_bool(driver._door_on_way(at, driver.movement(), reach, raw)).is_true()
+	driver.hold(driver._door_safe(at, request, reach))
+	assert_bool(driver._door_on_way(at, driver.movement(), reach, guarded)).is_false()
+	assert_bool(driver.movement() != Vector2.ZERO).is_true()
+	# A clear direction still uses the same keys, and goto's exact-axis threshold is unchanged.
+	driver.hold(driver._door_safe(at, Vector2.LEFT, reach))
+	assert_vector(driver.movement()).is_equal(Vector2.LEFT)
+	driver.hold(Vector2(1, 3), true)
+	assert_vector(driver.movement()).is_equal(Vector2.DOWN)
+	driver.hold(Vector2.ZERO)
+	assert_vector(driver.movement()).is_equal(Vector2.ZERO)
+
 ## Headless Godot has no mouse position. Send the same aim ray on the right stick.
 class FangInput extends FightInput:
 	func aim_at(world: Vector2) -> void:

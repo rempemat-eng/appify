@@ -237,7 +237,7 @@ func tap(code: int) -> void:
 
 ## Holds the movement keys for a direction (zero lets go). Far away the direction is cut into eight;
 ## within a few texels the keys follow whichever axis is still off, so the walk can end on a point.
-func hold(dir: Vector2, exact := false) -> void:
+static func _key_direction(dir: Vector2, exact := false) -> Vector2:
 	var x := dir.x
 	var y := dir.y
 	var cut := 2.0
@@ -246,7 +246,11 @@ func hold(dir: Vector2, exact := false) -> void:
 		x = n.x
 		y = n.y
 		cut = 0.38
-	var want := {KEY_A: x < -cut, KEY_D: x > cut, KEY_W: y < -cut, KEY_S: y > cut}
+	return Vector2(int(x > cut) - int(x < -cut), int(y > cut) - int(y < -cut)).normalized()
+
+func hold(dir: Vector2, exact := false) -> void:
+	var move := _key_direction(dir, exact)
+	var want := {KEY_A: move.x < 0.0, KEY_D: move.x > 0.0, KEY_W: move.y < 0.0, KEY_S: move.y > 0.0}
 	for k: int in want:
 		if want[k] != _held.get(k, false):
 			key(k, want[k])
@@ -1188,12 +1192,13 @@ func _door_on_way(from: Vector2, dir: Vector2, reach: float, rects: Array[Rect2]
 ## that does and is open ground; otherwise straight away from the nearest door.
 func _door_safe(from: Vector2, dir: Vector2, reach: float) -> Vector2:
 	var rects := _door_rects()
-	if rects.is_empty() or not _door_on_way(from, dir, reach, rects):
+	# Test the keys hold() will send: a continuous tangent can round into a door-crossing diagonal.
+	if rects.is_empty() or not _door_on_way(from, _key_direction(dir), reach, rects):
 		return dir
 	_door_turns += 1
 	var g := grid()
 	for turn: float in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0, 3.0 * PI / 4.0, -3.0 * PI / 4.0, PI]:
-		var d := dir.normalized().rotated(turn)
+		var d := _key_direction(dir.normalized().rotated(turn))
 		if not _door_on_way(from, d, reach, rects) and g.is_free(WalkGrid.cell_of(from + d * minf(reach, 60.0))):
 			return d
 	return _away_from_doors(from, rects)
