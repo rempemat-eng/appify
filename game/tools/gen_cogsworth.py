@@ -123,6 +123,12 @@ def build(plan):
     for k, (wx0, wx1) in enumerate([(ex, ex + ew), (tx, tx + tw)] + [(c[0], c[0] + c[2]) for c in tr['carriages']]):
         for m, wx in enumerate(range(wx0 + 4, wx1 - 6, 12)):
             s.polygon('TrainWheel%d_%d' % (k, m), 'Ground', B.rect_points([wx, ey + eh - 4, 6, 4]), B.colour(col['iron']))
+    # act 3's way west (docs/vision/regions/rift-crossing.md): once the stationmaster runs the train to the rail's end
+    # the carriage's door stands open over a step board down to the platform (a Conditional on the door's condition)
+    if 'boarding' in tr:
+        boarding = s.wrap('Ground', tr['boarding'], 'If_train_boarding')
+        s.polygon('CarriageDoorOpen', boarding, B.rect_points(tr['boarding']['door']), B.colour(col['window_lit']))
+        s.polygon('BoardingStep', boarding, B.rect_points(tr['boarding']['step']), B.colour(col['plank']))
     # the foundry's gate in the street's south wall, flat on the wall (docs/vision/regions/foundry.md): a shut iron
     # leaf with bars, then, once its door opens, the setts of the foundry's yard seen through it; light iron posts
     # and a lintel either way, so the gate reads against the wall shut or open

@@ -131,7 +131,7 @@ expect quest a2_the_desert_line done
 expect flag act2_done
 expect glint 958
 waitfor 4 banner The way west
-expect hud Act 2 is done. The desert line west is the way on, and the journey there is not built yet
+expect hud Act 2 is done. The stationmaster at Cogsworth can run the desert line's train as far as the Rift
 shot 08_act2_done
 talk MossCogsworth
 expect said going back down to the halt

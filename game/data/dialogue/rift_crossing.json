@@ -1,0 +1,161 @@
+{
+  "stationmaster": {
+    "name": "Stationmaster",
+    "entries": [
+      {
+        "if": { "done": ["a2_the_desert_line"], "not_started": ["a3_the_broken_span"], "flags": ["zone_built:rift_crossing"] },
+        "priority": 10,
+        "lines": [
+          "West, is it? I can't give you the desert line. I can give you as much of it as still stands.",
+          "The rails are whole as far as the Rift's east rim. The viaduct is down past that. My fireman has the engine warm, and he'll run you out to the rail's end and wait there for you.",
+          "From there it's on foot. The drovers have a stone bridge a little way up the rim. Step up into the carriage when you're ready: its door is at the east end of the platform."
+        ]
+      },
+      {
+        "if": { "step": ["a3_the_broken_span", "enter"], "done": ["a2_the_desert_line"], "flags": ["zone_built:rift_crossing"] },
+        "priority": 10,
+        "lines": [
+          "The engine's warm and the fireman's aboard. The carriage door is at the east end of the platform."
+        ]
+      },
+      {
+        "if": { "active": ["a3_the_broken_span"], "done": ["a2_the_desert_line"], "flags": ["zone_built:rift_crossing"] },
+        "priority": 9,
+        "lines": [
+          "The train goes out to the rail's end and back as often as you like. Drover's bridge is up the rim path from where it stops."
+        ]
+      },
+      {
+        "if": { "done": ["a2_the_desert_line", "a3_the_broken_span"], "flags": ["zone_built:rift_crossing"] },
+        "priority": 9,
+        "lines": [
+          "Drover's bridge is clear, they tell me. That's the first good word from the west since the storm.",
+          "The train still goes out to the rail's end whenever you want it. If you come across Pendle on the far side, tell him his platform's waiting."
+        ]
+      }
+    ]
+  },
+  "desert_train": {
+    "name": "The desert line's train",
+    "entries": [
+      {
+        "if": { "active": ["a3_the_broken_span"], "done": ["a2_the_desert_line"], "flags": ["zone_built:rift_crossing"] },
+        "priority": 10,
+        "lines": [
+          "The desert line's train, its fire lit for the first time since the storm. WEST, says the board on its carriage.",
+          "The carriage door stands open at the east end of the platform. It goes as far as the Rift."
+        ]
+      },
+      {
+        "if": { "done": ["a2_the_desert_line", "a3_the_broken_span"], "flags": ["zone_built:rift_crossing"] },
+        "priority": 10,
+        "lines": [
+          "The desert line's train, its fire lit again. WEST, says the board on its carriage.",
+          "The carriage door stands open at the east end of the platform. It goes as far as the Rift."
+        ]
+      }
+    ]
+  },
+  "rails_end_train": {
+    "name": "The desert line's train",
+    "entries": [
+      {
+        "lines": [
+          "The desert line's train, stopped short of a buffer of old sleepers. The rails go on past it for a few yards and end in the air.",
+          "The carriage door is open behind the tender. Step up into it to ride back to Cogsworth."
+        ]
+      }
+    ]
+  },
+  "broken_span": {
+    "name": "The broken viaduct",
+    "entries": [
+      {
+        "if": { "step": ["a3_the_broken_span", "broken_span"] },
+        "lines": [
+          "The rails run out on to a stump of the viaduct and end in the air. A red board is nailed across the track.",
+          "Across the Rift the far stump stands on the west rim with the line going on behind it. The span that joined them lies broken across the stream, down in the gorge.",
+          "No train goes west from here. A path follows the rim north."
+        ]
+      },
+      {
+        "lines": [
+          "The viaduct's two stumps face each other across the Rift. The span between them lies broken across the stream, down in the gorge."
+        ]
+      }
+    ]
+  },
+  "water_seller": {
+    "name": "Water-seller",
+    "entries": [
+      {
+        "if": { "step": ["a3_the_broken_span", "water_seller"], "flags": ["camp_cleared:drovers_bridge"] },
+        "priority": 10,
+        "lines": [
+          "Was that you on the bridge just now? I've stood here since the storm with a cart of water and no way over.",
+          "Lizards came down off the rocks on to the deck the night the star fell, with a splinter of it in each of them, and a vulture took the far pier. Nobody has crossed since.",
+          "This water is for Palm Spring. Their pool has gone to mud, and nobody out there can say why. Is the bridge truly clear?"
+        ]
+      },
+      {
+        "if": { "step": ["a3_the_broken_span", "water_seller"] },
+        "priority": 9,
+        "lines": [
+          "You came on the train? Then you've seen the viaduct. This bridge is the only way over the Rift now, and I can't use it.",
+          "Lizards came down off the rocks on to the deck the night the star fell, with a splinter of it in each of them, and a vulture took the far pier. I've stood here since with a cart of water.",
+          "It's for Palm Spring. Their pool has gone to mud, and nobody out there can say why. Clear the bridge and I'll owe you more than a drink.",
+          "Mind the wind on the deck. It comes down the gorge in gusts, and it will put you against the south parapet whether you like it or not."
+        ]
+      },
+      {
+        "if": { "step": ["a3_the_broken_span", "camp"] },
+        "priority": 9,
+        "lines": [
+          "They're still on the bridge: two on the deck and the vulture on the far pier. Watch for the dust on the wind. It shows before each gust."
+        ]
+      },
+      {
+        "if": { "step": ["a3_the_broken_span", "tell"] },
+        "priority": 9,
+        "lines": [
+          "Clear? All of it, the pier too? Then I can get this cart to Palm Spring before the barrels dry out.",
+          "Here, this is for the crossing. The Drover's Road runs west from the far pier. Whatever has taken the basin's water, it's out that way."
+        ]
+      },
+      {
+        "if": { "done": ["a3_the_broken_span"] },
+        "priority": 9,
+        "lines": [
+          "I'll take the cart over once I've checked every hoop on these barrels. The drovers keep a gate shut on the far side. Past it the road runs dry all the way to Palm Spring."
+        ]
+      },
+      {
+        "lines": [
+          "Water for Palm Spring, if I ever get it over that bridge. Don't go near the deck unless you mean it."
+        ]
+      }
+    ]
+  },
+  "drovers_gate": {
+    "name": "The drovers' gate",
+    "entries": [
+      {
+        "lines": [
+          "A drovers' gate, shut across the road. Beyond it the Drover's Road goes on west into the scrub, toward Palm Spring.",
+          "That road is not built yet."
+        ]
+      }
+    ]
+  },
+  "rift_waymark": {
+    "name": "A waymark",
+    "entries": [
+      {
+        "lines": [
+          "A waymark on the Drover's Road. BRACKENS GAP, it says, with an arrow back east over the steppe.",
+          "That stretch of the road is not built yet."
+        ]
+      }
+    ]
+  }
+}

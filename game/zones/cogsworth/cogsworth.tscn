@@ -78,6 +78,9 @@ radius = 5
 [sub_resource type="RectangleShape2D" id="s21"]
 size = Vector2(96, 24)
 
+[sub_resource type="RectangleShape2D" id="s22"]
+size = Vector2(48, 24)
+
 [node name="Cogsworth" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("zone")
@@ -442,6 +445,18 @@ polygon = PackedVector2Array(768, 96, 786, 96, 786, 108, 768, 108)
 [node name="TrainWheel2_5" type="Polygon2D" parent="Ground"]
 color = Color(0.200, 0.212, 0.227, 1.000)
 polygon = PackedVector2Array(804, 96, 822, 96, 822, 108, 804, 108)
+
+[node name="If_train_boarding" type="Node2D" parent="Ground"]
+script = ExtResource("cond")
+only_if = "{\"started\":[\"a3_the_broken_span\"],\"flags\":[\"zone_built:rift_crossing\"]}"
+
+[node name="CarriageDoorOpen" type="Polygon2D" parent="Ground/If_train_boarding"]
+color = Color(0.847, 0.722, 0.376, 1.000)
+polygon = PackedVector2Array(702, 57, 738, 57, 738, 96, 702, 96)
+
+[node name="BoardingStep" type="Polygon2D" parent="Ground/If_train_boarding"]
+color = Color(0.659, 0.518, 0.353, 1.000)
+polygon = PackedVector2Array(696, 108, 744, 108, 744, 123, 696, 123)
 
 [node name="FoundryGate" type="Polygon2D" parent="Ground"]
 color = Color(0.361, 0.376, 0.408, 1.000)
@@ -1111,6 +1126,9 @@ position = Vector2(1080, 600)
 [node name="towpath" type="Marker2D" parent="Spawns"]
 position = Vector2(1320, 648)
 
+[node name="rift_crossing" type="Marker2D" parent="Spawns"]
+position = Vector2(696, 258)
+
 [node name="Doors" type="Node2D" parent="."]
 
 [node name="ToFoothillRoad" type="Area2D" parent="Doors"]
@@ -1141,3 +1159,13 @@ only_if = "{\"started\":[\"a2_the_narrows_signal\"],\"flags\":[\"zone_built:towp
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToTowpath"]
 shape = SubResource("s17")
+
+[node name="ToRiftCrossing" type="Area2D" parent="Doors"]
+position = Vector2(720, 132)
+script = ExtResource("door")
+target_zone = "rift_crossing"
+target_spawn = "cogsworth"
+only_if = "{\"started\":[\"a3_the_broken_span\"],\"flags\":[\"zone_built:rift_crossing\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToRiftCrossing"]
+shape = SubResource("s22")
