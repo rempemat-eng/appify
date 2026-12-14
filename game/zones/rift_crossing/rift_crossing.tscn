@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
 [ext_resource type="Script" path="res://world/camp_news.gd" id="news"]
 [ext_resource type="Script" path="res://world/draught.gd" id="draught"]
+[ext_resource type="Script" path="res://world/gone_if.gd" id="gone"]
 
 [sub_resource type="RectangleShape2D" id="s0"]
 size = Vector2(1728, 24)
@@ -89,6 +90,9 @@ radius = 5
 
 [sub_resource type="RectangleShape2D" id="s25"]
 size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="s26"]
+size = Vector2(24, 144)
 
 [node name="RiftCrossing" type="Node2D"]
 y_sort_enabled = true
@@ -1381,13 +1385,31 @@ metadata/impact_material = "timber"
 position = Vector2(822, 1224)
 shape = SubResource("s19")
 
-[node name="DroversGateBody" type="StaticBody2D" parent="Props"]
+[node name="If_drovers_gate_shut0" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"rift_crossed\"]}"
+
+[node name="DroversGateBody" type="StaticBody2D" parent="Props/If_drovers_gate_shut0"]
 collision_layer = 17
 collision_mask = 0
 metadata/impact_face = 42
 metadata/impact_material = "timber"
 
-[node name="Shape" type="CollisionShape2D" parent="Props/DroversGateBody"]
+[node name="Shape" type="CollisionShape2D" parent="Props/If_drovers_gate_shut0/DroversGateBody"]
+position = Vector2(390, 288)
+shape = SubResource("s19")
+
+[node name="If_drovers_gate_shut1" type="Node2D" parent="Props"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"rift_crossed\"],\"not_flags\":[\"zone_built:drovers_road\"]}"
+
+[node name="DroversGateBody" type="StaticBody2D" parent="Props/If_drovers_gate_shut1"]
+collision_layer = 17
+collision_mask = 0
+metadata/impact_face = 42
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/If_drovers_gate_shut1/DroversGateBody"]
 position = Vector2(390, 288)
 shape = SubResource("s19")
 
@@ -1523,9 +1545,61 @@ polygon = PackedVector2Array(816, -171, 828, -171, 828, 0, 816, 0)
 [node name="Pic_DroversGate" type="Node2D" parent="Actors"]
 position = Vector2(0, 360)
 
-[node name="DroversGate" type="Polygon2D" parent="Actors/Pic_DroversGate"]
+[node name="Shut0" type="Node2D" parent="Actors/Pic_DroversGate"]
+script = ExtResource("cond")
+only_if = "{\"not_flags\":[\"rift_crossed\"]}"
+
+[node name="DroversGate" type="Polygon2D" parent="Actors/Pic_DroversGate/Shut0"]
 color = Color(0.659, 0.518, 0.353, 1.000)
 polygon = PackedVector2Array(384, -186, 396, -186, 396, 0, 384, 0)
+
+[node name="DroversGateBrace1" type="Polygon2D" parent="Actors/Pic_DroversGate/Shut0"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(384, -150, 396, -150, 396, -147, 384, -147)
+
+[node name="DroversGateBrace2" type="Polygon2D" parent="Actors/Pic_DroversGate/Shut0"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(384, -114, 396, -114, 396, -111, 384, -111)
+
+[node name="DroversGateBrace3" type="Polygon2D" parent="Actors/Pic_DroversGate/Shut0"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(384, -78, 396, -78, 396, -75, 384, -75)
+
+[node name="Shut1" type="Node2D" parent="Actors/Pic_DroversGate"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"rift_crossed\"],\"not_flags\":[\"zone_built:drovers_road\"]}"
+
+[node name="DroversGate" type="Polygon2D" parent="Actors/Pic_DroversGate/Shut1"]
+color = Color(0.659, 0.518, 0.353, 1.000)
+polygon = PackedVector2Array(384, -186, 396, -186, 396, 0, 384, 0)
+
+[node name="DroversGateBrace1" type="Polygon2D" parent="Actors/Pic_DroversGate/Shut1"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(384, -150, 396, -150, 396, -147, 384, -147)
+
+[node name="DroversGateBrace2" type="Polygon2D" parent="Actors/Pic_DroversGate/Shut1"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(384, -114, 396, -114, 396, -111, 384, -111)
+
+[node name="DroversGateBrace3" type="Polygon2D" parent="Actors/Pic_DroversGate/Shut1"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(384, -78, 396, -78, 396, -75, 384, -75)
+
+[node name="Open" type="Node2D" parent="Actors/Pic_DroversGate"]
+script = ExtResource("cond")
+only_if = "{\"flags\":[\"rift_crossed\",\"zone_built:drovers_road\"]}"
+
+[node name="DroversGateLeaf" type="Polygon2D" parent="Actors/Pic_DroversGate/Open"]
+color = Color(0.659, 0.518, 0.353, 1.000)
+polygon = PackedVector2Array(264, -186, 384, -186, 384, -132, 264, -132)
+
+[node name="DroversGateLeafBar1" type="Polygon2D" parent="Actors/Pic_DroversGate/Open"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(264, -147, 384, -147, 384, -144, 264, -144)
+
+[node name="DroversGateLeafBar2" type="Polygon2D" parent="Actors/Pic_DroversGate/Open"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(264, -162, 384, -162, 384, -159, 264, -159)
 
 [node name="DroversGatePost0" type="Polygon2D" parent="Actors/Pic_DroversGate"]
 color = Color(0.431, 0.329, 0.204, 1.000)
@@ -1534,18 +1608,6 @@ polygon = PackedVector2Array(381, -198, 399, -198, 399, -132, 381, -132)
 [node name="DroversGatePost1" type="Polygon2D" parent="Actors/Pic_DroversGate"]
 color = Color(0.431, 0.329, 0.204, 1.000)
 polygon = PackedVector2Array(381, -66, 399, -66, 399, 0, 381, 0)
-
-[node name="DroversGateBrace1" type="Polygon2D" parent="Actors/Pic_DroversGate"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(384, -150, 396, -150, 396, -147, 384, -147)
-
-[node name="DroversGateBrace2" type="Polygon2D" parent="Actors/Pic_DroversGate"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(384, -114, 396, -114, 396, -111, 384, -111)
-
-[node name="DroversGateBrace3" type="Polygon2D" parent="Actors/Pic_DroversGate"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(384, -78, 396, -78, 396, -75, 384, -75)
 
 [node name="Pic_GateFenceNorth" type="Node2D" parent="Actors"]
 position = Vector2(0, 216)
@@ -1690,6 +1752,10 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape2D" parent="Actors/WaterSeller/Post"]
 shape = SubResource("s24")
 
+[node name="Gone" type="Node" parent="Actors/WaterSeller"]
+script = ExtResource("gone")
+gone_if = "{\"flags\":[\"water_seller_crossed\"]}"
+
 [node name="DroversBridgeCamp" type="Node2D" parent="Actors"]
 y_sort_enabled = true
 script = ExtResource("camp")
@@ -1741,3 +1807,13 @@ target_spawn = "rift_crossing"
 
 [node name="Shape" type="CollisionShape2D" parent="Doors/ToCogsworth"]
 shape = SubResource("s25")
+
+[node name="ToDroversRoad" type="Area2D" parent="Doors"]
+position = Vector2(396, 288)
+script = ExtResource("door")
+target_zone = "drovers_road"
+target_spawn = "rift_crossing"
+only_if = "{\"flags\":[\"rift_crossed\",\"zone_built:drovers_road\"]}"
+
+[node name="Shape" type="CollisionShape2D" parent="Doors/ToDroversRoad"]
+shape = SubResource("s26")

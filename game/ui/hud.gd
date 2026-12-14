@@ -366,7 +366,10 @@ func _show_sun(glare: Glare) -> void:
 		return
 	var side := maxf(_rolls.size.y, 15.0)
 	_sun.size = Vector2(side, side)
-	_sun.global_position = _rolls.global_position + Vector2(_rolls.size.x + 4.0, floorf((_rolls.size.y - side) / 2.0))
+	# after the last roll icon (the row itself is as wide as the tracker under it), centred on the row's height
+	var last := _rolls.get_child(_rolls.get_child_count() - 1) as Control if _rolls.get_child_count() > 0 else null
+	var right := last.global_position.x + last.size.x if last != null else _rolls.global_position.x
+	_sun.global_position = Vector2(right + 4.0, _rolls.global_position.y + floorf((_rolls.size.y - side) / 2.0))
 	var now := [snappedf(glare.shown_fill(), 0.01), glare.hot()]
 	if _shown.get("sun") != now:
 		_shown.sun = now

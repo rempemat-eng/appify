@@ -105,6 +105,16 @@
       "title": "Drover's bridge is clear",
       "subtitle": "The splinters drop out of the lizards and the vulture, and they go back down the gorge wall",
       "seconds": 4
+    },
+    "camp:dust_runner": {
+      "title": "The dust runner is free",
+      "subtitle": "The splinter drops out of it. It stops, shakes off the dust and goes off the road into the scrub",
+      "seconds": 4
+    },
+    "camp:wagon_wreck": {
+      "title": "The wagon wreck is clear",
+      "subtitle": "The splinters drop out of the tortoise and the lizards, and they go back under the mesa",
+      "seconds": 4
     }
   },
   "cards": [
@@ -518,6 +528,32 @@
       "title": "Crossroads",
       "text": "The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road",
       "why": "Act 2's village quest (docs/vision/regions/desert-line.md; Claude A's reading, 8 Dec): once The Narrows signal and The diggers are both done, the journeyman stands on the burnt lot and the tracker sends the player to him, where The workshop starts. A side quest left over has its say first, as act 1's do, so it stands before Moss's lead and act 2's end; and before the leads of The Narrows signal and The diggers (\"The workshop is next, and it is not built yet\" among them), which it replaces now that the workshop is built. It asks for quest states, so a fixture that marks every quest done shows none of act 2's last leads"
+    },
+    {
+      "if": {
+        "flags": [
+          "road_open:sunstone"
+        ]
+      },
+      "title": "Palm Spring",
+      "text": "The dry road is clear and the water-seller is at Palm Spring, where the pool has gone to mud. The grove beyond her is next, and it is not built yet",
+      "why": "After The dry road (docs/story/act3.md, build order 2; docs/vision/regions/drovers-road.md; Claude A's reading, 14 Dec): the tracker is not blank and promises nothing that is not there. On the quest's reward flag, as the Rift's is on rift_crossed, so a fixture that marks every quest done and sets no flag still shows the earlier leads. Before the Rift's lead, which it replaces; the build with Palm Spring's strand puts its own lead before this one"
+    },
+    {
+      "if": {
+        "flags": [
+          "zone_built:drovers_road"
+        ],
+        "done": [
+          "a3_the_broken_span"
+        ],
+        "not_started": [
+          "a3_the_dry_road"
+        ]
+      },
+      "title": "The Rift",
+      "text": "Drover's bridge is clear and the Rift is crossed. The water-seller at the bridge's east end knows the dry road west to Palm Spring",
+      "why": "The dry road's first step (docs/story/act3.md, build order 2; docs/vision/regions/drovers-road.md; Claude A's reading, 14 Dec): in a build with the Drover's Road, a save that finished The broken span before the road was built is sent back to the water-seller, whose next talk starts The dry road; it stands before the Rift's own lead, which says the road is not built yet and stays for builds without the zone, and keeps that lead's first words. A save that tells her the bridge is clear in a build with the road never sees it: the same talk starts the quest, and the tracker shows its steps"
     },
     {
       "if": {

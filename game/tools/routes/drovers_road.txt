@@ -1,0 +1,199 @@
+#! args: --test-build
+#! save: drovers_road.save.json
+# Act 3's second strand in the test build (docs/vision/regions/drovers-road.md; docs/story/act3.md, build order 2),
+# played with real input: at the rail's end with The dry road on the tracker and the drovers' gate drawn open; the
+# rim path to the water-seller; over Drover's bridge to the open gate and its Look; through it on to the dry road,
+# under the sun; the wind pump's Look, which teaches the glare; the glare itself in the open corner of the pump's
+# yard (the rays come on, both rolls are spent, a third does not come, and in the pump's shadow it does); the dust
+# runner and the wagon wreck with the driver's own pilot; the water-seller at Palm Spring: 30 Glint,
+# road_open:sunstone and the lead; the hurdle's Look; back through the gate to the Rift, where she no longer stands
+# on the east bank; a quit and a load, and the road again.
+#
+# drovers_road.save.json is the test build's save that routes/rift_crossing.txt leaves behind on this branch, copied
+# byte for byte from its profile after a passing run (14 Dec; nothing in it is written by hand): The broken span
+# done, The dry road started by the same talk and at its first step, at the rail's end, 997 Glint, no gear (two
+# rolls, five hearts in all). It inherits what rift_crossing.save.json says of itself.
+# The driver has no command that reads the roll's charges, so the glare is held here by what is seen and where a
+# roll leaves the player: `shown Glare/Hot` is the ring of rays over his head, drawn only while the charges are not
+# coming back, and a roll that does not come leaves him standing (`expect at`). game/test/test_glare.gd and
+# game/test/test_drovers_road.gd hold the numbers. One `fight` frees both camps: the pilot fights whatever it can
+# walk to, the runner first, and it does not know shade.
+# Commands: tools/play_driver.gd.
+
+step at the rail's end after The broken span: The dry road is on the tracker and the gate is drawn open
+wait 1.0
+expect zone rift_crossing
+expect tag test build: unfinished art
+expect quest a3_the_broken_span done
+expect quest a3_the_dry_road active enter
+expect flag rift_crossed
+expect noflag water_seller_crossed
+expect glint 997
+expect hud Cross Drover's bridge and go through the drovers' gate on to the dry road
+expect enemies 0
+expect shown Actors/WaterSeller yes
+expect shown Actors/Pic_DroversGate/Open yes
+expect shown Actors/Pic_DroversGate/Shut0 no
+expect shown Actors/Pic_DroversGate/Shut1 no
+shot 01_rails_end
+
+step up the rim path to the water-seller: she stays on the east bank until the road is clear
+goto 876 1200 10
+goto 876 636 10
+goto 1140 636 10
+goto 1140 330 10
+goto 1150 302 6
+expect focus WaterSeller
+expect marker Actors/WaterSeller no
+talk WaterSeller
+expect said It stands open for you now
+expect said I'll follow with the cart once the dry road is clear
+expect quest a3_the_dry_road active enter
+expect glint 997
+shot 02_water_seller
+
+step over Drover's bridge to the open gate: its Look says where the road goes
+goto 846 288 8
+waitfor 12 calm Draughts/DeckWind 3.2
+goto 560 290 12
+goto 472 290 8
+expect focus DroversGate
+expect prompt Look
+shot 03_gate_open
+talk DroversGate
+expect said swung back against the fence
+expect said toward Palm Spring
+expect zone rift_crossing
+
+step through the gate: the dry road, under the unfinished art tag and under the sun
+door 396 290 drovers_road
+expect zone drovers_road
+expect tag test build: unfinished art
+expect at 2772 384 24
+expect quest a3_the_dry_road active wind_pump
+expect hud Look at the wind pump by the road, from its shade
+expect enemies 4
+expect shown Glare/Hot no
+expect shown Actors/If_water_seller_spring/WaterSellerSpring no
+shot 04_dry_road
+
+step the wind pump, in its shadow: the Look teaches the glare
+goto 2364 336 6
+expect focus WindPump
+expect prompt Look
+expect marker Actors/WindPump yes
+shot 05_wind_pump
+talk WindPump
+expect said your roll stops coming back
+expect said small sun by your roll meter
+expect said It takes no heart from you
+expect quest a3_the_dry_road active dust_runner
+expect hud Free the dust runner on the road
+expect marker Actors/WindPump no
+expect shown Glare/Hot no
+expect enemies 4
+
+step the glare, in the open corner of the pump's yard: the rays come on, two rolls are spent and a third does not come
+goto 2478 510 6
+expect shown Glare/Hot no
+waitfor 12 shown Glare/Hot yes
+shot 06_glare_on
+aim 2000 510
+roll
+wait 0.7
+aim 2860 510
+roll
+wait 0.7
+expect at 2478 510 36
+wait 3.0
+expect shown Glare/Hot yes
+st
+aim 2000 510
+roll
+wait 0.7
+expect at 2478 510 36
+shot 07_no_roll_left
+expect enemies 4
+
+step the pump's shadow: the rays go, and the roll is back
+goto 2412 366 6
+waitfor 4 shown Glare/Hot no
+wait 2.8
+shot 08_in_the_shade
+aim 2412 700
+roll
+wait 0.7
+expect at 2412 462 36
+st
+
+step the dust runner and the wagon wreck, from the rock stack's shadow at the east end of the runner's run
+goto 2136 384 8
+shot 09_rock_shade
+expect enemies 4
+fight 300
+expect flag camp_cleared:dust_runner
+expect flag camp_cleared:wagon_wreck
+expect enemies 0
+waitfor 3 banner The wagon wreck is clear
+expect quest a3_the_dry_road active water_seller_spring
+expect hud Meet the water-seller at Palm Spring's dry pool
+expect flag water_seller_crossed
+expect shown Actors/If_water_seller_spring/WaterSellerSpring yes
+shot 10_road_clear
+caches
+expect glint 1009
+
+step west under the mesa and on to Palm Spring: the water-seller under her awning by the dry pool
+goto 1296 384 12
+shot 11_wagon_wreck
+goto 900 384 12
+goto 630 408 6
+expect focus WaterSellerSpring
+expect marker Actors/If_water_seller_spring/WaterSellerSpring yes
+shot 12_palm_spring
+talk WaterSellerSpring
+expect said I came on behind you with the cart
+expect said That was a pool
+expect quest a3_the_dry_road done
+expect flag road_open:sunstone
+expect glint 1039
+expect hud The dry road is clear and the water-seller is at Palm Spring, where the pool has gone to mud. The grove beyond her is next, and it is not built yet
+shot 13_road_open
+talk WaterSellerSpring
+expect said The grove and the orchard are past the hurdle
+expect glint 1039
+
+step the hurdle across the road on into the grove: its Look says that part is not built
+goto 204 384 8
+expect focus PalmGroveWay
+expect prompt Look
+talk PalmGroveWay
+expect said That part of Palm Spring is not built yet
+shot 14_hurdle
+
+step back east along the road and through the gate: the Rift's far pier, and nobody on the east bank
+goto 900 384 12
+goto 1296 384 12
+goto 2136 384 12
+goto 2700 384 10
+door 2868 384 rift_crossing
+expect zone rift_crossing
+expect at 504 324 24
+expect shown Actors/WaterSeller no
+expect shown Actors/Pic_DroversGate/Open yes
+shot 15_back_at_the_rift
+
+step quit and load: the quest done, the gate open, the road clear and the water-seller at Palm Spring
+restart
+expect zone rift_crossing
+expect quest a3_the_dry_road done
+expect flag road_open:sunstone
+expect glint 1039
+expect hud The grove beyond her is next, and it is not built yet
+expect shown Actors/WaterSeller no
+door 396 290 drovers_road
+expect zone drovers_road
+expect enemies 0
+expect shown Actors/If_water_seller_spring/WaterSellerSpring yes
+shot 16_after
+end

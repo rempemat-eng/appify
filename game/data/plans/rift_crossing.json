@@ -145,7 +145,7 @@
         64
       ],
       "tone": "road",
-      "why": "the bridge's far pier on the Rift's west bank, where the camp's shooter stands. The Drover's Road goes on west from it; the next zone's door will be at its west edge, where a drover's gate is shut across the road today"
+      "why": "the bridge's far pier on the Rift's west bank, where the camp's shooter stands. The Drover's Road goes on west from it through a drovers' gate at its west edge: shut until the bridge is clear, then open in a build with the Drover's Road, with the door to that zone in it (`doors` ToDroversRoad)"
     }
   ],
   "low": {
@@ -321,7 +321,7 @@
       128,
       48
     ],
-    "why": "the Drover's Road beyond the gate on the west bank, drawn on to the zone's west edge, where the land carries on (world-rules 9.1 and 9.6). No floor: the gate is shut. The next zone's door goes at the gate (docs/story/act3.md, build order 2: the door is the west end of Drover's bridge)"
+    "why": "the Drover's Road beyond the gate on the west bank, drawn on to the zone's west edge, where the land carries on (world-rules 9.1 and 9.6). No floor: the next zone begins at the gate (docs/story/act3.md, build order 2: the door is the west end of Drover's bridge), and the gate's open leaf lies back along this road's north side"
   },
   "outcrop": {
     "rects": [
@@ -501,7 +501,29 @@
       ],
       "height": 14,
       "kind": "gate",
-      "why": "a drover's field gate shut across the Drover's Road at the far pier's west edge, 48 px between its heavier posts (size guide: a field gate 32 to 48 wide so a cart passes, 12 to 22 high; world-rules 9.6). The next zone's door goes here (docs/story/act3.md, build order 2)"
+      "why": "a drover's field gate across the Drover's Road at the far pier's west edge, 48 px between its heavier posts (size guide: a field gate 32 to 48 wide so a cart passes, 12 to 22 high; world-rules 9.6). Shut, a low solid across the road, until The broken span is done (rift_crossed) and for good in a build without the Drover's Road; open once rift_crossed holds in a build with that zone (`open_if`, the condition of the door ToDroversRoad): the solid is gone and the leaf is drawn swung back west along the road's north side, 40 px long. `shut_ifs` are the two cases of not open, since a condition cannot say 'not both': each is a Conditional with the leaf's solid and its picture, and never more than one holds. The posts stand either way",
+      "open_if": {
+        "flags": [
+          "rift_crossed",
+          "zone_built:drovers_road"
+        ]
+      },
+      "shut_ifs": [
+        {
+          "not_flags": [
+            "rift_crossed"
+          ]
+        },
+        {
+          "flags": [
+            "rift_crossed"
+          ],
+          "not_flags": [
+            "zone_built:drovers_road"
+          ]
+        }
+      ],
+      "leaf": 40
     },
     {
       "id": "gate_fence_north",
@@ -591,7 +613,7 @@
         146,
         96
       ],
-      "why": "the drover's gate shut across the road on the west bank: says the road beyond is not built yet"
+      "why": "the drover's gate across the road on the west bank. Its words are true in each state (data/dialogue/rift_crossing.json, data/dialogue/drovers_road.json): shut and the road beyond not built; shut until the bridge is clear; open, with the dry road beyond"
     },
     {
       "id": "rift_waymark",
@@ -614,7 +636,12 @@
         94
       ],
       "colour": "#3a6a7a",
-      "why": "the water-seller, held up on the east bank beside her handcart (docs/story/act3.md, Speakers: water_seller on the Rift's east bank). The only one in the game: Palm Spring's is another speaker in a zone not built yet, and when it is, this entry gets the condition that takes her off the east bank once The broken span is done (never both). More than a leash (140 px) from every creature's home"
+      "why": "the water-seller, held up on the east bank beside her handcart (docs/story/act3.md, Speakers: water_seller on the Rift's east bank). Gone from here on water_seller_crossed, the flag The dry road sets as its step wagon_wreck is passed, when she stands at Palm Spring instead (data/plans/drovers_road.json water_seller_spring, shown on the same flag): never both. `gone_if` is a GoneIf under her own node (world/gone_if.gd), not a Conditional round it, so her node keeps its path. More than a leash (140 px) from every creature's home",
+      "gone_if": {
+        "flags": [
+          "water_seller_crossed"
+        ]
+      }
     }
   ],
   "camps": [
@@ -680,7 +707,7 @@
         168,
         108
       ],
-      "why": "the far pier (tests and screenshots)"
+      "why": "the far pier: where the player arrives back from the Drover's Road (zones/drovers_road ToRiftCrossing), 32 px clear of the door in the gate and beyond the reach of the gate's Look; also for tests and screenshots"
     }
   ],
   "doors": [
@@ -695,6 +722,24 @@
       "to": "cogsworth",
       "spawn": "rift_crossing",
       "why": "the carriage's step, at the trackside's north edge under the carriage door: the train back to Cogsworth's platform. Always open: a player who is here came on it"
+    },
+    {
+      "id": "ToDroversRoad",
+      "rect": [
+        128,
+        72,
+        8,
+        48
+      ],
+      "to": "drovers_road",
+      "spawn": "rift_crossing",
+      "if": {
+        "flags": [
+          "rift_crossed",
+          "zone_built:drovers_road"
+        ]
+      },
+      "why": "the drovers' gate as the way west (docs/story/act3.md, build order 2: the door is the west end of Drover's bridge): the far pier's west edge between the gate's posts, 8 px deep. Open in a build with the Drover's Road once The broken span is done (rift_crossed), when the gate's leaf is drawn open and its solid is gone, and from then on"
     }
   ]
 }

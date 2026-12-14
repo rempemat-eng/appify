@@ -52,6 +52,9 @@ func before_test() -> void:
 	Zones.current = null
 	Zones.attach(_holder, _player)
 	Zones.add_test_zones()
+	# This suite holds the Rift crossing as it stands in a build without the next zone, the Drover's Road (build
+	# order 2): the gate shut, its road not built, the water-seller staying. With that zone, test_drovers_road.gd.
+	Zones.table.erase("drovers_road")
 	_restores = Village.add_test_restores()
 
 func after_test() -> void:
@@ -365,7 +368,7 @@ func test_the_train_is_a_door_once_the_stationmaster_has_been_asked_and_the_door
 	assert_str(back.target_zone).is_equal(TOWN)
 	assert_str(back.target_spawn).is_equal(ZONE)
 	assert_str(back.only_if).is_equal("")
-	assert_int(here.get_node("Doors").get_child_count()).is_equal(1)
+	assert_int(here.get_node("Doors").get_child_count()).is_equal(2)      # the train, and the gate's door, shut here
 	var town_scene: Zone = auto_free((load(String(TestBuild.zones()[TOWN])) as PackedScene).instantiate())
 	for pair: Array in [[here, TOWN], [here, "start"], [town_scene, ZONE], [town_scene, "foothill_road"], [town_scene, "towpath"], [town_scene, "foundry"], [town_scene, "start"]]:
 		var z := pair[0] as Zone

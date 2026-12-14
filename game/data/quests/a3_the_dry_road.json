@@ -1,0 +1,65 @@
+{
+  "id": "a3_the_dry_road",
+  "title": "The dry road",
+  "kind": "main",
+  "region": "sunstone",
+  "summary": "The water-seller cannot haul her cart to Palm Spring while something runs the Drover's Road and more of them sit in a wagon wreck under the mesa. West of the Rift the road lies in the open sun, and the sun there has a rule of its own.",
+  "start": {
+    "on": "talk:water_seller",
+    "if": {
+      "done": [
+        "a3_the_broken_span"
+      ],
+      "flags": [
+        "zone_built:drovers_road"
+      ]
+    },
+    "why_if": "The water-seller on the Rift's east bank offers it once The broken span is done: the talk that ends that quest starts this one (core/quests.gd notify: active quests move first, then quests that start on the event), and in a save that finished The broken span in a build without the road her next talk does (docs/story/act3.md, The chain and build order 2; docs/vision/regions/drovers-road.md; Claude A's reading, 14 Dec 2026). zone_built:drovers_road holds once a zone with that id is in the build (the test build: data/test_build.json), so a save that holds the quest active is shelved in a build without the Drover's Road"
+  },
+  "steps": [
+    {
+      "id": "enter",
+      "text": "Cross Drover's bridge and go through the drovers' gate on to the dry road",
+      "on": "enter:drovers_road"
+    },
+    {
+      "id": "wind_pump",
+      "text": "Look at the wind pump by the road, from its shade",
+      "on": "talk:wind_pump"
+    },
+    {
+      "id": "dust_runner",
+      "text": "Free the dust runner on the road",
+      "on": "camp:dust_runner",
+      "done_if": {
+        "flags": [
+          "camp_cleared:dust_runner"
+        ]
+      }
+    },
+    {
+      "id": "wagon_wreck",
+      "text": "Free the wagon wreck under the mesa",
+      "on": "camp:wagon_wreck",
+      "done_if": {
+        "flags": [
+          "camp_cleared:wagon_wreck"
+        ]
+      },
+      "set_flags": [
+        "water_seller_crossed"
+      ]
+    },
+    {
+      "id": "water_seller_spring",
+      "text": "Meet the water-seller at Palm Spring's dry pool",
+      "on": "talk:water_seller_spring"
+    }
+  ],
+  "rewards": {
+    "glint": 30,
+    "flags": [
+      "road_open:sunstone"
+    ]
+  }
+}

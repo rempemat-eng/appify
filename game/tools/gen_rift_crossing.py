@@ -16,9 +16,11 @@ stumps on their piers with the span fallen across the stream, the line's sleeper
 and the desert line's train as it stands at Cogsworth's platform, with its carriage door open; solids for every
 cell that is no floor (the banks and the line's bed a full wall, the gorge low, so shots fly over it:
 tools/gen_physics.py); the blocks (the parapets, the rim's rails, the gate and the waymark, each low) and the
-handcart's foot, each a solid; the gorge's wind over the deck (world/draught.gd) with a dust look; every picture
+handcart's foot, each a solid, the gate's leaf only while it is shut (it stands open, with the door to the Drover's
+Road in it, once The broken span is done in a build with that zone); the gorge's wind over the deck (world/draught.gd) with a dust look; every picture
 that stands up (the blocks and the handcart) y-sorted with the people by its foot; the things to look at
-(world/interactable.gd); the water-seller as a stand-in figure with her name (as the Towpath's Clack); the bridge's
+(world/interactable.gd); the water-seller as a stand-in figure with her name (as the Towpath's Clack), gone once she
+has crossed to Palm Spring (world/gone_if.gd); the bridge's
 creatures in the woodland looks (enemies/creature_dresser.gd); a CampNews; spawns and the door. No art: the test
 build tags the zone "unfinished art" (core/test_build.gd).
 """
@@ -41,6 +43,7 @@ EXT = B.EXT + [
     ('dresser', 'Script', 'res://enemies/creature_dresser.gd'),
     ('news', 'Script', 'res://world/camp_news.gd'),
     ('draught', 'Script', 'res://world/draught.gd'),
+    ('gone', 'Script', 'res://world/gone_if.gd'),
 ]
 
 
@@ -188,7 +191,13 @@ def build(plan):
     tones = {'stone': (col['stone'], 'stone'), 'timber': (col['timber'], 'timber'), 'board': (col['board'], 'timber'),
              'gate': (col['plank'], 'timber')}
     for b in plan['blocks']:
-        s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], low=True, face=(b['height'] * B.DENSITY, tones[b['kind']][1]))
+        face = (b['height'] * B.DENSITY, tones[b['kind']][1])
+        if 'shut_ifs' in b:
+            # the gate's leaf: a solid only while it is shut (each case of "not open" is a Conditional of its own)
+            for k, cond in enumerate(b['shut_ifs']):
+                s.solid(B.pascal(b['id']) + 'Body', s.wrap('Props', {'if': cond}, 'If_%s_shut%d' % (b['id'], k)), b['rect'], low=True, face=face)
+            continue
+        s.solid(B.pascal(b['id']) + 'Body', 'Props', b['rect'], low=True, face=face)
     cart = plan['cart']
     s.solid('CartBody', 'Props', cart['foot'], face=(cart['parasol'] * B.DENSITY, 'timber'))
 
@@ -218,13 +227,24 @@ def build(plan):
         name = B.pascal(b['id'])
         x, y, w, h = b['rect']
         at, up = pic(name, y + h)
-        s.polygon(name, at, up(I.block_points(b['rect'], b['height'] * B.DENSITY)), B.colour(tones[b['kind']][0]))
         if b['kind'] == 'gate':
-            # a field gate: two heavier posts and three bars seen end on, so it reads shut across the road
+            # a field gate: two heavier posts, which stand either way, and its leaf: three bars seen end on while it
+            # is shut, so it reads shut across the road, or swung back west along the road's north side once it is
+            # open (docs/vision/regions/drovers-road.md), each in a Conditional inside the picture's own node
+            for k, cond in enumerate(b['shut_ifs']):
+                shut = s.wrap(at, {'if': cond}, 'Shut%d' % k)
+                s.polygon(name, shut, up(I.block_points(b['rect'], b['height'] * B.DENSITY)), B.colour(tones[b['kind']][0]))
+                for m in range(1, h // 12):
+                    s.polygon('%sBrace%d' % (name, m), shut, up(B.rect_points([x, y + m * 12 - b['height'], w, 1])), B.colour(col['timber']))
+            opened = s.wrap(at, {'if': b['open_if']}, 'Open')
+            leaf = [x - b['leaf'], y, b['leaf'], 4]
+            s.polygon(name + 'Leaf', opened, up(I.block_points(leaf, b['height'] * B.DENSITY)), B.colour(tones[b['kind']][0]))
+            for m in range(1, 3):
+                s.polygon('%sLeafBar%d' % (name, m), opened, up(B.rect_points([leaf[0], y + 4 - m * 5, leaf[2], 1])), B.colour(col['timber']))
             for k, py in enumerate((y, y + h - 4)):
                 s.polygon('%sPost%d' % (name, k), at, up(I.block_points([x - 1, py, w + 2, 4], (b['height'] + 4) * B.DENSITY)), B.colour(col['timber']))
-            for k in range(1, h // 12):
-                s.polygon('%sBrace%d' % (name, k), at, up(B.rect_points([x, y + k * 12 - b['height'], w, 1])), B.colour(col['timber']))
+            continue
+        s.polygon(name, at, up(I.block_points(b['rect'], b['height'] * B.DENSITY)), B.colour(tones[b['kind']][0]))
     # the water-seller's handcart: its two wheels, its bed, two barrels standing on it with their hoops, the
     # parasol's pole and cloth over them, and its shafts down on the road
     x, y, w, h = cart['foot']
@@ -268,6 +288,10 @@ def build(plan):
                                         'text': '"%s"' % p.get('name', p['id']), 'horizontal_alignment': 1})
         s.node('Post', 'StaticBody2D', path, {'collision_mask': 0})
         s.node('Shape', 'CollisionShape2D', path + '/Post', {'shape': 'SubResource("%s")' % s.circle_shape(5)})
+        if 'gone_if' in p:
+            # gone from here while the condition holds, her own node keeping its path (world/gone_if.gd)
+            s.node('Gone', 'Node', path, {'script': 'ExtResource("gone")',
+                                           'gone_if': json.dumps(json.dumps(p['gone_if'], separators=(',', ':')))})
     for camp in plan['camps']:
         parent = s.wrap('Actors', camp, 'If_' + camp['id'])
         camp_name = B.pascal(camp['id']) + 'Camp'
