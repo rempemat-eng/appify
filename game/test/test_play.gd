@@ -328,6 +328,29 @@ func test_route_aim_drops_old_scene_player_and_paused_targets() -> void:
 		assert_int(driver.motions.size()).is_equal(count)
 		assert_vector(driver._route_aim).is_equal(Vector2.INF)
 
+func test_explicit_aim_while_paused_moves_once_before_a_world_click() -> void:
+	var f := _route_input_room()
+	var driver: RouteInput = f.driver
+	var viewport: SubViewport = f.viewport
+	viewport.canvas_transform = Transform2D(0.0, Vector2(-42, 18))
+	# A menu button left the pointer here. The next explicit aim is on the dimmed world.
+	driver.motions.append(Vector2(230, 120))
+	get_tree().paused = true
+	var problem := await driver.run("aim 150 600")
+	var count := driver.motions.size()
+	var at: Vector2 = driver.motions.back()
+	driver._busy = true
+	driver._process(0.016)
+	var click_problem := await driver.run("click")
+	get_tree().paused = false
+	assert_str(problem).is_empty()
+	assert_str(click_problem).is_empty()
+	assert_int(count).is_equal(2)
+	assert_vector(at).is_equal(viewport.canvas_transform * Vector2(150, 600))
+	assert_vector(driver.clicks.back()).is_equal(at)
+	assert_int(driver.motions.size()).is_equal(count)
+	assert_vector(driver._route_aim).is_equal(Vector2.INF)
+
 func test_fang_pilot_steps_clear_of_the_locked_spot_without_walking_into_a_bowl() -> void:
 	var room: Zone = auto_free(load("res://zones/the_barrow/the_barrow.tscn").instantiate())
 	add_child(room)

@@ -490,6 +490,8 @@ func run(c: String) -> String:
 			_route_aim = Vector2(float(a[1]), float(a[2]))
 			_route_aim_player = p.get_instance_id()
 			_route_aim_zone = Zones.current.get_instance_id() if is_instance_valid(Zones.current) else 0
+			if get_tree().paused:
+				aim_at(_route_aim)   # an explicit world click still moves once; paused tracking is relinquished below
 			_refresh_route_aim()
 			await _sleep(0.15)
 			out("AIM -> player.aim=%s" % p.aim)
