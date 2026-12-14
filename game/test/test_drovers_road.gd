@@ -40,6 +40,8 @@ const TRACKER := [
 const GATE_OPEN := {"flags": ["rift_crossed", "zone_built:drovers_road"]}
 ## She has crossed: the one condition both plans ask (no flag of its own; the audit of #602, F2).
 const CROSSED := {"past": [QUEST, "wagon_wreck"]}
+## Gone from the Rift's east bank: crossed, in a build where there is a Palm Spring to cross to.
+const GONE_EAST := {"past": [QUEST, "wagon_wreck"], "flags": ["zone_built:drovers_road"]}
 const CART_EAST := "Actors/Pic_Cart"
 const CART_EAST_BODY := "Props/CartBody"
 const CART_SPRING := "Ground/If_sellers_cart"
@@ -630,9 +632,9 @@ func test_there_is_one_water_seller_in_one_place() -> void:
 	await _ticks(2)
 	var east := rift.get_node(SELLER_EAST) as Interactable
 	var gone := east.get_node("Gone") as GoneIf
-	assert_dict(JSON.parse_string(gone.gone_if)).is_equal(CROSSED)
+	assert_dict(JSON.parse_string(gone.gone_if)).is_equal(GONE_EAST)
 	for path: String in [CART_EAST, CART_EAST_BODY]:
-		assert_dict(JSON.parse_string((rift.get_node(path + "/Gone") as GoneIf).gone_if)).override_failure_message(path).is_equal(CROSSED)
+		assert_dict(JSON.parse_string((rift.get_node(path + "/Gone") as GoneIf).gone_if)).override_failure_message(path).is_equal(GONE_EAST)
 	assert_bool((rift.get_node(CART_EAST) as Node2D).visible).is_true()
 	_player.global_position = east.global_position + Vector2(0, 30)
 	await _ticks(4)
@@ -643,6 +645,21 @@ func test_there_is_one_water_seller_in_one_place() -> void:
 	assert_object(_player.focus).is_null()
 	assert_bool((rift.get_node(CART_EAST) as Node2D).visible).is_false()
 	assert_int(rift.get_node(CART_EAST_BODY).process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
+	# never neither: in a build without the road she and her cart are on the bank whatever the save holds, the quest
+	# done included (a done quest is not shelved), since there is no Palm Spring for her to be at
+	for state: Callable in [func() -> void: _at_step(4), func() -> void: _done()]:
+		SaveGame.reset()
+		state.call()
+		Zones.table.erase(ZONE)
+		rift = _go(RIFT, "bridgehead")
+		await _ticks(2)
+		east = rift.get_node(SELLER_EAST) as Interactable
+		assert_bool(east.is_visible_in_tree()).is_true()
+		assert_bool(east.usable()).is_true()
+		assert_bool((rift.get_node(CART_EAST) as Node2D).is_visible_in_tree()).is_true()
+		assert_int(rift.get_node(CART_EAST_BODY).process_mode).is_equal(Node.PROCESS_MODE_INHERIT)
+		assert_str(_said("water_seller")).is_not_empty()
+		Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
 	# the two never carry the same lines' names apart: one person, one name
 	assert_str(String(Dialogue.speakers["water_seller"].name)).is_equal(String(Dialogue.speakers["water_seller_spring"].name))
 	# a GoneIf with nothing to wait for touches nothing

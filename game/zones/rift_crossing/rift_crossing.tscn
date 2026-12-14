@@ -1450,7 +1450,7 @@ shape = SubResource("s21")
 
 [node name="Gone" type="Node" parent="Props/CartBody"]
 script = ExtResource("gone")
-gone_if = "{\"past\":[\"a3_the_dry_road\",\"wagon_wreck\"]}"
+gone_if = "{\"past\":[\"a3_the_dry_road\",\"wagon_wreck\"],\"flags\":[\"zone_built:drovers_road\"]}"
 
 [node name="Draughts" type="Node2D" parent="."]
 
@@ -1687,7 +1687,7 @@ polygon = PackedVector2Array(1200, -90, 1248, -114, 1296, -114, 1344, -90)
 
 [node name="Gone" type="Node" parent="Actors/Pic_Cart"]
 script = ExtResource("gone")
-gone_if = "{\"past\":[\"a3_the_dry_road\",\"wagon_wreck\"]}"
+gone_if = "{\"past\":[\"a3_the_dry_road\",\"wagon_wreck\"],\"flags\":[\"zone_built:drovers_road\"]}"
 
 [node name="BrokenSpan" type="Area2D" parent="Actors"]
 position = Vector2(834, 1140)
@@ -1758,7 +1758,7 @@ shape = SubResource("s24")
 
 [node name="Gone" type="Node" parent="Actors/WaterSeller"]
 script = ExtResource("gone")
-gone_if = "{\"past\":[\"a3_the_dry_road\",\"wagon_wreck\"]}"
+gone_if = "{\"past\":[\"a3_the_dry_road\",\"wagon_wreck\"],\"flags\":[\"zone_built:drovers_road\"]}"
 
 [node name="DroversBridgeCamp" type="Node2D" parent="Actors"]
 y_sort_enabled = true
