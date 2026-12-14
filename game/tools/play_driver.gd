@@ -774,7 +774,7 @@ func expect(a: PackedStringArray) -> String:
 
 ## Walks to `target` round the walls: plans on the walk grid, steers at the furthest point of the plan
 ## it can see, and plans again as it goes. With `until_zone` it walks until a door takes it there.
-func goto(target: Vector2, tol: float, until_zone := "") -> String:
+func goto(target: Vector2, tol: float, until_zone := "", stop_when := Callable()) -> String:
 	var p := player()
 	var start := now()
 	var zone: String = SaveGame.data.zone
@@ -789,12 +789,18 @@ func goto(target: Vector2, tol: float, until_zone := "") -> String:
 	var stuck := 0
 	var no_path := false
 	var slack := 0.0
+	var interrupted := false
 	while now() - start < limit:
+		if stop_when.is_valid() and stop_when.call():
+			interrupted = true
+			break
 		if SaveGame.data.zone != zone:
 			break
 		if not p.is_inside_tree() or Dialogue.busy or get_tree().paused:
 			hold(Vector2.ZERO)
-			await _sleep(0.1)
+			if await _walk_wait(0.1, stop_when):
+				interrupted = true
+				break
 			continue
 		var pos := p.global_position
 		if until_zone == "" and pos.distance_to(target) <= tol:
@@ -819,7 +825,9 @@ func goto(target: Vector2, tol: float, until_zone := "") -> String:
 				want = target
 		var to := want - pos
 		hold(to, to.length() < 9.0)
-		await _sleep(0.05)
+		if await _walk_wait(0.05, stop_when):
+			interrupted = true
+			break
 		if now() - last_t > 1.0:
 			if p.global_position.distance_to(last) < 5.0 and not Dialogue.busy and not p.is_defeated():
 				stuck += 1
@@ -827,10 +835,15 @@ func goto(target: Vector2, tol: float, until_zone := "") -> String:
 					break
 				var side := Vector2(-to.y, to.x).normalized() * (1.0 if stuck % 2 == 1 else -1.0)
 				hold(side)
-				await _sleep(0.2 + 0.1 * stuck)
+				if await _walk_wait(0.2 + 0.1 * stuck, stop_when):
+					interrupted = true
+					break
 			last = p.global_position
 			last_t = now()
 	hold(Vector2.ZERO)
+	if interrupted:
+		out("GOTO %s INTERRUPTED in %.1fs  %s" % [target, now() - start, status()])
+		return "walk interrupted"
 	var changed: bool = SaveGame.data.zone != zone
 	var dist := p.global_position.distance_to(target)
 	var ok: bool = (changed and SaveGame.data.zone == until_zone) if until_zone != "" else (not changed and dist <= tol + slack)
@@ -845,6 +858,18 @@ func goto(target: Vector2, tol: float, until_zone := "") -> String:
 	if changed:
 		return "a door took the player to %s on the way" % SaveGame.data.zone
 	return "%s: stopped %d texels short at %s" % ["the walk grid has no way there" if no_path else "did not arrive", int(dist), p.global_position.round()]
+
+## Ordinary route walks retain their waits; only a guarded defender walk polls during a long sidestep.
+func _walk_wait(secs: float, stop_when: Callable) -> bool:
+	if not stop_when.is_valid():
+		await _sleep(secs)
+		return false
+	var until := now() + secs
+	while now() < until:
+		if stop_when.call():
+			return true
+		await _sleep(minf(0.05, until - now()))
+	return stop_when.call()
 
 ## The visible button named `what` (its node name, or the start of its text, either case), or null.
 func _find_button(node: Node, what: String) -> BaseButton:
@@ -920,6 +945,46 @@ const STALL := 30.0
 const BESIDE := 60.0
 const COMING := 200.0               ## a raider coming for the archer this near is shot first
 
+func _defend_target(p: Player, es: Array, guard: Vector2) -> Node2D:
+	var target: Node2D = null
+	for e: Node2D in es:
+		if str(e.get("state")) in ["approach", "windup", "attack"] and e.global_position.distance_to(p.global_position) < COMING \
+				and (target == null or e.global_position.distance_to(p.global_position) < target.global_position.distance_to(p.global_position)):
+			target = e
+	if target == null and not es.is_empty():
+		target = es[0]
+		for e: Node2D in es:
+			if e.global_position.distance_to(guard) < target.global_position.distance_to(guard):
+				target = e
+	return target
+
+## A station walk yields to the same target/threat decisions as the defender, not just any distant foe.
+func _defend_walk_stop(p: Player, seen: Dictionary, guard: Vector2, deadline: float) -> bool:
+	if not Raids.running() or now() >= deadline or not is_instance_valid(p) or not p.is_inside_tree() or p.is_defeated():
+		return true
+	var es := enemies()
+	if es.size() != seen.size():
+		return true
+	for e: Node2D in es:
+		if not seen.has(e.get_instance_id()):
+			return true
+	if not p.is_rolling() and _threat(p) != null:
+		return true
+	var target := _defend_target(p, es, guard)
+	if target == null:
+		return false
+	var d := p.global_position.distance_to(target.global_position)
+	return (d <= BESIDE and str(target.get("role")) == "shooter") \
+		or (d <= 320.0 and not Arrow.walled_off(p.get_world_2d().direct_space_state, p.global_position, target.global_position))
+
+func _defend_walk(p: Player, station: Vector2, tol: float, deadline: float) -> void:
+	var seen := {}
+	for e: Node2D in enemies():
+		seen[e.get_instance_id()] = true
+	var lantern := get_tree().get_first_node_in_group("raid_lantern") as Node2D
+	var guard := lantern.global_position if lantern != null else station
+	await goto(station, tol, "", func() -> bool: return _defend_walk_stop(p, seen, guard, deadline))
+
 func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> String:
 	_clear_route_aim()
 	var p := player()
@@ -945,7 +1010,7 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 		if es.is_empty():
 			_landed_t = now()                          # between waves nothing is there to hit
 			if p.global_position.distance_to(station) > 30.0:
-				await goto(station, 20.0)
+				await _defend_walk(p, station, 20.0, start + limit)
 			else:
 				hold(Vector2.ZERO)
 				await _sleep(0.2)
@@ -954,16 +1019,7 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 		var guard := lantern.global_position if lantern != null else station
 		# the target: a raider coming for the archer, nearest first (a player shoots what is about to hit them);
 		# else the raider nearest the lantern
-		var target: Node2D = null
-		for e: Node2D in es:
-			if str(e.get("state")) in ["approach", "windup", "attack"] and e.global_position.distance_to(p.global_position) < COMING \
-					and (target == null or e.global_position.distance_to(p.global_position) < target.global_position.distance_to(p.global_position)):
-				target = e
-		if target == null:
-			target = es[0]
-			for e: Node2D in es:
-				if e.global_position.distance_to(guard) < target.global_position.distance_to(guard):
-					target = e
+		var target := _defend_target(p, es, guard)
 		var threat := _threat(p)
 		if threat != null and not p.is_rolling():
 			var dir := _attack_dir(threat, p)
@@ -1032,14 +1088,14 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 				break
 		if goal == target.global_position and not standing and fallback != Vector2.INF and str(target.get("state")) == "leash":
 			if p.global_position.distance_to(fallback) > 30.0:
-				await goto(fallback, 24.0)
+				await _defend_walk(p, fallback, 24.0, start + limit)
 			else:
 				hold(Vector2.ZERO)
 				await _sleep(0.1)
 			continue
 		if goal != target.global_position and p.global_position.distance_to(goal) > 30.0:
 			# to that station with the routes' own walker (plans round the well, sidesteps when stuck)
-			await goto(goal, 24.0)
+			await _defend_walk(p, goal, 24.0, start + limit)
 			continue
 		var plan := g.path(p.global_position, goal, 30.0)
 		var want := goal

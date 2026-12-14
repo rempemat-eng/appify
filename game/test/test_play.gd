@@ -190,6 +190,18 @@ class RouteInput extends PlayDriver:
 	func click() -> void:
 		clicks.append(motions.back())
 
+class StationInput extends RouteInput:
+	var foes: Array = []
+	var dodges: Array[Vector2] = []
+
+	func enemies() -> Array:
+		return foes
+
+	func key(code: int, down: bool) -> void:
+		if code == KEY_SPACE and down:
+			dodges.append(player().global_position)
+		super.key(code, down)
+
 func _route_input_room() -> Dictionary:
 	var viewport: SubViewport = auto_free(SubViewport.new())
 	viewport.size = Vector2i(960, 540)
@@ -350,6 +362,58 @@ func test_explicit_aim_while_paused_moves_once_before_a_world_click() -> void:
 	assert_vector(driver.clicks.back()).is_equal(at)
 	assert_int(driver.motions.size()).is_equal(count)
 	assert_vector(driver._route_aim).is_equal(Vector2.INF)
+
+func test_defender_reacts_to_a_new_threat_during_a_station_return() -> void:
+	var f := _route_input_room()
+	var driver: StationInput = auto_free(StationInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.set_physics_process(true)
+	var foe: SliceEnemy = auto_free(SliceEnemy.new())
+	foe.state = "windup"
+	foe.facing = Vector2.LEFT
+	SaveGame.data.raid.id = "first_night"
+	SaveGame.data.raid.state = "running"
+	get_tree().create_timer(0.15).timeout.connect(func() -> void:
+		foe.position = p.global_position + Vector2(80, 0)
+		driver.foes = [foe])
+	get_tree().create_timer(0.65).timeout.connect(func() -> void: SaveGame.data.raid.state = "lost")
+	var started := Time.get_ticks_msec()
+	assert_str(await driver.defend(2.0, Vector2(600, 100))).is_empty()
+	assert_int(driver.dodges.size()).is_greater(0)
+	assert_int(Time.get_ticks_msec() - started).is_less(1500)
+	assert_float(p.position.x).is_less(570.0)
+	assert_bool(driver._held.get(KEY_D, false)).is_false()
+
+func test_defender_stops_a_station_return_when_the_player_goes_down() -> void:
+	var f := _route_input_room()
+	var driver: StationInput = auto_free(StationInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.set_physics_process(true)
+	SaveGame.data.raid.id = "first_night"
+	SaveGame.data.raid.state = "running"
+	get_tree().create_timer(0.15).timeout.connect(func() -> void:
+		p.state = &"defeat"
+		SaveGame.data.raid.state = "lost")
+	var started := Time.get_ticks_msec()
+	assert_str(await driver.defend(2.0, Vector2(600, 100))).is_empty()
+	assert_int(Time.get_ticks_msec() - started).is_less(1500)
+	assert_float(p.position.x).is_less(570.0)
+	assert_bool(driver._held.get(KEY_D, false)).is_false()
+
+func test_ordinary_goto_keeps_walking_when_a_night_ends() -> void:
+	var f := _route_input_room()
+	var driver: StationInput = auto_free(StationInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.set_physics_process(true)
+	SaveGame.data.raid.id = "first_night"
+	SaveGame.data.raid.state = "running"
+	get_tree().create_timer(0.15).timeout.connect(func() -> void: SaveGame.data.raid.state = "lost")
+	assert_str(await driver.goto(Vector2(200, 100), 12.0)).is_empty()
+	assert_float(p.position.distance_to(Vector2(200, 100))).is_less_equal(12.0)
+	assert_bool(driver._held.get(KEY_D, false)).is_false()
 
 func test_fang_pilot_steps_clear_of_the_locked_spot_without_walking_into_a_bowl() -> void:
 	var room: Zone = auto_free(load("res://zones/the_barrow/the_barrow.tscn").instantiate())
