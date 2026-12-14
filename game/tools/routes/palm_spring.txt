@@ -27,6 +27,8 @@ goto 204 384 8
 expect focus PalmGroveWay
 expect prompt Look
 expect shown Actors/Pic_GroveHurdle yes
+expect shown Actors/SpringBank/Pic_Mirra yes
+expect shown Actors/SpringBank/Ground/DryRunnel yes
 shot 01_closed_hurdle
 
 step Not now leaves both jobs waiting and the road quiet
@@ -66,7 +68,13 @@ shot 03_seller_and_tracker
 step past the hurdle and south under the palms
 goto 60 384 8
 wait 0.5
+expect shown Actors/PalmSpring/OpenHurdle yes
+expect shown Actors/SpringBank/Ground/OrchardHurdle yes
+expect focus OrchardWay
+expect prompt Look
 shot 04_open_bank
+talk OrchardWay
+expect said A thorn hurdle bars the way
 goto 60 732 8
 goto 180 732 8
 waitfor 4 shown Glare/Hot no

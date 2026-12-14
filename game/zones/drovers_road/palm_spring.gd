@@ -1,10 +1,9 @@
 extends Node
-## The bank beyond the hurdle is part of this zone. Spawn its camps and shade
-## only once the player accepts the job, both in a live conversation and on load.
-## Hiding them alone would still register the shade and the enemies in their groups.
+## The bank, its shade and Mirra are always drawn. Accepting The dry pool
+## opens the hurdle and adds the two camps and the bank's interactions.
 
 const POOL := "a3_the_dry_pool"
-const BANK := preload("res://zones/drovers_road/palm_spring.tscn")
+const ENCOUNTERS := preload("res://zones/drovers_road/palm_spring.tscn")
 
 func _ready() -> void:
 	if Quests.check({"started": [POOL]}):
@@ -22,5 +21,5 @@ func _open() -> void:
 	var zone := get_parent()
 	for path: String in ["Walls/GroveBank", "Props/GroveHurdleBody", "Actors/Pic_GroveHurdle", "Actors/PalmGroveWay"]:
 		zone.get_node(path).queue_free()
-	zone.get_node("Actors").add_child(BANK.instantiate())
+	zone.get_node("Actors").add_child(ENCOUNTERS.instantiate())
 	queue_free()

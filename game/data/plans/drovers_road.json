@@ -1,5 +1,5 @@
 {
-  "_about": "The Drover's Road, act 3's second zone (Claude A's reading, 14 Dec 2026; docs/vision/regions/drovers-road.md; docs/story/act3.md, build order 2). Act 3's second strand is played here: The dry road (data/quests/a3_the_dry_road.json). A block-out about three screens long, walked from east to west: the road in from the drovers' gate at the Rift, the wind pump's yard, the stretch of road the dust runner runs, the wagon wreck's ground under the mesa, and the east edge of Palm Spring with its pool drawn dry, three palms and the water-seller's awning, where a hurdle opens into the grove once The dry pool starts. It is the first zone under the sun: one Glare (world/glare.gd) and the `shade` below (world/shade_pool.gd), each drawn on the ground south-east of what casts it, since the house light is from the upper left. In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_drovers_road.py writes zones/drovers_road/{drovers_road,palm_spring}.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `rooms` are the road floor, `palm_spring.rooms` the bank beyond the hurdle; every other cell of the box is scrub and rock (a full wall) or, inside `low`, the dry pool (low: it stops feet and lets shots over, as water does). Everything tall (the thorn tree, the wind pump, the rock stack, the mesa, the palms, the awning) stands north of a floor's edge on ground nobody walks, so it is drawn flat with the ground and nobody is ever behind it; `blocks` (low) and the wagon wreck (a full solid) stand on the floor and sort with the people. `camps` are Codex's creatures (enemies/slice_enemy.gd, enemies/road_runner.gd) in the woodland's looks. `people` are stand-in figures with their name over them. No rule, price or reward here: the quest is as written.",
+  "_about": "The Drover's Road, act 3's second zone (Claude A's reading, 14 Dec 2026; docs/vision/regions/drovers-road.md; docs/story/act3.md, build order 2). Act 3's second strand is played here: The dry road (data/quests/a3_the_dry_road.json). A block-out about three screens long, walked from east to west: the road in from the drovers' gate at the Rift, the wind pump's yard, the stretch of road the dust runner runs, the wagon wreck's ground under the mesa, and the east edge of Palm Spring with its pool drawn dry, three palms and the water-seller's awning, where a hurdle opens into the grove once The dry pool starts. It is the first zone under the sun: one Glare (world/glare.gd) and the `shade` below (world/shade_pool.gd), each drawn on the ground south-east of what casts it, since the house light is from the upper left. In the test build only (data/test_build.json), in stand-in art under its 'unfinished art' tag. python3 game/tools/gen_drovers_road.py writes zones/drovers_road/{drovers_road,spring_bank,palm_spring}.tscn from this plan (`tool`, so tools/gen_blockout.py leaves it alone). World px, local to the zone, origin at its top-left, on the 8 px grid; the scene is in texels (3 to the px). `rooms` are the road floor, `palm_spring.rooms` the bank beyond the hurdle; every other cell of the box is scrub and rock (a full wall) or, inside `low`, the dry pool (low: it stops feet and lets shots over, as water does). Along the road each tall object (the thorn tree, the wind pump, the rock stack, the mesa, the palms, the awning) stands north of a floor's edge on ground nobody walks, so it is drawn flat with the ground and nobody is ever behind it. The south bank sorts its palms with the player and gives the three interior trunks solid feet; `blocks` (low) and the wagon wreck (a full solid) stand on the floor and sort with the people. `camps` are Codex's creatures (enemies/slice_enemy.gd, enemies/road_runner.gd) in the woodland's looks. `people` are stand-in figures with their name over them. No rule, price or reward here: the quest is as written.",
   "id": "drovers_road",
   "owner": "claude-a",
   "tool": "game/tools/gen_drovers_road.py",
@@ -607,38 +607,102 @@
     "palms": [
       {
         "foot": [
-          54,
+          52,
           208
         ],
-        "height": 56
+        "height": 56,
+        "shadow_radius": 22
       },
       {
         "foot": [
-          110,
+          94,
           208
         ],
-        "height": 56
+        "height": 65,
+        "shadow_radius": 22
       },
       {
         "foot": [
-          174,
+          118,
           208
         ],
-        "height": 56
+        "height": 56,
+        "shadow_radius": 22
+      },
+      {
+        "foot": [
+          158,
+          208
+        ],
+        "height": 63,
+        "shadow_radius": 22
+      },
+      {
+        "foot": [
+          192,
+          208
+        ],
+        "height": 58,
+        "shadow_radius": 22
+      },
+      {
+        "foot": [
+          28,
+          282
+        ],
+        "height": 88,
+        "shadow_radius": 22
       },
       {
         "foot": [
           24,
           326
         ],
-        "height": 58
+        "height": 58,
+        "shadow_radius": 22
       },
       {
         "foot": [
-          226,
-          276
+          204,
+          240
         ],
-        "height": 64
+        "height": 62,
+        "shadow_radius": 22
+      },
+      {
+        "foot": [
+          36,
+          194
+        ],
+        "height": 56,
+        "shadow_radius": 22
+      },
+      {
+        "foot": [
+          43,
+          255
+        ],
+        "height": 86,
+        "shadow_radius": 22,
+        "solid": true
+      },
+      {
+        "foot": [
+          101,
+          249
+        ],
+        "height": 84,
+        "shadow_radius": 22,
+        "solid": true
+      },
+      {
+        "foot": [
+          172,
+          254
+        ],
+        "height": 60,
+        "shadow_radius": 22,
+        "solid": true
       }
     ],
     "lip": [
@@ -667,33 +731,6 @@
     ],
     "shade": [
       {
-        "id": "west_fronds",
-        "rect": [
-          40,
-          208,
-          52,
-          96
-        ]
-      },
-      {
-        "id": "middle_fronds",
-        "rect": [
-          92,
-          208,
-          56,
-          104
-        ]
-      },
-      {
-        "id": "east_fronds",
-        "rect": [
-          148,
-          208,
-          52,
-          96
-        ]
-      },
-      {
         "id": "arch_shadow",
         "rect": [
           242,
@@ -715,7 +752,22 @@
         "colour": "#467a64"
       }
     ],
+    "orchard_hurdle": [
+      4,
+      104,
+      4,
+      48
+    ],
     "things": [
+      {
+        "id": "orchard_way",
+        "speaker": "orchard_way",
+        "verb": "Look",
+        "at": [
+          12,
+          128
+        ]
+      },
       {
         "id": "pool_outlet",
         "speaker": "pool_outlet",

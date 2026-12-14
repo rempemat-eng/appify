@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://world/camp_news.gd" id="news"]
 [ext_resource type="Script" path="res://world/glare.gd" id="glare"]
 [ext_resource type="Script" path="res://world/shade_pool.gd" id="shade"]
+[ext_resource type="PackedScene" path="res://zones/drovers_road/spring_bank.tscn" id="bank"]
 [ext_resource type="Script" path="res://zones/drovers_road/palm_spring.gd" id="gate"]
 
 [sub_resource type="RectangleShape2D" id="s0"]
@@ -1700,6 +1701,8 @@ polygon = PackedVector2Array(1353, -75, 1365, -75, 1365, -63, 1353, -63)
 [node name="WreckShaft" type="Polygon2D" parent="Actors/Pic_Wreck"]
 color = Color(0.431, 0.329, 0.204, 1.000)
 polygon = PackedVector2Array(1176, -9, 1206, -9, 1206, -3, 1176, -3)
+
+[node name="SpringBank" parent="Actors" instance=ExtResource("bank")]
 
 [node name="WindPump" type="Area2D" parent="Actors"]
 position = Vector2(2364, 318)

@@ -162,5 +162,16 @@
         ]
       }
     ]
+  },
+  "orchard_way": {
+    "name": "The orchard hurdle",
+    "entries": [
+      {
+        "lines": [
+          "The road runs west between rows of grey trees. A thorn hurdle bars the way.",
+          "That part of Palm Spring is not built yet."
+        ]
+      }
+    ]
   }
 }

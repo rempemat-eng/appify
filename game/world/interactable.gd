@@ -106,17 +106,18 @@ static func refocus(player: Node) -> void:
 func interact() -> void:
 	Dialogue.talk(speaker_id)
 
-## True when talking here would start or move on a quest (the quest's own conditions included: a
-## quest that cannot start yet does not raise the "!").
+## A quest that can be accepted here raises "!" even when starting it needs an explicit Yes.
+## The quest's own conditions still apply to the offer and to each step.
 func wants_talk() -> bool:
-	return waits_on("talk:" + speaker_id)
+	return waits_on("talk:" + speaker_id, "accept:" + speaker_id)
 
-func waits_on(event: String) -> bool:
+func waits_on(event: String, offer := "") -> bool:
 	for id: String in Quests.defs:
 		var st := Quests.state(id)
 		if st == "none":
 			var start: Dictionary = Quests.defs[id].get("start", {})
-			if start.get("on", "") == event and Quests.check(start.get("if")):
+			var on: String = start.get("on", "")
+			if (on == event or (offer != "" and on == offer)) and Quests.check(start.get("if")):
 				return true
 		elif st == "active":
 			var step := Quests.current_step(id)

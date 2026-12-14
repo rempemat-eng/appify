@@ -82,6 +82,8 @@ func _answer(box: PanelContainer, answer: int, pages := 3) -> void:
 	assert_dict(Dialogue.choice).is_empty()
 
 func test_the_hand_in_is_separate_and_the_next_talk_waits_for_yes() -> void:
+	var seller: Interactable = auto_free(Interactable.new())
+	seller.speaker_id = SELLER
 	assert_bool(Quests.notify(ACCEPT)).is_false()
 	assert_str(_said(SELLER)).contains("this is for the road")
 	await Dialogue.talk(SELLER)
@@ -98,7 +100,9 @@ func test_the_hand_in_is_separate_and_the_next_talk_waits_for_yes() -> void:
 	await _answer(box, 1)
 	assert_str(Quests.state(POOL)).is_equal("none")
 	assert_str(Quests.state(BARREL)).is_equal("none")
+	assert_bool(seller.wants_talk()).is_true()
 	await _answer(box, 0)
+	assert_bool(seller.wants_talk()).is_false()
 	assert_str(Quests.current_step(POOL).id).is_equal("palm_grove")
 	assert_str(Quests.current_step(BARREL).id).is_equal("rock_arch")
 	assert_int(SaveGame.data.glint).is_equal(30)
@@ -107,6 +111,7 @@ func test_the_hand_in_is_separate_and_the_next_talk_waits_for_yes() -> void:
 	print("Palm Spring after Yes: ", tracked)
 	_reload()
 	assert_str(Quests.tracked_text()).is_equal(tracked)
+	assert_bool(seller.wants_talk()).is_false()
 
 func test_the_grove_can_finish_without_visiting_the_arch() -> void:
 	_start_jobs()

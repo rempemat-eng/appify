@@ -834,7 +834,9 @@ func test_the_shade_is_drawn_where_it_counts_and_never_further_apart_than_the_gl
 			assert_bool(text.contains("glare.gd") or text.contains("shade_pool.gd")).override_failure_message("%s is under the sun" % zone_id).is_false()
 	var pools := zone.get_node("Shades").get_children()
 	assert_int(pools.size()).is_equal((plan.shade as Array).size())
-	assert_int(get_tree().get_nodes_in_group(ShadePool.GROUP).size()).is_equal(pools.size())
+	# The bank is visible beyond the closed gate. One shadow per palm, plus the arch.
+	var bank_count := (plan.palm_spring.palms as Array).size() + (plan.palm_spring.shade as Array).size()
+	assert_int(get_tree().get_nodes_in_group(ShadePool.GROUP).size()).is_equal(pools.size() + bank_count)
 	var floors: Array[Rect2] = []
 	for room: Dictionary in plan.rooms:
 		floors.append(_rect(room.rect))
@@ -1286,7 +1288,7 @@ func test_the_dry_road_from_the_east_bank_to_palm_spring_with_its_own_rewards() 
 	assert_str(Quests.tracked_text()).is_equal("Palm Spring: " + AFTER_LEAD)
 	await _ticks(1)
 	assert_bool(spring.is_visible_in_tree()).is_true()
-	assert_bool(spring.wants_talk()).is_false()
+	assert_bool(spring.wants_talk()).is_true()   # the next talk offers both jobs
 	assert_str(_said("water_seller_spring")).contains("The grove and the orchard are past the hurdle")
 	assert_str(_said("palm_grove_way")).contains("That part of Palm Spring is not built yet")
 	# the words are words: nobody here sells anything, and the Looks move nothing, cost nothing and pay nothing

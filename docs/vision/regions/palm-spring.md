@@ -11,7 +11,7 @@ Keep every existing coordinate in `drovers_road`, including its shade and the re
 | Place | What the player sees and does |
 | --- | --- |
 | Awning and cart | The water-seller stands beside the mud. Keep #602's single seller and cart, which move here after the wreck step. Keep the talk prompt clear of the path and the camp's reach. |
-| Beyond the hurdle | Keep the hurdle shut and the camps absent until The dry pool starts. Then open the path through the palms. Two rushers, a shooter and a shield bearer fight among the palms. Give the player shade almost everywhere with the road's existing shade shapes. Walk the gaps and check that the sun indicator agrees with the shadows. |
+| Beyond the hurdle | Keep the hurdle shut and the camps absent until The dry pool starts. Then open the path through the palms. Two rushers, a shooter and a shield bearer fight among the palms. Give each palm its own circle of shade. From every stand within a shooter's leash the walk to shade must be at most 40 px. Walk the gaps and check that the sun indicator agrees with the shadows. |
 | Far lip of the pool | Mirra points north. A separate Look at the outlet shows the drift across the channel. Leave the orchard sluice closed and the channel dry until build order 7. |
 | Rock arch | The arch first comes into view from the bank beyond the hurdle. Keep it out of sight at the cart. A rusher and a shooter guard the barrel. The arch casts the only shade in this pocket. The player can skip this pocket and still follow Mirra's lead. |
 
@@ -21,7 +21,7 @@ Use the existing unfinished-art tag and stand-ins. Give the cart, palms and loos
 
 The map grows south from 960 × 240 to 960 × 384 world pixels. The 18 new rows leave the origin, spawns, existing shade and every road coordinate in place. The west bend at (8, 104) feeds a path to the grove at (40, 208). An east cut at (200, 288) leads under the arch. The arch starts at y = 288. From the seller approach (210, 136), even maximum downward look reaches only y = 266. From the far bank at (144, 240), the unshifted view reaches y = 322.
 
-The generator writes both scenes. `palm_spring.gd` adds the far bank to the road on quest start or load. This keeps its enemies and shade out of the live groups while the hurdle is shut. The road retains its own glare, camp notifications and arrival points.
+The generator writes the road, the bank scenery and the encounters. Mirra and the shaded bank are visible from the start. A dry runnel runs from the pool to the sluice above the mud face. On quest start or load, `palm_spring.gd` opens the hurdle against the north verge and adds the two camps and four interactions. The orchard hurdle still blocks the west end. The road retains its own glare, camp notifications and arrival points.
 
 ## Conversations and quest state
 
