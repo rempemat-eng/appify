@@ -504,6 +504,27 @@ func test_defender_station_walk_keeps_the_outer_guard_with_two_leash_targets() -
 	assert_float(driver.walked).is_greater(0.0)
 	assert_bool(driver._held.get(KEY_S, false)).is_false()
 
+## The last raiders enter bow range on the far side of the lantern. From there the
+## post can cover them. Finish the walk round to the station overlooking the lane.
+func test_defender_reaches_the_lantern_station_past_the_first_possible_shot() -> void:
+	var f := _route_input_room()
+	var driver: GuardInput = auto_free(GuardInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.position = Vector2(600, 430)
+	p.set_physics_process(true)
+	var raider: SliceEnemy = auto_free(SliceEnemy.new())
+	raider.position = Vector2(420, 140)
+	raider.state = "leash"
+	driver.foes = [raider]
+	var fallback := Vector2(420, 430)
+	SaveGame.data.raid.id = "first_night"
+	SaveGame.data.raid.state = "running"
+	assert_str(await driver.defend(5.0, Vector2(800, 430), fallback)).is_empty()
+	assert_vector(driver.destination).is_equal(fallback)
+	assert_float(p.position.distance_to(fallback)).is_less_equal(24.0)
+	assert_bool(driver._held.get(KEY_A, false)).is_false()
+
 func test_goto_walks_past_the_last_grid_point_to_a_reachable_target() -> void:
 	var f := _route_input_room()
 	var driver: RouteInput = f.driver

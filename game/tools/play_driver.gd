@@ -977,7 +977,7 @@ func _defend_target(p: Player, es: Array, guard: Vector2) -> Node2D:
 	return target
 
 ## A station walk yields to the same target/threat decisions as the defender, not just any distant foe.
-func _defend_walk_stop(p: Player, seen: Dictionary, guard: Vector2, deadline: float) -> bool:
+func _defend_walk_stop(p: Player, seen: Dictionary, guard: Vector2, station: Vector2, deadline: float) -> bool:
 	if not Raids.running() or now() >= deadline or not is_instance_valid(p) or not p.is_inside_tree() or p.is_defeated():
 		return true
 	var es := enemies()
@@ -991,15 +991,21 @@ func _defend_walk_stop(p: Player, seen: Dictionary, guard: Vector2, deadline: fl
 	var target := _defend_target(p, es, guard)
 	if target == null:
 		return false
+	# Don't trade the station for the first shot at a marching or battering raider.
+	# The station covers it too, and keeps the lane's last turn in sight.
+	var space := p.get_world_2d().direct_space_state
+	if (target.get("state") == "leash" or (target is RaidCreature and target.blocker != null)) \
+			and station.distance_to(target.global_position) <= 320.0 and not Arrow.walled_off(space, station, target.global_position):
+		return false
 	var d := p.global_position.distance_to(target.global_position)
 	return (d <= BESIDE and str(target.get("role")) == "shooter") \
-		or (d <= 320.0 and not Arrow.walled_off(p.get_world_2d().direct_space_state, p.global_position, target.global_position))
+		or (d <= 320.0 and not Arrow.walled_off(space, p.global_position, target.global_position))
 
 func _defend_walk(p: Player, station: Vector2, tol: float, deadline: float, guard: Vector2) -> void:
 	var seen := {}
 	for e: Node2D in enemies():
 		seen[e.get_instance_id()] = true
-	await goto(station, tol, "", func() -> bool: return _defend_walk_stop(p, seen, guard, deadline))
+	await goto(station, tol, "", func() -> bool: return _defend_walk_stop(p, seen, guard, station, deadline))
 
 func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> String:
 	_clear_route_aim()
