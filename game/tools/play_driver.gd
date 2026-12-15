@@ -971,18 +971,21 @@ func press_button(what: String, touch := false) -> String:
 ## With `fallback` given, it holds `station` while a hurdle stands and `fallback` once both are down (a player
 ## falls back to what they defend). It never chases off after the nearest raider, as `fight` does: the lantern
 ## falls in seconds once raiders reach it. Point blank it shoots only the toad, which spits from where it stands.
-## A raider coming for it within COMING is shot first, nearest first; otherwise the raider nearest the lantern.
+## First cover the lantern against a battering raider, then the archer against a pursuer within COMING,
+## nearest first. Otherwise aim at the raider nearest the lantern.
 ## It never gives ground (backing off, bounded or not, let the raiders take the lantern). Its dodges and walks
 ## keep clear of open doors (`_door_safe`, as `fight`'s). Each hurt is logged with the raiders near it.
 ## It fails, saying so, when raiders are up and no arrow has counted for STALL seconds.
 const STALL := 30.0
 const BESIDE := 60.0
-const COMING := 200.0               ## a raider coming for the archer this near is shot first
+const COMING := 200.0               ## a pursuer this near takes priority over a marcher
 
 func _defend_target(p: Player, es: Array, guard: Vector2) -> Node2D:
 	var target: Node2D = null
 	for e: Node2D in es:
-		if e is RaidCreature and e.blocker != null:  # _batter hits only the hurdle or lantern
+		if e is RaidCreature and e.blocker != null:
+			if e.blocker is RaidLantern:
+				return e
 			continue
 		if str(e.get("state")) in ["approach", "windup", "attack"] and e.global_position.distance_to(p.global_position) < COMING \
 				and (target == null or e.global_position.distance_to(p.global_position) < target.global_position.distance_to(p.global_position)):
@@ -1057,8 +1060,7 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 				hold(Vector2.ZERO)
 				await _sleep(0.2)
 			continue
-		# the target: a raider coming for the archer, nearest first (a player shoots what is about to hit them);
-		# else the raider nearest the lantern
+		# Keep aiming at the lantern's attacker even while dodging a pursuer.
 		var target := _defend_target(p, es, guard)
 		var threat := _threat(p)
 		if threat != null and not p.is_rolling():
@@ -1066,6 +1068,10 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 			var rel := p.global_position - threat.global_position
 			var side := rel - dir * rel.dot(dir)
 			side = side.normalized() if side.length() > 2.0 else dir.orthogonal()
+			# At the last station, repeated dodges to the same side can lead
+			# all the way to the forge. Prefer the keys that bring us back.
+			if station == fallback and _key_direction(side).dot(station - p.global_position) < 0.0:
+				side = -side
 			if not g.is_free(WalkGrid.cell_of(p.global_position + side * 60.0)):
 				side = -side
 			side = _door_safe(p.global_position, side, DODGE_REACH)   # never dodge towards a door (as fight)

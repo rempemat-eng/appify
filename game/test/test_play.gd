@@ -621,6 +621,56 @@ func test_defender_knows_a_hurdle_blow_cannot_hit_the_archer() -> void:
 	assert_object(driver._threat(p)).is_same(batter)
 	assert_object(driver._defend_target(p, driver.foes, guard)).is_same(batter)
 
+## Wolf Moon: dodging the elite still matters, but shooting it first lets a
+## rusher keep hitting the lantern, even while the archer has all five hearts.
+func test_defender_covers_the_lantern_while_dodging_a_pursuer() -> void:
+	var f := _route_input_room()
+	var driver: StationInput = auto_free(StationInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.position = Vector2(520, 442)
+	var lamp: RaidLantern = auto_free(RaidLantern.new())
+	lamp.position = Vector2(420, 220)
+	var rusher: RaidCreature = auto_free(RaidCreature.new())
+	rusher.position = Vector2(400, 238)
+	rusher.blocker = lamp
+	var elite: RaidCreature = auto_free(RaidCreature.new())
+	elite.role = "elite"
+	elite.position = Vector2(520, 385)
+	elite.facing = Vector2.DOWN
+	elite.state = "windup"
+	driver.foes = [elite, rusher]
+	for phase: String in ["windup", "attack", "recover"]:
+		rusher.state = phase
+		assert_object(driver._threat(p)).is_same(elite)
+		assert_object(driver._defend_target(p, driver.foes, lamp.position)).is_same(rusher)
+	rusher.blocker = null
+	assert_object(driver._defend_target(p, driver.foes, lamp.position)).is_same(elite)
+
+## A straight attack from the north used to send the pilot east on every
+## dodge, all the way to the forge. Both sides are open here.
+func test_defender_dodges_back_towards_the_lantern_station() -> void:
+	var f := _route_input_room()
+	var driver: StationInput = auto_free(StationInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.position = Vector2(620, 320)
+	p.set_physics_process(true)
+	var foe: RaidCreature = auto_free(RaidCreature.new())
+	foe.position = Vector2(620, 255)
+	foe.facing = Vector2.DOWN
+	foe.state = "approach"
+	driver.foes = [foe]
+	SaveGame.data.raid.id = "wolf_moon"
+	SaveGame.data.raid.state = "running"
+	get_tree().create_timer(0.2).timeout.connect(func() -> void: foe.state = "windup")
+	get_tree().create_timer(0.6).timeout.connect(func() -> void: SaveGame.data.raid.state = "lost")
+	var fallback := Vector2(420, 320)
+	assert_str(await driver.defend(2.0, Vector2(200, 180), fallback)).is_empty()
+	assert_int(driver.dodges.size()).is_greater(0)
+	assert_float(p.position.distance_to(fallback)).is_less(200.0)
+	assert_bool(driver._held.get(KEY_A, false)).is_false()
+
 ## Diggers, from the library to Hale. At 10 FPS a six-tick press moved
 ## 7.81 texels across a six-texel cell and straight back beside the barrel.
 func test_goto_walks_past_the_barrel_on_the_way_to_hale() -> void:
