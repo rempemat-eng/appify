@@ -159,10 +159,10 @@ func out(s: String) -> void:
 func player() -> Player:
 	return get_tree().get_first_node_in_group("player") as Player
 
-func _sleep(secs: float) -> void:
-	# Aimed shots and dodges share the enemy's physics clock. Each input edge
+func _sleep(secs: float, physics := false) -> void:
+	# Aimed shots, dodges and lighting a bowl share the physics clock. Each input edge
 	# lasts at least its requested duration even when several ticks are drawn together.
-	if _route_aim != Vector2.INF:
+	if physics or _route_aim != Vector2.INF:
 		for i in ceili(secs * Engine.physics_ticks_per_second):
 			await get_tree().physics_frame
 		return
@@ -243,9 +243,9 @@ func key(code: int, down: bool) -> void:
 	e.pressed = down
 	Input.parse_input_event(e)
 
-func tap(code: int) -> void:
+func tap(code: int, physics := false) -> void:
 	key(code, true)
-	await _sleep(0.08)
+	await _sleep(0.08, physics)
 	key(code, false)
 
 ## Holds the movement keys for a direction (zero lets go). Far away the direction is cut into eight;
@@ -1371,8 +1371,6 @@ static func _around_bowls(at: Vector2, goal: Vector2, tree: SceneTree) -> Vector
 ## Aim at a lit body first. The one useful glance is a shot at sleeping eyes within hearing,
 ## to bring them into the light. Don't shoot into the circle's prelude while they cannot wake.
 static func _dark_shot(at: Vector2, foes: Array, b: Brazier) -> DarkCreature:
-	if not b.burning() or at.distance_to(b.global_position) > b.radius + 30.0:
-		return null
 	var lit: DarkCreature = null
 	var sleeper: DarkCreature = null
 	var awake := false
@@ -1389,7 +1387,11 @@ static func _dark_shot(at: Vector2, foes: Array, b: Brazier) -> DarkCreature:
 				lit = foe
 		elif sleeper == null or d < at.distance_to(sleeper.global_position):
 			sleeper = foe
-	return lit if lit != null or awake else sleeper
+	# The target's body is what must be lit. Even after a dodge, or when the next
+	# bowl is cold, a lit target is fair game. Save the wake-up shot for our own light.
+	if lit != null or awake:
+		return lit
+	return sleeper if b.burning() and at.distance_to(b.global_position) <= b.radius + 30.0 else null
 
 ## One action after the shared door and dodge checks. Returns shots tried, or -1 for a blocked aim.
 func _dark_turn(p: Player, near: DarkCreature, targets: Array, g: WalkGrid, ground: Dictionary) -> int:
@@ -1399,22 +1401,22 @@ func _dark_turn(p: Player, near: DarkCreature, targets: Array, g: WalkGrid, grou
 		hold(Vector2.ZERO)
 		return 0
 	var goal := b.global_position
-	if b.can_light():
-		if p.focus == b:
-			hold(Vector2.ZERO)
-			await tap(KEY_E)
+	if b.can_light() and p.focus == b:
+		hold(Vector2.ZERO)
+		# A render timer can expire in the same frame as the press, before the player reads E.
+		await tap(KEY_E, true)
+		return 0
+	var foes := targets.filter(func(e: Node) -> bool: return e is DarkCreature)
+	var shot := _dark_shot(at, foes, b)
+	if shot != null:
+		hold(Vector2.ZERO)
+		if p.is_shooting():
 			return 0
-	else:
-		var foes := targets.filter(func(e: Node) -> bool: return e is DarkCreature)
-		var shot := _dark_shot(at, foes, b)
-		if shot != null:
-			hold(Vector2.ZERO)
-			if p.is_shooting():
-				return 0
-			if not _aim_for_fight(shot.global_position + Vector2(0, -24)):
-				return -1
-			await click()
-			return 1
+		if not _aim_for_fight(shot.global_position + Vector2(0, -24)):
+			return -1
+		await click()
+		return 1
+	if not b.can_light():
 		# Draw attackers through the light. If none have noticed us, approach the
 		# near edge of the flame so a shot will be heard.
 		var centre := Vector2.ZERO
@@ -1429,7 +1431,14 @@ func _dark_turn(p: Player, near: DarkCreature, targets: Array, g: WalkGrid, grou
 			goal += goal.direction_to(near.global_position) * (b.radius - 30.0)
 		else:
 			goal += goal.direction_to(at) * 48.0
-	hold(_door_safe(at, _around_bowls(at, goal, get_tree()), 40.0))
+	var step := _around_bowls(at, goal, get_tree())
+	# A dodge can carry us behind a wall beside the passage. If the next
+	# stride into the prompt is blocked, follow the walk grid out of the corner.
+	if b.can_light() and not g.is_free(WalkGrid.cell_of(at + _key_direction(step) * WalkGrid.CELL * 2.0)):
+		var plan := g.path(at, goal, Interactable.REACH - WalkGrid.CELL)
+		if plan.size() > 1:
+			step = plan[mini(2, plan.size() - 1)] - at
+	hold(_door_safe(at, step, 40.0))
 	return 0
 
 ## Old Fang bites only at the spot he marked at the crouch. There is time to walk clear
@@ -1642,6 +1651,12 @@ func fight(limit: float) -> String:
 			side = side.normalized() if side.length() > 2.0 else dir.orthogonal()
 			if not g.is_free(WalkGrid.cell_of(p.global_position + side * 60.0)):
 				side = -side
+			# A dodge can end on open floor beyond a solid bowl. If the first
+			# stride would hit it, take the open side of the same lane.
+			if threat is DarkCreature:
+				var stride := _key_direction(side) * WalkGrid.CELL * 2.0
+				if not g.is_free(WalkGrid.cell_of(p.global_position + stride)) and g.is_free(WalkGrid.cell_of(p.global_position - stride)):
+					side = -side
 			side = _door_safe(p.global_position, side, DODGE_REACH)
 			hold(side)
 			# In a pool of light, sidestep early. A full roll at every tell carries us out of it.

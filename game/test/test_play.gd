@@ -613,6 +613,99 @@ func test_fang_pilot_baits_lit_landings_and_dodges_the_dark_one_after_the_roar(t
 	assert_int(shots.size()).is_greater_equal(OldFang.MAX_HP)
 	assert_array(shots).not_contains([false])
 
+## The first bowl's warning sends us to the next. A body in that first light can
+## still be hit after a roll, even while the pilot is walking to a cold bowl.
+func test_dark_pilot_shoots_an_exposed_body_between_bowls() -> void:
+	var f := _route_input_room()
+	var driver := f.driver as RouteInput
+	var p := f.player as Player
+	var first := Brazier.new()
+	first.position = p.position + Vector2(150, 0)
+	f.room.add_child(first)
+	var next := Brazier.new()
+	next.position = p.position + Vector2(0, 120)
+	f.room.add_child(next)
+	var foe := DarkCreature.new()
+	foe.position = first.position + Vector2(-72, 0)
+	f.room.add_child(foe)
+	foe.set_physics_process(false)
+	await _ticks(2)
+	var g := driver.grid()
+	var ground := g.reachable(p.global_position)
+	first.catch_fire()
+	assert_bool(foe.in_light()).is_true()
+	assert_object(PlayDriver._dark_shot(p.global_position, [foe], first)).is_same(foe)
+	first.step(first.burn - Brazier.LOW)
+	assert_object(PlayDriver._fight_brazier(p.global_position, foe, g, ground)).is_same(next)
+	assert_bool(foe.in_light()).is_true()
+	assert_int(await driver._dark_turn(p, foe, [foe], g, ground)).is_equal(1)
+	assert_int(driver.clicks.size()).is_equal(1)
+	first.put_out()
+	assert_object(PlayDriver._dark_shot(p.global_position, [foe], next)).is_null()
+	driver.hold(Vector2.ZERO)
+
+## A roll can leave the archer under the west lip of the chamber passage.
+## Reaching the bowl to the north-west requires walking east into the opening first.
+func test_dark_pilot_steps_round_the_passage_corner_after_a_roll() -> void:
+	SaveGame.set_flag("camp_cleared:barrow_passage")
+	var runner := scene_runner("res://zones/the_barrow/the_barrow.tscn")
+	var room := runner.scene() as Zone
+	Zones.current = room
+	var p := load("res://actors/player.tscn").instantiate() as Player
+	p.position = Vector2(448, 1069)
+	room.actors.add_child(p)
+	var driver: FightInput = auto_free(FightInput.new())
+	driver.runner = runner
+	add_child(driver)
+	await _ticks(2)
+	var g := driver.grid()
+	var ground := g.reachable(p.global_position)
+	var west := room.get_node("Actors/BarrowRoomsCamp/Rusher1") as DarkCreature
+	var south := room.get_node("Actors/ChamberBrazierS") as Brazier
+	assert_object(PlayDriver._fight_brazier(p.global_position, west, g, ground)).is_same(south)
+	for i in 60:
+		if p.focus == south:
+			break
+		await driver._dark_turn(p, west, [west], g, ground)
+		await driver._sleep(0.05)
+	driver.hold(Vector2.ZERO)
+	assert_object(p.focus).is_same(south)
+	var frame := Engine.get_physics_frames()
+	assert_int(await driver._dark_turn(p, west, [west], g, ground)).is_zero()
+	assert_int(Engine.get_physics_frames() - frame).is_greater_equal(ceili(0.08 * Engine.physics_ticks_per_second))
+	assert_str(south.state).is_equal("kindling")
+
+## Observe the first sidestep of the fight, with the attack present for one decision.
+class SidestepInput extends DoorInput:
+	var step := Vector2.ZERO
+
+	func enemies() -> Array:
+		if movement() != Vector2.ZERO:
+			step = movement()
+			return []
+		return super.enemies()
+
+func test_dark_pilot_dodges_away_from_a_bowl_even_when_the_endpoint_beyond_it_is_free() -> void:
+	var f := _route_input_room()
+	var driver: SidestepInput = auto_free(SidestepInput.new())
+	add_child(driver)
+	var p := f.player as Player
+	var bowl := Brazier.new()
+	bowl.position = p.position + Vector2(0, -13)
+	f.room.add_child(bowl)
+	var foe := DarkCreature.new()
+	foe.position = p.position + Vector2(-60, 0)
+	f.room.add_child(foe)
+	foe.set_physics_process(false)
+	await _ticks(2)
+	foe.state = "windup"
+	foe.facing = Vector2.RIGHT
+	var beyond := p.global_position + Vector2.UP * 60.0
+	assert_bool(driver.grid().is_free(WalkGrid.cell_of(beyond))).is_true()
+	assert_bool(driver.grid().clear_line(p.global_position, beyond)).is_false()
+	assert_str(await driver.fight(2.0)).is_empty()
+	assert_vector(driver.step).is_equal(Vector2.DOWN)
+
 func test_chamber_pilot_lights_the_prompt_draws_into_light_and_changes_bowls() -> void:
 	SaveGame.set_flag("camp_cleared:barrow_passage")
 	var runner := scene_runner("res://zones/the_barrow/the_barrow.tscn")
