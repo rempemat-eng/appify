@@ -1451,16 +1451,16 @@ func test_the_leads_hand_on_from_the_rift() -> void:
 		SaveGame.set_flag("shard_home:" + region)
 	assert_str(String(Quests.lead().text)).is_equal("Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet")
 
-## Act 2's end card in a build with this road (the audit of #602, F5): a third card of the same id stands before the
-## Rift's and says the journey is not built past the edge of Palm Spring, which is where this build ends, and not
-## "past the Rift". Identity, title, subtitle and duration are the other two's, so one seen flag covers all three;
-## which is due follows the build, and none is shown twice.
+## One seen flag covers all four ends of the line. Each build names its furthest stop.
 func test_act_2s_end_card_says_how_far_this_build_goes() -> void:
 	var ends: Array = Quests.cards.filter(func(c: Dictionary) -> bool: return String(c.id) == "act2_end")
-	assert_int(ends.size()).is_equal(3)
-	var road: Dictionary = ends[0]
-	var rift: Dictionary = ends[1]
-	var bare: Dictionary = ends[2]
+	assert_int(ends.size()).is_equal(4)
+	var gulch: Dictionary = ends[0]
+	var road: Dictionary = ends[1]
+	var rift: Dictionary = ends[2]
+	var bare: Dictionary = ends[3]
+	assert_dict(gulch["if"]).is_equal({"flags": ["act2_done", "zone_built:dust_gulch"]})
+	assert_str(String(gulch.text)).is_equal(String(road.text).replace("the edge of Palm Spring", "Dust Gulch"))
 	assert_dict(road["if"]).is_equal({"flags": ["act2_done", "zone_built:drovers_road"]})
 	assert_dict(rift["if"]).is_equal({"flags": ["act2_done", "zone_built:rift_crossing"]})
 	assert_dict(bare["if"]).is_equal({"flags": ["act2_done"]})
@@ -1469,14 +1469,15 @@ func test_act_2s_end_card_says_how_far_this_build_goes() -> void:
 	assert_str(String(road.text)).not_contains("The story goes on when it is")
 	assert_str(String(rift.text)).contains("not built yet past the Rift")
 	for key: String in ["id", "title", "subtitle", "seconds"]:
+		assert_str(str(road[key])).override_failure_message(key).is_equal(str(gulch[key]))
 		assert_str(str(road[key])).override_failure_message(key).is_equal(str(rift[key]))
 		assert_str(str(road[key])).override_failure_message(key).is_equal(str(bare[key]))
-	# what it says is this build's end: the hurdle on Palm Spring's bank says the orchard is not built
+	# The fan opens north. The orchard to the west is still shut.
 	assert_str(_said("palm_grove_way")).contains("That part of Palm Spring is not built yet")
-	# act 2 just done and its card not seen: this build shows the road's, a build with the Rift alone the Rift's, a
-	# build with neither the fallback; seen once, none is due again in any build
 	_before_telling()
 	SaveGame.data.flags.erase("seen:act2_end")
+	assert_dict(Quests.due_card()).is_equal(gulch)
+	Zones.table.erase("dust_gulch")
 	assert_dict(Quests.due_card()).is_equal(road)
 	Zones.table.erase(ZONE)
 	assert_dict(Quests.due_card()).is_equal(rift)
@@ -1491,6 +1492,8 @@ func test_act_2s_end_card_says_how_far_this_build_goes() -> void:
 	Zones.table.erase(ZONE)
 	assert_dict(Quests.due_card()).is_empty()
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
+	Zones.table["dust_gulch"] = TestBuild.zones()["dust_gulch"]
+	assert_dict(Quests.due_card()).is_empty()
 	# before act 2 is done none is due
 	SaveGame.data.flags.erase("seen:act2_end")
 	SaveGame.data.flags.erase("act2_done")
