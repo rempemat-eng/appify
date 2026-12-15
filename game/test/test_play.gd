@@ -564,6 +564,40 @@ func test_defender_walks_round_the_bench_to_the_lantern_on_slow_frames() -> void
 	assert_bool(driver._held.get(KEY_S, false)).is_false()
 	assert_bool(driver._held.get(KEY_A, false)).is_false()
 
+class LanternInput extends RouteInput:
+	var first_keys := {}
+
+	func hold(dir: Vector2, exact := false) -> void:
+		super.hold(dir, exact)
+		if first_keys.is_empty() and dir != Vector2.ZERO:
+			first_keys = _held.duplicate()
+
+## Wolf Moon retry, after the last hurdle falls. Beside the lantern the
+## nearest free grid centre is behind us. North then south on slow frames
+## returned to exactly the same spot until the lantern was lost.
+func test_defender_rounds_the_lantern_from_the_north_east() -> void:
+	var town: Zone = auto_free(load("res://zones/crossroads/crossroads.tscn").instantiate())
+	add_child(town)
+	Zones.current = town
+	var p := load("res://actors/player.tscn").instantiate() as Player
+	town.actors.add_child(p)
+	p.position = Vector2(1091, 942)
+	var driver: LanternInput = auto_free(LanternInput.new())
+	add_child(driver)
+	await get_tree().process_frame
+	SaveGame.data.raid.id = "wolf_moon"
+	SaveGame.data.raid.state = "running"
+	driver._f0 = Engine.get_physics_frames() - int(142.8 * Engine.physics_ticks_per_second)
+	var station := Vector2(1056, 1190)
+	assert_bool(driver.grid().is_free(WalkGrid.cell_of(p.position))).is_false()
+	await driver._defend_walk(p, station, 24.0, driver.now() + 5.0, Vector2(1056, 960))
+	# A variable frame can break the loop by chance. Require the first step
+	# to clear the east edge too, without waiting for a sidestep.
+	assert_bool(driver.first_keys.get(KEY_D, false)).is_true()
+	assert_float(p.position.distance_to(station)).is_less_equal(24.0)
+	for key: int in [KEY_W, KEY_A, KEY_S, KEY_D]:
+		assert_bool(driver._held.get(key, false)).is_false()
+
 ## A raider striking a hurdle damages only that hurdle. Even on the same line
 ## the archer can keep moving to cover the raider at the lantern.
 func test_defender_knows_a_hurdle_blow_cannot_hit_the_archer() -> void:

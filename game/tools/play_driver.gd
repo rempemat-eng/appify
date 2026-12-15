@@ -837,6 +837,11 @@ func goto(target: Vector2, tol: float, until_zone := "", stop_when := Callable()
 		var want := target
 		if not plan.is_empty():
 			want = plan[0]
+			# On a station return, the nearest free centre may be just behind
+			# us. Take the first edge around the corner so a rounded key press
+			# cannot send us back into the same padded cell beside the lantern.
+			if padded_corner and stop_when.is_valid() and plan.size() > 1 and pos.distance_to(want) <= WalkGrid.CELL:
+				want = plan[1]
 			for i in range(mini(plan.size(), 90) - 1, -1, -1):
 				if g.clear_line(pos, plan[i]):
 					want = plan[i]
