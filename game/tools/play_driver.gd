@@ -968,6 +968,8 @@ const COMING := 200.0               ## a raider coming for the archer this near 
 func _defend_target(p: Player, es: Array, guard: Vector2) -> Node2D:
 	var target: Node2D = null
 	for e: Node2D in es:
+		if e is RaidCreature and e.blocker != null:  # _batter hits only the hurdle or lantern
+			continue
 		if str(e.get("state")) in ["approach", "windup", "attack"] and e.global_position.distance_to(p.global_position) < COMING \
 				and (target == null or e.global_position.distance_to(p.global_position) < target.global_position.distance_to(p.global_position)):
 			target = e
@@ -1208,6 +1210,8 @@ func _threat(p: Node2D) -> Node2D:
 	var worst: Node2D = null
 	var worst_d := 1e9
 	for e: Node2D in enemies():
+		if e is RaidCreature and e.blocker != null:  # _batter hits only the hurdle or lantern
+			continue
 		var st := str(e.get("state"))
 		if st != "windup" and st != "lunge" and st != "attack" and st != "act":
 			continue
@@ -1369,6 +1373,17 @@ static func _around_bowls(at: Vector2, goal: Vector2, tree: SceneTree) -> Vector
 			if side.length() < 30.0:
 				return dir * 0.5 + (side.normalized() if side.length() > 0.5 else dir.orthogonal())
 	return dir
+
+## A clear endpoint can hide a bowl in front of it. Check both keyboard paths
+## to the first obstacle, keeping the current sidestep if they tie.
+static func _dark_dodge(at: Vector2, side: Vector2, g: WalkGrid) -> Vector2:
+	var stride := _key_direction(side) * WalkGrid.CELL
+	for i in range(1, 1 + ceili(60.0 / WalkGrid.CELL)):
+		var ahead := g.is_free(WalkGrid.cell_of(at + stride * i))
+		var back := g.is_free(WalkGrid.cell_of(at - stride * i))
+		if not ahead or not back:
+			return -side if back else side
+	return side
 
 ## Aim at a lit body first. The one useful glance is a shot at sleeping eyes within hearing,
 ## to bring them into the light. Don't shoot into the circle's prelude while they cannot wake.
@@ -1651,14 +1666,10 @@ func fight(limit: float) -> String:
 			var rel := p.global_position - threat.global_position
 			var side := (rel - dir * rel.dot(dir))
 			side = side.normalized() if side.length() > 2.0 else dir.orthogonal()
-			if not g.is_free(WalkGrid.cell_of(p.global_position + side * 60.0)):
-				side = -side
-			# A dodge can end on open floor beyond a solid bowl. If the first
-			# stride would hit it, take the open side of the same lane.
 			if threat is DarkCreature:
-				var stride := _key_direction(side) * WalkGrid.CELL * 2.0
-				if not g.is_free(WalkGrid.cell_of(p.global_position + stride)) and g.is_free(WalkGrid.cell_of(p.global_position - stride)):
-					side = -side
+				side = _dark_dodge(p.global_position, side, g)
+			elif not g.is_free(WalkGrid.cell_of(p.global_position + side * 60.0)):
+				side = -side
 			side = _door_safe(p.global_position, side, DODGE_REACH)
 			hold(side)
 			# In a pool of light, sidestep early. A full roll at every tell carries us out of it.

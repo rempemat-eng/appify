@@ -548,6 +548,29 @@ func test_defender_walks_round_the_bench_to_the_lantern_on_slow_frames() -> void
 	assert_bool(driver._held.get(KEY_S, false)).is_false()
 	assert_bool(driver._held.get(KEY_A, false)).is_false()
 
+## A raider striking a hurdle damages only that hurdle. Even on the same line
+## the archer can keep moving to cover the raider at the lantern.
+func test_defender_knows_a_hurdle_blow_cannot_hit_the_archer() -> void:
+	var driver: StationInput = auto_free(StationInput.new())
+	var p: Player = auto_free(Player.new())
+	p.position = Vector2(200, 100)
+	var batter: RaidCreature = auto_free(RaidCreature.new())
+	batter.position = Vector2(100, 100)
+	batter.facing = Vector2.RIGHT
+	batter.state = "windup"
+	batter.blocker = auto_free(RaidBarricade.new())
+	batter.blocker.position = Vector2(130, 100)
+	var marcher: RaidCreature = auto_free(RaidCreature.new())
+	marcher.state = "leash"
+	marcher.position = Vector2(440, 100)
+	var guard := Vector2(490, 100)
+	driver.foes = [batter, marcher]
+	assert_object(driver._threat(p)).is_null()
+	assert_object(driver._defend_target(p, driver.foes, guard)).is_same(marcher)
+	batter.blocker = null
+	assert_object(driver._threat(p)).is_same(batter)
+	assert_object(driver._defend_target(p, driver.foes, guard)).is_same(batter)
+
 func test_goto_walks_past_the_last_grid_point_to_a_reachable_target() -> void:
 	var f := _route_input_room()
 	var driver: RouteInput = f.driver
@@ -726,6 +749,30 @@ func test_dark_pilot_dodges_away_from_a_bowl_even_when_the_endpoint_beyond_it_is
 	var beyond := p.global_position + Vector2.UP * 60.0
 	assert_bool(driver.grid().is_free(WalkGrid.cell_of(beyond))).is_true()
 	assert_bool(driver.grid().clear_line(p.global_position, beyond)).is_false()
+	assert_str(await driver.fight(2.0)).is_empty()
+	assert_vector(driver.step).is_equal(Vector2.DOWN)
+
+## At the west flame both 60-texel endpoints are blocked. Down gives more
+## room and reaches the prompt. Reversing into the wall repeated every tell.
+func test_dark_pilot_prefers_the_longer_step_between_a_wall_and_a_bowl() -> void:
+	SaveGame.set_flag("camp_cleared:barrow_passage")
+	var runner := scene_runner("res://zones/the_barrow/the_barrow.tscn")
+	var room := runner.scene() as Zone
+	Zones.current = room
+	var p := load("res://actors/player.tscn").instantiate() as Player
+	p.position = Vector2(330, 687)
+	room.actors.add_child(p)
+	var driver: SidestepInput = auto_free(SidestepInput.new())
+	add_child(driver)
+	var foe := room.get_node("Actors/BarrowRoomsCamp/Rusher1") as DarkCreature
+	foe.set_physics_process(false)
+	foe.position = p.position + Vector2(60, 0)
+	foe.facing = Vector2.LEFT
+	foe.state = "windup"
+	await _ticks(2)
+	var g := driver.grid()
+	for side: Vector2 in [Vector2.UP, Vector2.DOWN]:
+		assert_bool(g.is_free(WalkGrid.cell_of(p.global_position + side * 60.0))).is_false()
 	assert_str(await driver.fight(2.0)).is_empty()
 	assert_vector(driver.step).is_equal(Vector2.DOWN)
 
