@@ -571,6 +571,25 @@ func test_defender_knows_a_hurdle_blow_cannot_hit_the_archer() -> void:
 	assert_object(driver._threat(p)).is_same(batter)
 	assert_object(driver._defend_target(p, driver.foes, guard)).is_same(batter)
 
+## Diggers, from the library to Hale. At 10 FPS a six-tick press moved
+## 7.81 texels across a six-texel cell and straight back beside the barrel.
+func test_goto_walks_past_the_barrel_on_the_way_to_hale() -> void:
+	assert_int(SaveGame.load_save("res://tools/routes/diggers.save.json")).is_equal(OK)
+	var town: Zone = auto_free(load("res://zones/crossroads/crossroads.tscn").instantiate())
+	add_child(town)
+	Zones.current = town
+	var p := load("res://actors/player.tscn").instantiate() as Player
+	town.actors.add_child(p)
+	p.position = Vector2(749, 689)
+	var driver: RouteInput = auto_free(RouteInput.new())
+	add_child(driver)
+	await get_tree().process_frame
+	driver._f0 = Engine.get_physics_frames() - int(102.4 * Engine.physics_ticks_per_second)
+	assert_str(await driver.run("goto 1530 936 10")).is_empty()
+	assert_float(p.position.distance_to(Vector2(1530, 936))).is_less_equal(10.0)
+	assert_bool(driver._held.get(KEY_S, false)).is_false()
+	assert_bool(driver._held.get(KEY_D, false)).is_false()
+
 func test_goto_walks_past_the_last_grid_point_to_a_reachable_target() -> void:
 	var f := _route_input_room()
 	var driver: RouteInput = f.driver

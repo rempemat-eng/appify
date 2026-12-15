@@ -823,7 +823,8 @@ func goto(target: Vector2, tol: float, until_zone := "", stop_when := Callable()
 			break
 		# Rounding a bench can put the archer in a padded grid cell. No sight line
 		# starts there, so following the old plan sends it back the way it came.
-		if now() - plan_t > 0.5 or (stop_when.is_valid() and not g.is_free(WalkGrid.cell_of(pos))):
+		var padded_corner := not g.is_free(WalkGrid.cell_of(pos))
+		if now() - plan_t > 0.5 or (stop_when.is_valid() and padded_corner):
 			plan = g.path(pos, target, maxf(tol - 5.0, 5.0))
 			plan_t = now()
 			if plan.is_empty():
@@ -845,7 +846,11 @@ func goto(target: Vector2, tol: float, until_zone := "", stop_when := Callable()
 				break
 		var to := want - pos
 		hold(to, to.length() < 9.0)
-		if await _walk_wait(0.05, stop_when):
+		# Leaving a padded corner can take less than one cell. A full slow
+		# frame overshoots the next free cell and sends us straight back.
+		if padded_corner and not stop_when.is_valid():
+			await _sleep(0.05, true)
+		elif await _walk_wait(0.05, stop_when):
 			interrupted = true
 			break
 		if now() - last_t > 1.0:
