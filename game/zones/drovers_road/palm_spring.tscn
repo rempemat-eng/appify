@@ -4,12 +4,16 @@
 [ext_resource type="Script" path="res://world/camp.gd" id="camp"]
 [ext_resource type="Script" path="res://enemies/slice_enemy.gd" id="slice"]
 [ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
+[ext_resource type="Script" path="res://world/gone_if.gd" id="gone"]
 
 [sub_resource type="CircleShape2D" id="s0"]
 radius = 30
 
 [sub_resource type="CircleShape2D" id="s1"]
 radius = 40
+
+[sub_resource type="RectangleShape2D" id="s2"]
+size = Vector2(72, 12)
 
 [node name="PalmSpring" type="Node2D"]
 y_sort_enabled = true
@@ -84,6 +88,15 @@ verb = "Look"
 [node name="Shape" type="CollisionShape2D" parent="LostBarrel"]
 shape = SubResource("s0")
 
+[node name="FanWay" type="Area2D" parent="."]
+position = Vector2(60, 276)
+script = ExtResource("talk")
+speaker_id = "fan_way"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="FanWay"]
+shape = SubResource("s0")
+
 [node name="Mirra" type="Area2D" parent="."]
 position = Vector2(216, 672)
 script = ExtResource("talk")
@@ -140,3 +153,56 @@ role = "shooter"
 position = Vector2(810, 1062)
 script = ExtResource("slice")
 role = "rusher"
+
+[node name="FanHurdleBody" type="StaticBody2D" parent="."]
+collision_layer = 17
+collision_mask = 0
+metadata/impact_face = 36
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="./FanHurdleBody"]
+position = Vector2(60, 246)
+shape = SubResource("s2")
+
+[node name="Pic_FanHurdle" type="Node2D" parent="."]
+position = Vector2(24, 252)
+
+[node name="Rail0" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.478, 0.416, 0.282, 1.000)
+polygon = PackedVector2Array(0, -36, 72, -36, 72, -30, 0, -30)
+
+[node name="Rail1" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.478, 0.416, 0.282, 1.000)
+polygon = PackedVector2Array(0, -18, 72, -18, 72, -12, 0, -12)
+
+[node name="Rail2" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.478, 0.416, 0.282, 1.000)
+polygon = PackedVector2Array(0, -6, 72, -6, 72, 0, 0, 0)
+
+[node name="Post0" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(-3, -48, 3, -48, 3, 0, -3, 0)
+
+[node name="Post1" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(21, -39, 27, -39, 27, 0, 21, 0)
+
+[node name="Post2" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(45, -39, 51, -39, 51, 0, 45, 0)
+
+[node name="Post3" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(69, -48, 75, -48, 75, 0, 69, 0)
+
+[node name="Gone" type="Node" parent="FanHurdleBody"]
+script = ExtResource("gone")
+gone_if = "{\"started\":[\"a3_steam_for_the_marshal\"],\"flags\":[\"zone_built:dust_gulch\"]}"
+
+[node name="Gone" type="Node" parent="Pic_FanHurdle"]
+script = ExtResource("gone")
+gone_if = "{\"started\":[\"a3_steam_for_the_marshal\"],\"flags\":[\"zone_built:dust_gulch\"]}"
+
+[node name="Gone" type="Node" parent="FanWay"]
+script = ExtResource("gone")
+gone_if = "{\"started\":[\"a3_steam_for_the_marshal\"],\"flags\":[\"zone_built:dust_gulch\"]}"

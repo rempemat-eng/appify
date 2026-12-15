@@ -1,0 +1,245 @@
+{
+  "fan_way": {
+    "name": "The fan hurdle",
+    "entries": [
+      {
+        "if": {
+          "flags": [
+            "zone_built:dust_gulch"
+          ]
+        },
+        "lines": [
+          "A track climbs north out of the palms on to the fan. A thorn hurdle bars the way."
+        ]
+      },
+      {
+        "lines": [
+          "A track climbs north out of the palms on to the fan. A thorn hurdle bars the way.",
+          "That part of the fan is not built yet."
+        ]
+      }
+    ]
+  },
+  "pendle": {
+    "name": "Pendle",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a3_steam_for_the_marshal",
+            "steam"
+          ]
+        },
+        "lines": [
+          "Pressure. Thank you. Marshal Pendle, of the desert line.",
+          "I came west with the last train. The Company's crates went up the Lode track that night, and then the tank ran dry.",
+          "Their gate is shut. I had no pressure to ask them why. Now I have."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a3_steam_for_the_marshal"
+          ]
+        },
+        "lines": [
+          "I'll keep the platform. The line east is still down at the Rift, and the gate on the Lode track is the Company's."
+        ]
+      },
+      {
+        "lines": [
+          "A brass marshal stands on the platform facing the tracks. His gauge reads empty. He does not move."
+        ]
+      }
+    ]
+  },
+  "saloon_keeper": {
+    "name": "Saloon keeper",
+    "entries": [
+      {
+        "if": {
+          "done": [
+            "a3_steam_for_the_marshal"
+          ]
+        },
+        "lines": [
+          "He's talking again. First thing he asked was who owns that wagon."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a3_steam_for_the_marshal",
+            "steam"
+          ]
+        },
+        "lines": [
+          "Look at that crane. It's swung round over the platform."
+        ]
+      },
+      {
+        "if": {
+          "flags": [
+            "camp_cleared:windpump_row"
+          ]
+        },
+        "lines": [
+          "That's Pendle. He ran dry the week the tank did, and he's stood by that crane since.",
+          "The row's clear now. Until the pump hand fills the tank, the only water in town is on that wagon."
+        ]
+      },
+      {
+        "lines": [
+          "That's Pendle. He ran dry the week the tank did, and he's stood by that crane since.",
+          "The pumps up the row still turn, but nobody can get near them. The only water in town is on that wagon."
+        ]
+      }
+    ]
+  },
+  "water_wagon": {
+    "name": "The water wagon",
+    "entries": [
+      {
+        "lines": [
+          "The Company's wagon. A board on its side reads WATER BY THE BARREL. The tap is locked and nobody is minding it."
+        ]
+      }
+    ]
+  },
+  "pump_hand": {
+    "name": "Pump hand",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a3_steam_for_the_marshal",
+            "pump_hand"
+          ]
+        },
+        "lines": [
+          "That's the row clear. Give me a moment on the wheel.",
+          "There. The tank's filling, and the crane on the platform draws from it."
+        ]
+      },
+      {
+        "if": {
+          "step": [
+            "a3_steam_for_the_marshal",
+            "steam"
+          ]
+        },
+        "lines": [
+          "The crane's drawing water now. Try the marshal again."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a3_steam_for_the_marshal"
+          ]
+        },
+        "lines": [
+          "It's a thin stream. Enough for one boiler, not for a town."
+        ]
+      },
+      {
+        "if": {
+          "flags": [
+            "camp_cleared:windpump_row"
+          ]
+        },
+        "lines": [
+          "I can get to the pumps again. Have you seen what the Company's selling down on the street?"
+        ]
+      },
+      {
+        "lines": [
+          "I can't work the row with those things under the pumps. If you go up, keep to the pumps' shadows. They're all the shade there is."
+        ]
+      }
+    ]
+  },
+  "mule_driver": {
+    "name": "Mule driver",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a3_the_lost_mule",
+            "mule_driver"
+          ]
+        },
+        "lines": [
+          "In the shade, eating? That's her. I'll walk up and fetch her now it's safe."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a3_the_lost_mule"
+          ]
+        },
+        "lines": [
+          "She's back in her traces and not sorry about it."
+        ]
+      },
+      {
+        "if": {
+          "flags": [
+            "camp_cleared:mule_wash"
+          ]
+        },
+        "lines": [
+          "No more lizards, then. Have you seen a grey mule up the wash?"
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a3_the_lost_mule"
+          ]
+        },
+        "lines": [
+          "The wash runs up beside the Lode track. Mind those lizards."
+        ]
+      },
+      {
+        "lines": [
+          "My mule slipped her halter and went up the wash. There are lizards in the creek bed and I can't get past them.",
+          "Will you look for her?"
+        ]
+      }
+    ]
+  },
+  "lost_mule": {
+    "name": "The lost mule",
+    "entries": [
+      {
+        "lines": [
+          "A grey mule stands in the bank's shadow, quite calm, pulling at a thorn bush."
+        ]
+      }
+    ]
+  },
+  "lode_gate": {
+    "name": "The Lode gate",
+    "entries": [
+      {
+        "lines": [
+          "A new fence crosses the Lode track and the gate in it is chained. A painted board says the Lode is the Company's.",
+          "That part of the Lode is not built yet."
+        ]
+      }
+    ]
+  },
+  "dust_gulch_waystone": {
+    "name": "Dust Gulch's waystone",
+    "entries": [
+      {
+        "lines": [
+          "Dust Gulch's waystone, the circle's carving cut into it. It's cold and dark."
+        ]
+      }
+    ]
+  }
+}

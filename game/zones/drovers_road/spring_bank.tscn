@@ -45,6 +45,10 @@ polygon = PackedVector2Array(624, 864, 696, 864, 696, 960, 624, 960)
 color = Color(0.722, 0.612, 0.416, 1.000)
 polygon = PackedVector2Array(624, 960, 912, 960, 912, 1104, 624, 1104)
 
+[node name="Floor_fan_track" type="Polygon2D" parent="Ground"]
+color = Color(0.839, 0.745, 0.557, 1.000)
+polygon = PackedVector2Array(24, 216, 96, 216, 96, 312, 24, 312)
+
 [node name="DryRunnel" type="Polygon2D" parent="Ground"]
 color = Color(0.478, 0.408, 0.314, 1.000)
 polygon = PackedVector2Array(390, 312, 399, 348, 384, 408, 402, 483, 399, 534, 390, 576, 450, 576, 441, 534, 453, 483, 435, 408, 444, 348, 450, 312)

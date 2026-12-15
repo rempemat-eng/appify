@@ -20,7 +20,7 @@ each low) and the wagon wreck's foot, each a solid; every picture that stands on
 wreck) y-sorted with the people by its foot; the shade (world/shade_pool.gd), which draws itself, and the glare
 (world/glare.gd); the things to look at (world/interactable.gd); the water-seller as a stand-in figure with her
 name; the camps in the woodland looks (enemies/creature_dresser.gd), the dust runner with its run
-(enemies/road_runner.gd); a CampNews; spawns and the door. No art: the test build tags the zone "unfinished art"
+(enemies/road_runner.gd); a CampNews; spawns, the door back and the track north to Dust Gulch. No art: the test build tags the zone "unfinished art"
 (core/test_build.gd).
 """
 import json
@@ -47,6 +47,7 @@ EXT = B.EXT + [
     ('glare', 'Script', 'res://world/glare.gd'),
     ('shade', 'Script', 'res://world/shade_pool.gd'),
     ('bank', 'PackedScene', 'res://zones/drovers_road/spring_bank.tscn'),
+    ('gone', 'Script', 'res://world/gone_if.gd'),
     ('gate', 'Script', 'res://zones/drovers_road/palm_spring.gd'),
 ]
 
@@ -466,6 +467,15 @@ def build_bank(plan, col):
     return scene_text(s)
 
 
+def draw_hurdle(s, col, name, x, y, length, height):
+    s.node(name, 'Node2D', '.', {'position': B.vec(B.t(x), B.t(y))})
+    for k, dy in enumerate((-height, -height // 2, -2)):
+        s.polygon('Rail%d' % k, name, B.rect_points([0, dy, length, 2]), B.colour(col['hurdle']))
+    for k, dx in enumerate(range(0, length + 1, 8)):
+        high = height + (4 if dx in (0, length) else 1)
+        s.polygon('Post%d' % k, name, B.rect_points([dx - 1, -high, 2, high]), B.colour(col['timber']))
+
+
 def build_spring(plan, col):
     """Only the open gate, accessible prompts and camps wait for the seller's offer."""
     s = B.Scene()
@@ -474,13 +484,18 @@ def build_spring(plan, col):
     x, y, _, length = gate['rect']
     height = gate['height']
     # The north post is the hinge. Swing the same panel east along the verge.
-    s.node('OpenHurdle', 'Node2D', '.', {'position': B.vec(B.t(x), B.t(y))})
-    for k, dy in enumerate((-height, -height // 2, -2)):
-        s.polygon('Rail%d' % k, 'OpenHurdle', B.rect_points([0, dy, length, 2]), B.colour(col['hurdle']))
-    for k, dx in enumerate(range(0, length + 1, 8)):
-        high = height + (4 if dx in (0, length) else 1)
-        s.polygon('Post%d' % k, 'OpenHurdle', B.rect_points([dx - 1, -high, 2, high]), B.colour(col['timber']))
-    add_actors(s, plan['palm_spring'], '.', draw_people=False)
+    draw_hurdle(s, col, 'OpenHurdle', x, y, length, height)
+    spring = plan['palm_spring']
+    add_actors(s, spring, '.', draw_people=False)
+    # The fan is north off the bend. Keep its hurdle shut even on a later save
+    # loaded in a build without Dust Gulch. Use the door's actual opening rule.
+    door = next(d for d in plan['doors'] if d['id'] == 'ToDustGulch')
+    x, y, w, h = spring['fan_hurdle']
+    s.solid('FanHurdleBody', '.', spring['fan_hurdle'], low=True, face=(B.t(height), 'timber'))
+    draw_hurdle(s, col, 'Pic_FanHurdle', x, y + h, w, height)
+    for part in ('FanHurdleBody', 'Pic_FanHurdle', 'FanWay'):
+        s.node('Gone', 'Node', part, {'script': 'ExtResource("gone")',
+                                     'gone_if': json.dumps(json.dumps(door['if'], separators=(',', ':')))})
     return scene_text(s)
 
 
