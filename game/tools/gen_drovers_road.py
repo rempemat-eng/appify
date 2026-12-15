@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The Drover's Road, act 3's second zone, from its plan: the road in from the drovers' gate at the Rift, the wind
 pump's yard, the dust runner's stretch of road, the wagon wreck under the mesa and the east edge of Palm Spring with
-its dry pool, its palms and the water-seller's awning (docs/vision/regions/drovers-road.md).
+its dry pool, palms and awning (docs/vision/regions/drovers-road.md). The bank and its shade are always visible. Its two camps
+and interactions join the zone once The dry pool starts (docs/vision/regions/palm-spring.md).
 
-    python3 game/tools/gen_drovers_road.py           # writes game/zones/drovers_road/drovers_road.tscn
+    python3 game/tools/gen_drovers_road.py           # writes the road, the bank and its encounters
     python3 game/tools/gen_drovers_road.py --check   # exit 1 when the scene is not what the plan writes
 
 Reads game/data/plans/drovers_road.json (world px) and writes the zone in texels (3 to the px) with the blockout
@@ -34,6 +35,8 @@ import gen_ice_caves as I  # noqa: E402
 GAME = B.GAME
 PLAN = os.path.join(GAME, 'data', 'plans', 'drovers_road.json')
 OUT = os.path.join(GAME, 'zones', 'drovers_road', 'drovers_road.tscn')
+BANK = os.path.join(GAME, 'zones', 'drovers_road', 'spring_bank.tscn')
+OPEN = os.path.join(GAME, 'zones', 'drovers_road', 'palm_spring.tscn')
 PAST = 64   # px past the box's edges that the ground, the road and the mesa are drawn
 
 EXT = B.EXT + [
@@ -43,13 +46,15 @@ EXT = B.EXT + [
     ('news', 'Script', 'res://world/camp_news.gd'),
     ('glare', 'Script', 'res://world/glare.gd'),
     ('shade', 'Script', 'res://world/shade_pool.gd'),
+    ('bank', 'PackedScene', 'res://zones/drovers_road/spring_bank.tscn'),
+    ('gate', 'Script', 'res://zones/drovers_road/palm_spring.gd'),
 ]
 
 
 def solids(plan):
     """(low, walls): every box cell that is no floor, merged into rectangles (world px) by the Foothill Road's
     rule, the cells inside `low` low (the dry pool) and the rest full walls."""
-    return F.solid_rects({'box': plan['box'], 'rooms': plan['rooms'], 'water': plan['low']})
+    return F.solid_rects({'box': plan['box'], 'rooms': plan['rooms'] + plan['palm_spring']['rooms'], 'water': plan['low']})
 
 
 def drawn_boxes(plan):
@@ -75,7 +80,7 @@ def tufts(plan):
     """Where a tuft of dry scrub is drawn: on a fixed 32 px lattice (every other row shifted by 16), wherever the
     cell is neither floor nor pool nor under the road's drawn ends or anything tall."""
     bx, by, bw, bh = plan['box']
-    keep_off = [r['rect'] for r in plan['rooms']] + plan['low']['rects'] + drawn_boxes(plan) + [plan['road_on']['west']]
+    keep_off = [r['rect'] for r in plan['rooms'] + plan['palm_spring']['rooms']] + plan['low']['rects'] + drawn_boxes(plan) + [plan['road_on']['west']]
     out = []
     for j, y in enumerate(range(by + 12, by + bh - 4, 32)):
         for x in range(bx + 12 + (j % 2) * 16, bx + bw - 4, 32):
@@ -158,17 +163,7 @@ def build(plan):
         x, y, w, h = rock
         s.polygon('Rock%d' % i, 'Ground', [[x + 3, y], [x + w - 3, y], [x + w, y + 4], [x + w, y + h], [x, y + h], [x, y + 3]], B.colour(col['rock']))
         s.polygon('RockLight%d' % i, 'Ground', B.rect_points([x + 3, y + 2, w * 0.4, 3]), B.colour(col['rock_light']))
-    # the palms: a ringed trunk and five fronds
-    for i, palm in enumerate(plan['palms']):
-        x, y = palm['foot']
-        top = y - palm['height']
-        s.polygon('Palm%dTrunk' % i, 'Ground', [[x - 2, y], [x + 2, y], [x + 3, top + 12], [x - 1, top + 12]], B.colour(col['trunk']))
-        for k, ry in enumerate(range(int(top) + 20, y - 4, 10)):
-            s.polygon('Palm%dRing%d' % (i, k), 'Ground', B.rect_points([x - 2, ry, 5, 1]), B.colour(col['timber']))
-        for k, (dx, dy, tone) in enumerate([(-22, 14, 'frond_dark'), (22, 14, 'frond_dark'), (-18, 2, 'frond'), (18, 2, 'frond'), (0, -2, 'frond')]):
-            tipx, tipy = x + 1 + dx, top + 10 + dy
-            s.polygon('Palm%dFrond%d' % (i, k), 'Ground', [[x + 1, top + 8], [x + 1 + dx * 0.5, top + 2 + dy * 0.2], [tipx, tipy], [x + 1 + dx * 0.4, top + 12 + dy * 0.3]]
-                      if dx else [[x - 3, top + 10], [x + 1, top], [x + 5, top + 10]], B.colour(col[tone]))
+    draw_palms(s, plan, col, 'Ground')
     # the awning: two poles and the canvas over them with its darker valance. Between the poles and the canvas, so
     # under it, what the water-seller brings, in a Conditional on her own condition (drawn only once she is here):
     # two barrels under the awning and, east of it by the road's north edge, her handcart as it stood on the Rift's
@@ -203,6 +198,9 @@ def build(plan):
     for name, r in (('EdgeN', [bx, by - edge, bw, edge]), ('EdgeS', [bx, by + bh, bw, edge]),
                     ('EdgeW', [bx - edge, by, edge, bh]), ('EdgeE', [bx + bw, by, edge, bh])):
         s.solid(name, 'Walls', r)
+    # The road ends here until the hurdle opens. Keep the whole turn solid on the shut side.
+    bend = next(r for r in plan['palm_spring']['rooms'] if r['id'] == 'bend')
+    s.solid('GroveBank', 'Walls', bend['rect'])
     low, walls = solids(plan)
     for i, r in enumerate(walls):
         s.solid('Bank%d' % i, 'Walls', r)
@@ -218,17 +216,7 @@ def build(plan):
     wreck = plan['wreck']
     s.solid('WreckBody', 'Props', wreck['foot'], face=(wreck['height'] * B.DENSITY, 'timber'))
 
-    # the shade (world/shade_pool.gd): each pool draws its own shape on the ground, and that shape is the shade
-    s.node('Shades', 'Node2D', '.')
-    for sh in plan['shade']:
-        if 'rect' in sh:
-            x, y, w, h = sh['rect']
-            s.node(B.pascal(sh['id']), 'Node2D', 'Shades', {'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("shade")',
-                                                           'extent': B.vec(B.t(w), B.t(h))})
-        else:
-            x, y = sh['at']
-            s.node(B.pascal(sh['id']), 'Node2D', 'Shades', {'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("shade")',
-                                                           'radius': float(B.t(sh['radius']))})
+    add_shade(s, plan)
     # the glare (world/glare.gd): one node, the zone is under the sun
     gl = plan['glare']
     s.node('Glare', 'Node2D', '.', {'script': 'ExtResource("glare")', 'limit': float(gl['limit']), 'clear': float(gl['clear']),
@@ -274,44 +262,12 @@ def build(plan):
     s.polygon('WreckWheelHub', at, up(B.rect_points([wx_ + 5, top + 5, 4, 4])), B.colour(col['plank']))
     s.polygon('WreckShaft', at, up(B.rect_points([x - 8, foot - 3, 10, 2])), B.colour(col['timber']))
 
-    for p in plan.get('things', []):
-        parent = s.wrap('Actors', p, 'If_' + p['id'])
-        px_, py_ = p['at']
-        name = B.pascal(p['id'])
-        s.node(name, 'Area2D', parent, {'position': B.vec(B.t(px_), B.t(py_)), 'script': 'ExtResource("talk")',
-                                         'speaker_id': '"%s"' % p['speaker'], 'verb': '"%s"' % p.get('verb', 'Look')})
-        s.node('Shape', 'CollisionShape2D', parent + '/' + name, {'shape': 'SubResource("%s")' % s.circle_shape(30)})
-    for p in plan.get('people', []):
-        parent = s.wrap('Actors', p, 'If_' + p['id'])
-        px_, py_ = p['at']
-        name = B.pascal(p['id'])
-        path = parent + '/' + name
-        s.node(name, 'Area2D', parent, {'position': B.vec(B.t(px_), B.t(py_)), 'script': 'ExtResource("talk")',
-                                         'speaker_id': '"%s"' % p['speaker'], 'marker_height': 82.0})
-        s.node('Shape', 'CollisionShape2D', path, {'shape': 'SubResource("%s")' % s.circle_shape(40)})
-        # a stand-in figure with its name over it, until the cast draws it (as on the Rift's east bank)
-        s.polygon('Body', path, [[-4, -20], [4, -20], [4, 0], [-4, 0]], B.colour(p.get('colour', '#a0a0a0')))
-        s.polygon('Head', path, [[-3, -26], [3, -26], [3, -21], [-3, -21]], B.colour('#d9b99a'))
-        s.node('Name', 'Label', path, {'offset_left': -60, 'offset_top': -104, 'offset_right': 60, 'offset_bottom': -82,
-                                        'text': '"%s"' % p.get('name', p['id']), 'horizontal_alignment': 1})
-        s.node('Post', 'StaticBody2D', path, {'collision_mask': 0})
-        s.node('Shape', 'CollisionShape2D', path + '/Post', {'shape': 'SubResource("%s")' % s.circle_shape(5)})
-    for camp in plan['camps']:
-        parent = s.wrap('Actors', camp, 'If_' + camp['id'])
-        camp_name = B.pascal(camp['id']) + 'Camp'
-        path = parent + '/' + camp_name
-        s.node(camp_name, 'Node2D', parent, {'y_sort_enabled': 'true', 'script': 'ExtResource("camp")', 'camp_id': '"%s"' % camp['id']})
-        s.node('Dresser', 'Node', path, {'script': 'ExtResource("dresser")', 'with_den': 'false'})
-        for name, e in F.creatures(camp):
-            props = {'position': B.vec(B.t(e['at'][0]), B.t(e['at'][1])), 'script': 'ExtResource("slice")', 'role': '"%s"' % e['role']}
-            if 'run' in e:
-                # it runs the road to and fro (enemies/road_runner.gd): the run's points, in texels
-                props['script'] = 'ExtResource("runner")'
-                props['road'] = 'PackedVector2Array(%s)' % ', '.join('%g, %g' % (B.t(qx), B.t(qy)) for qx, qy in e['run'])
-            s.node(name, 'CharacterBody2D', path, props)
+    s.node('SpringBank', None, 'Actors', instance='bank')
+    add_actors(s, plan, 'Actors')
     # a camp cleared is told to the zone, so the game saves at once
     s.node('CampNews', 'Node', '.', {'script': 'ExtResource("news")'})
 
+    s.node('PalmSpringGate', 'Node', '.', {'script': 'ExtResource("gate")'})
     s.node('Spawns', 'Node2D', '.')
     for sp_ in plan.get('spawns', []):
         s.node(sp_['id'], 'Marker2D', 'Spawns', {'position': B.vec(B.t(sp_['at'][0]), B.t(sp_['at'][1]))})
@@ -325,21 +281,222 @@ def build(plan):
             props['only_if'] = json.dumps(json.dumps(d['if'], separators=(',', ':')))
         s.node(name, 'Area2D', 'Doors', props)
         s.node('Shape', 'CollisionShape2D', 'Doors/' + name, {'shape': 'SubResource("%s")' % s.rect_shape(B.t(dw), B.t(dh))})
-    ext = ''.join('[ext_resource type="%s" path="%s" id="%s"]\n' % (typ, path, i) for i, typ, path in EXT)
+    return scene_text(s)
+
+
+def scene_text(s):
+    used = ''.join(s.nodes)
+    ext = ''.join('[ext_resource type="%s" path="%s" id="%s"]\n' % (typ, path, i) for i, typ, path in EXT
+                  if 'ExtResource("%s")' % i in used)
     return '[gd_scene format=3]\n\n' + ext + '\n' + '\n'.join(s.subs) + '\n' + '\n'.join(s.nodes)
+
+
+def draw_palms(s, plan, col, parent):
+    # the palms: a ringed trunk and five fronds
+    for i, palm in enumerate(plan['palms']):
+        x, y = palm['foot']
+        if parent == '.':
+            # Only trunks on the grove floor need their own footprint.
+            if palm.get('solid'):
+                s.solid('PalmBody%d' % i, 'Ground', [x - 2, y - 4, 4, 4], face=(B.t(palm['height'] - 12), 'timber'))
+            # On the bank a walker can stand on the other side of a palm.
+            s.node('Pic_Palm%d' % i, 'Node2D', parent, {'position': B.vec(0, B.t(y))})
+            at = 'Pic_Palm%d' % i
+            y = 0
+        else:
+            at = parent
+        top = y - palm['height']
+        s.polygon('Palm%dTrunk' % i, at, [[x - 2, y], [x + 2, y], [x + 3, top + 12], [x - 1, top + 12]], B.colour(col['trunk']))
+        for k, ry in enumerate(range(int(top) + 20, y - 4, 10)):
+            s.polygon('Palm%dRing%d' % (i, k), at, B.rect_points([x - 2, ry, 5, 1]), B.colour(col['timber']))
+        for k, (dx, dy, tone) in enumerate([(-22, 14, 'frond_dark'), (22, 14, 'frond_dark'), (-18, 2, 'frond'), (18, 2, 'frond'), (0, -2, 'frond')]):
+            tipx, tipy = x + 1 + dx, top + 10 + dy
+            s.polygon('Palm%dFrond%d' % (i, k), at, [[x + 1, top + 8], [x + 1 + dx * 0.5, top + 2 + dy * 0.2], [tipx, tipy], [x + 1 + dx * 0.4, top + 12 + dy * 0.3]]
+                      if dx else [[x - 3, top + 10], [x + 1, top], [x + 5, top + 10]], B.colour(col[tone]))
+
+
+def add_shade(s, plan):
+    # the shade (world/shade_pool.gd): each pool draws its own shape on the ground, and that shape is the shade
+    s.node('Shades', 'Node2D', '.')
+    pools = list(plan['shade'])
+    # The grove's shadows follow their own trees, with the sun from the upper left.
+    for i, palm in enumerate(plan['palms']):
+        if 'shadow_radius' in palm:
+            x, y = palm['foot']
+            pools.append({'id': 'palm_shadow_%d' % i, 'at': [x + 10, y + 22], 'radius': palm['shadow_radius']})
+    for sh in pools:
+        if 'rect' in sh:
+            x, y, w, h = sh['rect']
+            s.node(B.pascal(sh['id']), 'Node2D', 'Shades', {'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("shade")',
+                                                           'extent': B.vec(B.t(w), B.t(h))})
+        else:
+            x, y = sh['at']
+            s.node(B.pascal(sh['id']), 'Node2D', 'Shades', {'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("shade")',
+                                                           'radius': float(B.t(sh['radius']))})
+
+
+def draw_person(s, path, p):
+    # a stand-in figure with its name over it, until the cast draws it (as on the Rift's east bank)
+    s.polygon('Body', path, [[-4, -20], [4, -20], [4, 0], [-4, 0]], B.colour(p.get('colour', '#a0a0a0')))
+    s.polygon('Head', path, [[-3, -26], [3, -26], [3, -21], [-3, -21]], B.colour('#d9b99a'))
+    s.node('Name', 'Label', path, {'offset_left': -60, 'offset_top': -104, 'offset_right': 60, 'offset_bottom': -82,
+                                    'text': '"%s"' % p.get('name', p['id']), 'horizontal_alignment': 1})
+    s.node('Post', 'StaticBody2D', path, {'collision_mask': 0})
+    s.node('Shape', 'CollisionShape2D', path + '/Post', {'shape': 'SubResource("%s")' % s.circle_shape(5)})
+
+
+def add_actors(s, plan, root, *, draw_people=True):
+    for p in plan.get('things', []):
+        parent = s.wrap(root, p, 'If_' + p['id'])
+        px_, py_ = p['at']
+        name = B.pascal(p['id'])
+        s.node(name, 'Area2D', parent, {'position': B.vec(B.t(px_), B.t(py_)), 'script': 'ExtResource("talk")',
+                                         'speaker_id': '"%s"' % p['speaker'], 'verb': '"%s"' % p.get('verb', 'Look')})
+        s.node('Shape', 'CollisionShape2D', parent + '/' + name if parent != '.' else name, {'shape': 'SubResource("%s")' % s.circle_shape(30)})
+    for p in plan.get('people', []):
+        parent = s.wrap(root, p, 'If_' + p['id'])
+        px_, py_ = p['at']
+        name = B.pascal(p['id'])
+        path = parent + '/' + name if parent != '.' else name
+        s.node(name, 'Area2D', parent, {'position': B.vec(B.t(px_), B.t(py_)), 'script': 'ExtResource("talk")',
+                                         'speaker_id': '"%s"' % p['speaker'], 'marker_height': 82.0})
+        s.node('Shape', 'CollisionShape2D', path, {'shape': 'SubResource("%s")' % s.circle_shape(40)})
+        if draw_people:
+            draw_person(s, path, p)
+    for camp in plan['camps']:
+        parent = s.wrap(root, camp, 'If_' + camp['id'])
+        camp_name = B.pascal(camp['id']) + 'Camp'
+        path = parent + '/' + camp_name if parent != '.' else camp_name
+        s.node(camp_name, 'Node2D', parent, {'y_sort_enabled': 'true', 'script': 'ExtResource("camp")', 'camp_id': '"%s"' % camp['id']})
+        s.node('Dresser', 'Node', path, {'script': 'ExtResource("dresser")', 'with_den': 'false'})
+        for name, e in F.creatures(camp):
+            props = {'position': B.vec(B.t(e['at'][0]), B.t(e['at'][1])), 'script': 'ExtResource("slice")', 'role': '"%s"' % e['role']}
+            if 'run' in e:
+                # it runs the road to and fro (enemies/road_runner.gd): the run's points, in texels
+                props['script'] = 'ExtResource("runner")'
+                props['road'] = 'PackedVector2Array(%s)' % ', '.join('%g, %g' % (B.t(qx), B.t(qy)) for qx, qy in e['run'])
+            s.node(name, 'CharacterBody2D', path, props)
+
+
+def build_bank(plan, col):
+    """The stretch past the hurdle. Its clear flags, glare, light and wall grid belong to the road."""
+    s = B.Scene()
+    s.node('SpringBank', 'Node2D', None, {'y_sort_enabled': 'true'})
+    s.node('Ground', 'Node2D', '.', {'z_index': -9})
+
+    def patch(name, tone, points):
+        s.polygon(name, 'Ground', points, B.colour(col[tone]))
+
+    def rect(name, tone, x, y, w, h):
+        patch(name, tone, B.rect_points([x, y, w, h]))
+
+    for room in plan['rooms']:
+        rect('Floor_' + room['id'], room['tone'], *room['rect'])
+    # The bend's north edge lines up with the pool's south rim. Wheel ruts
+    # cross the dry runnel on the level before it reaches the closed sluice.
+    ox, oy, ow, oh = plan['outlet']
+    rim = next(r['rect'][1] for r in plan['rooms'] if r['id'] == 'bend')
+    banks = [(rim, 0, 0), (rim + 12, 3, -2), (rim + 32, -2, -5),
+             (oy - 31, 4, 1), (oy - 14, 3, -3), (oy, 0, 0)]
+    patch('DryRunnel', 'mud', [[ox + left, ry] for ry, left, _ in banks] +
+          [[ox + ow + right, ry] for ry, _, right in reversed(banks)])
+    for i, dy in enumerate((14, 32)):
+        rect('RunnelRut%d' % i, 'yard', ox - 2, rim + dy, ow + 2, 2)
+    for i, (dx, dy) in enumerate([(7, 6), (3, 22), (5, 43), (10, 57), (6, 76)]):
+        cx, cy = ox + dx, rim + dy
+        patch('RunnelCrack%d' % i, 'crack', [[cx, cy], [cx + 4, cy + 1], [cx + 8, cy - 1],
+                                             [cx + 5, cy + 2], [cx + 6, cy + 6], [cx + 3, cy + 2]])
+
+    # A light crest, steep eroded face and dark foot mark the whole solid bank.
+    x, y, w, h = plan['lip']
+    rect('MudLip', 'mud', x, y, w, h)
+    rect('BankRim', 'rock_light', x, y, w, 2)
+    rect('BankFace', 'mud_dark', x, y + 3, w, h - 3)
+    rect('BankFoot', 'crack', x, y + h - 2, w, 2)
+    for i, dx in enumerate((0, 18, 33, 54, 76, 114, 132, 149)):
+        cx = x + dx
+        patch('Split%d' % i, 'crack', [[cx, y + 2], [cx + 3, y + 4], [cx + 1, y + h - 1]])
+        rect('BankLedge%d' % i, 'mud', cx + 3, y + 3, 8, 3 + i % 3)
+    mx, _ = plan['people'][0]['at']
+    rect('Gauge', 'rock', mx + 9, y + 1, 10, h - 1)
+    rect('WaterLine', 'mud_dark', mx + 9, y + 6, 10, 2)
+    rect('Cut', 'mud_dark', ox, oy, ow, oh)
+    rect('OrchardSluice', 'timber', ox - 2, oy, ow + 4, 5)
+    rect('ClosedPlank', 'plank', ox - 2, oy + 1, ow + 4, 2)
+    patch('SandDrift', 'sand', [[ox - 3, oy + 8], [ox + 8, oy + 5], [ox + ow + 3, oy + 11],
+                                [ox + ow, oy + oh - 2], [ox + 3, oy + oh - 4]])
+    rect('DriftLight', 'road', ox + 3, oy + 10, 10, 2)
+    # The arch stands free on the sand north of its pocket. A dark inner rim
+    # frames the bright sky beyond it.
+    ax, ay, aw, ah = plan['arch']
+    left, right, foot = ax, ax + aw, ay + ah
+    patch('Arch', 'mesa_face', [[left, foot], [left + 3, ay + 12], [left + 13, ay + 3], [left + 38, ay],
+                                 [right - 11, ay + 3], [right - 4, ay + 8], [right, foot]])
+    patch('ArchRim', 'mesa_top', [[left + 3, ay + 12], [left + 13, ay + 3], [left + 38, ay],
+                                  [right - 11, ay + 3], [right - 4, ay + 8], [left + 29, ay + 5]])
+    rect('ArchBase', 'mesa_foot', left, foot - 4, aw, 4)
+    for name, tone, inset in [('ArchUnderside', 'mesa_band', 0), ('ArchLight', 'road', 4)]:
+        patch(name, tone, [[left + 12 + inset, foot], [left + 14 + inset, ay + 16 + inset],
+                           [left + 22 + inset, ay + 10 + inset], [right - 22, ay + 10 + inset],
+                           [right - 14 - inset, ay + 16 + inset], [right - 12 - inset, foot]])
+    # A low cask wedged against the south wall. The bank remains passable in front of it.
+    x, y, w, h = plan['barrel']
+    s.solid('BarrelBody', 'Ground', plan['barrel'], low=True, face=(B.t(h), 'timber'))
+    s.node('Pic_Barrel', 'Node2D', '.', {'position': B.vec(B.t(x), B.t(y + h))})
+    for name, tone, box in [('WestStone', 'rock', [0, -8, 6, 8]), ('EastStone', 'rock_light', [w - 6, -10, 6, 10]),
+                            ('Cask', 'barrel', [6, -h, w - 12, h]), ('UpperHoop', 'hoop', [6, -10, w - 12, 1]),
+                            ('LowerHoop', 'hoop', [6, -3, w - 12, 1]), ('Bung', 'plank', [11, -8, 2, 2])]:
+        s.polygon(name, 'Pic_Barrel', B.rect_points(box), B.colour(col[tone]))
+    draw_palms(s, plan, col, '.')
+    add_shade(s, plan)
+    # The figure and its post remain in the same place when her Talk becomes available.
+    for person in plan['people']:
+        x, y = person['at']
+        name = 'Pic_' + B.pascal(person['id'])
+        s.node(name, 'Node2D', '.', {'position': B.vec(B.t(x), B.t(y))})
+        draw_person(s, name, person)
+
+    # The orchard is still shut at the far edge of the bend. Its west wall is already solid.
+    x, y, w, h = plan['orchard_hurdle']
+    rect('OrchardHurdle', 'hurdle', x, y - 12, w, h + 12)
+    for k, dy in enumerate((0, h - 4)):
+        rect('OrchardPost%d' % k, 'timber', x - 1, y + dy - 16, w + 2, 20)
+    for k in range(1, h // 8):
+        rect('OrchardBar%d' % k, 'timber', x, y - 12 + k * 8, w, 1)
+    return scene_text(s)
+
+
+def build_spring(plan, col):
+    """Only the open gate, accessible prompts and camps wait for the seller's offer."""
+    s = B.Scene()
+    s.node('PalmSpring', 'Node2D', None, {'y_sort_enabled': 'true'})
+    gate = next(b for b in plan['blocks'] if b['id'] == 'grove_hurdle')
+    x, y, _, length = gate['rect']
+    height = gate['height']
+    # The north post is the hinge. Swing the same panel east along the verge.
+    s.node('OpenHurdle', 'Node2D', '.', {'position': B.vec(B.t(x), B.t(y))})
+    for k, dy in enumerate((-height, -height // 2, -2)):
+        s.polygon('Rail%d' % k, 'OpenHurdle', B.rect_points([0, dy, length, 2]), B.colour(col['hurdle']))
+    for k, dx in enumerate(range(0, length + 1, 8)):
+        high = height + (4 if dx in (0, length) else 1)
+        s.polygon('Post%d' % k, 'OpenHurdle', B.rect_points([dx - 1, -high, 2, high]), B.colour(col['timber']))
+    add_actors(s, plan['palm_spring'], '.', draw_people=False)
+    return scene_text(s)
 
 
 def main(argv):
     plan = json.load(open(PLAN))
-    text = build(plan)
+    outputs = [(OUT, build(plan)), (BANK, build_bank(plan['palm_spring'], plan['colours'])),
+               (OPEN, build_spring(plan, plan['colours']))]
     if '--check' in argv:
-        same = os.path.exists(OUT) and open(OUT).read() == text
+        same = all(os.path.exists(path) and open(path).read() == text for path, text in outputs)
         print('drovers_road: up to date' if same else 'drovers_road: stale (python3 game/tools/gen_drovers_road.py)')
         return 0 if same else 1
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, 'w') as f:
-        f.write(text)
-    print('wrote', os.path.relpath(OUT, GAME))
+    for path, text in outputs:
+        with open(path, 'w') as f:
+            f.write(text)
+        print('wrote', os.path.relpath(path, GAME))
     return 0
 
 

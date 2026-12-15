@@ -166,6 +166,62 @@ class NarrativeValidationTests(unittest.TestCase):
                 findings = self.assert_fault('quest_a.json', 'start' if field == 'start' else 'steps')
                 self.assertTrue(any('missing_guide' in f.message for f in findings), findings)
 
+    def test_accept_finds_an_offer_in_another_file_and_allows_reports(self):
+        value = quest()
+        value['start']['on'] = 'accept:guide'
+        self.write('quests/quest_a.json', value)
+        self.write('dialogue/extra.json', speaker([
+            {'priority': 2, 'if': {'step': ['quest_a', 'return']},
+             'report': True, 'accept': False, 'lines': ['Thank you.']},
+            {'priority': 1, 'if': {'not_started': ['quest_a']},
+             'accept': True, 'report': False, 'lines': ['Will you help?'], 'extension': {'note': 1}},
+        ]))
+        self.assertEqual(self.findings(), [])
+
+    def test_accept_requires_a_known_speaker_with_an_offer(self):
+        for event in ('accept:missing_guide', 'accept:', 'accept:guide'):
+            for field in ('start', 'steps'):
+                with self.subTest(event=event, field=field):
+                    value = quest()
+                    entry = value['start'] if field == 'start' else value['steps'][0]
+                    entry['on'] = event
+                    self.write('quests/quest_a.json', value)
+                    self.assert_fault('quest_a.json', field)
+
+    def test_misspelled_accept_event_fails_even_when_the_offer_exists(self):
+        self.write('dialogue/speakers.json', speaker([{'accept': True, 'lines': ['Help?']}]))
+        for event in ('accept', 'accpet:guide', 'acept:guide', 'Accept:guide'):
+            with self.subTest(event=event):
+                value = quest()
+                value['start']['on'] = event
+                self.write('quests/quest_a.json', value)
+                self.assert_fault('quest_a.json', 'start.on')
+
+    def test_misspelled_report_and_accept_keys_are_not_silently_ignored(self):
+        for key in ('repotr', 'reprot', 'acceppt', 'Accept'):
+            with self.subTest(key=key):
+                self.write('dialogue/speakers.json', speaker([{key: True, 'lines': ['Hello.']}]))
+                self.assert_fault('speakers.json', key)
+
+    def test_dialogue_offer_and_report_flags_are_boolean_and_exclusive(self):
+        for key in ('accept', 'report'):
+            for flag in (None, 0, 1, 'true', [], {}):
+                with self.subTest(key=key, flag=flag):
+                    self.write('dialogue/speakers.json', speaker([{key: flag, 'lines': ['Hello.']}]))
+                    self.assert_fault('speakers.json', key)
+        self.write('dialogue/speakers.json', speaker([{'accept': True, 'report': True, 'lines': ['Hello.']}]))
+        self.assert_fault('speakers.json', 'entries')
+
+    def test_offers_and_reports_need_lines_but_ordinary_talk_can_be_silent(self):
+        for key in ('accept', 'report'):
+            with self.subTest(key=key):
+                self.write('dialogue/speakers.json', speaker([{key: True, 'lines': []}]))
+                self.assert_fault('speakers.json', 'lines')
+                self.write('dialogue/speakers.json', speaker([{key: True}]))
+                self.assert_fault('speakers.json', 'lines')
+        self.write('dialogue/speakers.json', speaker([{'accept': False, 'report': False, 'lines': []}]))
+        self.assertEqual(self.findings(), [])
+
     def test_missing_quest_and_step_references_have_locations(self):
         for condition in ({'done': ['missing_quest']}, {'active': ['missing_quest']},
                           {'not_started': ['missing_quest']}, {'step': ['missing_quest', 'collect']},

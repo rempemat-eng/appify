@@ -23,13 +23,20 @@ const BASE := {"draw_speed": 1.0, "arrow_damage": 1, "max_hp": 5, "roll_charges"
 ## Raid states in which the town's people speak of nothing but the night (core/raids.gd): no offers then.
 const RAID_BUSY := ["announced", "postponed", "pending", "running"]
 
-static var _doc := {}
+## Test tiers extend the line in the test build's own save only. SaveGame validates
+## receipts at boot, before Zones has its table, so only the offer checks zone_built.
+static var _docs := {}
 
 static func doc() -> Dictionary:
-	if _doc.is_empty():
+	var test_build := TestBuild.on()
+	if not _docs.has(test_build):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
-		_doc = parsed if parsed is Dictionary else {"lines": []}
-	return _doc
+		var catalogue: Dictionary = parsed if parsed is Dictionary else {"lines": []}
+		if test_build:
+			for item: Dictionary in catalogue.lines:
+				item.tiers.append_array(item.get("test_tiers", []))
+		_docs[test_build] = catalogue
+	return _docs[test_build]
 
 static func lines() -> Array:
 	return doc().get("lines", [])

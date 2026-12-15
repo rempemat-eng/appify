@@ -1,0 +1,44 @@
+{
+  "id": "a3_the_last_barrel",
+  "title": "The last barrel",
+  "kind": "side",
+  "region": "sunstone",
+  "summary": "A barrel rolled off the water-seller's cart on the bend. The rock arch is the last place she saw it.",
+  "start": {
+    "on": "accept:water_seller_spring",
+    "if": {
+      "done": [
+        "a3_the_dry_road"
+      ],
+      "flags": [
+        "zone_built:drovers_road"
+      ]
+    },
+    "why_if": "The seller offers this on the same talk as The dry pool. The player can leave the barrel alone and finish her chapter."
+  },
+  "steps": [
+    {
+      "id": "rock_arch",
+      "text": "Free the rock arch beyond the palms at Palm Spring",
+      "on": "camp:rock_arch",
+      "done_if": {
+        "flags": [
+          "camp_cleared:rock_arch"
+        ]
+      }
+    },
+    {
+      "id": "lost_barrel",
+      "text": "Find the lost barrel by the rock arch",
+      "on": "talk:lost_barrel"
+    },
+    {
+      "id": "water_seller_spring",
+      "text": "Tell the water-seller where her barrel came to rest",
+      "on": "talk:water_seller_spring"
+    }
+  ],
+  "rewards": {
+    "glint": 15
+  }
+}

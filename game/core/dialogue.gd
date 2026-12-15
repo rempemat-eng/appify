@@ -8,6 +8,9 @@ extends Node
 ## `talk(id)` picks the first entry whose condition holds (Quests.check), shows its lines through
 ## whatever box listens to `opened` (ui/dialogue_box.gd), waits for `closed`, then reports
 ## "talk:<id>" to Quests. With no box listening (tests, headless checks) it closes at once.
+## Entries marked "report" at the head of a talk give a reply for each matching hand-in, since
+## one talk can finish several quests. An "accept" entry asks Yes or Not now in the same row as
+## a gear offer. Only Yes sends "accept:<id>", and only if the offer was there when the talk began.
 ## Dialogic was considered and not adopted yet: see docs/godot.md.
 ##
 ## A speaker who sells gear (core/gear.gd, data/gear.json) adds the offer as a last line, with two answers
@@ -52,25 +55,39 @@ func add_doc(doc: Dictionary) -> void:
 		keyed.sort()
 		speakers[id].entries = keyed.map(func(k): return k[2])
 
-func lines_for(id: String) -> PackedStringArray:
+func _entry_for(id: String) -> Dictionary:
 	var sp: Dictionary = speakers.get(id, {})
-	for e in sp.get("entries", []):
-		if Quests.check(e.get("if")):
-			return PackedStringArray(e.get("lines", []))
-	return PackedStringArray()
+	var reports := PackedStringArray()
+	for e: Dictionary in sp.get("entries", []):
+		if not Quests.check(e.get("if")):
+			continue
+		if e.get("report", false):
+			reports.append_array(PackedStringArray(e.lines))
+		elif reports.is_empty():
+			return e
+		else:
+			break
+	return {"lines": reports}
+
+func lines_for(id: String) -> PackedStringArray:
+	return PackedStringArray(_entry_for(id).get("lines", []))
 
 func talk(id: String) -> void:
 	if busy:
 		return
-	var lines := lines_for(id)
-	var offer := {} if lines.is_empty() else Gear.offer(id)
+	var entry := _entry_for(id)
+	var lines := PackedStringArray(entry.get("lines", []))
+	var accept := bool(entry.get("accept", false))
+	var offer := {} if lines.is_empty() or accept else Gear.offer(id)
 	picked = -1
 	if not lines.is_empty():
 		busy = true
 		if opened.get_connections().is_empty():
 			busy = false
 		else:
-			if not offer.is_empty():
+			if accept:
+				choice = {"options": PackedStringArray(["Yes", "Not now"]), "enabled": [true, true]}
+			elif not offer.is_empty():
 				lines.append(offer.text)
 				choice = {"options": offer.options, "enabled": offer.enabled}
 			opened.emit(speakers[id].get("name", id), lines)
@@ -80,6 +97,9 @@ func talk(id: String) -> void:
 			await get_tree().create_timer(0.15).timeout
 			busy = false
 	Quests.notify("talk:" + id)
-	if not offer.is_empty() and picked == 0:
-		Gear.buy(offer.line, get_tree())
+	if picked == 0:
+		if accept:
+			Quests.notify("accept:" + id)
+		elif not offer.is_empty():
+			Gear.buy(offer.line, get_tree())
 	picked = -1

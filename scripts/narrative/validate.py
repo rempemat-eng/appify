@@ -47,6 +47,19 @@ def _text(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _typo(key: str, expected: str) -> bool:
+    # Event names and extension metadata are open. Catch case, whitespace and
+    # one missing, extra, replaced or transposed letter in a reserved name.
+    if key == expected:
+        return False
+    name = key.strip().casefold()
+    for index, (got, want) in enumerate(zip(name, expected)):
+        if got != want:
+            a, b = name[index:], expected[index:]
+            return a[1:] == b or a == b[1:] or a[1:] == b[1:] or a[:2][::-1] + a[2:] == b
+    return abs(len(name) - len(expected)) <= 1
+
+
 def _integer(value: Any) -> bool:
     # Godot JSON numbers pass through float64 before int64 conversion. Reject
     # values whose rounding/overflow could change thresholds or branch order.
@@ -232,13 +245,32 @@ class _Validator:
                 lines = entry.get('lines', [])
                 if not isinstance(lines, list) or any(not isinstance(line, str) for line in lines):
                     self.fault(file, location + '.lines', 'dialogue.lines', 'expected an array of strings')
+                elif (entry.get('accept') is True or entry.get('report') is True) and not lines:
+                    self.fault(file, location + '.lines', 'dialogue.lines', 'an offer or report needs a line')
+                for key in ('accept', 'report'):
+                    if key in entry and not isinstance(entry[key], bool):
+                        self.fault(file, location + '.' + key, 'dialogue.flag', 'expected a boolean')
+                    for field in entry:
+                        if _typo(field, key):
+                            self.fault(file, _child(location, field), 'dialogue.key',
+                                       f'unrecognised dialogue key {field!r}, did you mean {key!r}?')
+                if entry.get('accept') is True and entry.get('report') is True:
+                    self.fault(file, location + '.accept', 'dialogue.offer',
+                               'a report cannot also present a choice')
                 self.condition(entry.get('if'), file, location + '.if')
                 self.speakers[identifier].append((file, location, entry))
 
     def references(self):
         for file, path, event in self.events:
-            if event.startswith('talk:') and event[5:] not in self.speakers:
-                self.fault(file, path, 'reference.speaker', f'unknown dialogue speaker {event[5:]!r}')
+            kind, separator, speaker = event.partition(':')
+            if event == 'accept' or (separator and _typo(kind, 'accept')):
+                self.fault(file, path, 'schema.event', f'expected accept:<speaker>, found {event!r}')
+            elif separator and kind in ('talk', 'accept'):
+                if speaker not in self.speakers:
+                    self.fault(file, path, 'reference.speaker', f'unknown dialogue speaker {speaker!r}')
+                elif kind == 'accept' and not any(entry.get('accept') is True
+                                                  for _, _, entry in self.speakers[speaker]):
+                    self.fault(file, path, 'reference.offer', f'speaker {speaker!r} never offers a choice')
         for file, path, cond in self.conditions:
             if not isinstance(cond, dict):
                 continue
