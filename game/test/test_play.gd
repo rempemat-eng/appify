@@ -525,6 +525,29 @@ func test_defender_reaches_the_lantern_station_past_the_first_possible_shot() ->
 	assert_float(p.position.distance_to(fallback)).is_less_equal(24.0)
 	assert_bool(driver._held.get(KEY_A, false)).is_false()
 
+## At 10 FPS a render wait held the diagonal for six physics ticks. At the
+## south-east corner of the bench that put the pilot in a blocked grid cell,
+## then straight back on the same side of the bench until the lantern fell.
+func test_defender_walks_round_the_bench_to_the_lantern_on_slow_frames() -> void:
+	var town: Zone = auto_free(load("res://zones/crossroads/crossroads.tscn").instantiate())
+	add_child(town)
+	Zones.current = town
+	var p := load("res://actors/player.tscn").instantiate() as Player
+	town.actors.add_child(p)
+	p.position = Vector2(1102.744, 1110.381)
+	var driver: RouteInput = auto_free(RouteInput.new())
+	add_child(driver)
+	await get_tree().process_frame
+	SaveGame.data.raid.id = "first_night"
+	SaveGame.data.raid.state = "running"
+	# Reproduce the approach 110 seconds into the raid, including its replan cadence.
+	driver._f0 = Engine.get_physics_frames() - 110 * Engine.physics_ticks_per_second
+	var station := Vector2(1056, 1190)
+	await driver._defend_walk(p, station, 24.0, driver.now() + 3.0, Vector2(1056, 960))
+	assert_float(p.position.distance_to(station)).is_less_equal(24.0)
+	assert_bool(driver._held.get(KEY_S, false)).is_false()
+	assert_bool(driver._held.get(KEY_A, false)).is_false()
+
 func test_goto_walks_past_the_last_grid_point_to_a_reachable_target() -> void:
 	var f := _route_input_room()
 	var driver: RouteInput = f.driver

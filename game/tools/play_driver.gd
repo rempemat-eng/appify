@@ -821,7 +821,9 @@ func goto(target: Vector2, tol: float, until_zone := "", stop_when := Callable()
 		var pos := p.global_position
 		if until_zone == "" and pos.distance_to(target) <= tol:
 			break
-		if now() - plan_t > 0.5:
+		# Rounding a bench can put the archer in a padded grid cell. No sight line
+		# starts there, so following the old plan sends it back the way it came.
+		if now() - plan_t > 0.5 or (stop_when.is_valid() and not g.is_free(WalkGrid.cell_of(pos))):
 			plan = g.path(pos, target, maxf(tol - 5.0, 5.0))
 			plan_t = now()
 			if plan.is_empty():
