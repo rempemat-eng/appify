@@ -484,7 +484,7 @@ func test_in_crossroads_looking_east_at_the_lane_keeps_the_cupola_clear_of_the_t
 	Zones.current = null
 
 func test_in_crossroads_walking_across_the_south_edge_moves_the_drawn_camera_smoothly() -> void:
-	# the drawn Camera2D, frame by frame, as Bramble runs (150 texels a second) from the door to the square and back:
+	# the drawn Camera2D, physics step by physics step, as Bramble runs (150 texels a second) from the door to the square and back:
 	# within 2.5 times the feet's step and a texel of rounding
 	for reduced: bool in [false, true]:
 		SaveGame.reset()
@@ -495,8 +495,11 @@ func test_in_crossroads_walking_across_the_south_edge_moves_the_drawn_camera_smo
 		g.player.use_mouse_aim = false
 		g.player.aim = Vector2.ZERO
 		await _settle(g, Vector2(744, 650), 90)
-		var most := 0.0
-		var last := cam.get_screen_center_position()
+		# The host follows in physics. Keep the walk and draw cadence, but sample every tick
+		# even when a slow render batches several steps. physics_frame precedes the step.
+		var centres: Array[float] = [cam.get_screen_center_position().y]
+		var sample := func() -> void: centres.append(cam.get_screen_center_position().y)
+		get_tree().physics_frame.connect(sample)
 		for leg: Array in [[650.0, 900.0], [900.0, 650.0]]:
 			var y: float = leg[0]
 			var dy := 2.5 if leg[1] > leg[0] else -2.5
@@ -505,10 +508,12 @@ func test_in_crossroads_walking_across_the_south_edge_moves_the_drawn_camera_smo
 				g.player.global_position = Vector2(744, y)
 				await get_tree().physics_frame
 				await get_tree().process_frame
-				var c := cam.get_screen_center_position()
-				most = maxf(most, absf(c.y - last.y))
-				last = c
-		print("DRAWN reduced=%s: the camera's centre moved at most %.1f texels in one frame (the feet 2.5)" % [reduced, most])
+		get_tree().physics_frame.disconnect(sample)
+		sample.call()  # include the last step before this draw
+		var most := 0.0
+		for i in range(1, centres.size()):
+			most = maxf(most, absf(centres[i] - centres[i - 1]))
+		print("DRAWN reduced=%s: the camera's centre moved at most %.1f texels in one physics step (the feet 2.5)" % [reduced, most])
 		assert_float(most).is_less_equal(2.5 * 2.5 + 1.0)
 		SaveGame.data.settings.reduced_motion = false
 		Zones.current = null
