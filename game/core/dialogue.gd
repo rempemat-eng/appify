@@ -28,8 +28,12 @@ var busy := false
 ## "enabled" (one bool each). Set while a talk is open; `picked` is the answer chosen, -1 for none.
 var choice: Dictionary = {}
 var picked := -1
+## A declined job gives the same seller one turn to show gear if the same job still waits.
+var _declined_job := {}
 
 func _ready() -> void:
+	SaveGame.loaded.connect(func() -> void: _declined_job = {})
+	Zones.zone_changing.connect(func(_id: String) -> void: _declined_job = {})
 	var files := Array(DirAccess.get_files_at(DIR))
 	files.sort()
 	for f in files:
@@ -78,9 +82,13 @@ func talk(id: String) -> void:
 	var entry := _entry_for(id)
 	var lines := PackedStringArray(entry.get("lines", []))
 	var accept := bool(entry.get("accept", false))
-	var offer := {} if lines.is_empty() or accept else Gear.offer(id)
+	var offer := {} if lines.is_empty() else Gear.offer(id)
+	if accept and is_same(entry, _declined_job) and not offer.is_empty():
+		accept = false
+		lines.clear()
+	_declined_job = {}
 	picked = -1
-	if not lines.is_empty():
+	if not lines.is_empty() or not offer.is_empty():
 		busy = true
 		if opened.get_connections().is_empty():
 			busy = false
@@ -92,6 +100,8 @@ func talk(id: String) -> void:
 				choice = {"options": offer.options, "enabled": offer.enabled}
 			opened.emit(speakers[id].get("name", id), lines)
 			await closed
+			if accept and picked == 1 and not offer.is_empty():
+				_declined_job = entry
 			choice = {}
 			# stay busy a moment, so the key that closed the box does not reopen it or swing
 			await get_tree().create_timer(0.15).timeout
