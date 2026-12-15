@@ -1,0 +1,64 @@
+# Dust Gulch · Act 3, build order 4
+
+The water from [Palm Spring](palm-spring.md) went north. In town the saloon keeper points out a locked wagon selling the town its own water. The marshal on the platform has run dry. Freeing the pumps restores enough pressure for one boiler and leaves the Company’s gate on the Lode track as the next lead.
+
+This is the test build’s fourth [Sunstone job](../../story/act3.md#build-order), from [the plan and Claude A’s decisions](https://github.com/rempemat-eng/appify/pull/606#issuecomment-7731119368). The marshal uses the imported Pendle cast. The scenery and other figures are stand-ins under the unfinished art tag.
+
+## North from the bend
+
+Finish *The dry pool*, then ask the seller at the cart. Her first page is still “The cart can go round again tomorrow.” The choice starts on **Not now**. Declining keeps the track shut. If *The last barrel* has never started, one offer names both jobs and Yes accepts both. If the barrel is already under way, its report takes priority when due. Caravan cloth is available after the pending offer is settled.
+
+The orchard hurdle still closes the west end. The new track turns north from the bend, through a separate hurdle. The Look, solid and picture all use the opening condition of `ToDustGulch`. The player must have started *Steam for the marshal* and the build must include the town. With the zone missing, the hurdle says so. On the way back the player stands at (32,112) with no prompt.
+
+## A walk through town
+
+The [zone plan](../../../game/data/plans/dust_gulch.json) uses world pixels from the upper left. One world pixel is three texels. The 640 × 384 box contains a street, its buildings and platform, the row, and the wash. Outside the floors the scrub stops the player. The rails end at the sleeper buffer. No train stands here.
+
+| Place | What to look for |
+| --- | --- |
+| Fan road | The south door goes back to Palm Spring. The cold waystone is west of the junction. |
+| Platform | Pendle stands at (456,320) through both jobs. His idle frame holds still until he has steam. |
+| Street | The saloon porch shelters a downed player. The Company wagon is a Look with a locked tap. Two false fronts and the mule driver’s cart stand farther east. |
+| Tank yard | A turn north from the street leads to the pump hand and the three windpumps. |
+| Lode track | The gate’s board claims the Lode for the Company. The path beside it leads to the dry wash. |
+
+## Two jobs
+
+**Steam for the marshal** pays 40 Glint. Enter the town, Look at Pendle, ask the keeper and Look at the wagon. The row camp is always present until cleared. Clearing it early counts when the tracker reaches that step. The pump hand only fills the tank once the job reaches him. Passing `pump_hand` shows the water mark, swings the crane arm and changes Pendle from Look to Talk. The second conversation, `steam`, sets `tank_full` and `met_pendle`. The marshal stays here. The way beyond the Lode gate remains unfinished.
+
+**The lost mule** pays 20 Glint. Talking to the mule driver starts the job and brings two rushers into the wash. The mule is already visible in the bank’s shade. Her Look appears once the camp is free. Reporting to the driver moves her to the cart. Both camps keep their own clear flags across visits.
+
+The gate, waystone and wagon charge nothing. The bow and boots keep their current tiers. There is no new fast travel, companion or village move.
+
+## The windpump row
+
+The glare uses the road’s eight seconds in sun and one second to clear in shade. The lee setting is zero. Each of the nine casters has a single drawn shade pool. The three pump shadows are each 24 × 80. The tank’s shadow reaches into the west end of the row.
+
+`test_dust_gulch_map.gd` walks a two-pixel grid against the real collision shapes. It measures the shortest walk to shade from each accessible stand. Diagonal steps need both adjacent cells free. A separate search from each shooter stops at its leash. These are the longest walks measured on the first build.
+
+| Search | Stands | Walk | From |
+| --- | ---: | ---: | --- |
+| West shooter at (320,124) | 5,288 | 34.49 px | (279,189) |
+| East shooter at (416,124) | 3,520 | 34.49 px | (367,189) |
+| Entire row | 5,283 | 34.49 px | (369,189) |
+| Entire zone | 17,687 | 196.31 px | (93,381) |
+
+The suite also checks both edges of each pump against the sun dial. No creature home is within notice of the street, porch, platform or track, even through a wall. The two shooters and the elite keep the positions in the paper plan. The rusher starts farther north at (352,132) to clear the wagon’s Look. The two wash homes are (574,110) and (592,118), clear of the Lode gate.
+
+The combat audit belongs to an independent player. Use the five-heart, two-roll arrival with no gear. Record seconds under the hot indicator, roll presses with no charge and downs. If the shadows leave a careful player without a roll, revisit the layout. The fight pilot does not choose shade.
+
+## Rebuild and play
+
+Run `python3 game/tools/gen_drovers_road.py --check` and `python3 game/tools/gen_dust_gulch.py --check` from the repository root. Omit `--check` to regenerate the scenes. The map and quest suites cover both doors, the choice, the 24 orders of the three visits and the row fight, loading at each step, builds without the zone and one payment per job.
+
+Play the [route](../../../game/tools/routes/dust_gulch.txt) with `bash game/tools/playtest.sh game/tools/routes/dust_gulch.txt`. The [seed](../../../game/tools/routes/dust_gulch.save.json) is a byte copy of the test build save from the third and last session of a passing `palm_spring.txt` at `a337188f`. It starts at the Rift end of the road with both Palm Spring jobs done, five hearts, two rolls and no gear. Its SHA-256 is `913a3f92862e20d8921db801db5a3d7d7576456f198081936b051624a433372e`.
+
+The first play measured the following balances. The route checks each one and loads the game again after the wagon, Pendle’s payment and the mule report. It ends back in town after checking the shut Lode gate, the cold waystone and both directions of the fan road.
+
+| Checkpoint | Glint | Change |
+| --- | ---: | ---: |
+| Palm Spring and the locked tap | 1,112 | 0 |
+| Row caches and the full tank | 1,124 | +12 |
+| Pendle’s reply | 1,164 | +40 |
+| Wash caches and the mule’s Look | 1,170 | +6 |
+| Driver’s report and return to town | 1,190 | +20 |
