@@ -140,6 +140,10 @@ func _cart() -> PanelContainer:
 
 func _answer(box: PanelContainer, first: String, pick := 1) -> void:
 	Dialogue.talk(SELLER)
+	if first.begins_with("Buy"):
+		assert_str(box.shown_line()).is_not_empty()
+		assert_str(box.shown_line()).is_equal(Gear.offer(SELLER).text)
+		assert_str(box.shown_line()).ends_with(Gear.next_tier("coat").says)
 	for i in 10:
 		await get_tree().process_frame
 		if not box.shown_choices().is_empty():

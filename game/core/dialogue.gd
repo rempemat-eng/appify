@@ -86,9 +86,12 @@ func talk(id: String) -> void:
 	if accept and is_same(entry, _declined_job) and not offer.is_empty():
 		accept = false
 		lines.clear()
+	if not accept and not offer.is_empty():
+		# On the turn after Not now, the seller's gear line is the whole conversation.
+		lines.append(offer.text)
 	_declined_job = {}
 	picked = -1
-	if not lines.is_empty() or not offer.is_empty():
+	if not lines.is_empty():
 		busy = true
 		if opened.get_connections().is_empty():
 			busy = false
@@ -96,7 +99,6 @@ func talk(id: String) -> void:
 			if accept:
 				choice = {"options": PackedStringArray(["Yes", "Not now"]), "enabled": [true, true]}
 			elif not offer.is_empty():
-				lines.append(offer.text)
 				choice = {"options": offer.options, "enabled": offer.enabled}
 			opened.emit(speakers[id].get("name", id), lines)
 			await closed
