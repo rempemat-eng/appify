@@ -164,42 +164,7 @@ metadata/impact_material = "timber"
 position = Vector2(60, 246)
 shape = SubResource("s2")
 
-[node name="Pic_FanHurdle" type="Node2D" parent="."]
-position = Vector2(24, 252)
-
-[node name="Rail0" type="Polygon2D" parent="Pic_FanHurdle"]
-color = Color(0.478, 0.416, 0.282, 1.000)
-polygon = PackedVector2Array(0, -36, 72, -36, 72, -30, 0, -30)
-
-[node name="Rail1" type="Polygon2D" parent="Pic_FanHurdle"]
-color = Color(0.478, 0.416, 0.282, 1.000)
-polygon = PackedVector2Array(0, -18, 72, -18, 72, -12, 0, -12)
-
-[node name="Rail2" type="Polygon2D" parent="Pic_FanHurdle"]
-color = Color(0.478, 0.416, 0.282, 1.000)
-polygon = PackedVector2Array(0, -6, 72, -6, 72, 0, 0, 0)
-
-[node name="Post0" type="Polygon2D" parent="Pic_FanHurdle"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(-3, -48, 3, -48, 3, 0, -3, 0)
-
-[node name="Post1" type="Polygon2D" parent="Pic_FanHurdle"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(21, -39, 27, -39, 27, 0, 21, 0)
-
-[node name="Post2" type="Polygon2D" parent="Pic_FanHurdle"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(45, -39, 51, -39, 51, 0, 45, 0)
-
-[node name="Post3" type="Polygon2D" parent="Pic_FanHurdle"]
-color = Color(0.431, 0.329, 0.204, 1.000)
-polygon = PackedVector2Array(69, -48, 75, -48, 75, 0, 69, 0)
-
 [node name="Gone" type="Node" parent="FanHurdleBody"]
-script = ExtResource("gone")
-gone_if = "{\"started\":[\"a3_steam_for_the_marshal\"],\"flags\":[\"zone_built:dust_gulch\"]}"
-
-[node name="Gone" type="Node" parent="Pic_FanHurdle"]
 script = ExtResource("gone")
 gone_if = "{\"started\":[\"a3_steam_for_the_marshal\"],\"flags\":[\"zone_built:dust_gulch\"]}"
 

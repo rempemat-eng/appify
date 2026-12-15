@@ -27,7 +27,7 @@
   ],
   "blocks": [
     { "id": "waystone", "rect": [64, 256, 8, 8], "height": 16, "kind": "stone" },
-    { "id": "water_crane", "rect": [560, 328, 8, 8], "height": 32, "kind": "iron" },
+    { "id": "water_crane", "rect": [488, 328, 8, 8], "height": 51, "kind": "iron" },
     { "id": "lode_gate", "rect": [496, 224, 40, 4], "height": 20, "kind": "timber" }
   ],
   "pumps": [
@@ -36,16 +36,17 @@
     { "id": "pump_east", "foot": [392, 96, 24, 8], "height": 72, "wheel": 14, "vane": 14 }
   ],
   "tank": { "foot": [128, 136, 48, 16], "height": 72 },
-  "saloon": { "rect": [200, 200, 88, 40], "porch_roof": [208, 224, 72, 10] },
+  "saloon": { "rect": [200, 192, 88, 48], "porch_roof": [208, 224, 72, 10],
+    "why": "The back of the saloon meets the south edge of the windpump row. Its porch has an 8 px timber rail on either side." },
   "wagon": { "foot": [296, 240, 64, 16], "height": 34 },
   "fronts": [
-    { "id": "front_a", "rect": [384, 216, 48, 40] },
-    { "id": "front_b", "rect": [440, 216, 48, 40] }
+    { "id": "front_a", "rect": [384, 200, 48, 56] },
+    { "id": "front_b", "rect": [440, 200, 48, 56] }
   ],
   "rails": { "from": 328, "ys": [344, 360], "buffer": [312, 340, 16, 24] },
   "wash_bank": [536, 104, 16, 120],
-  "cart": [386, 240, 22, 16],
-  "mule": { "wash": [562, 104], "cart": [422, 256] },
+  "cart": [488, 268, 22, 16],
+  "mule": { "wash": [562, 128], "cart": [524, 284] },
   "glare": { "limit": 8, "clear": 1, "lee": 0 },
   "shade": [
     { "id": "pump_shadow_west", "caster": "pump_west", "rect": [224, 104, 24, 80] },
@@ -68,7 +69,8 @@
     { "id": "dust_gulch_waystone", "speaker": "dust_gulch_waystone", "at": [68, 276], "verb": "Touch" },
     { "id": "water_wagon", "speaker": "water_wagon", "at": [328, 272], "verb": "Look" },
     { "id": "lode_gate", "speaker": "lode_gate", "at": [516, 240], "verb": "Look" },
-    { "id": "lost_mule", "speaker": "lost_mule", "at": [576, 108], "verb": "Look",
+    { "id": "east_road", "speaker": "east_road", "at": [612, 280], "verb": "Look" },
+    { "id": "lost_mule", "speaker": "lost_mule", "at": [562, 128], "verb": "Look",
       "if": { "flags": ["camp_cleared:mule_wash"], "not_past": ["a3_the_lost_mule", "mule_driver"] },
       "why": "Inside the wash camp. The mule is drawn throughout, but there is only a prompt once the wash is clear, until the report." }
   ],

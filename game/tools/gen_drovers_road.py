@@ -381,7 +381,7 @@ def add_actors(s, plan, root, *, draw_people=True):
             s.node(name, 'CharacterBody2D', path, props)
 
 
-def build_bank(plan, col):
+def build_bank(plan, col, gate, fan_door):
     """The stretch past the hurdle. Its clear flags, glare, light and wall grid belong to the road."""
     s = B.Scene()
     s.node('SpringBank', 'Node2D', None, {'y_sort_enabled': 'true'})
@@ -395,6 +395,12 @@ def build_bank(plan, col):
 
     for room in plan['rooms']:
         rect('Floor_' + room['id'], room['tone'], *room['rect'])
+        if room['id'] == 'fan_track':
+            # The floor stops at the door. The road continues north up the fan.
+            x, y, w, h = room['rect']
+            rect('FanRoadNorth', room['tone'], x, -PAST, w, y + PAST)
+            for i, dx in enumerate((5, w - 7)):
+                rect('FanRut%d' % i, 'yard', x + dx, -PAST, 2, y + h + PAST)
     # The bend's north edge lines up with the pool's south rim. Wheel ruts
     # cross the dry runnel on the level before it reaches the closed sluice.
     ox, oy, ow, oh = plan['outlet']
@@ -466,6 +472,11 @@ def build_bank(plan, col):
         rect('OrchardPost%d' % k, 'timber', x - 1, y + dy - 16, w + 2, 20)
     for k in range(1, h // 8):
         rect('OrchardBar%d' % k, 'timber', x, y - 12 + k * 8, w, 1)
+
+    # The fan hurdle is visible beyond the grove's closed gate, before any bank prompts exist.
+    x, y, w, h = plan['fan_hurdle']
+    draw_hurdle(s, col, 'Pic_FanHurdle', x, y + h, w, gate['height'])
+    hide_on_open(s, fan_door, 'Pic_FanHurdle')
     return scene_text(s)
 
 
@@ -478,33 +489,33 @@ def draw_hurdle(s, col, name, x, y, length, height):
         s.polygon('Post%d' % k, name, B.rect_points([dx - 1, -high, 2, high]), B.colour(col['timber']))
 
 
-def build_spring(plan, col):
+def hide_on_open(s, door, *parts):
+    # Picture, body and Look all follow the door, even on a save loaded without Dust Gulch.
+    for part in parts:
+        s.node('Gone', 'Node', part, {'script': 'ExtResource("gone")',
+                                     'gone_if': json.dumps(json.dumps(door['if'], separators=(',', ':')))})
+
+
+def build_spring(spring, col, gate, fan_door):
     """Only the open gate, accessible prompts and camps wait for the seller's offer."""
     s = B.Scene()
     s.node('PalmSpring', 'Node2D', None, {'y_sort_enabled': 'true'})
-    gate = next(b for b in plan['blocks'] if b['id'] == 'grove_hurdle')
     x, y, _, length = gate['rect']
     height = gate['height']
     # The north post is the hinge. Swing the same panel east along the verge.
     draw_hurdle(s, col, 'OpenHurdle', x, y, length, height)
-    spring = plan['palm_spring']
     add_actors(s, spring, '.', draw_people=False)
-    # The fan is north off the bend. Keep its hurdle shut even on a later save
-    # loaded in a build without Dust Gulch. Use the door's actual opening rule.
-    door = next(d for d in plan['doors'] if d['id'] == 'ToDustGulch')
-    x, y, w, h = spring['fan_hurdle']
     s.solid('FanHurdleBody', '.', spring['fan_hurdle'], low=True, face=(B.t(height), 'timber'))
-    draw_hurdle(s, col, 'Pic_FanHurdle', x, y + h, w, height)
-    for part in ('FanHurdleBody', 'Pic_FanHurdle', 'FanWay'):
-        s.node('Gone', 'Node', part, {'script': 'ExtResource("gone")',
-                                     'gone_if': json.dumps(json.dumps(door['if'], separators=(',', ':')))})
+    hide_on_open(s, fan_door, 'FanHurdleBody', 'FanWay')
     return scene_text(s)
 
 
 def main(argv):
     plan = json.load(open(PLAN))
-    outputs = [(OUT, build(plan)), (BANK, build_bank(plan['palm_spring'], plan['colours'])),
-               (OPEN, build_spring(plan, plan['colours']))]
+    gate = next(b for b in plan['blocks'] if b['id'] == 'grove_hurdle')
+    fan_door = next(d for d in plan['doors'] if d['id'] == 'ToDustGulch')
+    outputs = [(OUT, build(plan)), (BANK, build_bank(plan['palm_spring'], plan['colours'], gate, fan_door)),
+               (OPEN, build_spring(plan['palm_spring'], plan['colours'], gate, fan_door))]
     if '--check' in argv:
         same = all(os.path.exists(path) and open(path).read() == text for path, text in outputs)
         print('drovers_road: up to date' if same else 'drovers_road: stale (python3 game/tools/gen_drovers_road.py)')

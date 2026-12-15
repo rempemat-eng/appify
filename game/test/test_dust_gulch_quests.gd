@@ -336,8 +336,9 @@ func test_looking_at_the_wagon_gate_and_waystone_never_offers_or_charges() -> vo
 	var flags: Dictionary = SaveGame.data.flags.duplicate()
 	assert_str(_said("water_wagon")).contains("WATER BY THE BARREL")
 	assert_str(_said("lode_gate")).contains("That part of the Lode is not built yet")
+	assert_str(_said("east_road")).contains("The road east of Dust Gulch is not built yet")
 	assert_str(_said("dust_gulch_waystone")).contains("cold and dark")
-	for speaker: String in ["water_wagon", "lode_gate", "dust_gulch_waystone", "water_wagon"]:
+	for speaker: String in ["water_wagon", "lode_gate", "east_road", "dust_gulch_waystone", "water_wagon"]:
 		await _talk(box, speaker)
 		assert_dict(SaveGame.data.flags).is_equal(flags)
 		assert_int(SaveGame.data.glint).is_equal(purse)

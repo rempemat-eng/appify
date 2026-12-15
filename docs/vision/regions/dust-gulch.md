@@ -8,7 +8,7 @@ This is the test build’s fourth [Sunstone job](../../story/act3.md#build-order
 
 Finish *The dry pool*, then ask the seller at the cart. Her first page is still “The cart can go round again tomorrow.” The choice starts on **Not now**. Declining keeps the track shut. If *The last barrel* has never started, one offer names both jobs and Yes accepts both. If the barrel is already under way, its report takes priority when due. Caravan cloth is available after the pending offer is settled.
 
-The orchard hurdle still closes the west end. The new track turns north from the bend, through a separate hurdle. The Look, solid and picture all use the opening condition of `ToDustGulch`. The player must have started *Steam for the marshal* and the build must include the town. With the zone missing, the hurdle says so. The road registers the return point when the bank opens for *The dry pool*. On the way back the player stands at (32,112) with no prompt.
+The orchard hurdle still closes the west end. A separate track turns north from the bend and runs to the edge of the map. The hurdle across it is visible on the first visit. Its Look and solid join the bank when the grove opens. All three follow the opening condition of `ToDustGulch`. The player must have started *Steam for the marshal* and the build must include the town. With the zone missing, the hurdle says so. The road registers the return point when the bank opens for *The dry pool*. On the way back the player stands at (32,112) with no prompt.
 
 ## A walk through town
 
@@ -17,8 +17,9 @@ The [zone plan](../../../game/data/plans/dust_gulch.json) uses world pixels from
 | Place | What to look for |
 | --- | --- |
 | Fan road | The south door goes back to Palm Spring. The cold waystone is west of the junction. |
-| Platform | Pendle stands at (456,320) through both jobs. His idle frame holds still until he has steam. |
-| Street | The saloon porch shelters a downed player. The Company wagon is a Look with a locked tap. Two false fronts and the mule driver’s cart stand farther east. |
+| Platform | Pendle stands at (456,320) through both jobs. His idle frame holds still until he has steam. The water crane stands to his east. When the tank fills, the spout swings over his head. |
+| Street | Timber rails flank the saloon porch where a downed player gets up. The Company wagon is a Look with a locked tap. The three doorways are 30 px high. The two false fronts stand 56 px high. The saloon fits the 48 px between the row and its porch. |
+| East end | The driver and cart stand past the second false front. A timber barrier blocks the street where the walkable ground ends. Look there to learn how far the road goes in this build. |
 | Tank yard | A turn north from the street leads to the pump hand and the three windpumps. |
 | Lode track | The gate’s board claims the Lode for the Company. The path beside it leads to the dry wash. |
 
@@ -26,22 +27,22 @@ The [zone plan](../../../game/data/plans/dust_gulch.json) uses world pixels from
 
 **Steam for the marshal** pays 40 Glint. Enter the town, Look at Pendle, ask the keeper and Look at the wagon. The row camp is always present until cleared. Clearing it early counts when the tracker reaches that step. The pump hand only fills the tank once the job reaches him. Passing `pump_hand` shows the water mark, swings the crane arm and changes Pendle from Look to Talk. The second conversation, `steam`, sets `tank_full` and `met_pendle`. The marshal stays here. The way beyond the Lode gate remains unfinished.
 
-**The lost mule** pays 20 Glint. Talking to the mule driver starts the job and brings two rushers into the wash. The mule is already visible in the bank’s shade. Her Look appears once the camp is free. Reporting to the driver moves her to the cart. Both camps keep their own clear flags across visits.
+**The lost mule** pays 20 Glint. Talking to the mule driver starts the job and brings two rushers into the wash. The mule stands at (562,128), fully inside the bank’s shade. Her Look appears once the camp is free. Reporting to the driver moves her to the cart. Both camps keep their own clear flags across visits.
 
-The gate, waystone and wagon charge nothing. The bow and boots keep their current tiers. There is no new fast travel, companion or village move.
+The east barrier, gate, waystone and wagon charge nothing. The bow and boots keep their current tiers. There is no new fast travel, companion or village move.
 
 ## The windpump row
 
 The glare uses the road’s eight seconds in sun and one second to clear in shade. The lee setting is zero. Each of the nine casters has a single drawn shade pool. The three pump shadows are each 24 × 80. The tank’s shadow reaches into the west end of the row.
 
-`test_dust_gulch_map.gd` walks a two-pixel grid against the real collision shapes. It measures the shortest walk to shade from each accessible stand. Diagonal steps need both adjacent cells free. A separate search from each shooter stops at its leash. These are the longest walks measured on the first build.
+`test_dust_gulch_map.gd` walks a two-pixel grid against the real collision shapes. It measures the shortest walk to shade from each accessible stand. Diagonal steps need both adjacent cells free. A separate search from each shooter stops at its leash. These are the longest walks measured with the cart east of the false fronts.
 
 | Search | Stands | Walk | From |
 | --- | ---: | ---: | --- |
 | West shooter at (320,124) | 5,288 | 34.49 px | (279,189) |
 | East shooter at (416,124) | 3,520 | 34.49 px | (367,189) |
 | Entire row | 5,283 | 34.49 px | (369,189) |
-| Entire zone | 17,687 | 196.31 px | (93,381) |
+| Entire zone | 17,511 | 196.31 px | (93,381) |
 
 The suite also checks both edges of each pump against the sun dial. No creature home is within notice of the street, porch, platform or track, even through a wall. The two shooters and the elite keep the positions in the paper plan. The rusher starts farther north at (352,132) to clear the wagon’s Look. The two wash homes are (574,110) and (592,118), clear of the Lode gate.
 

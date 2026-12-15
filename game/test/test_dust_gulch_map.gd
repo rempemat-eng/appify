@@ -80,6 +80,24 @@ func _door_box(door: Door) -> Rect2:
 	var size := (shape.shape as RectangleShape2D).size
 	return Rect2(shape.global_position - size / 2.0, size)
 
+## Measure the visible polygons, including their parents' transforms.
+func _drawn(zone: Zone, path: String) -> Rect2:
+	var node := zone.get_node(path)
+	var parts := node.find_children("*", "Polygon2D", true, false)
+	if node is Polygon2D:
+		parts.append(node)
+	var vertices := PackedVector2Array()
+	for part: Polygon2D in parts:
+		if part.is_visible_in_tree():
+			vertices.append_array(part.global_transform * part.polygon)
+	assert_bool(vertices.is_empty()).override_failure_message(path).is_false()
+	if vertices.is_empty():
+		return Rect2()
+	var box := Rect2(vertices[0], Vector2.ZERO)
+	for point in vertices:
+		box = box.expand(point)
+	return box
+
 func test_only_the_test_build_has_the_town_and_the_scenes_match_the_plans() -> void:
 	var shipped: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Zones.TABLE))
 	assert_bool(shipped.has(TOWN)).is_false()
@@ -101,7 +119,8 @@ func _check_hurdle(road: Zone, open: bool) -> void:
 	assert_dict(JSON.parse_string(door.only_if)).is_equal({"started": [MARSHAL], "flags": ["zone_built:dust_gulch"]})
 	assert_bool(door.is_open()).is_equal(open)
 	for part: String in ["FanWay", "Pic_FanHurdle", "FanHurdleBody"]:
-		var node := road.get_node(BANK + part) as Node2D
+		var parent := "Actors/SpringBank/" if part == "Pic_FanHurdle" else BANK
+		var node := road.get_node(parent + part) as Node2D
 		assert_bool(node.is_visible_in_tree()).override_failure_message(part).is_equal(not open)
 		assert_bool(node.can_process()).override_failure_message(part).is_equal(not open)
 	var grid := WalkGrid.new(road.get_world_2d(), road.bounds)
@@ -124,8 +143,18 @@ func test_the_fan_arrival_joins_the_road_when_the_bank_opens() -> void:
 	assert_int(SaveGame.load_save("res://tools/routes/palm_spring.save.json")).is_equal(OK)
 	var road := await _go(ROAD, "spring")
 	assert_bool(road.has_node("Spawns/dust_gulch")).is_false()
+	# Before the grove opens, a visible hurdle spans the track, which
+	# continues north beyond the door. No unreachable Look in the bank.
+	var track := _drawn(road, "Actors/SpringBank/Ground/Floor_fan_track")
+	var north := _drawn(road, "Actors/SpringBank/Ground/FanRoadNorth")
+	var hurdle := _drawn(road, "Actors/SpringBank/Pic_FanHurdle")
+	assert_bool(north.encloses(Rect2(track.position.x, 0, track.size.x, track.position.y))).is_true()
+	assert_bool(track.encloses(_door_box(road.get_node("Doors/ToDustGulch")))).is_true()
+	assert_bool(hurdle.encloses(_rect([8, 80, 24, 4]))).is_true()
+	assert_bool(road.has_node(BANK + "FanWay")).is_false()
 	assert_bool(Quests.notify(ACCEPT)).is_true()
 	await _ticks()
+	assert_bool(_drawn(road, "Actors/SpringBank/Pic_FanHurdle") == hurdle).is_true()
 	_check_fan_arrival(road)
 	# Reload with the bank already open, before the player takes the marshal's job.
 	road = await _go(ROAD, "spring")
@@ -222,7 +251,8 @@ func test_the_town_is_closed_and_every_floor_joins_the_street() -> void:
 	for room: Dictionary in _plan.rooms:
 		for n: float in room.rect:
 			assert_float(fmod(n, 8.0)).override_failure_message(room.id).is_equal(0.0)
-		# Pendle stands at the exact centre of the platform.
+		# Pendle holds the platform centre. The crane stands to his east
+		# and swings its spout over him when the pump hand fills the tank.
 		var floor_rect := _rect(room.rect)
 		var stand := grid.nearest_free(floor_rect.get_center(), Interactable.REACH)
 		assert_bool(floor_rect.has_point(WalkGrid.point_of(stand))).override_failure_message(room.id).is_true()
@@ -231,6 +261,41 @@ func test_the_town_is_closed_and_every_floor_joins_the_street() -> void:
 		assert_bool(grid.is_free(WalkGrid.cell_of(_rect(block.rect).get_center()))).override_failure_message(block.id).is_false()
 	for wall: StaticBody2D in zone.get_node("Walls").get_children():
 		assert_int(wall.collision_layer).override_failure_message(wall.name).is_equal(WalkGrid.WALLS)
+
+func test_the_east_road_ends_at_a_visible_barrier_with_a_reachable_look() -> void:
+	var zone := await _town()
+	var grid := WalkGrid.new(zone.get_world_2d(), zone.bounds)
+	var street: Rect2 = _rooms.street
+	var beam := _drawn(zone, "Ground/EastBarrier/Beam")
+	assert_float(beam.position.x).is_equal(street.end.x)
+	assert_float(beam.position.y).is_less_equal(street.position.y)
+	assert_float(beam.end.y).is_greater_equal(street.end.y)
+	assert_bool(grid.is_free(WalkGrid.cell_of(beam.get_center()))).is_false()
+	var look := zone.get_node("Actors/EastRoad") as Interactable
+	assert_str(look.speaker_id).is_equal("east_road")
+	assert_str(look.verb).is_equal("Look")
+	assert_str(" ".join(Dialogue.lines_for(look.speaker_id))).contains("not built")
+	assert_bool(grid.path(_player.global_position, look.global_position).is_empty()).is_false()
+	_player.global_position = look.global_position
+	await _ticks()
+	assert_object(_player.focus).is_same(look)
+
+func test_the_doors_clear_bramble_and_both_walls_beside_the_porch_are_drawn() -> void:
+	var zone := await _town()
+	for name_on_street: String in ["Saloon", "FrontA", "FrontB"]:
+		var face := "Ground/" + name_on_street
+		var door := _drawn(zone, face + "/Door")
+		assert_float(door.size.y / PX).override_failure_message(face).is_between(30.0, 36.0)
+		# The saloon backs on to the row, with 48 px between its two floors.
+		var height := door.end.y - _drawn(zone, face).position.y
+		assert_float(height / PX).override_failure_message(face).is_greater_equal(48.0 if name_on_street == "Saloon" else 56.0)
+	var grid := WalkGrid.new(zone.get_world_2d(), zone.bounds)
+	var porch: Rect2 = _rooms.porch
+	for side: String in ["West", "East"]:
+		var x := porch.position.x - 8 * PX if side == "West" else porch.end.x
+		var wall := Rect2(x, porch.position.y, 8 * PX, porch.size.y)
+		assert_bool(_drawn(zone, "Ground/Saloon/Wing" + side).encloses(wall)).is_true()
+		assert_bool(grid.is_free(WalkGrid.cell_of(wall.get_center()))).is_false()
 
 func _clear(camp: Camp) -> void:
 	for enemy: SliceEnemy in camp.find_children("*", "SliceEnemy", false, false):
@@ -246,7 +311,8 @@ func _check_town(zone: Zone, steam: bool, found: bool, returned: bool) -> void:
 	var cells := grid.reachable(zone.spawn_position("start"))
 	var expected := {
 		"pendle": "Talk" if steam else "Look", "pump_hand": "Talk", "saloon_keeper": "Talk",
-		"mule_driver": "Talk", "water_wagon": "Look", "lode_gate": "Look", "dust_gulch_waystone": "Touch"}
+		"mule_driver": "Talk", "water_wagon": "Look", "lode_gate": "Look",
+		"east_road": "Look", "dust_gulch_waystone": "Touch"}
 	if found and not returned:
 		expected.lost_mule = "Look"
 	for spot: Interactable in zone.find_children("*", "Interactable", true, false):
@@ -292,6 +358,15 @@ func test_steam_reaches_the_platform_after_the_pump_hand_even_on_reload() -> voi
 	assert_object(zone.get_node("Actors/Pendle")).is_same(pendle)
 	assert_bool(SaveGame.has_flag("tank_full")).is_false()
 	_check_town(zone, true, false, false)
+	var at := (pendle as Interactable).global_position
+	var spout := _drawn(zone, "Actors/Pic_WaterCrane/SwungArm/Spout")
+	var base := _drawn(zone, "Actors/Pic_WaterCrane/Base")
+	var solid := zone.get_node("Props/WaterCraneBody/Shape") as CollisionShape2D
+	assert_vector(at).is_equal(_rooms.platform.get_center())
+	assert_float(at.x).is_between(spout.position.x, spout.end.x)
+	var body := pendle.get_node("Body") as Villager
+	assert_float(spout.end.y).is_less(at.y - float(body.manifest.body_height_target))
+	assert_bool(base.has_point(solid.global_position)).is_true()
 	zone = await _go(TOWN, ROAD)
 	_check_town(zone, true, false, false)
 	assert_array(zone.find_children("*", "SliceEnemy", true, false)).is_empty()
@@ -316,6 +391,11 @@ func test_the_wash_belongs_to_the_mule_job_and_clears_independently_of_the_row()
 	assert_array(news).is_equal(["camp_cleared:mule_wash"])
 	await _ticks()
 	_check_town(zone, false, true, false)
+	var bank := zone.get_node("Shades/WashBankShadow") as ShadePool
+	assert_bool(bank.box() == _rect([552, 104, 20, 120])).is_true()
+	assert_bool(bank.box().encloses(_drawn(zone, "Ground/WashMule"))).is_true()
+	var look := zone.get_node("Actors/If_lost_mule/LostMule") as Interactable
+	assert_vector(look.global_position).is_equal((zone.get_node("Ground/WashMule/Mule") as Node2D).global_position)
 	zone = await _go(TOWN, ROAD)
 	assert_int(zone.get_node(ROW).find_children("*", "SliceEnemy", false, false).size()).is_equal(4)
 	assert_array(zone.get_node(WASH).get_children()).is_empty()
@@ -324,6 +404,14 @@ func test_the_wash_belongs_to_the_mule_job_and_clears_independently_of_the_row()
 	_check_town(zone, false, true, false)
 	assert_bool(Quests.notify("talk:mule_driver")).is_true()
 	_check_town(zone, false, true, true)
+	var front := _drawn(zone, "Ground/FrontB")
+	var cart := _drawn(zone, "Ground/MuleCart")
+	var mule := _drawn(zone, "Ground/CartMule")
+	var driver := zone.get_node("Actors/MuleDriver") as Interactable
+	assert_float(cart.position.x).is_greater_equal(front.end.x)
+	assert_float(mule.position.x).is_greater_equal(front.end.x)
+	assert_bool(cart.grow(driver.reach()).has_point(driver.global_position)).is_true()
+	assert_bool(cart.grow(PX).intersects(mule)).is_true()
 	_check_town(await _go(TOWN, ROAD), false, true, true)
 
 func test_a_fall_in_the_sun_ends_safely_in_porch_shade() -> void:

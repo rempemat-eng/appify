@@ -108,6 +108,14 @@ def ground(plan, g):
         g.rect('StreetRut%d' % i, 'yard', sx, sy + inset, w + D.PAST - sx, 2)
         g.rect('FanRut%d' % i, 'yard', fx + inset, fy, 2, fh + D.PAST)
         g.rect('TrackRut%d' % i, 'mud', tx - 4 + inset, -D.PAST, 1, ty + D.PAST)
+    # The road continues on the far side of a barrier set into the first solid column.
+    east = g.part('EastBarrier', sx + sw, sy)
+    east.rect('Beam', 'timber', 0, 0, 6, sh)
+    east.rect('Rail', 'board', 1, 0, 3, sh)
+    for i, dy in enumerate((0, sh // 2 - 2, sh - 4)):
+        east.rect('Post%d' % i, 'wood', 0, dy - 8, 8, 12)
+        east.rect('Cap%d' % i, 'hoop', 0, dy - 8, 8, 3)
+        east.rect('Band%d' % i, 'vane', 0, dy - 4, 8, 3)
     for name in ('platform', 'porch'):
         px, py, pw, ph = room(plan, name)
         for i in range(1, ph // 6):
@@ -201,7 +209,7 @@ def tower(g, tank):
     mark.rect('Line', 'steam', x + 17, y + h - height + 19, 9, 1)
 
 
-def frontage(g, face):
+def frontage(g, face, porch=None):
     x, y, w, h = face['rect']
     saloon = 'porch_roof' in face
     f = g.part('Saloon' if saloon else B.pascal(face['id']), x, y)
@@ -216,14 +224,17 @@ def frontage(g, face):
     f.rect('Crown', paint, 7, 0, w - 14, 4)
     f.rect('Cap', 'pine', 6, 0, w - 12, 2)
     f.rect('Trim', 'timber', 0, 12, w, 2)
-    f.rect('Door', 'hoop', w / 2 - 7, h - 21, 14, 21)
+    f.rect('Door', 'hoop', w / 2 - 8, h - 30, 16, 30)
+    f.rect('LintelDoor', 'timber', w / 2 - 9, h - 32, 18, 2)
     for i, left in enumerate((w / 2 - 6, w / 2 + 1)):
-        f.rect('Door%d' % i, paint, left, h - 16, 5, 13 if saloon else 16)
-    for i, left in enumerate((6, w - 15)):
-        f.rect('Frame%d' % i, 'timber', left, 16, 10, 13)
-        f.rect('Pane%d' % i, 'glass', left + 1, 17, 8, 11)
-        f.patch('Reflection%d' % i, 'trim', [(left + 1, 17), (left + 7, 17), (left + 1, 24)])
-        f.rect('Sill%d' % i, 'pine', left - 1, 28, 12, 2)
+        f.rect('Door%d' % i, paint, left, h - 28, 5, 25 if saloon else 28)
+        f.rect('Handle%d' % i, 'brass', left + (3 if i == 0 else 1), h - 13, 1, 2)
+    for i, left in enumerate((5, w - 15)):
+        top = h - 30
+        f.rect('Frame%d' % i, 'timber', left, top, 10, 17)
+        f.rect('Pane%d' % i, 'glass', left + 1, top + 1, 8, 15)
+        f.patch('Reflection%d' % i, 'trim', [(left + 1, top + 1), (left + 7, top + 1), (left + 1, top + 8)])
+        f.rect('Sill%d' % i, 'pine', left - 1, top + 16, 12, 2)
     if saloon:
         # Keep the sign clear of the keeper's quest marker.
         f.sign('SALOON', w - 41, 3, 32)
@@ -233,6 +244,12 @@ def frontage(g, face):
         f.patch('Roof', 'trim', [(ax - x, ay - y + ah), (ax - x + 4, ay - y),
                                  (ax - x + aw - 4, ay - y), (ax - x + aw, ay - y + ah)])
         f.rect('RoofRim', 'pine', ax - x, ay - y + ah - 2, aw, 2)
+        # Timber wings on the two solid strips beside the walkable porch.
+        px, py, pw, ph = porch
+        for side, left, width in [('West', 0, px - x), ('East', px + pw - x, x + w - px - pw)]:
+            f.rect('Wing' + side, 'timber', left, py - y, width, ph)
+            f.rect('Rail' + side, 'board', left + 2, py - y, width - 4, ph - 2)
+            f.rect('Cap' + side, 'pine', left, py - y + ph - 6, width, 3)
 
 
 def carts(g, plan):
@@ -262,16 +279,28 @@ def carts(g, plan):
     cart.rect('Base', 'timber', 0, -8, w, 2)
     cart.wheel('Wheel', 'hoop', w / 2, -5, 5)
     cart.wheel('Hub', 'iron_light', w / 2, -5, 2)
-    # The mule is just off each floor, at the thorn bush or in the shafts.
+    # At the bush the mule turns towards us. The whole figure, from its ears
+    # down to the hooves, fits the narrow strip of shade cast by the bank.
     u, v = plan['mule']['wash']
-    g.patch('Thorn', 'thorn', [(u + 11, v), (u + 8, v - 7), (u + 14, v - 4), (u + 18, v - 10),
-                               (u + 20, v - 6), (u + 28, v - 7), (u + 24, v)])
+    g.patch('Thorn', 'thorn', [(u + 8, v), (u + 6, v - 8), (u + 11, v - 6), (u + 13, v - 11),
+                               (u + 15, v - 6), (u + 21, v - 7), (u + 18, v)])
     for name, key, when in [('WashMule', 'wash', 'not_past'), ('CartMule', 'cart', 'past')]:
         parent = g.part(name, condition={when: REPORT})
         mule = parent.part('Mule', *plan['mule'][key])
-        for i, dx in enumerate((-8, -4, 4, 7)):
+        grazing = key == 'wash'
+        for i, dx in enumerate((-7, -4, 1, 4) if grazing else (-8, -4, 4, 7)):
             mule.rect('Leg%d' % i, 'mane' if i % 2 else 'mule', dx, -9, 2, 9)
             mule.rect('Hoof%d' % i, 'hoop', dx, -2, 2, 2)
+        if grazing:
+            mule.patch('Tail', 'mane', [(-6, -14), (-9, -12), (-9, -4), (-7, -7)])
+            mule.patch('Body', 'mule', [(-8, -12), (-5, -15), (3, -15), (6, -10), (4, -6), (-7, -7)])
+            mule.patch('EarLeft', 'mane', [(1, -15), (-2, -22), (1, -21), (3, -15)])
+            mule.patch('EarRight', 'mule', [(4, -15), (6, -22), (8, -21), (7, -15)])
+            mule.rect('Collar', 'red', 0, -13, 7, 3)
+            mule.patch('Head', 'mule', [(0, -16), (6, -17), (9, -10), (5, -8), (1, -12)])
+            mule.rect('Muzzle', 'muzzle', 5, -11, 4, 3)
+            mule.rect('Eye', 'hoop', 3, -15, 1, 1)
+            continue
         mule.patch('Tail', 'mane', [(-7, -14), (-11, -12), (-13, -4), (-10, -6), (-8, -11)])
         mule.patch('Body', 'mule', [(-9, -13), (-6, -15), (5, -15), (10, -13), (8, -7), (-6, -7), (-9, -9)])
         mule.patch('EarLeft', 'mane', [(9, -15), (5, -22), (8, -21), (11, -15)])
@@ -284,6 +313,7 @@ def carts(g, plan):
 
 def draw_blocks(s, plan):
     actors = Picture(s, plan['colours'], 'Actors')
+    s.solid('MuleCartBody', 'Props', plan['cart'], low=True, face=(B.t(plan['cart'][3]), 'timber'))
     for item in plan['blocks']:
         name = B.pascal(item['id'])
         x, y, w, h = item['rect']
@@ -311,16 +341,19 @@ def draw_blocks(s, plan):
             pic.rect('Lock', 'brass', w / 2 - 3, -9, 6, 5)
             pic.rect('Keyhole', 'hoop', w / 2 - 1, -8, 2, 2)
         elif item['id'] == 'water_crane':
+            # Centre the swung spout over the marshal and mirror the same arm at rest.
+            marshal_x = next(p['at'][0] for p in plan['people'] if p['id'] == 'pendle')
+            length = x + w / 2 - marshal_x + 2
             pic.rect('Base', 'hoop', 0, -5, w, 5)
             pic.rect('Pipe', 'iron', 1, -height, w - 2, height - 4)
             pic.rect('Light', 'iron_light', 2, -height, 1, height - 4)
             pic.rect('Collar', 'brass', 0, 6 - height, w, 3)
             for label, when, side in [('RestArm', 'not_past', 1), ('SwungArm', 'past', -1)]:
                 arm = pic.part(label, condition={when: STEAM})
-                u = w / 2 + min(0, side * 26)
-                arm.rect('Boom', 'hoop', u, -height, 26, 4)
-                arm.rect('Rim', 'iron_light', u, -height, 26, 1)
-                arm.rect('Spout', 'iron', u + (22 if side > 0 else 0), -height, 4, 11)
+                u = w / 2 + min(0, side * length)
+                arm.rect('Boom', 'hoop', u, -height, length, 4)
+                arm.rect('Rim', 'iron_light', u, -height, length, 1)
+                arm.rect('Spout', 'iron', u + (length - 4 if side > 0 else 0), -height, 4, 9)
                 arm.rect('Chain', 'timber', w / 2 + side * 15, 4 - height, 1, 13)
                 arm.rect('Pull', 'brass', w / 2 + side * 15 - 1, 16 - height, 3, 3)
 
@@ -332,8 +365,8 @@ def add_speakers(s, plan):
         x, y = item['at']
         parent = s.wrap('Actors', item, 'If_' + item['id'])
         path = parent + '/' + name
-        # The exclamation mark clears the head, the nameplate or the mule's ears.
-        marker = 110 if person and 'character' not in item else (84 if person or name == 'LostMule' else 40)
+        # The exclamation mark clears the swung arm, nameplates and mule's ears.
+        marker = 120 if name == 'Pendle' else (110 if person else (84 if name == 'LostMule' else 40))
         s.node(name, 'Area2D', parent, {
             'position': B.vec(B.t(x), B.t(y)), 'script': 'ExtResource("talk")',
             'speaker_id': json.dumps(item['speaker']), 'verb': json.dumps(item.get('verb', 'Talk')),
@@ -380,7 +413,8 @@ def build(plan):
     for pump in plan['pumps']:
         windpump(g, pump)
     tower(g, plan['tank'])
-    for face in [plan['saloon']] + plan['fronts']:
+    frontage(g, plan['saloon'], room(plan, 'porch'))
+    for face in plan['fronts']:
         frontage(g, face)
     carts(g, plan)
 

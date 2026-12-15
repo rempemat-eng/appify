@@ -34,7 +34,7 @@ expect enemies 0
 expect glint 1112
 goto 60 384 8
 goto 60 288 8
-expect shown Actors/PalmSpring/Pic_FanHurdle yes
+expect shown Actors/SpringBank/Pic_FanHurdle yes
 expect focus FanWay
 expect prompt Look
 shot 01_shut_track
@@ -84,6 +84,8 @@ goto 756 768 8
 waitfor 3 shown Glare/Dial no
 shot 04_street
 goto 1104 840 10
+goto 1260 792 8
+shot 04a_door
 goto 1332 960 8
 expect focus Pendle
 expect prompt Look
@@ -236,6 +238,7 @@ goto 336 840 10
 goto 1104 840 10
 goto 1332 960 8
 expect prompt Talk
+shot 11a_crane
 talk Pendle
 expect said I'll keep the platform
 expect noflag folk:pendle
@@ -318,6 +321,19 @@ shot 15_lode_gate
 talk LodeGate
 expect said the gate in it is chained
 expect said That part of the Lode is not built yet
+
+step the barrier across the road east
+goto 1548 798 8
+goto 1548 894 8
+goto 1812 840 8
+expect focus EastRoad
+expect prompt Look
+shot 15a_east_road
+talk EastRoad
+expect said A timber barrier blocks the road
+expect said The road east of Dust Gulch is not built yet
+expect glint 1190
+goto 1548 894 8
 
 step the cold waystone and the way back to Palm Spring
 goto 1548 798 8

@@ -232,6 +232,17 @@
       }
     ]
   },
+  "east_road": {
+    "name": "The east road",
+    "entries": [
+      {
+        "lines": [
+          "A timber barrier blocks the road out of town.",
+          "The road east of Dust Gulch is not built yet."
+        ]
+      }
+    ]
+  },
   "dust_gulch_waystone": {
     "name": "Dust Gulch's waystone",
     "entries": [
