@@ -454,6 +454,23 @@ func test_the_wash_belongs_to_the_mule_job_and_clears_independently_of_the_row()
 	assert_bool(cart.grow(PX).intersects(mule)).is_true()
 	_check_town(await _go(TOWN, ROAD), false, true, true)
 
+func test_both_zones_keep_the_sun_and_rays_clear_of_an_attacker_to_the_north() -> void:
+	var zone := await _town()
+	for id: String in [TOWN, ROAD]:
+		if id == ROAD:
+			zone = await _go(ROAD, "rift_crossing")
+		var glare := zone.get_node("Glare") as Glare
+		var dial := glare.get_node("Dial") as Node2D
+		var rays := glare.get_node("Hot") as Node2D
+		for reduced: bool in [false, true]:
+			SaveGame.data.settings.reduced_motion = reduced
+			glare.count = glare.limit
+			await _ticks()
+			assert_bool(dial.is_visible_in_tree() and rays.is_visible_in_tree()).is_true()
+			assert_vector(dial.global_position).is_equal(_player.global_position + Vector2(72, -72))
+			assert_vector(rays.global_position).is_equal(dial.global_position)
+			assert_float(rays.global_position.x - 27.0 - _player.global_position.x).is_greater_equal(45.0)
+
 func test_a_fall_in_the_sun_ends_safely_in_porch_shade() -> void:
 	var game: Node2D = auto_free(load("res://game.tscn").instantiate())
 	add_child(game)

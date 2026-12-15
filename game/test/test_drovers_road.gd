@@ -1602,9 +1602,14 @@ func test_in_the_game_itself_the_tag_the_beat_the_sun_and_the_file() -> void:
 	assert_bool(bool(sun.hot)).is_true()
 	assert_float(float(sun.fill)).is_equal(1.0)
 	assert_bool(_player.roll_recharge_paused).is_true()
-	# on: the roll icons take the held tone, steadily, and the dial keeps its box (its rays are drawn inside it)
+	# on: the roll rims light up, steadily, and the dial keeps its box (its rays are drawn inside it)
 	assert_bool(game.hud.rolls_held_shown()).is_true()
-	assert_bool((rolls[0] as Control).get_parent_control().modulate.is_equal_approx(game.hud.ROLLS_HELD)).is_true()
+	for icon: TextureRect in rolls:
+		assert_bool(icon.get_parent_control().modulate == Color.WHITE).is_true()
+		assert_bool(icon.modulate == Color.WHITE and icon.self_modulate == Color.WHITE).is_true()
+		var rim := icon.get_node("HeldRim") as Node2D
+		assert_bool(rim.is_visible_in_tree()).is_true()
+		assert_bool(rim.modulate.is_equal_approx(Glare.HOT)).is_true()
 	assert_bool(dial.get_global_rect().is_equal_approx(dial_rect)).is_true()
 	assert_bool(bool(dial.hot)).is_true()
 	# the fights and the file

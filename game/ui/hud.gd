@@ -25,8 +25,8 @@ extends Control
 ## Right of the roll meter, in a zone under the sun and nowhere else (world/glare.gd; docs/story/act3.md, the
 ## glare): a small sun that fills as the glare's count runs and, while the glare is on, stands in the hot tone
 ## as a smaller disc with eight rays, so on differs from nearly full by its shape. While the roll's charges are
-## held back (the player's `roll_recharge_paused`, which only a Glare sets) the roll icons take a dimmed hot
-## tone. Both show a state: nothing blinks or moves, the HUD reads the glare and the flag and changes neither,
+## held back (the player's `roll_recharge_paused`, which only a Glare sets) only the rims take the hot tone.
+## Both show a state: nothing blinks or moves, the HUD reads the glare and the flag and changes neither,
 ## and in a zone with no Glare the flag is never set, so nothing there looks different.
 
 const MARGIN := 8
@@ -59,7 +59,6 @@ var _pause_menu: Control
 var _pause_button: PauseButton
 var _sun := SunDial.new()            ## the glare's count beside the roll meter, shown only under the sun
 
-const ROLLS_HELD := Color(0.86, 0.5, 0.3)   ## the roll icons while their charges are held back (world/glare.gd)
 const PAUSE_GAP := 4                 ## texels between the pause button and a HUD piece above it
 
 ## The on-screen pause button: the HUD's panel and two upright bars, cream on an ink shadow.
@@ -84,7 +83,19 @@ class PauseButton extends Button:
 			draw_rect(Rect2(r.position + Vector2.ONE, r.size), UiStyle.INK)
 			draw_rect(r, UiStyle.TITLE if is_pressed() else UiStyle.TEXT)
 
-## The glare's count as a small sun (world/glare.gd draws the same dial over the player's head).
+## The four straight edges of the 9 x 9 roll token (ui/art/gen_hud.py). Keep the blue charge and
+## the stone socket in their own colours, even when the glare holds back recharging.
+class HeldRim extends Node2D:
+	func _init() -> void:
+		name = "HeldRim"
+		modulate = Glare.HOT
+
+	func _draw() -> void:
+		for edge in [0, 8]:
+			draw_rect(Rect2(2, edge, 5, 1), Color.WHITE)
+			draw_rect(Rect2(edge, 2, 1, 5), Color.WHITE)
+
+## The glare's count as a small sun (world/glare.gd draws the same dial beside the player's head).
 class SunDial extends Control:
 	var fill := 0.0
 	var hot := false
@@ -389,17 +400,16 @@ func _show_sun(glare: Glare) -> void:
 		_sun.hot = bool(now[1])
 		_sun.queue_redraw()
 
-## The roll icons' tone: their own while the charges come back as ever, ROLLS_HELD (dimmed, toward the sun's hot
-## tone) while they are held back. Steady, and written only when it changes.
+## The rim stays lit only while the player is waiting for shade.
 func _tone_rolls(held: bool) -> void:
 	if _shown.get("rolls_held", false) == held:
 		return
 	_shown.rolls_held = held
-	_rolls.modulate = ROLLS_HELD if held else Color.WHITE
+	for icon: TextureRect in _rolls.get_children():
+		(icon.get_node("HeldRim") as Node2D).visible = held
 
-## True while the roll icons are shown in the held tone.
 func rolls_held_shown() -> bool:
-	return _rolls.modulate == ROLLS_HELD
+	return _rolls.get_child_count() > 0 and (_rolls.get_child(0).get_node("HeldRim") as Node2D).visible
 
 ## What the glare's sun shows now: {} when there is none (no zone under the sun), else its fill (0 to 1) and
 ## whether the glare is on.
@@ -413,7 +423,12 @@ func _meter(row: HBoxContainer, key: String, full: int, total: int, art: String)
 		return
 	_shown[key] = now
 	while row.get_child_count() < total:
-		row.add_child(UiStyle.icon(art + "_full"))
+		var icon := UiStyle.icon(art + "_full")
+		if art == "roll":
+			var rim := HeldRim.new()
+			rim.visible = _shown.get("rolls_held", false)
+			icon.add_child(rim)
+		row.add_child(icon)
 	while row.get_child_count() > total:
 		var last := row.get_child(row.get_child_count() - 1)
 		row.remove_child(last)
