@@ -242,6 +242,10 @@ func key(code: int, down: bool) -> void:
 	e.physical_keycode = code as Key
 	e.pressed = down
 	Input.parse_input_event(e)
+	# A slow render can batch the entire Space tap with the next aim.
+	# Deliver both edges on their scheduled ticks so the roll keeps its direction.
+	if code == KEY_SPACE and _route_aim != Vector2.INF:
+		Input.flush_buffered_events()
 
 func tap(code: int, physics := false) -> void:
 	key(code, true)

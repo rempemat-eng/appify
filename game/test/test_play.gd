@@ -346,6 +346,22 @@ func test_aimed_click_wait_and_roll_keep_physics_time_on_slow_frames() -> void:
 	assert_int(driver.pressed - driver.clicked).is_equal(4 + 4 + 6 + 27 + 2)
 	assert_int(driver.released - driver.pressed).is_equal(5)
 
+## Aimed commands can fit a whole Space tap between draws. The player must
+## read it before the route turns to face the pursuer on the next line.
+func test_aimed_roll_spends_a_charge_before_the_route_turns() -> void:
+	var f := _route_input_room()
+	var p: Player = f.player
+	var driver: RouteInput = f.driver
+	p.set_physics_process(true)
+	assert_str(await driver.run("aim 180 220")).is_empty()
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	assert_str(await driver.run("roll")).is_empty()
+	assert_bool(p.is_rolling()).is_true()
+	assert_int(p.roll_charges).is_equal(p.max_rolls - 1)
+	assert_bool(Input.is_key_pressed(KEY_SPACE)).is_false()
+	await get_tree().process_frame
+
 func test_route_aim_holds_its_world_point_during_busy_frames_and_before_each_click() -> void:
 	var f := _route_input_room()
 	var driver: RouteInput = f.driver
