@@ -48,16 +48,17 @@
   "cart": [488, 268, 22, 16],
   "mule": { "wash": [562, 128], "cart": [524, 284] },
   "glare": { "limit": 8, "clear": 1, "lee": 0 },
+  "why_shade": "Sun from the upper left. On the open ground each 9 px of height casts 10 px south with the centre 1 px east, rounded to the pixel. The long west bank casts across the wash. Small contacts follow their props.",
   "shade": [
     { "id": "pump_shadow_west", "caster": "pump_west", "rect": [224, 104, 24, 80] },
     { "id": "pump_shadow_mid", "caster": "pump_mid", "rect": [312, 104, 24, 80] },
     { "id": "pump_shadow_east", "caster": "pump_east", "rect": [400, 104, 24, 80] },
-    { "id": "tank_shadow", "caster": "tank", "rect": [144, 152, 56, 40] },
-    { "id": "porch_shadow", "caster": "saloon", "rect": [216, 240, 72, 24] },
-    { "id": "wagon_shadow", "caster": "wagon", "rect": [304, 256, 64, 12] },
-    { "id": "front_shadow_a", "caster": "front_a", "rect": [388, 256, 48, 16] },
-    { "id": "front_shadow_b", "caster": "front_b", "rect": [444, 256, 48, 16] },
-    { "id": "wash_bank_shadow", "caster": "wash_bank", "rect": [552, 104, 20, 120] }
+    { "id": "tank_shadow", "caster": "tank", "rect": [136, 152, 48, 80] },
+    { "id": "porch_shadow", "caster": "saloon", "rect": [205, 240, 88, 53] },
+    { "id": "wagon_shadow", "caster": "wagon", "rect": [300, 256, 64, 38] },
+    { "id": "front_shadow_a", "caster": "front_a", "rect": [390, 256, 48, 62] },
+    { "id": "front_shadow_b", "caster": "front_b", "rect": [446, 256, 48, 62] },
+    { "id": "wash_bank_shadow", "caster": "wash_bank", "rect": [552, 106, 20, 120] }
   ],
   "people": [
     { "id": "pendle", "speaker": "pendle", "name": "Pendle", "at": [456, 320], "character": "pendle", "verb": "Look" },
@@ -76,10 +77,10 @@
   ],
   "camps": [
     { "id": "windpump_row", "enemies": [
-      { "role": "shooter", "at": [320, 124] },
-      { "role": "shooter", "at": [416, 124] },
-      { "role": "elite", "at": [384, 132] },
-      { "role": "rusher", "at": [352, 132] }
+      { "role": "shooter", "at": [310, 110] },
+      { "role": "shooter", "at": [345, 116] },
+      { "role": "elite", "at": [354, 134] },
+      { "role": "rusher", "at": [340, 130] }
     ] },
     { "id": "mule_wash", "enemies": [
       { "role": "rusher", "at": [574, 110] },

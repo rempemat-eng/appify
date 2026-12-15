@@ -236,6 +236,42 @@ func test_the_street_and_both_camps_are_separate_and_quiet_at_every_arrival() ->
 		roles.sort()
 		assert_array(roles).is_equal(expected[path])
 
+func test_one_hit_from_the_first_pump_shadow_wakes_the_whole_row() -> void:
+	var zone := await _town()
+	var west := zone.get_node("Shades/PumpShadowWest") as ShadePool
+	var glare := zone.get_node("Glare") as Glare
+	var box := west.box()
+	assert_bool(west.is_rect() and box == _rect([224, 104, 24, 80])).is_true()
+	var stand := Vector2(230, 176) * PX
+	assert_bool(west.shades(stand)).is_true()
+	_player.global_position = stand
+	# Let arrival grace expire so it cannot mask a wake by proximity.
+	await _ticks(ceili(SliceEnemy.ARRIVAL_GRACE * Engine.physics_ticks_per_second) + 1)
+	var row := zone.get_node(ROW).find_children("*", "SliceEnemy", false, false)
+	assert_int(row.size()).is_equal(4)
+	var first: SliceEnemy
+	for enemy: SliceEnemy in row:
+		assert_bool(glare.shaded(enemy.home)).override_failure_message(enemy.name).is_false()
+		# The farthest point of the rectangle is one of its four corners.
+		for x: float in [box.position.x, box.end.x]:
+			for y: float in [box.position.y, box.end.y]:
+				var corner := Vector2(x, y)
+				assert_float(enemy.home.distance_to(corner)).override_failure_message(
+					"%s at %s cannot reach %s" % [enemy.name, enemy.home / PX, corner / PX]).is_less_equal(SliceEnemy.LEASH)
+		assert_str(enemy.state).override_failure_message(enemy.name).is_equal("idle")
+		if enemy.role == "shooter" and (first == null or stand.distance_to(enemy.home) < stand.distance_to(first.home)):
+			first = enemy
+	assert_object(first).is_not_null()
+	assert_object(first.target).is_same(_player)
+	assert_bool(first.can_come_for(stand)).is_true()
+	assert_bool(Arrow.walled_off(zone.get_world_2d().direct_space_state, stand, first.home)).is_false()
+	assert_bool(first.take_hit(_player.arrow_damage, stand.direction_to(first.home))).is_true()
+	for enemy: SliceEnemy in row:
+		assert_str(enemy.state).override_failure_message(enemy.name).is_equal("approach")
+	await _ticks()
+	for enemy: SliceEnemy in row:
+		assert_float(enemy.global_position.distance_to(stand)).override_failure_message(enemy.name).is_less(enemy.home.distance_to(stand))
+
 func test_the_town_is_closed_and_every_floor_joins_the_street() -> void:
 	var zone := await _town()
 	# Probe beyond the box so a gap in the edge is visible to the test.
@@ -335,6 +371,10 @@ func _check_town(zone: Zone, steam: bool, found: bool, returned: bool) -> void:
 		assert_bool((zone.get_node(path) as Node2D).is_visible_in_tree()).override_failure_message(path).is_equal(steam)
 	assert_bool((zone.get_node("Ground/WashMule") as Node2D).is_visible_in_tree()).is_equal(not returned)
 	assert_bool((zone.get_node("Ground/CartMule") as Node2D).is_visible_in_tree()).is_equal(returned)
+	var feet: Array = _plan.mule.cart if returned else _plan.mule.wash
+	var contact := zone.get_node("Shades/MuleContact") as ShadePool
+	assert_bool(contact.box() == _rect([feet[0] - 5, feet[1], 14, 4])).is_true()
+	assert_bool(contact.shades(Vector2(feet[0], feet[1]) * PX)).is_true()
 	var door := zone.get_node("Doors/ToDroversRoad") as Door
 	assert_int(zone.get_node("Doors").get_child_count()).is_equal(1)
 	assert_bool(door.is_open()).is_true()
@@ -392,7 +432,7 @@ func test_the_wash_belongs_to_the_mule_job_and_clears_independently_of_the_row()
 	await _ticks()
 	_check_town(zone, false, true, false)
 	var bank := zone.get_node("Shades/WashBankShadow") as ShadePool
-	assert_bool(bank.box() == _rect([552, 104, 20, 120])).is_true()
+	assert_bool(bank.box() == _rect([552, 106, 20, 120])).is_true()
 	assert_bool(bank.box().encloses(_drawn(zone, "Ground/WashMule"))).is_true()
 	var look := zone.get_node("Actors/If_lost_mule/LostMule") as Interactable
 	assert_vector(look.global_position).is_equal((zone.get_node("Ground/WashMule/Mule") as Node2D).global_position)
@@ -450,7 +490,10 @@ func test_each_shadow_meets_its_caster_and_the_dial_follows_both_edges_of_each_p
 	for front: Dictionary in _plan.fronts:
 		casters[front.id] = front.rect
 	assert_int(casters.size()).is_equal(9)
-	assert_int(zone.find_children("*", "ShadePool", true, false).size()).is_equal(casters.size())
+	assert_int(zone.find_children("*", "ShadePool", true, false).size()).is_equal(15)
+	var heights := {"tank": _plan.tank.height, "wagon": _plan.wagon.height}
+	for pump: Dictionary in _plan.pumps:
+		heights[pump.id] = pump.height
 	_clear(zone.get_node(ROW))
 	_player.global_position = zone.spawn_position("start")
 	await _ticks(65)
@@ -475,8 +518,12 @@ func test_each_shadow_meets_its_caster_and_the_dial_follows_both_edges_of_each_p
 		var box := pool.box()
 		assert_bool(box == _rect(item.rect)).override_failure_message(item.id).is_true()
 		assert_bool(foot.grow(1.0).intersects(box)).override_failure_message(id).is_true()
-		assert_float(box.get_center().x).is_greater_equal(foot.get_center().x)
-		assert_float(box.get_center().y).is_greater_equal(foot.get_center().y)
+		assert_float(box.get_center().x).is_greater(foot.get_center().x)
+		assert_float(box.get_center().y).is_greater(foot.get_center().y)
+		if id != "wash_bank":
+			var height := float(heights.get(id, foot.size.y / PX))
+			assert_vector(box.position).is_equal(Vector2(foot.position.x + roundf(height / 9.0) * PX, foot.end.y))
+			assert_vector(box.size).is_equal(Vector2(foot.size.x, roundf(height * 10.0 / 9.0) * PX))
 		if id.begins_with("pump_"):
 			for edge: float in [box.position.x, box.end.x]:
 				var outward := -PX if edge == box.position.x else PX
@@ -486,6 +533,21 @@ func test_each_shadow_meets_its_caster_and_the_dial_follows_both_edges_of_each_p
 					assert_bool(glare.in_shade).override_failure_message(id).is_equal(offset != outward)
 					assert_bool(dial.is_visible_in_tree()).override_failure_message(id).is_equal(offset == outward)
 	assert_dict(casters).is_empty()
+
+func test_the_cart_buffer_and_street_props_cast_small_contact_shadows() -> void:
+	var zone := await _town()
+	var feet := {"cart": _plan.cart, "buffer": _plan.rails.buffer}
+	for block: Dictionary in _plan.blocks:
+		feet[block.id] = block.rect
+	assert_int(feet.size()).is_equal(5)
+	for id: String in feet:
+		var foot := _rect(feet[id])
+		var contact := zone.get_node("Shades/" + id.to_pascal_case() + "Contact") as ShadePool
+		assert_bool(contact.is_visible_in_tree() and contact.is_rect()).is_true()
+		var box := contact.box()
+		assert_vector(box.position).is_equal(Vector2(foot.position.x + 2 * PX, foot.end.y))
+		assert_vector(box.size).is_equal(Vector2(foot.size.x, 5 * PX))
+		assert_bool(contact.shades(box.get_center())).is_true()
 
 ## As at Palm Spring, take diagonal steps only where the body fits on
 ## both sides of the corner. The walk to shade and the shooter's search

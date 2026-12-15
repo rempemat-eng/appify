@@ -2596,34 +2596,64 @@ script = ExtResource("shade")
 extent = Vector2(72, 240)
 
 [node name="TankShadow" type="Node2D" parent="Shades"]
-position = Vector2(432, 456)
+position = Vector2(408, 456)
 script = ExtResource("shade")
-extent = Vector2(168, 120)
+extent = Vector2(144, 240)
 
 [node name="PorchShadow" type="Node2D" parent="Shades"]
-position = Vector2(648, 720)
+position = Vector2(615, 720)
 script = ExtResource("shade")
-extent = Vector2(216, 72)
+extent = Vector2(264, 159)
 
 [node name="WagonShadow" type="Node2D" parent="Shades"]
-position = Vector2(912, 768)
+position = Vector2(900, 768)
 script = ExtResource("shade")
-extent = Vector2(192, 36)
+extent = Vector2(192, 114)
 
 [node name="FrontShadowA" type="Node2D" parent="Shades"]
-position = Vector2(1164, 768)
+position = Vector2(1170, 768)
 script = ExtResource("shade")
-extent = Vector2(144, 48)
+extent = Vector2(144, 186)
 
 [node name="FrontShadowB" type="Node2D" parent="Shades"]
-position = Vector2(1332, 768)
+position = Vector2(1338, 768)
 script = ExtResource("shade")
-extent = Vector2(144, 48)
+extent = Vector2(144, 186)
 
 [node name="WashBankShadow" type="Node2D" parent="Shades"]
-position = Vector2(1656, 312)
+position = Vector2(1656, 318)
 script = ExtResource("shade")
 extent = Vector2(60, 360)
+
+[node name="CartContact" type="Node2D" parent="Shades"]
+position = Vector2(1470, 852)
+script = ExtResource("shade")
+extent = Vector2(66, 15)
+
+[node name="BufferContact" type="Node2D" parent="Shades"]
+position = Vector2(942, 1092)
+script = ExtResource("shade")
+extent = Vector2(48, 15)
+
+[node name="WaystoneContact" type="Node2D" parent="Shades"]
+position = Vector2(198, 792)
+script = ExtResource("shade")
+extent = Vector2(24, 15)
+
+[node name="WaterCraneContact" type="Node2D" parent="Shades"]
+position = Vector2(1470, 1008)
+script = ExtResource("shade")
+extent = Vector2(24, 15)
+
+[node name="LodeGateContact" type="Node2D" parent="Shades"]
+position = Vector2(1494, 684)
+script = ExtResource("shade")
+extent = Vector2(120, 15)
+
+[node name="MuleContact" type="Node2D" parent="Shades"]
+position = Vector2(1671, 384)
+script = ExtResource("shade")
+extent = Vector2(42, 12)
 
 [node name="Glare" type="Node2D" parent="."]
 script = ExtResource("glare")
@@ -3076,22 +3106,22 @@ script = ExtResource("dresser")
 with_den = false
 
 [node name="Shooter1" type="CharacterBody2D" parent="Actors/WindpumpRowCamp"]
-position = Vector2(960, 372)
+position = Vector2(930, 330)
 script = ExtResource("slice")
 role = "shooter"
 
 [node name="Shooter2" type="CharacterBody2D" parent="Actors/WindpumpRowCamp"]
-position = Vector2(1248, 372)
+position = Vector2(1035, 348)
 script = ExtResource("slice")
 role = "shooter"
 
 [node name="Elite3" type="CharacterBody2D" parent="Actors/WindpumpRowCamp"]
-position = Vector2(1152, 396)
+position = Vector2(1062, 402)
 script = ExtResource("slice")
 role = "elite"
 
 [node name="Rusher4" type="CharacterBody2D" parent="Actors/WindpumpRowCamp"]
-position = Vector2(1056, 396)
+position = Vector2(1020, 390)
 script = ExtResource("slice")
 role = "rusher"
 

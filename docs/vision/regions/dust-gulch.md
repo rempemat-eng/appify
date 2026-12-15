@@ -33,20 +33,20 @@ The east barrier, gate, waystone and wagon charge nothing. The bow and boots kee
 
 ## The windpump row
 
-The glare uses the road’s eight seconds in sun and one second to clear in shade. The lee setting is zero. Each of the nine casters has a single drawn shade pool. The three pump shadows are each 24 × 80. The tank’s shadow reaches into the west end of the row.
+The glare uses the road’s eight seconds in sun and one second to clear in shade. The lee setting is zero. The sun is high in the north-west. For every 9 px of height a tower or building casts 10 px south with its shadow centred 1 px east, rounded to the nearest pixel. Each pump casts 24 × 80 and the tank casts 48 × 80. The long bank casts across the wash. The six small contact shadows under the cart, mule, waystone, crane, rail buffer and Lode gate also count as shade. The mule takes hers back to the cart.
 
 `test_dust_gulch_map.gd` walks a two-pixel grid against the real collision shapes. It measures the shortest walk to shade from each accessible stand. Diagonal steps need both adjacent cells free. A separate search from each shooter stops at its leash. These are the longest walks measured with the cart east of the false fronts.
 
 | Search | Stands | Walk | From |
 | --- | ---: | ---: | --- |
-| West shooter at (320,124) | 5,288 | 34.49 px | (279,189) |
-| East shooter at (416,124) | 3,520 | 34.49 px | (367,189) |
+| West shooter at (310,110) | 5,136 | 34.49 px | (279,189) |
+| East shooter at (345,116) | 4,932 | 34.49 px | (279,189) |
 | Entire row | 5,283 | 34.49 px | (369,189) |
-| Entire zone | 17,511 | 196.31 px | (93,381) |
+| Entire zone | 17,511 | 168.23 px | (93,381) |
 
-The suite also checks both edges of each pump against the sun dial. No creature home is within notice of the street, porch, platform or track, even through a wall. The two shooters and the elite keep the positions in the paper plan. The rusher starts farther north at (352,132) to clear the wagon’s Look. The two wash homes are (574,110) and (592,118), clear of the Lode gate.
+The suite also checks both edges of each pump against the sun dial. No creature home is within notice of the street, porch, platform or track, even through a wall. The elite starts at (354,134) and the rusher at (340,130). All four start outside shade. A hit on the first shooter from (230,176) wakes the whole camp. Even the farthest corner of the first shadow is within every leash. The wagon’s Look stays outside them all. The two wash homes are (574,110) and (592,118), clear of the Lode gate.
 
-The combat audit belongs to an independent player. Use the five-heart, two-roll arrival with no gear. Record seconds under the hot indicator, roll presses with no charge and downs. If the shadows leave a careful player without a roll, revisit the layout. The fight pilot does not choose shade.
+The [independent combat audit](https://github.com/rempemat-eng/appify/pull/607#issuecomment-7738223095) found that the original row often split into separate fights. It also found that glare cost hearts even with no downs. The pilot does not seek out shade. Matt still has to judge the difficulty by hand.
 
 ## Rebuild and play
 

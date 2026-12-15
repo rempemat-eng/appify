@@ -97,7 +97,7 @@ def ground(plan, g):
     g.rect('RoadEast', 'road', sx + sw, sy, D.PAST + w - sx - sw, sh)
     g.rect('TrackNorth', 'yard', tx, -D.PAST, tw, ty + D.PAST)
     # A lip of darker clay on the scrub side of each exposed edge. Painting the floors
-    # afterwards keeps the joins open, and all nine shadows retain their exact shape.
+    # afterwards keeps the joins open. The shade pools draw above both.
     for key in ('windpump_row', 'tank_yard', 'wash', 'fan_road', 'street'):
         a, b, c, d = room(plan, key)
         g.rect('Lip_' + key, 'plank', a - 2, b - 2, c + 4, d + 4)
@@ -311,6 +311,17 @@ def carts(g, plan):
         mule.rect('Collar', 'red', 6, -15, 2, 6)
 
 
+def contact_shadows(plan):
+    # Narrow strips tucked against the feet. A player who can stand on one
+    # gets the same shade the picture shows. The mule takes hers with her.
+    feet = [('cart', plan['cart']), ('buffer', plan['rails']['buffer'])]
+    feet.extend((item['id'], item['rect']) for item in plan['blocks'])
+    for name, (x, y, w, h) in feet:
+        yield {'id': name + '_contact', 'rect': [x + 2, y + h, w, 5]}
+    x, y = plan['mule']['wash']
+    yield {'id': 'mule_contact', 'rect': [x - 5, y, 14, 4]}
+
+
 def draw_blocks(s, plan):
     actors = Picture(s, plan['colours'], 'Actors')
     s.solid('MuleCartBody', 'Props', plan['cart'], low=True, face=(B.t(plan['cart'][3]), 'timber'))
@@ -426,7 +437,7 @@ def build(plan):
     for i, rect in enumerate(walls):
         s.solid('Bank%d' % i, 'Walls', rect)
 
-    D.add_shade(s, {'shade': plan['shade'], 'palms': []})
+    D.add_shade(s, {'shade': plan['shade'] + list(contact_shadows(plan)), 'palms': []})
     glare = plan['glare']
     s.node('Glare', 'Node2D', '.', {'script': 'ExtResource("glare")', 'limit': float(glare['limit']),
                                      'clear': float(glare['clear']), 'lee': float(B.t(glare['lee']))})

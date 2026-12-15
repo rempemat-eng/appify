@@ -7,14 +7,21 @@ const WASH := preload("res://zones/dust_gulch/mule_wash.tscn")
 
 @onready var _actors: Node2D = $"../Actors"
 @onready var _steam: Conditional = $"../Actors/Steam"
+@onready var _cart: Conditional = $"../Ground/CartMule"
 
 func _ready() -> void:
 	_steam.visibility_changed.connect(_set_pendle)
 	_set_pendle()
+	_cart.visibility_changed.connect(_move_shadow)
+	_move_shadow()
 	if Quests.check({"started": [MULE]}):
 		_actors.add_child(WASH.instantiate())
 	else:
 		Quests.started.connect(_on_started)
+
+func _move_shadow() -> void:
+	var feet: Node2D = _cart.get_node("Mule") if _cart.visible else $"../Ground/WashMule/Mule"
+	($"../Shades/MuleContact" as ShadePool).global_position = feet.global_position + Vector2(-15, 0)
 
 func _set_pendle() -> void:
 	var marshal := _actors.get_node("Pendle") as Interactable
