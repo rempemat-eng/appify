@@ -1,0 +1,946 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/shade_pool.gd" id="shade"]
+
+[sub_resource type="RectangleShape2D" id="s0"]
+size = Vector2(72, 36)
+
+[sub_resource type="RectangleShape2D" id="s1"]
+size = Vector2(12, 12)
+
+[sub_resource type="CircleShape2D" id="s2"]
+radius = 5
+
+[node name="SpringBank" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = -9
+
+[node name="Floor_bend" type="Polygon2D" parent="Ground"]
+color = Color(0.839, 0.745, 0.557, 1.000)
+polygon = PackedVector2Array(24, 312, 120, 312, 120, 456, 24, 456)
+
+[node name="Floor_south_path" type="Polygon2D" parent="Ground"]
+color = Color(0.839, 0.745, 0.557, 1.000)
+polygon = PackedVector2Array(24, 456, 96, 456, 96, 624, 24, 624)
+
+[node name="Floor_palms" type="Polygon2D" parent="Ground"]
+color = Color(0.784, 0.698, 0.510, 1.000)
+polygon = PackedVector2Array(24, 624, 120, 624, 120, 960, 24, 960)
+
+[node name="Floor_palm_grove" type="Polygon2D" parent="Ground"]
+color = Color(0.784, 0.698, 0.510, 1.000)
+polygon = PackedVector2Array(120, 624, 600, 624, 600, 960, 120, 960)
+
+[node name="Floor_east_cut" type="Polygon2D" parent="Ground"]
+color = Color(0.722, 0.612, 0.416, 1.000)
+polygon = PackedVector2Array(600, 864, 624, 864, 624, 960, 600, 960)
+
+[node name="Floor_arch_turn" type="Polygon2D" parent="Ground"]
+color = Color(0.722, 0.612, 0.416, 1.000)
+polygon = PackedVector2Array(624, 864, 696, 864, 696, 960, 624, 960)
+
+[node name="Floor_rock_arch" type="Polygon2D" parent="Ground"]
+color = Color(0.722, 0.612, 0.416, 1.000)
+polygon = PackedVector2Array(624, 960, 912, 960, 912, 1104, 624, 1104)
+
+[node name="DryRunnel" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(390, 312, 399, 348, 384, 408, 402, 483, 399, 534, 390, 576, 450, 576, 441, 534, 453, 483, 435, 408, 444, 348, 450, 312)
+
+[node name="RunnelRut0" type="Polygon2D" parent="Ground"]
+color = Color(0.737, 0.643, 0.455, 1.000)
+polygon = PackedVector2Array(384, 354, 450, 354, 450, 360, 384, 360)
+
+[node name="RunnelRut1" type="Polygon2D" parent="Ground"]
+color = Color(0.737, 0.643, 0.455, 1.000)
+polygon = PackedVector2Array(384, 408, 450, 408, 450, 414, 384, 414)
+
+[node name="RunnelCrack0" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(411, 330, 423, 333, 435, 327, 426, 336, 429, 348, 420, 336)
+
+[node name="RunnelCrack1" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(399, 378, 411, 381, 423, 375, 414, 384, 417, 396, 408, 384)
+
+[node name="RunnelCrack2" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(405, 441, 417, 444, 429, 438, 420, 447, 423, 459, 414, 447)
+
+[node name="RunnelCrack3" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(420, 483, 432, 486, 444, 480, 435, 489, 438, 501, 429, 489)
+
+[node name="RunnelCrack4" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(408, 540, 420, 543, 432, 537, 423, 546, 426, 558, 417, 546)
+
+[node name="MudLip" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(120, 576, 600, 576, 600, 624, 120, 624)
+
+[node name="BankRim" type="Polygon2D" parent="Ground"]
+color = Color(0.643, 0.580, 0.494, 1.000)
+polygon = PackedVector2Array(120, 576, 600, 576, 600, 582, 120, 582)
+
+[node name="BankFace" type="Polygon2D" parent="Ground"]
+color = Color(0.353, 0.298, 0.227, 1.000)
+polygon = PackedVector2Array(120, 585, 600, 585, 600, 624, 120, 624)
+
+[node name="BankFoot" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(120, 618, 600, 618, 600, 624, 120, 624)
+
+[node name="Split0" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(120, 582, 129, 588, 123, 621)
+
+[node name="BankLedge0" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(129, 585, 153, 585, 153, 594, 129, 594)
+
+[node name="Split1" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(174, 582, 183, 588, 177, 621)
+
+[node name="BankLedge1" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(183, 585, 207, 585, 207, 597, 183, 597)
+
+[node name="Split2" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(219, 582, 228, 588, 222, 621)
+
+[node name="BankLedge2" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(228, 585, 252, 585, 252, 600, 228, 600)
+
+[node name="Split3" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(282, 582, 291, 588, 285, 621)
+
+[node name="BankLedge3" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(291, 585, 315, 585, 315, 594, 291, 594)
+
+[node name="Split4" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(348, 582, 357, 588, 351, 621)
+
+[node name="BankLedge4" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(357, 585, 381, 585, 381, 597, 357, 597)
+
+[node name="Split5" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(462, 582, 471, 588, 465, 621)
+
+[node name="BankLedge5" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(471, 585, 495, 585, 495, 600, 471, 600)
+
+[node name="Split6" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(516, 582, 525, 588, 519, 621)
+
+[node name="BankLedge6" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(525, 585, 549, 585, 549, 594, 525, 594)
+
+[node name="Split7" type="Polygon2D" parent="Ground"]
+color = Color(0.290, 0.243, 0.188, 1.000)
+polygon = PackedVector2Array(567, 582, 576, 588, 570, 621)
+
+[node name="BankLedge7" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.408, 0.314, 1.000)
+polygon = PackedVector2Array(576, 585, 600, 585, 600, 597, 576, 597)
+
+[node name="Gauge" type="Polygon2D" parent="Ground"]
+color = Color(0.541, 0.478, 0.408, 1.000)
+polygon = PackedVector2Array(243, 579, 273, 579, 273, 624, 243, 624)
+
+[node name="WaterLine" type="Polygon2D" parent="Ground"]
+color = Color(0.353, 0.298, 0.227, 1.000)
+polygon = PackedVector2Array(243, 594, 273, 594, 273, 600, 243, 600)
+
+[node name="Cut" type="Polygon2D" parent="Ground"]
+color = Color(0.353, 0.298, 0.227, 1.000)
+polygon = PackedVector2Array(390, 576, 450, 576, 450, 648, 390, 648)
+
+[node name="OrchardSluice" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(384, 576, 456, 576, 456, 591, 384, 591)
+
+[node name="ClosedPlank" type="Polygon2D" parent="Ground"]
+color = Color(0.659, 0.518, 0.353, 1.000)
+polygon = PackedVector2Array(384, 579, 456, 579, 456, 585, 384, 585)
+
+[node name="SandDrift" type="Polygon2D" parent="Ground"]
+color = Color(0.769, 0.667, 0.471, 1.000)
+polygon = PackedVector2Array(381, 600, 414, 591, 459, 609, 450, 642, 399, 636)
+
+[node name="DriftLight" type="Polygon2D" parent="Ground"]
+color = Color(0.839, 0.745, 0.557, 1.000)
+polygon = PackedVector2Array(399, 606, 429, 606, 429, 612, 399, 612)
+
+[node name="Arch" type="Polygon2D" parent="Ground"]
+color = Color(0.604, 0.337, 0.220, 1.000)
+polygon = PackedVector2Array(696, 960, 705, 900, 735, 873, 810, 864, 855, 873, 876, 888, 888, 960)
+
+[node name="ArchRim" type="Polygon2D" parent="Ground"]
+color = Color(0.722, 0.439, 0.282, 1.000)
+polygon = PackedVector2Array(705, 900, 735, 873, 810, 864, 855, 873, 876, 888, 783, 879)
+
+[node name="ArchBase" type="Polygon2D" parent="Ground"]
+color = Color(0.416, 0.227, 0.165, 1.000)
+polygon = PackedVector2Array(696, 948, 888, 948, 888, 960, 696, 960)
+
+[node name="ArchUnderside" type="Polygon2D" parent="Ground"]
+color = Color(0.486, 0.267, 0.188, 1.000)
+polygon = PackedVector2Array(732, 960, 738, 912, 762, 894, 822, 894, 846, 912, 852, 960)
+
+[node name="ArchLight" type="Polygon2D" parent="Ground"]
+color = Color(0.839, 0.745, 0.557, 1.000)
+polygon = PackedVector2Array(744, 960, 750, 924, 774, 906, 822, 906, 834, 924, 840, 960)
+
+[node name="BarrelBody" type="StaticBody2D" parent="Ground"]
+collision_layer = 17
+collision_mask = 0
+metadata/impact_face = 36
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="Ground/BarrelBody"]
+position = Vector2(660, 1086)
+shape = SubResource("s0")
+
+[node name="Pic_Barrel" type="Node2D" parent="."]
+position = Vector2(624, 1104)
+
+[node name="WestStone" type="Polygon2D" parent="Pic_Barrel"]
+color = Color(0.541, 0.478, 0.408, 1.000)
+polygon = PackedVector2Array(0, -24, 18, -24, 18, 0, 0, 0)
+
+[node name="EastStone" type="Polygon2D" parent="Pic_Barrel"]
+color = Color(0.643, 0.580, 0.494, 1.000)
+polygon = PackedVector2Array(54, -30, 72, -30, 72, 0, 54, 0)
+
+[node name="Cask" type="Polygon2D" parent="Pic_Barrel"]
+color = Color(0.478, 0.353, 0.227, 1.000)
+polygon = PackedVector2Array(18, -36, 54, -36, 54, 0, 18, 0)
+
+[node name="UpperHoop" type="Polygon2D" parent="Pic_Barrel"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(18, -30, 54, -30, 54, -27, 18, -27)
+
+[node name="LowerHoop" type="Polygon2D" parent="Pic_Barrel"]
+color = Color(0.200, 0.212, 0.227, 1.000)
+polygon = PackedVector2Array(18, -9, 54, -9, 54, -6, 18, -6)
+
+[node name="Bung" type="Polygon2D" parent="Pic_Barrel"]
+color = Color(0.659, 0.518, 0.353, 1.000)
+polygon = PackedVector2Array(33, -24, 39, -24, 39, -18, 33, -18)
+
+[node name="Pic_Palm0" type="Node2D" parent="."]
+position = Vector2(0, 624)
+
+[node name="Palm0Trunk" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(150, 0, 162, 0, 165, -132, 153, -132)
+
+[node name="Palm0Ring0" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(150, -108, 165, -108, 165, -105, 150, -105)
+
+[node name="Palm0Ring1" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(150, -78, 165, -78, 165, -75, 150, -75)
+
+[node name="Palm0Ring2" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(150, -48, 165, -48, 165, -45, 150, -45)
+
+[node name="Palm0Ring3" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(150, -18, 165, -18, 165, -15, 150, -15)
+
+[node name="Palm0Frond0" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(159, -144, 126, -153.6, 93, -96, 132.6, -119.4)
+
+[node name="Palm0Frond1" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(159, -144, 192, -153.6, 225, -96, 185.4, -119.4)
+
+[node name="Palm0Frond2" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(159, -144, 132, -160.8, 105, -132, 137.4, -130.2)
+
+[node name="Palm0Frond3" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(159, -144, 186, -160.8, 213, -132, 180.6, -130.2)
+
+[node name="Palm0Frond4" type="Polygon2D" parent="Pic_Palm0"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(147, -138, 159, -168, 171, -138)
+
+[node name="Pic_Palm1" type="Node2D" parent="."]
+position = Vector2(0, 624)
+
+[node name="Palm1Trunk" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(276, 0, 288, 0, 291, -159, 279, -159)
+
+[node name="Palm1Ring0" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(276, -135, 291, -135, 291, -132, 276, -132)
+
+[node name="Palm1Ring1" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(276, -105, 291, -105, 291, -102, 276, -102)
+
+[node name="Palm1Ring2" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(276, -75, 291, -75, 291, -72, 276, -72)
+
+[node name="Palm1Ring3" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(276, -45, 291, -45, 291, -42, 276, -42)
+
+[node name="Palm1Ring4" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(276, -15, 291, -15, 291, -12, 276, -12)
+
+[node name="Palm1Frond0" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(285, -171, 252, -180.6, 219, -123, 258.6, -146.4)
+
+[node name="Palm1Frond1" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(285, -171, 318, -180.6, 351, -123, 311.4, -146.4)
+
+[node name="Palm1Frond2" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(285, -171, 258, -187.8, 231, -159, 263.4, -157.2)
+
+[node name="Palm1Frond3" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(285, -171, 312, -187.8, 339, -159, 306.6, -157.2)
+
+[node name="Palm1Frond4" type="Polygon2D" parent="Pic_Palm1"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(273, -165, 285, -195, 297, -165)
+
+[node name="Pic_Palm2" type="Node2D" parent="."]
+position = Vector2(0, 624)
+
+[node name="Palm2Trunk" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(348, 0, 360, 0, 363, -132, 351, -132)
+
+[node name="Palm2Ring0" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(348, -108, 363, -108, 363, -105, 348, -105)
+
+[node name="Palm2Ring1" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(348, -78, 363, -78, 363, -75, 348, -75)
+
+[node name="Palm2Ring2" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(348, -48, 363, -48, 363, -45, 348, -45)
+
+[node name="Palm2Ring3" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(348, -18, 363, -18, 363, -15, 348, -15)
+
+[node name="Palm2Frond0" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(357, -144, 324, -153.6, 291, -96, 330.6, -119.4)
+
+[node name="Palm2Frond1" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(357, -144, 390, -153.6, 423, -96, 383.4, -119.4)
+
+[node name="Palm2Frond2" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(357, -144, 330, -160.8, 303, -132, 335.4, -130.2)
+
+[node name="Palm2Frond3" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(357, -144, 384, -160.8, 411, -132, 378.6, -130.2)
+
+[node name="Palm2Frond4" type="Polygon2D" parent="Pic_Palm2"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(345, -138, 357, -168, 369, -138)
+
+[node name="Pic_Palm3" type="Node2D" parent="."]
+position = Vector2(0, 624)
+
+[node name="Palm3Trunk" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(468, 0, 480, 0, 483, -153, 471, -153)
+
+[node name="Palm3Ring0" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(468, -129, 483, -129, 483, -126, 468, -126)
+
+[node name="Palm3Ring1" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(468, -99, 483, -99, 483, -96, 468, -96)
+
+[node name="Palm3Ring2" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(468, -69, 483, -69, 483, -66, 468, -66)
+
+[node name="Palm3Ring3" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(468, -39, 483, -39, 483, -36, 468, -36)
+
+[node name="Palm3Frond0" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(477, -165, 444, -174.6, 411, -117, 450.6, -140.4)
+
+[node name="Palm3Frond1" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(477, -165, 510, -174.6, 543, -117, 503.4, -140.4)
+
+[node name="Palm3Frond2" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(477, -165, 450, -181.8, 423, -153, 455.4, -151.2)
+
+[node name="Palm3Frond3" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(477, -165, 504, -181.8, 531, -153, 498.6, -151.2)
+
+[node name="Palm3Frond4" type="Polygon2D" parent="Pic_Palm3"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(465, -159, 477, -189, 489, -159)
+
+[node name="Pic_Palm4" type="Node2D" parent="."]
+position = Vector2(0, 624)
+
+[node name="Palm4Trunk" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(570, 0, 582, 0, 585, -138, 573, -138)
+
+[node name="Palm4Ring0" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(570, -114, 585, -114, 585, -111, 570, -111)
+
+[node name="Palm4Ring1" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(570, -84, 585, -84, 585, -81, 570, -81)
+
+[node name="Palm4Ring2" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(570, -54, 585, -54, 585, -51, 570, -51)
+
+[node name="Palm4Ring3" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(570, -24, 585, -24, 585, -21, 570, -21)
+
+[node name="Palm4Frond0" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(579, -150, 546, -159.6, 513, -102, 552.6, -125.4)
+
+[node name="Palm4Frond1" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(579, -150, 612, -159.6, 645, -102, 605.4, -125.4)
+
+[node name="Palm4Frond2" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(579, -150, 552, -166.8, 525, -138, 557.4, -136.2)
+
+[node name="Palm4Frond3" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(579, -150, 606, -166.8, 633, -138, 600.6, -136.2)
+
+[node name="Palm4Frond4" type="Polygon2D" parent="Pic_Palm4"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(567, -144, 579, -174, 591, -144)
+
+[node name="Pic_Palm5" type="Node2D" parent="."]
+position = Vector2(0, 846)
+
+[node name="Palm5Trunk" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(9, 0, 21, 0, 24, -228, 12, -228)
+
+[node name="Palm5Ring0" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(9, -204, 24, -204, 24, -201, 9, -201)
+
+[node name="Palm5Ring1" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(9, -174, 24, -174, 24, -171, 9, -171)
+
+[node name="Palm5Ring2" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(9, -144, 24, -144, 24, -141, 9, -141)
+
+[node name="Palm5Ring3" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(9, -114, 24, -114, 24, -111, 9, -111)
+
+[node name="Palm5Ring4" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(9, -84, 24, -84, 24, -81, 9, -81)
+
+[node name="Palm5Ring5" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(9, -54, 24, -54, 24, -51, 9, -51)
+
+[node name="Palm5Ring6" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(9, -24, 24, -24, 24, -21, 9, -21)
+
+[node name="Palm5Frond0" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(18, -240, -15, -249.6, -48, -192, -8.4, -215.4)
+
+[node name="Palm5Frond1" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(18, -240, 51, -249.6, 84, -192, 44.4, -215.4)
+
+[node name="Palm5Frond2" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(18, -240, -9, -256.8, -36, -228, -3.6, -226.2)
+
+[node name="Palm5Frond3" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(18, -240, 45, -256.8, 72, -228, 39.6, -226.2)
+
+[node name="Palm5Frond4" type="Polygon2D" parent="Pic_Palm5"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(6, -234, 18, -264, 30, -234)
+
+[node name="Pic_Palm6" type="Node2D" parent="."]
+position = Vector2(0, 978)
+
+[node name="Palm6Trunk" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(66, 0, 78, 0, 81, -138, 69, -138)
+
+[node name="Palm6Ring0" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(66, -114, 81, -114, 81, -111, 66, -111)
+
+[node name="Palm6Ring1" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(66, -84, 81, -84, 81, -81, 66, -81)
+
+[node name="Palm6Ring2" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(66, -54, 81, -54, 81, -51, 66, -51)
+
+[node name="Palm6Ring3" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(66, -24, 81, -24, 81, -21, 66, -21)
+
+[node name="Palm6Frond0" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(75, -150, 42, -159.6, 9, -102, 48.6, -125.4)
+
+[node name="Palm6Frond1" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(75, -150, 108, -159.6, 141, -102, 101.4, -125.4)
+
+[node name="Palm6Frond2" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(75, -150, 48, -166.8, 21, -138, 53.4, -136.2)
+
+[node name="Palm6Frond3" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(75, -150, 102, -166.8, 129, -138, 96.6, -136.2)
+
+[node name="Palm6Frond4" type="Polygon2D" parent="Pic_Palm6"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(63, -144, 75, -174, 87, -144)
+
+[node name="Pic_Palm7" type="Node2D" parent="."]
+position = Vector2(0, 720)
+
+[node name="Palm7Trunk" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(606, 0, 618, 0, 621, -150, 609, -150)
+
+[node name="Palm7Ring0" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(606, -126, 621, -126, 621, -123, 606, -123)
+
+[node name="Palm7Ring1" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(606, -96, 621, -96, 621, -93, 606, -93)
+
+[node name="Palm7Ring2" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(606, -66, 621, -66, 621, -63, 606, -63)
+
+[node name="Palm7Ring3" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(606, -36, 621, -36, 621, -33, 606, -33)
+
+[node name="Palm7Frond0" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(615, -162, 582, -171.6, 549, -114, 588.6, -137.4)
+
+[node name="Palm7Frond1" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(615, -162, 648, -171.6, 681, -114, 641.4, -137.4)
+
+[node name="Palm7Frond2" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(615, -162, 588, -178.8, 561, -150, 593.4, -148.2)
+
+[node name="Palm7Frond3" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(615, -162, 642, -178.8, 669, -150, 636.6, -148.2)
+
+[node name="Palm7Frond4" type="Polygon2D" parent="Pic_Palm7"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(603, -156, 615, -186, 627, -156)
+
+[node name="Pic_Palm8" type="Node2D" parent="."]
+position = Vector2(0, 582)
+
+[node name="Palm8Trunk" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(102, 0, 114, 0, 117, -132, 105, -132)
+
+[node name="Palm8Ring0" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(102, -108, 117, -108, 117, -105, 102, -105)
+
+[node name="Palm8Ring1" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(102, -78, 117, -78, 117, -75, 102, -75)
+
+[node name="Palm8Ring2" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(102, -48, 117, -48, 117, -45, 102, -45)
+
+[node name="Palm8Ring3" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(102, -18, 117, -18, 117, -15, 102, -15)
+
+[node name="Palm8Frond0" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(111, -144, 78, -153.6, 45, -96, 84.6, -119.4)
+
+[node name="Palm8Frond1" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(111, -144, 144, -153.6, 177, -96, 137.4, -119.4)
+
+[node name="Palm8Frond2" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(111, -144, 84, -160.8, 57, -132, 89.4, -130.2)
+
+[node name="Palm8Frond3" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(111, -144, 138, -160.8, 165, -132, 132.6, -130.2)
+
+[node name="Palm8Frond4" type="Polygon2D" parent="Pic_Palm8"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(99, -138, 111, -168, 123, -138)
+
+[node name="PalmBody9" type="StaticBody2D" parent="Ground"]
+collision_mask = 0
+metadata/impact_face = 222
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="Ground/PalmBody9"]
+position = Vector2(129, 759)
+shape = SubResource("s1")
+
+[node name="Pic_Palm9" type="Node2D" parent="."]
+position = Vector2(0, 765)
+
+[node name="Palm9Trunk" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(123, 0, 135, 0, 138, -222, 126, -222)
+
+[node name="Palm9Ring0" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(123, -198, 138, -198, 138, -195, 123, -195)
+
+[node name="Palm9Ring1" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(123, -168, 138, -168, 138, -165, 123, -165)
+
+[node name="Palm9Ring2" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(123, -138, 138, -138, 138, -135, 123, -135)
+
+[node name="Palm9Ring3" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(123, -108, 138, -108, 138, -105, 123, -105)
+
+[node name="Palm9Ring4" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(123, -78, 138, -78, 138, -75, 123, -75)
+
+[node name="Palm9Ring5" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(123, -48, 138, -48, 138, -45, 123, -45)
+
+[node name="Palm9Ring6" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(123, -18, 138, -18, 138, -15, 123, -15)
+
+[node name="Palm9Frond0" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(132, -234, 99, -243.6, 66, -186, 105.6, -209.4)
+
+[node name="Palm9Frond1" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(132, -234, 165, -243.6, 198, -186, 158.4, -209.4)
+
+[node name="Palm9Frond2" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(132, -234, 105, -250.8, 78, -222, 110.4, -220.2)
+
+[node name="Palm9Frond3" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(132, -234, 159, -250.8, 186, -222, 153.6, -220.2)
+
+[node name="Palm9Frond4" type="Polygon2D" parent="Pic_Palm9"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(120, -228, 132, -258, 144, -228)
+
+[node name="PalmBody10" type="StaticBody2D" parent="Ground"]
+collision_mask = 0
+metadata/impact_face = 216
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="Ground/PalmBody10"]
+position = Vector2(303, 741)
+shape = SubResource("s1")
+
+[node name="Pic_Palm10" type="Node2D" parent="."]
+position = Vector2(0, 747)
+
+[node name="Palm10Trunk" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(297, 0, 309, 0, 312, -216, 300, -216)
+
+[node name="Palm10Ring0" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(297, -192, 312, -192, 312, -189, 297, -189)
+
+[node name="Palm10Ring1" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(297, -162, 312, -162, 312, -159, 297, -159)
+
+[node name="Palm10Ring2" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(297, -132, 312, -132, 312, -129, 297, -129)
+
+[node name="Palm10Ring3" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(297, -102, 312, -102, 312, -99, 297, -99)
+
+[node name="Palm10Ring4" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(297, -72, 312, -72, 312, -69, 297, -69)
+
+[node name="Palm10Ring5" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(297, -42, 312, -42, 312, -39, 297, -39)
+
+[node name="Palm10Frond0" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(306, -228, 273, -237.6, 240, -180, 279.6, -203.4)
+
+[node name="Palm10Frond1" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(306, -228, 339, -237.6, 372, -180, 332.4, -203.4)
+
+[node name="Palm10Frond2" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(306, -228, 279, -244.8, 252, -216, 284.4, -214.2)
+
+[node name="Palm10Frond3" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(306, -228, 333, -244.8, 360, -216, 327.6, -214.2)
+
+[node name="Palm10Frond4" type="Polygon2D" parent="Pic_Palm10"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(294, -222, 306, -252, 318, -222)
+
+[node name="PalmBody11" type="StaticBody2D" parent="Ground"]
+collision_mask = 0
+metadata/impact_face = 144
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="Ground/PalmBody11"]
+position = Vector2(516, 756)
+shape = SubResource("s1")
+
+[node name="Pic_Palm11" type="Node2D" parent="."]
+position = Vector2(0, 762)
+
+[node name="Palm11Trunk" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.478, 0.376, 0.251, 1.000)
+polygon = PackedVector2Array(510, 0, 522, 0, 525, -144, 513, -144)
+
+[node name="Palm11Ring0" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(510, -120, 525, -120, 525, -117, 510, -117)
+
+[node name="Palm11Ring1" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(510, -90, 525, -90, 525, -87, 510, -87)
+
+[node name="Palm11Ring2" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(510, -60, 525, -60, 525, -57, 510, -57)
+
+[node name="Palm11Ring3" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(510, -30, 525, -30, 525, -27, 510, -27)
+
+[node name="Palm11Frond0" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(519, -156, 486, -165.6, 453, -108, 492.6, -131.4)
+
+[node name="Palm11Frond1" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.275, 0.384, 0.180, 1.000)
+polygon = PackedVector2Array(519, -156, 552, -165.6, 585, -108, 545.4, -131.4)
+
+[node name="Palm11Frond2" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(519, -156, 492, -172.8, 465, -144, 497.4, -142.2)
+
+[node name="Palm11Frond3" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(519, -156, 546, -172.8, 573, -144, 540.6, -142.2)
+
+[node name="Palm11Frond4" type="Polygon2D" parent="Pic_Palm11"]
+color = Color(0.353, 0.478, 0.227, 1.000)
+polygon = PackedVector2Array(507, -150, 519, -180, 531, -150)
+
+[node name="Shades" type="Node2D" parent="."]
+
+[node name="ArchShadow" type="Node2D" parent="Shades"]
+position = Vector2(726, 960)
+script = ExtResource("shade")
+extent = Vector2(168, 72)
+
+[node name="PalmShadow0" type="Node2D" parent="Shades"]
+position = Vector2(186, 690)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow1" type="Node2D" parent="Shades"]
+position = Vector2(312, 690)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow2" type="Node2D" parent="Shades"]
+position = Vector2(384, 690)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow3" type="Node2D" parent="Shades"]
+position = Vector2(504, 690)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow4" type="Node2D" parent="Shades"]
+position = Vector2(606, 690)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow5" type="Node2D" parent="Shades"]
+position = Vector2(45, 912)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow6" type="Node2D" parent="Shades"]
+position = Vector2(102, 1044)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow7" type="Node2D" parent="Shades"]
+position = Vector2(642, 786)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow8" type="Node2D" parent="Shades"]
+position = Vector2(138, 648)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow9" type="Node2D" parent="Shades"]
+position = Vector2(159, 831)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow10" type="Node2D" parent="Shades"]
+position = Vector2(333, 813)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="PalmShadow11" type="Node2D" parent="Shades"]
+position = Vector2(546, 828)
+script = ExtResource("shade")
+radius = 66.0
+
+[node name="Pic_Mirra" type="Node2D" parent="."]
+position = Vector2(216, 672)
+
+[node name="Body" type="Polygon2D" parent="Pic_Mirra"]
+color = Color(0.275, 0.478, 0.392, 1.000)
+polygon = PackedVector2Array(-12, -60, 12, -60, 12, 0, -12, 0)
+
+[node name="Head" type="Polygon2D" parent="Pic_Mirra"]
+color = Color(0.851, 0.725, 0.604, 1.000)
+polygon = PackedVector2Array(-9, -78, 9, -78, 9, -63, -9, -63)
+
+[node name="Name" type="Label" parent="Pic_Mirra"]
+offset_left = -60
+offset_top = -104
+offset_right = 60
+offset_bottom = -82
+text = "Mirra"
+horizontal_alignment = 1
+
+[node name="Post" type="StaticBody2D" parent="Pic_Mirra"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Pic_Mirra/Post"]
+shape = SubResource("s2")
+
+[node name="OrchardHurdle" type="Polygon2D" parent="Ground"]
+color = Color(0.478, 0.416, 0.282, 1.000)
+polygon = PackedVector2Array(12, 276, 24, 276, 24, 456, 12, 456)
+
+[node name="OrchardPost0" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(9, 264, 27, 264, 27, 324, 9, 324)
+
+[node name="OrchardPost1" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(9, 396, 27, 396, 27, 456, 9, 456)
+
+[node name="OrchardBar1" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(12, 300, 24, 300, 24, 303, 12, 303)
+
+[node name="OrchardBar2" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(12, 324, 24, 324, 24, 327, 12, 327)
+
+[node name="OrchardBar3" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(12, 348, 24, 348, 24, 351, 12, 351)
+
+[node name="OrchardBar4" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(12, 372, 24, 372, 24, 375, 12, 375)
+
+[node name="OrchardBar5" type="Polygon2D" parent="Ground"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(12, 396, 24, 396, 24, 399, 12, 399)

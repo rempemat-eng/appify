@@ -18,6 +18,7 @@
     "foundry": "res://zones/foundry/foundry.tscn",
     "deep_seam": "res://zones/deep_seam/deep_seam.tscn",
     "towpath": "res://zones/towpath/towpath.tscn",
-    "rift_crossing": "res://zones/rift_crossing/rift_crossing.tscn"
+    "rift_crossing": "res://zones/rift_crossing/rift_crossing.tscn",
+    "drovers_road": "res://zones/drovers_road/drovers_road.tscn"
   }
 }

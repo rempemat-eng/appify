@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "decided (Matt, 3 Dec 2026: \"Gear upgrades\"; on Claude A's draft, prices and effects \"Keep as drafted\", the coat \"Coat is fine\", the bodkins \"Keep 2\"; act 2's third tiers, Matt, 9 Dec 2026: \"Yes, as listed\", docs/story/act2.md; docs/vision/gear-upgrades.md)",
-  "why": "Glint buys tiers of the gear Bramble already carries, sold by act 1's cast (tiers 1 and 2) and act 2's (tier 3, from the people its strands free); each tier changes how the game plays. Effects are cumulative: each tier keeps the ones before it, and tiers are bought in order. A full act 1 run ends with about 258 Glint; act 1's six tiers cost 370, so a run buys about four of them and the player chooses which. Act 2's three cost 330. A tier that names its own seller and condition (seller, if) is sold by them; otherwise the line's.",
+  "why": "Glint buys tiers of the gear Bramble already carries, sold by act 1's cast (tiers 1 and 2) and act 2's (tier 3, from the people its strands free). The test build adds Caravan cloth at Palm Spring (tier 4, docs/story/act3.md). Effects are cumulative: each tier keeps the ones before it, and tiers are bought in order. A full act 1 run ends with about 258 Glint; act 1's six tiers cost 370, so a run buys about four of them and the player chooses which. Act 2's three cost 330. A tier that names its own seller and condition (seller, if) is sold by them; otherwise the line's.",
   "lines": [
     {
       "id": "bow",
@@ -68,6 +68,17 @@
           "effect": {"max_hp": 8},
           "says": "Leather like my apron, cured over the clamp. Sparks and knocks slide off it. One more heart.",
           "pitch": "The charcoal burner can face your coat with cured leather: an eighth heart."
+        }
+      ],
+      "test_tiers": [
+        {
+          "name": "Caravan cloth",
+          "price": 150,
+          "seller": "water_seller_spring",
+          "if": {"done": ["a3_the_dry_pool"], "flags": ["zone_built:drovers_road"]},
+          "effect": {"max_hp": 9},
+          "says": "A strip of the cloth I use for the awning. With that across your shoulders you'll have a ninth heart.",
+          "pitch": "At Palm Spring the water seller can sew caravan cloth onto your coat for a ninth heart."
         }
       ]
     },
