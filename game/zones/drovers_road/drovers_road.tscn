@@ -1801,7 +1801,7 @@ position = Vector2(2328, 450)
 [node name="spring" type="Marker2D" parent="Spawns"]
 position = Vector2(636, 492)
 
-[node name="dust_gulch" type="Marker2D" parent="Spawns"]
+[node name="dust_gulch" type="Marker2D" parent="PalmSpringGate"]
 position = Vector2(96, 336)
 
 [node name="Doors" type="Node2D" parent="."]

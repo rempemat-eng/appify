@@ -114,6 +114,23 @@ func _check_hurdle(road: Zone, open: bool) -> void:
 		assert_str(look.speaker_id).is_equal("fan_way")
 		assert_bool(grid.path(bend, look.global_position).is_empty()).is_false()
 
+func _check_fan_arrival(road: Zone) -> void:
+	var at := Vector2(32, 112) * PX
+	assert_vector(road.spawn_position(TOWN)).is_equal(at)
+	var grid := WalkGrid.new(road.get_world_2d(), road.bounds)
+	assert_bool(grid.path(road.spawn_position("spring"), at, 6.0).is_empty()).is_false()
+
+func test_the_fan_arrival_joins_the_road_when_the_bank_opens() -> void:
+	assert_int(SaveGame.load_save("res://tools/routes/palm_spring.save.json")).is_equal(OK)
+	var road := await _go(ROAD, "spring")
+	assert_bool(road.has_node("Spawns/dust_gulch")).is_false()
+	assert_bool(Quests.notify(ACCEPT)).is_true()
+	await _ticks()
+	_check_fan_arrival(road)
+	# Reload with the bank already open, before the player takes the marshal's job.
+	road = await _go(ROAD, "spring")
+	_check_fan_arrival(road)
+
 func test_the_fan_opens_on_yes_both_doors_meet_and_the_return_has_no_prompt() -> void:
 	var road := await _go(ROAD, "spring")
 	_check_hurdle(road, false)

@@ -8,7 +8,7 @@ This is the test build’s fourth [Sunstone job](../../story/act3.md#build-order
 
 Finish *The dry pool*, then ask the seller at the cart. Her first page is still “The cart can go round again tomorrow.” The choice starts on **Not now**. Declining keeps the track shut. If *The last barrel* has never started, one offer names both jobs and Yes accepts both. If the barrel is already under way, its report takes priority when due. Caravan cloth is available after the pending offer is settled.
 
-The orchard hurdle still closes the west end. The new track turns north from the bend, through a separate hurdle. The Look, solid and picture all use the opening condition of `ToDustGulch`. The player must have started *Steam for the marshal* and the build must include the town. With the zone missing, the hurdle says so. On the way back the player stands at (32,112) with no prompt.
+The orchard hurdle still closes the west end. The new track turns north from the bend, through a separate hurdle. The Look, solid and picture all use the opening condition of `ToDustGulch`. The player must have started *Steam for the marshal* and the build must include the town. With the zone missing, the hurdle says so. The road registers the return point when the bank opens for *The dry pool*. On the way back the player stands at (32,112) with no prompt.
 
 ## A walk through town
 

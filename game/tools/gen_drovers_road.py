@@ -271,7 +271,9 @@ def build(plan):
     s.node('PalmSpringGate', 'Node', '.', {'script': 'ExtResource("gate")'})
     s.node('Spawns', 'Node2D', '.')
     for sp_ in plan.get('spawns', []):
-        s.node(sp_['id'], 'Marker2D', 'Spawns', {'position': B.vec(B.t(sp_['at'][0]), B.t(sp_['at'][1]))})
+        # The return point is behind the bank until the player starts The dry pool.
+        parent = 'PalmSpringGate' if sp_['id'] == 'dust_gulch' else 'Spawns'
+        s.node(sp_['id'], 'Marker2D', parent, {'position': B.vec(B.t(sp_['at'][0]), B.t(sp_['at'][1]))})
     s.node('Doors', 'Node2D', '.')
     for d in plan.get('doors', []):
         dx, dy, dw, dh = d['rect']
