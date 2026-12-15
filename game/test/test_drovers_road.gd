@@ -470,7 +470,10 @@ func test_the_gate_opens_once_the_rift_is_crossed_and_the_doors_meet() -> void:
 	assert_str(back.target_zone).is_equal(RIFT)
 	assert_str(back.target_spawn).is_equal("far_pier")
 	assert_str(back.only_if).is_equal("")
-	assert_int(here.get_node("Doors").get_child_count()).is_equal(1)
+	assert_int(here.get_node("Doors").get_child_count()).is_equal(2)
+	var fan := here.get_node("Doors/ToDustGulch") as Door
+	assert_str(fan.target_zone).is_equal("dust_gulch")
+	assert_str(fan.target_spawn).is_equal(ZONE)
 	var mine := _plan()
 	var back_rect := _door_rect(back)
 	assert_bool(_room(mine, "road_gate").encloses(back_rect)).is_true()
@@ -810,7 +813,7 @@ func test_what_stands_is_sorted_by_its_foot_and_what_is_tall_stands_where_nobody
 	assert_float(figure.size.y).is_equal(26.0 * PX)
 
 # --- the sun and the shade ---------------------------------------------------------------------------
-## The zone is under the sun: one Glare with the outline's numbers, and no other zone of the build has one. Its shade
+## Only the road and Dust Gulch are under the sun. The road has one Glare with the outline's numbers. Its shade
 ## is the plan's list, each pool drawn by itself where it counts, on the ground south-east of what casts it. Along
 ## the road no stretch in the open is longer than a walker covers in the glare's 8 s. The wind pump's Look, the spot
 ## where a downed player gets up and the water-seller stand in shade; the arrival from the gate does not, with shade
@@ -827,11 +830,18 @@ func test_the_shade_is_drawn_where_it_counts_and_never_further_apart_than_the_gl
 	assert_float(glare.limit).is_equal(8.0)
 	assert_float(glare.clear).is_equal(1.0)
 	assert_float(glare.lee).is_equal(0.0)
+	var sunny: Array[String] = []
 	for zone_id: String in Zones.table:
 		var path := String(Zones.table[zone_id])
-		if zone_id != ZONE and path.ends_with(".tscn"):
+		if path.ends_with(".tscn"):
 			var text := FileAccess.get_file_as_string(path)
-			assert_bool(text.contains("glare.gd") or text.contains("shade_pool.gd")).override_failure_message("%s is under the sun" % zone_id).is_false()
+			if text.contains("glare.gd"):
+				sunny.append(zone_id)
+				assert_bool(text.contains("shade_pool.gd")).override_failure_message("%s has no shade" % zone_id).is_true()
+			else:
+				assert_bool(text.contains("shade_pool.gd")).override_failure_message("%s has shade without Glare" % zone_id).is_false()
+	sunny.sort()
+	assert_array(sunny).is_equal(["drovers_road", "dust_gulch"])
 	var pools := zone.get_node("Shades").get_children()
 	assert_int(pools.size()).is_equal((plan.shade as Array).size())
 	# The bank is visible beyond the closed gate. One shadow per palm, plus the arch.
