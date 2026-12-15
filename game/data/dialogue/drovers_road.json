@@ -1,0 +1,178 @@
+{
+  "water_seller": {
+    "name": "Water-seller",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a3_the_broken_span",
+            "tell"
+          ],
+          "flags": [
+            "zone_built:drovers_road"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "Clear? All of it, the pier too? Here, this is for the crossing.",
+          "I still can't take the cart west. Something runs the dry road past the wind pump, fast and low, and there are more of them in a wagon wreck under the mesa.",
+          "Go ahead of me, will you? I've had the drovers open their gate on the far pier. Clear the road and I'll bring this water on to Palm Spring behind you.",
+          "And mind the sun out there. It is not the sun you know. Stop in the shade when you find some."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a3_the_broken_span"
+          ],
+          "not_started": [
+            "a3_the_dry_road"
+          ],
+          "flags": [
+            "zone_built:drovers_road",
+            "camp_cleared:dust_runner",
+            "camp_cleared:wagon_wreck"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "You again, and the dry road gone quiet behind you. Nothing runs it past the wind pump now, and the wagon wreck under the mesa is clear. Was that you?",
+          "Then I can bring this water on to Palm Spring. Go ahead of me through the drovers' gate, will you, and look at the wind pump on your way. The sun out there is not the sun you know.",
+          "I'll meet you at Palm Spring's dry pool."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a3_the_broken_span"
+          ],
+          "not_started": [
+            "a3_the_dry_road"
+          ],
+          "flags": [
+            "zone_built:drovers_road"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "You again, and the bridge still clear behind you. I can't take the cart west yet, though.",
+          "Something runs the dry road past the wind pump, fast and low, and there are more of them in a wagon wreck under the mesa.",
+          "Go ahead of me, will you? I've had the drovers open their gate on the far pier. Clear the road and I'll bring this water on to Palm Spring behind you. And mind the sun out there."
+        ]
+      },
+      {
+        "if": {
+          "active": [
+            "a3_the_dry_road"
+          ],
+          "flags": [
+            "zone_built:drovers_road"
+          ]
+        },
+        "priority": 20,
+        "lines": [
+          "The drovers keep a gate shut on the far side when the bridge is not safe. It stands open for you now.",
+          "I'll follow with the cart once the dry road is clear. Keep to the shade out there when you can."
+        ]
+      }
+    ]
+  },
+  "drovers_gate": {
+    "name": "The drovers' gate",
+    "entries": [
+      {
+        "if": {
+          "flags": [
+            "rift_crossed",
+            "zone_built:drovers_road"
+          ]
+        },
+        "priority": 10,
+        "lines": [
+          "The drovers' gate, swung back against the fence. Beyond it the Drover's Road runs west into the open sun, toward Palm Spring."
+        ]
+      },
+      {
+        "if": {
+          "flags": [
+            "zone_built:drovers_road"
+          ]
+        },
+        "priority": 9,
+        "lines": [
+          "A drovers' gate, shut across the road. Beyond it the Drover's Road goes on west into the scrub, toward Palm Spring.",
+          "The drovers keep it shut while the bridge is not safe to cross."
+        ]
+      }
+    ]
+  },
+  "wind_pump": {
+    "name": "The wind pump",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a3_the_dry_road",
+            "wind_pump"
+          ]
+        },
+        "lines": [
+          "A wind pump at the roadside, its wheel still. The trough at its foot is dry to the boards.",
+          "Out of its shadow the sun is a weight. Stand in the open too long and your roll stops coming back, until you stand in shade again.",
+          "The small sun by your roll meter fills while you are in the open, and shade empties it. It takes no heart from you. It takes the roll."
+        ]
+      },
+      {
+        "lines": [
+          "A wind pump at the roadside, its wheel still. The trough at its foot is dry to the boards.",
+          "The small sun by your roll meter fills while you are in the open. When it is full your roll stops coming back, until you stand in shade again."
+        ]
+      }
+    ]
+  },
+  "water_seller_spring": {
+    "name": "Water-seller",
+    "entries": [
+      {
+        "if": {
+          "step": [
+            "a3_the_dry_road",
+            "water_seller_spring"
+          ]
+        },
+        "lines": [
+          "There you are. I came on behind you with the cart, and nothing on that road so much as looked at me.",
+          "This is Palm Spring, what's left of it. That was a pool. You could not see the bottom of it when I was a girl.",
+          "Here, this is for the road. I'll sell what I carried and ask round the grove what anyone knows."
+        ]
+      },
+      {
+        "if": {
+          "done": [
+            "a3_the_dry_road"
+          ]
+        },
+        "lines": [
+          "A week, it took, from a pool to that. Nobody dug and nobody dammed it. The water went somewhere.",
+          "The grove and the orchard are past the hurdle. The folk in there know more than I do."
+        ]
+      },
+      {
+        "lines": [
+          "Water for Palm Spring. It was meant to be a trade and now it's a mercy."
+        ]
+      }
+    ]
+  },
+  "palm_grove_way": {
+    "name": "A thorn hurdle",
+    "entries": [
+      {
+        "lines": [
+          "A thorn hurdle across the road. Past it are Palm Spring's grove and its orchard, grey with dust.",
+          "That part of Palm Spring is not built yet."
+        ]
+      }
+    ]
+  }
+}

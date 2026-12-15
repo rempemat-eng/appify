@@ -5,7 +5,8 @@
 # span offered, the door open); the train to the rail's end; the train's Look and the Look at the gap in the viaduct;
 # north along the rim path and round its bend to the water-seller at Drover's bridge, the bridge still asleep; the
 # bridge with the driver's own pilot, in the gorge's wind; a gust taken on the open deck (shoved to the south parapet);
-# the drovers' gate on the far pier; back over to the water-seller: 30 Glint, rift_crossed and the lead; the waymark
+# the drovers' gate on the far pier; back over to the water-seller: 30 Glint, rift_crossed, and The dry road started
+# by the same talk in a build with the Drover's Road (docs/vision/regions/drovers-road.md); the waymark
 # on the road east; the train back to Cogsworth and the stationmaster; a quit and a load, and the train out again.
 #
 # rift_crossing.save.json is the test build's save that routes/desert_line.txt leaves behind, copied byte for byte
@@ -127,16 +128,16 @@ expect at 700 343 10
 st
 shot 10_after_the_gust
 
-step the far pier: the drovers' gate is shut, and its Look says the road beyond is not built
+step the far pier: the drovers' gate is shut, and its Look says the drovers keep it so until the bridge is safe
 goto 460 290 10
 expect focus DroversGate
 expect prompt Look
 shot 11_far_pier
 talk DroversGate
-expect said That road is not built yet
+expect said The drovers keep it shut while the bridge is not safe to cross
 expect quest a3_the_broken_span active tell
 
-step back over the bridge to the water-seller: The broken span done, 30 Glint, and the lead says the dry road is next
+step back over the bridge to the water-seller: The broken span done, 30 Glint, and the same talk starts The dry road
 goto 1000 290 12
 goto 1150 302 6
 expect focus WaterSeller
@@ -146,7 +147,7 @@ expect said Clear? All of it
 expect quest a3_the_broken_span done
 expect flag rift_crossed
 expect glint 997
-expect hud Drover's bridge is clear and the Rift is crossed. The dry road west to Palm Spring is next, and it is not built yet
+expect hud Cross Drover's bridge and go through the drovers' gate on to the dry road
 shot 12_rift_crossed
 talk WaterSeller
 expect said The drovers keep a gate shut on the far side
@@ -175,13 +176,13 @@ expect said Drover's bridge is clear, they tell me
 expect glint 997
 shot 13_back_at_cogsworth
 
-step quit and load: the quest done, and the train still runs out to the rail's end
+step quit and load: the quest done, The dry road on the tracker, and the train still runs out to the rail's end
 restart
 expect zone cogsworth
 expect quest a3_the_broken_span done
 expect flag rift_crossed
 expect glint 997
-expect hud The dry road west to Palm Spring is next, and it is not built yet
+expect hud Cross Drover's bridge and go through the drovers' gate on to the dry road
 expect shown Ground/If_train_boarding yes
 door 720 132 rift_crossing
 expect zone rift_crossing
