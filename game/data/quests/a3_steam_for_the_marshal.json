@@ -1,0 +1,72 @@
+{
+  "id": "a3_steam_for_the_marshal",
+  "title": "Steam for the marshal",
+  "kind": "resident",
+  "region": "sunstone",
+  "chapter": [
+    "sunstone",
+    2
+  ],
+  "summary": "Mirra saw the water go north. The water-seller sends you up the fan to ask the marshal at Dust Gulch what happened to the town's supply.",
+  "start": {
+    "on": "accept:water_seller_spring",
+    "if": {
+      "done": [
+        "a3_the_dry_pool"
+      ],
+      "flags": [
+        "zone_built:dust_gulch"
+      ]
+    },
+    "why_if": "The water-seller's second chapter waits for a Yes on a new talk after she pays for The dry pool. If the barrel is still missing, the same offer covers both jobs."
+  },
+  "steps": [
+    {
+      "id": "enter",
+      "text": "Take the track north from Palm Spring up the fan to Dust Gulch",
+      "on": "enter:dust_gulch"
+    },
+    {
+      "id": "pendle",
+      "text": "Look at the marshal on Dust Gulch's platform",
+      "on": "talk:pendle"
+    },
+    {
+      "id": "saloon_keeper",
+      "text": "Ask the saloon keeper about the marshal",
+      "on": "talk:saloon_keeper"
+    },
+    {
+      "id": "water_wagon",
+      "text": "Look at the Company's water wagon",
+      "on": "talk:water_wagon"
+    },
+    {
+      "id": "windpump_row",
+      "text": "Free the windpump row north of the tank",
+      "on": "camp:windpump_row",
+      "done_if": {
+        "flags": [
+          "camp_cleared:windpump_row"
+        ]
+      }
+    },
+    {
+      "id": "pump_hand",
+      "text": "Ask the pump hand to fill the tank",
+      "on": "talk:pump_hand"
+    },
+    {
+      "id": "steam",
+      "text": "Tell the marshal the tank is filling",
+      "on": "talk:pendle"
+    }
+  ],
+  "rewards": {
+    "glint": 40,
+    "flags": [
+      "tank_full",
+      "met_pendle"
+    ]
+  }
+}

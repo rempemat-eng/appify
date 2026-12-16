@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/camp.gd" id="camp"]
+[ext_resource type="Script" path="res://enemies/slice_enemy.gd" id="slice"]
+[ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
+
+
+[node name="MuleWashCamp" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("camp")
+camp_id = "mule_wash"
+
+[node name="Dresser" type="Node" parent="."]
+script = ExtResource("dresser")
+with_den = false
+
+[node name="Rusher1" type="CharacterBody2D" parent="."]
+position = Vector2(1722, 330)
+script = ExtResource("slice")
+role = "rusher"
+
+[node name="Rusher2" type="CharacterBody2D" parent="."]
+position = Vector2(1776, 354)
+script = ExtResource("slice")
+role = "rusher"
