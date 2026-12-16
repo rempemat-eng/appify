@@ -131,3 +131,55 @@ func test_buying_caravan_cloth_at_the_cart_adds_one_filled_heart_and_survives_lo
 	assert_str(Gear.buy("coat").code).is_equal("complete")
 	assert_int(SaveGame.data.glint).is_equal(0)
 	assert_int(SaveGame.data.gear.receipts.size()).is_equal(4)
+
+func _cart() -> PanelContainer:
+	_buy_leather()
+	_done(POOL)
+	SaveGame.set_flag("met_mirra")
+	SaveGame.data.settings.reduced_motion = true
+	var box: PanelContainer = auto_free(preload("res://ui/dialogue_box.gd").new())
+	add_child(box)
+	return box
+
+func _answer(box: PanelContainer, first: String, pick := 1) -> void:
+	Dialogue.talk(SELLER)
+	if first.begins_with("Buy"):
+		assert_str(box.shown_line()).is_not_empty()
+		assert_str(box.shown_line()).is_equal(Gear.offer(SELLER).text)
+		assert_str(box.shown_line()).ends_with(Gear.next_tier("coat").says)
+	for i in 10:
+		await get_tree().process_frame
+		if not box.shown_choices().is_empty():
+			break
+		box.advance()
+	assert_array(Array(box.shown_choices())).is_equal([first, "Not now"])
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(box.find_child("Choice1", true, false))
+	if first.begins_with("Buy"):
+		assert_str(box.shown_line()).starts_with("Caravan cloth, for your coat.")
+		assert_bool((box.find_child("Choice0", true, false) as Button).disabled).is_equal(SaveGame.data.glint < 150)
+	(box.find_child("Choice%d" % pick, true, false) as Button).pressed.emit()
+	await get_tree().create_timer(0.3).timeout
+
+func test_not_now_leaves_one_turn_to_buy_without_accepting_the_job() -> void:
+	var box := _cart()
+	await _answer(box, "Yes")
+	await _answer(box, "Buy, 150 Glint")
+	await _answer(box, "Yes")
+	await _answer(box, "Buy, 150 Glint", 0)
+	assert_int(Gear.tier("coat")).is_equal(4)
+	assert_int(SaveGame.data.glint).is_equal(0)
+	assert_str(Quests.state(BARREL)).is_equal("none")
+	await _answer(box, "Yes")
+	await _answer(box, "Yes", 0)
+	assert_str(Quests.state(BARREL)).is_equal("active")
+
+func test_reloading_restores_the_job_first_and_short_funds_still_disable_buy() -> void:
+	var box := _cart()
+	SaveGame.add_glint(-1)
+	await _answer(box, "Yes")
+	assert_int(SaveGame.save()).is_equal(OK)
+	assert_int(SaveGame.load_save()).is_equal(OK)
+	await _answer(box, "Yes")
+	await _answer(box, "Buy, 150 Glint (you have 149)")
+	assert_int(Gear.tier("coat")).is_equal(3)
+	assert_str(Quests.state(BARREL)).is_equal("none")

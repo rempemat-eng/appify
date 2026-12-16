@@ -149,6 +149,22 @@ func test_the_offer_waits_for_the_pool_and_takes_precedence_over_cloth() -> void
 	await _talk(box, SELLER, ["Yes", "Not now"])
 	assert_str(Quests.state(MARSHAL)).is_equal("none")
 	assert_bool(seller.wants_talk()).is_true()
+	# Declining the job leaves one turn for the coat before the job returns.
+	Dialogue.talk(SELLER)
+	await get_tree().process_frame
+	assert_str(box.shown_line()).is_not_empty()
+	assert_str(box.shown_line()).is_equal(Gear.offer(SELLER).text)
+	box.advance()
+	await get_tree().process_frame
+	assert_array(Array(box.shown_choices())).is_equal(["Buy, 150 Glint", "Not now"])
+	var decline := box.find_child("Choice1", true, false) as Button
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(decline)
+	decline.pressed.emit()
+	await get_tree().create_timer(0.25).timeout
+	assert_bool(Dialogue.busy).is_false()
+	assert_dict(Dialogue.choice).is_empty()
+	assert_str(Quests.state(MARSHAL)).is_equal("none")
+	assert_int(SaveGame.data.glint).is_equal(purse)
 	await _talk(box, SELLER, ["Yes", "Not now"], 0)
 	assert_bool(seller.wants_talk()).is_false()
 	assert_str(Quests.current_step(MARSHAL).id).is_equal("enter")
