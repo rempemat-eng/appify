@@ -303,3 +303,16 @@ func test_return_catches_a_roll_and_holds_the_nearer_bank() -> void:
 			assert_float(_player.global_position.x + 9.0).is_less_equal(lane.position.x)
 	assert_int(s.solid.collision_layer).is_equal(17)
 	assert_int(_player.hp).is_equal(_player.max_hp)
+
+func test_knocking_the_wheel_open_mid_wind_never_dries_or_locks_the_flume() -> void:
+	var s := _wide
+	s.wheel.interact()
+	s.step(0.6)
+	s.reopen()
+	s.step(0.1)
+	assert_bool(s.wheel.usable()).is_false()
+	assert_bool(s.dry()).is_false()
+	assert_int(s.solid.collision_layer).is_equal(17)
+	s.step(s.stiff_time)
+	assert_bool(s.wheel.usable()).is_true()
+	assert_int(s.solid.collision_layer).is_equal(17)

@@ -132,9 +132,10 @@ func step(delta: float) -> void:
 
 	if not dry() and solid.collision_layer == 0 and _clear_lane(delta):
 		solid.collision_layer = Arrow.WALLS | Arrow.LOW
-		if phase == Phase.REFILLING:
-			phase = Phase.STIFF
-			left = stiff_time
+	# A knock during winding finds the water already solid.
+	if phase == Phase.REFILLING and solid.collision_layer != 0:
+		phase = Phase.STIFF
+		left = stiff_time
 	_show_flow(delta)
 
 ## Check shapes, including a foot circle just clipping the rim. A list of
