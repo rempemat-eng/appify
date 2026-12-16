@@ -19,6 +19,10 @@ func _on_started(id: String) -> void:
 
 func _open() -> void:
 	var zone := get_parent()
+	# The return spawn from the fan is in the bend. Remove the bank's collision
+	# before the first physics step, while queue_free waits for the frame to end.
+	zone.get_node("Walls/GroveBank").process_mode = Node.PROCESS_MODE_DISABLED
+	get_node("dust_gulch").reparent(zone.get_node("Spawns"), false)
 	for path: String in ["Walls/GroveBank", "Props/GroveHurdleBody", "Actors/Pic_GroveHurdle", "Actors/PalmGroveWay"]:
 		zone.get_node(path).queue_free()
 	zone.get_node("Actors").add_child(ENCOUNTERS.instantiate())

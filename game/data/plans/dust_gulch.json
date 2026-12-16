@@ -1,0 +1,97 @@
+{
+  "_about": "Dust Gulch, act 3 build order 4. See docs/story/act3.md and docs/vision/regions/dust-gulch.md. Test build only. World px, 3 texels per px. Rooms are floor on the 8 px grid. All other cells are walls, even where the line, the Lode track and the street are drawn on. Each shade is a ShadePool, drawn where it counts. Pendle uses the imported cast. The other figures, buildings and scenery are stand-ins.",
+  "id": "dust_gulch",
+  "owner": "codex",
+  "tool": "game/tools/gen_dust_gulch.py",
+  "stand_in": true,
+  "box": [0, 0, 640, 384],
+  "colours": {
+    "sand": "#c4aa78", "tuft": "#8a8250", "road": "#d6be8e", "yard": "#b79c69", "fan": "#dac18d",
+    "rock": "#8a7a68", "rock_light": "#b19e81", "clay": "#b87048", "cliff": "#9a5638", "cleft": "#763e2e",
+    "wash": "#b7946b", "mud": "#7a6850", "thorn": "#6e7444",
+    "timber": "#6e5434", "wood": "#875e40", "plank": "#a8845a", "board": "#c19461", "pine": "#deba7b",
+    "iron": "#5a5e62", "iron_light": "#979894", "hoop": "#33363a", "vane": "#c84a3a", "red": "#963b32",
+    "brass": "#dcaa53", "canvas": "#e6d5ad", "canvas_dark": "#b8ae90", "trim": "#41777a", "glass": "#365663",
+    "water": "#71bfcd", "steam": "#faefd9", "mule": "#959091", "muzzle": "#c4b9ad", "mane": "#544d4d"
+  },
+  "rooms": [
+    { "id": "fan_road", "rect": [88, 304, 48, 80], "tone": "road" },
+    { "id": "street", "rect": [40, 256, 584, 48], "tone": "road" },
+    { "id": "porch", "rect": [208, 240, 72, 16], "tone": "board" },
+    { "id": "platform", "rect": [344, 304, 224, 32], "tone": "plank" },
+    { "id": "tank_yard", "rect": [104, 152, 88, 104], "tone": "yard" },
+    { "id": "windpump_row", "rect": [192, 104, 264, 88], "tone": "fan" },
+    { "id": "lode_track", "rect": [496, 224, 40, 32], "tone": "yard" },
+    { "id": "wash_mouth", "rect": [536, 224, 40, 24], "tone": "wash" },
+    { "id": "wash", "rect": [552, 104, 48, 120], "tone": "wash" }
+  ],
+  "blocks": [
+    { "id": "waystone", "rect": [64, 256, 8, 8], "height": 16, "kind": "stone" },
+    { "id": "water_crane", "rect": [488, 328, 8, 8], "height": 51, "kind": "iron" },
+    { "id": "lode_gate", "rect": [496, 224, 40, 4], "height": 20, "kind": "timber" }
+  ],
+  "pumps": [
+    { "id": "pump_west", "foot": [216, 96, 24, 8], "height": 72, "wheel": 14, "vane": 14 },
+    { "id": "pump_mid", "foot": [304, 96, 24, 8], "height": 72, "wheel": 14, "vane": 14 },
+    { "id": "pump_east", "foot": [392, 96, 24, 8], "height": 72, "wheel": 14, "vane": 14 }
+  ],
+  "tank": { "foot": [128, 136, 48, 16], "height": 72 },
+  "saloon": { "rect": [200, 192, 88, 48], "porch_roof": [208, 224, 72, 10],
+    "why": "The back of the saloon meets the south edge of the windpump row. Its porch has an 8 px timber rail on either side." },
+  "wagon": { "foot": [296, 240, 64, 16], "height": 34 },
+  "fronts": [
+    { "id": "front_a", "rect": [384, 200, 48, 56] },
+    { "id": "front_b", "rect": [440, 200, 48, 56] }
+  ],
+  "rails": { "from": 328, "ys": [344, 360], "buffer": [312, 340, 16, 24] },
+  "wash_bank": [536, 104, 16, 120],
+  "cart": [488, 268, 22, 16],
+  "mule": { "wash": [562, 128], "cart": [524, 284] },
+  "glare": { "limit": 8, "clear": 1, "lee": 0 },
+  "why_shade": "Sun from the upper left. On the open ground each 9 px of height casts 10 px south with the centre 1 px east, rounded to the pixel. The long west bank casts across the wash. Small contacts follow their props.",
+  "shade": [
+    { "id": "pump_shadow_west", "caster": "pump_west", "rect": [224, 104, 24, 80] },
+    { "id": "pump_shadow_mid", "caster": "pump_mid", "rect": [312, 104, 24, 80] },
+    { "id": "pump_shadow_east", "caster": "pump_east", "rect": [400, 104, 24, 80] },
+    { "id": "tank_shadow", "caster": "tank", "rect": [136, 152, 48, 80] },
+    { "id": "porch_shadow", "caster": "saloon", "rect": [205, 240, 88, 53] },
+    { "id": "wagon_shadow", "caster": "wagon", "rect": [300, 256, 64, 38] },
+    { "id": "front_shadow_a", "caster": "front_a", "rect": [390, 256, 48, 62] },
+    { "id": "front_shadow_b", "caster": "front_b", "rect": [446, 256, 48, 62] },
+    { "id": "wash_bank_shadow", "caster": "wash_bank", "rect": [552, 106, 20, 120] }
+  ],
+  "people": [
+    { "id": "pendle", "speaker": "pendle", "name": "Pendle", "at": [456, 320], "character": "pendle", "verb": "Look" },
+    { "id": "saloon_keeper", "speaker": "saloon_keeper", "name": "Saloon keeper", "at": [240, 248], "colour": "#7a3844" },
+    { "id": "pump_hand", "speaker": "pump_hand", "name": "Pump hand", "at": [124, 216], "colour": "#305c68" },
+    { "id": "mule_driver", "speaker": "mule_driver", "name": "Mule driver", "at": [480, 284], "colour": "#485737" }
+  ],
+  "things": [
+    { "id": "dust_gulch_waystone", "speaker": "dust_gulch_waystone", "at": [68, 276], "verb": "Touch" },
+    { "id": "water_wagon", "speaker": "water_wagon", "at": [328, 272], "verb": "Look" },
+    { "id": "lode_gate", "speaker": "lode_gate", "at": [516, 240], "verb": "Look" },
+    { "id": "east_road", "speaker": "east_road", "at": [612, 280], "verb": "Look" },
+    { "id": "lost_mule", "speaker": "lost_mule", "at": [562, 128], "verb": "Look",
+      "if": { "flags": ["camp_cleared:mule_wash"], "not_past": ["a3_the_lost_mule", "mule_driver"] },
+      "why": "Inside the wash camp. The mule is drawn throughout, but there is only a prompt once the wash is clear, until the report." }
+  ],
+  "camps": [
+    { "id": "windpump_row", "enemies": [
+      { "role": "shooter", "at": [310, 110] },
+      { "role": "shooter", "at": [345, 116] },
+      { "role": "elite", "at": [354, 134] },
+      { "role": "rusher", "at": [340, 130] }
+    ] },
+    { "id": "mule_wash", "enemies": [
+      { "role": "rusher", "at": [574, 110] },
+      { "role": "rusher", "at": [592, 118] }
+    ], "why": "Added on starting The lost mule, including on reload. Both homes clear the Lode gate by more than a leash." }
+  ],
+  "spawns": [
+    { "id": "start", "at": [244, 258] },
+    { "id": "drovers_road", "at": [112, 348] }
+  ],
+  "doors": [
+    { "id": "ToDroversRoad", "rect": [88, 376, 48, 8], "to": "drovers_road", "spawn": "dust_gulch" }
+  ]
+}

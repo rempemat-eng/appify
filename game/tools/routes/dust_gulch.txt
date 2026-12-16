@@ -1,0 +1,366 @@
+#! args: --test-build
+#! save: dust_gulch.save.json
+# Dust Gulch, Act 3 build order 4. The seed is a byte copy of test_build_save.json
+# after the last session of a passing palm_spring.txt at a337188feeff1837cec8448c0ef474f684335953.
+# The pilot fights every camp it can reach. The wash stays quiet until the mule
+# driver asks for help. Check the three shadows on foot once the row is clear.
+
+step west from the Rift with both Palm Spring jobs done and no gear
+wait 1
+expect zone drovers_road
+expect tag test build: unfinished art
+expect quest a3_the_dry_pool done
+expect quest a3_the_last_barrel done
+expect flag met_mirra
+expect glint 1112
+expect hudgear none
+expect maxhp 5
+expect rolls 2
+expect hud Mirra saw the water run north under the Lode
+expect hud Ask at the cart about the track up the fan
+goto 2136 384 12
+goto 1296 384 12
+goto 900 384 12
+goto 630 408 6
+expect marker Actors/If_water_seller_spring/WaterSellerSpring yes
+
+step leave the answer at Not now and walk to the shut hurdle
+talk WaterSellerSpring
+expect said The cart can go round again tomorrow
+expect said Will you go up and ask the marshal
+expect quest a3_steam_for_the_marshal none
+expect quest a3_the_lost_mule none
+expect enemies 0
+expect glint 1112
+goto 60 384 8
+goto 60 288 8
+expect shown Actors/SpringBank/Pic_FanHurdle yes
+expect focus FanWay
+expect prompt Look
+shot 01_shut_track
+talk FanWay
+expect said A thorn hurdle bars the way
+
+step take the job with the mouse and walk up the fan
+goto 60 384 8
+goto 630 408 6
+expect focus WaterSellerSpring
+key E
+waitfor 3 line The cart can go round again tomorrow
+wait 2
+key E
+waitfor 3 line North of here a track climbs the fan
+wait 2
+key E
+waitfor 3 line Will you go up and ask the marshal
+wait 2
+key E
+waitfor 3 choices Yes | Not now
+expect uifocus Choice1
+shot 02_offer
+button Yes
+waitfor 3 quest a3_steam_for_the_marshal active enter
+expect hud Take the track north from Palm Spring
+expect marker Actors/If_water_seller_spring/WaterSellerSpring no
+expect glint 1112
+goto 60 384 8
+goto 60 288 8
+expect prompt none
+shot 03_open_track
+door 60 234 dust_gulch
+expect zone dust_gulch
+expect tag test build: unfinished art
+expect at 336 1044 24
+expect quest a3_steam_for_the_marshal active pendle
+expect quest a3_the_lost_mule none
+expect enemies 4
+expect shown Glare/Dial yes
+expect shown Ground/WashMule yes
+expect shown Ground/CartMule no
+
+step the sun on the fan road, shade on the porch and a cold marshal on the platform
+goto 336 840 8
+goto 756 768 8
+waitfor 3 shown Glare/Dial no
+shot 04_street
+goto 1104 840 10
+goto 1260 792 8
+shot 04a_door
+goto 1332 960 8
+expect focus Pendle
+expect prompt Look
+expect shown Actors/Steam no
+expect shown Ground/WaterMark no
+expect shown Actors/Pic_WaterCrane/SwungArm no
+shot 05_platform
+talk Pendle
+expect said His gauge reads empty
+expect quest a3_steam_for_the_marshal active saloon_keeper
+goto 1104 840 10
+goto 756 768 8
+talk SaloonKeeper
+expect said That's Pendle
+expect said The only water in town is on that wagon
+expect quest a3_steam_for_the_marshal active water_wagon
+
+step the Company's water wagon has a locked tap and nothing to buy
+goto 984 846 8
+expect focus WaterWagon
+expect prompt Look
+key E
+waitfor 3 line WATER BY THE BARREL
+wait 2.4
+expect choices none
+shot 06_locked_tap
+key E
+waitfor 3 quest a3_steam_for_the_marshal active windpump_row
+expect line none
+expect choices none
+expect glint 1112
+
+step load the same job with the row still occupied
+restart
+expect zone dust_gulch
+expect quest a3_steam_for_the_marshal active windpump_row
+expect hud Free the windpump row
+expect glint 1112
+expect shown Actors/Pendle yes
+expect shown Actors/SaloonKeeper yes
+expect shown Actors/MuleDriver yes
+expect shown Actors/PumpHand yes
+expect enemies 4
+goto 336 840 10
+goto 456 840 10
+goto 408 648 8
+talk PumpHand
+expect said keep to the pumps' shadows
+expect quest a3_steam_for_the_marshal active windpump_row
+expect shown Ground/WaterMark no
+
+step free the windpump row from the first pump's shadow
+goto 516 528 8
+goto 690 528 8
+waitfor 3 shown Glare/Dial no
+aim 1020 348
+wait 0.8
+shot 07_row_before
+fight 180
+expect enemies 0
+expect flag camp_cleared:windpump_row
+expect quest a3_steam_for_the_marshal active pump_hand
+expect shown Ground/WaterMark no
+caches
+expect glint 1124
+
+step walk out of the sun and back into it at each pump, east to west
+goto 1290 396 8
+waitfor 3 shown Glare/Dial yes
+goto 1254 396 8
+waitfor 3 shown Glare/Dial no
+goto 1182 396 8
+waitfor 3 shown Glare/Dial yes
+goto 1026 396 8
+expect shown Glare/Dial yes
+goto 990 396 8
+waitfor 3 shown Glare/Dial no
+aim 972 168
+wait 1
+shot 08_row_clear
+goto 918 396 8
+waitfor 3 shown Glare/Dial yes
+goto 762 396 8
+expect shown Glare/Dial yes
+goto 726 396 8
+waitfor 3 shown Glare/Dial no
+goto 654 396 8
+waitfor 3 shown Glare/Dial yes
+
+step the pump hand fills the tank before Pendle pays
+goto 654 528 8
+goto 516 528 8
+goto 408 648 8
+expect focus PumpHand
+key E
+waitfor 3 line That's the row clear
+wait 2
+key E
+waitfor 3 line The tank's filling
+wait 2
+shot 09_pump_hand
+key E
+waitfor 3 quest a3_steam_for_the_marshal active steam
+expect shown Ground/WaterMark yes
+expect shown Actors/Steam yes
+expect shown Actors/Pic_WaterCrane/SwungArm yes
+expect noflag tank_full
+expect noflag met_pendle
+expect glint 1124
+goto 516 528 8
+aim 456 300
+wait 1
+shot 10_water_mark
+
+step Pendle has pressure again and stays on the platform
+goto 456 840 10
+goto 1104 840 10
+goto 1332 960 8
+expect focus Pendle
+expect prompt Talk
+key E
+waitfor 3 line Marshal Pendle, of the desert line
+wait 2
+shot 11_marshal
+key E
+waitfor 3 line I came west with the last train
+wait 2.4
+key E
+waitfor 3 line Their gate is shut
+wait 2
+key E
+waitfor 3 quest a3_steam_for_the_marshal done
+expect flag tank_full
+expect flag met_pendle
+expect noflag folk:pendle
+expect hud Dust Gulch's tank is filling
+expect hud The Company's gate on the Lode track is next
+expect glint 1164
+
+step load the paid job, with Pendle awake and the wash still quiet
+restart
+expect zone dust_gulch
+expect quest a3_steam_for_the_marshal done
+expect quest a3_the_lost_mule none
+expect flag camp_cleared:windpump_row
+expect enemies 0
+expect shown Ground/WaterMark yes
+expect shown Actors/Steam yes
+goto 336 840 10
+goto 1104 840 10
+goto 1332 960 8
+expect prompt Talk
+shot 11a_crane
+talk Pendle
+expect said I'll keep the platform
+expect noflag folk:pendle
+expect glint 1164
+
+step one talk with the mule driver brings the two rushers into the wash
+goto 1404 852 8
+expect focus MuleDriver
+key E
+waitfor 3 line My mule slipped her halter
+wait 2.4
+key E
+waitfor 3 line Will you look for her?
+wait 1
+key E
+waitfor 3 quest a3_the_lost_mule active mule_wash
+expect choices none
+expect hud Free the wash
+expect enemies 2
+expect shown Ground/WashMule yes
+expect shown Ground/CartMule no
+goto 1404 894 8
+goto 1548 894 8
+goto 1548 708 8
+goto 1692 708 8
+goto 1692 660 8
+waitfor 3 shown Glare/Dial no
+shot 12_wash
+fight 90
+expect flag camp_cleared:mule_wash
+expect enemies 0
+expect quest a3_the_lost_mule active lost_mule
+caches
+expect glint 1170
+goto 1728 360 8
+expect focus LostMule
+expect prompt Look
+shot 13_lost_mule
+talk LostMule
+expect said A grey mule
+expect quest a3_the_lost_mule active mule_driver
+expect shown Ground/WashMule yes
+expect glint 1170
+
+step tell the driver and find the mule back by the cart
+goto 1692 708 8
+goto 1548 708 8
+goto 1548 798 8
+goto 1404 798 8
+goto 1404 852 8
+talk MuleDriver
+expect said In the shade, eating?
+expect quest a3_the_lost_mule done
+expect shown Ground/WashMule no
+expect shown Ground/CartMule yes
+expect hud Dust Gulch's tank is filling
+expect glint 1190
+shot 14_cart
+
+step load both jobs done and look at the chained gate
+restart
+expect zone dust_gulch
+expect quest a3_steam_for_the_marshal done
+expect quest a3_the_lost_mule done
+expect flag camp_cleared:windpump_row
+expect flag camp_cleared:mule_wash
+expect enemies 0
+expect shown Ground/WashMule no
+expect shown Ground/CartMule yes
+expect glint 1190
+goto 336 840 10
+goto 1404 852 8
+talk MuleDriver
+expect said She's back in her traces
+goto 1404 798 8
+goto 1548 798 8
+goto 1548 744 8
+expect prompt Look
+shot 15_lode_gate
+talk LodeGate
+expect said the gate in it is chained
+expect said That part of the Lode is not built yet
+
+step the barrier across the road east
+goto 1548 798 8
+goto 1548 894 8
+goto 1812 840 8
+expect focus EastRoad
+expect prompt Look
+shot 15a_east_road
+talk EastRoad
+expect said A timber barrier blocks the road
+expect said The road east of Dust Gulch is not built yet
+expect glint 1190
+goto 1548 894 8
+
+step the cold waystone and the way back to Palm Spring
+goto 1548 798 8
+goto 240 828 8
+expect prompt Touch
+shot 16_waystone
+talk DustGulchWaystone
+expect said It's cold and dark
+expect glint 1190
+goto 336 840 10
+goto 336 1044 10
+door 336 1140 drovers_road
+expect zone drovers_road
+expect at 96 336 24
+expect focus none
+expect prompt none
+expect shown Ground/If_sellers_cart yes
+expect shown Actors/If_water_seller_spring/WaterSellerSpring yes
+shot 17_bend
+door 60 234 dust_gulch
+expect zone dust_gulch
+expect enemies 0
+expect flag tank_full
+expect flag met_pendle
+expect noflag folk:pendle
+expect hudgear none
+expect hud Dust Gulch's tank is filling
+expect glint 1190
+shot 18_back_in_town
+end

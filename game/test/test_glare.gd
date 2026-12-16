@@ -290,7 +290,7 @@ func test_a_talk_holds_the_count_and_leaving_the_tree_hands_the_player_back() ->
 	assert_bool(_p.roll_recharge_paused).is_false()
 
 # --- what is seen ----------------------------------------------------------------------------------
-## The sun over his head: nothing while the count is nothing, the dial while it runs, the rays only while the glare
+## The sun beside his head: nothing while the count is nothing, the dial while it runs, the rays only while the glare
 ## is on, both gone again in shade. They show a count and nothing else moves: under reduced motion the dial fills
 ## in four steps, each shown once it is reached, so it is full only while the glare is on. `turned` is told once
 ## each way, heard from before the glare first comes on.
@@ -305,7 +305,10 @@ func test_the_tell_shows_the_count_and_is_steady() -> void:
 	await _frames(30)
 	assert_bool(dial.visible).is_true()
 	assert_bool(rays.visible).is_false()
-	assert_vector(dial.global_position).is_equal(_p.global_position + Vector2(0, -Glare.HEAD))
+	assert_vector(dial.global_position).is_equal(_p.global_position + Vector2(72, -72))
+	assert_vector(rays.global_position).is_equal(dial.global_position)
+	# Even the outer edge of a ray (12 + 6 + 6, plus the stroke) clears the lane north of the player.
+	assert_float(rays.global_position.x - 27.0 - _p.global_position.x).is_greater_equal(45.0)
 	assert_float(_glare.shown_fill()).is_equal(_glare.fill())
 	assert_array(turns).is_empty()
 	SaveGame.data.settings["reduced_motion"] = true
@@ -409,3 +412,35 @@ func test_with_the_boots_three_charges_are_held_and_come_back_at_the_boots_rate(
 			# each a recharge after the one before, from the first frame of shade (a frame or two for the step the
 			# glare and the player each take)
 			assert_int(int(back[k])).override_failure_message("tier %d: %s" % [tier, back]).is_between(every * (k + 1) - 1, every * (k + 1) + 4)
+
+func test_held_rolls_keep_the_full_charge_and_spent_socket_distinct() -> void:
+	_sun_lab()
+	var hud: Control = auto_free(load("res://ui/hud.gd").new())
+	hud.player = _p
+	add_child(hud)
+	_glare.count = _glare.limit
+	await _frames(2)
+	assert_bool(_p.start_roll(Vector2.DOWN)).is_true()
+	await _frames(int(Player.ROLL_TIME * 60.0) + 3)
+	for reduced: bool in [false, true]:
+		SaveGame.data.settings.reduced_motion = reduced
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_bool(hud.rolls_held_shown()).is_true()
+		var full := hud._rolls.get_child(0) as TextureRect
+		var spent := hud._rolls.get_child(1) as TextureRect
+		assert_str(full.texture.resource_path).is_equal("res://ui/art/roll_full.png")
+		assert_str(spent.texture.resource_path).is_equal("res://ui/art/roll_empty.png")
+		var blue := full.texture.get_image().get_pixel(4, 4).srgb_to_linear()
+		var stone := spent.texture.get_image().get_pixel(4, 4).srgb_to_linear()
+		var contrast := (blue.get_luminance() + 0.05) / (stone.get_luminance() + 0.05)
+		assert_float(contrast).is_greater_equal(1.96)
+		for icon: TextureRect in [full, spent]:
+			assert_bool(icon.get_parent_control().modulate == Color.WHITE).is_true()
+			assert_bool(icon.modulate == Color.WHITE and icon.self_modulate == Color.WHITE).is_true()
+			assert_bool((icon.get_node("HeldRim") as Node2D).is_visible_in_tree()).is_true()
+		var dial := _glare.get_node("Dial") as Node2D
+		var rays := _glare.get_node("Hot") as Node2D
+		assert_bool(dial.is_visible_in_tree() and rays.is_visible_in_tree()).is_true()
+		assert_vector(dial.global_position).is_equal((_p.global_position + Vector2(72, -72)).round())
+		assert_vector(rays.global_position).is_equal(dial.global_position)

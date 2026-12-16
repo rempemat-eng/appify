@@ -4,12 +4,16 @@
 [ext_resource type="Script" path="res://world/camp.gd" id="camp"]
 [ext_resource type="Script" path="res://enemies/slice_enemy.gd" id="slice"]
 [ext_resource type="Script" path="res://enemies/creature_dresser.gd" id="dresser"]
+[ext_resource type="Script" path="res://world/gone_if.gd" id="gone"]
 
 [sub_resource type="CircleShape2D" id="s0"]
 radius = 30
 
 [sub_resource type="CircleShape2D" id="s1"]
 radius = 40
+
+[sub_resource type="RectangleShape2D" id="s2"]
+size = Vector2(72, 12)
 
 [node name="PalmSpring" type="Node2D"]
 y_sort_enabled = true
@@ -84,6 +88,15 @@ verb = "Look"
 [node name="Shape" type="CollisionShape2D" parent="LostBarrel"]
 shape = SubResource("s0")
 
+[node name="FanWay" type="Area2D" parent="."]
+position = Vector2(60, 276)
+script = ExtResource("talk")
+speaker_id = "fan_way"
+verb = "Look"
+
+[node name="Shape" type="CollisionShape2D" parent="FanWay"]
+shape = SubResource("s0")
+
 [node name="Mirra" type="Area2D" parent="."]
 position = Vector2(216, 672)
 script = ExtResource("talk")
@@ -140,3 +153,21 @@ role = "shooter"
 position = Vector2(810, 1062)
 script = ExtResource("slice")
 role = "rusher"
+
+[node name="FanHurdleBody" type="StaticBody2D" parent="."]
+collision_layer = 17
+collision_mask = 0
+metadata/impact_face = 36
+metadata/impact_material = "timber"
+
+[node name="Shape" type="CollisionShape2D" parent="./FanHurdleBody"]
+position = Vector2(60, 246)
+shape = SubResource("s2")
+
+[node name="Gone" type="Node" parent="FanHurdleBody"]
+script = ExtResource("gone")
+gone_if = "{\"started\":[\"a3_steam_for_the_marshal\"],\"flags\":[\"zone_built:dust_gulch\"]}"
+
+[node name="Gone" type="Node" parent="FanWay"]
+script = ExtResource("gone")
+gone_if = "{\"started\":[\"a3_steam_for_the_marshal\"],\"flags\":[\"zone_built:dust_gulch\"]}"
