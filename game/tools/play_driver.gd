@@ -848,13 +848,12 @@ func goto(target: Vector2, tol: float, until_zone := "", stop_when := Callable()
 					break
 			# Route walks steer to the requested point. A fight returning to
 			# its anchor after a down still accepts the last grid centre first.
-			var last_point := want == plan[plan.size() - 1]
-			var clear := last_point and g.clear_line(pos, target)
-			if until_zone == "" and last_point and pos.distance_to(want) < 3.0 and (_fighting or not clear):
+			var at_end := until_zone == "" and want == plan[plan.size() - 1] and pos.distance_to(want) < 3.0
+			if want == plan[plan.size() - 1] and not (_fighting and at_end) and g.clear_line(pos, target):
+				want = target
+			elif at_end:
 				slack = WalkGrid.CELL   # as near as the walk grid gets: a cell's width of grace
 				break
-			if clear:
-				want = target
 		var to := want - pos
 		hold(to, to.length() < 9.0)
 		# Leaving a padded corner can take less than one cell. A full slow
@@ -982,16 +981,19 @@ const STALL := 30.0
 const BESIDE := 60.0
 const COMING := 200.0               ## a pursuer this near takes priority over a marcher
 
-func _raid_lantern() -> RaidLantern:
-	if not Raids.running():
-		return null
-	return get_tree().get_first_node_in_group("raid_lantern") as RaidLantern
+## Only a running raid redirects a blow to a hurdle or the lantern. The
+## raider's blocker is the actual recipient, even on a dark-lantern retry.
+func _raid_blocker(e: Node2D) -> Node2D:
+	if e is RaidCreature and e.blocker != null and Raids.running():
+		return e.blocker
+	return null
 
 func _defend_target(p: Player, es: Array, guard: Vector2) -> Node2D:
 	var target: Node2D = null
 	for e: Node2D in es:
-		if e is RaidCreature and e.blocker != null:
-			if e.blocker is RaidLantern and e.blocker == _raid_lantern():
+		var blocker := _raid_blocker(e)
+		if blocker != null:
+			if blocker is RaidLantern:
 				return e
 			continue
 		if str(e.get("state")) in ["approach", "windup", "attack"] and e.global_position.distance_to(p.global_position) < COMING \
@@ -1057,7 +1059,7 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 			await _sleep(0.2)
 			continue
 		var es := enemies()
-		var lantern := _raid_lantern()
+		var lantern := get_tree().get_first_node_in_group("raid_lantern") as Node2D
 		var guard := lantern.global_position if lantern != null else station
 		if es.is_empty():
 			_landed_t = now()                          # between waves nothing is there to hit
@@ -1237,7 +1239,7 @@ func _threat(p: Node2D) -> Node2D:
 	var worst: Node2D = null
 	var worst_d := 1e9
 	for e: Node2D in enemies():
-		if not _fighting and e is RaidCreature and e.blocker != null:  # _batter hits only the hurdle or lantern
+		if _raid_blocker(e) != null:
 			continue
 		var st := str(e.get("state"))
 		if st != "windup" and st != "lunge" and st != "attack" and st != "act":

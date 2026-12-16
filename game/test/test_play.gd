@@ -202,6 +202,40 @@ class StationInput extends RouteInput:
 			dodges.append(player().global_position)
 		super.key(code, down)
 
+## The same station walk, new wave, dodge and two shots on both drivers.
+## Change the fixture on input edges so rendering speed cannot change the trace.
+class RaidInput extends RouteInput:
+	var pursuer: RaidCreature
+	var batter: RaidCreature
+	var foes: Array = []
+	var inputs: Array[String] = []
+	var targets: Array[String] = []
+
+	func enemies() -> Array:
+		return foes
+
+	func key(code: int, down: bool) -> void:
+		inputs.append(OS.get_keycode_string(code) + ("+" if down else "-"))
+		if inputs.size() == 1:
+			foes = [pursuer, batter]
+		if code == KEY_SPACE and not down:
+			pursuer.state = "approach"
+
+	func _defend_target(p: Player, es: Array, guard: Vector2) -> Node2D:
+		var target := super._defend_target(p, es, guard)
+		if target != null:
+			targets.append(target.name)
+		return target
+
+	func click() -> void:
+		for foe: RaidCreature in foes:
+			if motions.back().is_equal_approx(foe.global_position + Vector2(0, -24)):
+				inputs.append("shoot " + foe.name)
+				foes.erase(foe)
+				break
+		if foes.is_empty():
+			SaveGame.data.raid.state = "won"
+
 ## Feed fight() a distant creature, then one in range, then a locked windup.
 ## Observe the actual key edges without needing a displayed mouse.
 class CampInput extends RouteInput:
@@ -499,6 +533,33 @@ func test_ordinary_camp_closes_shoots_and_dodges_as_on_main() -> void:
 	assert_array(driver.inputs).is_equal(["A+", "A-", "shoot", "S+", "Space+", "Space-", "S-"])
 	assert_int(driver._door_turns).is_equal(1)
 
+func test_raid_station_inputs_and_target_order_match_the_original_defender() -> void:
+	var f := _route_input_room()
+	var driver: RaidInput = auto_free(RaidInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.position = Vector2(600, 320)
+	var lamp := RaidLantern.new()
+	lamp.position = Vector2(420, 220)
+	lamp.dark = true
+	f.room.add_child(lamp)
+	driver.pursuer = auto_free(RaidCreature.new())
+	driver.pursuer.name = "pursuer"
+	driver.pursuer.position = Vector2(600, 255)
+	driver.pursuer.facing = Vector2.DOWN
+	driver.pursuer.state = "windup"
+	driver.batter = auto_free(RaidCreature.new())
+	driver.batter.name = "batter"
+	driver.batter.position = Vector2(428, 234)
+	driver.batter.state = "attack"
+	driver.batter.blocker = lamp
+	SaveGame.data.raid.id = "first_night"
+	SaveGame.data.raid.state = "running"
+	var post := Vector2(420, 320)
+	assert_str(await driver.defend(3.0, post, post)).is_empty()
+	assert_array(driver.targets).is_equal(["batter", "batter", "pursuer"])
+	assert_array(driver.inputs).is_equal(["A+", "A-", "A+", "Space+", "Space-", "A-", "shoot batter", "shoot pursuer"])
+
 func test_defender_reacts_to_a_new_threat_during_a_station_return() -> void:
 	var f := _route_input_room()
 	var driver: StationInput = auto_free(StationInput.new())
@@ -661,6 +722,11 @@ func test_defender_knows_a_hurdle_blow_cannot_hit_the_archer() -> void:
 	marcher.position = Vector2(440, 100)
 	var guard := Vector2(490, 100)
 	driver.foes = [batter, marcher]
+	# Outside a raid, main treats the closer windup as a threat.
+	assert_object(driver._threat(p)).is_same(batter)
+	assert_object(driver._defend_target(p, driver.foes, guard)).is_same(batter)
+	SaveGame.data.raid.id = "first_night"
+	SaveGame.data.raid.state = "running"
 	assert_object(driver._threat(p)).is_null()
 	assert_object(driver._defend_target(p, driver.foes, guard)).is_same(marcher)
 	batter.blocker = null
