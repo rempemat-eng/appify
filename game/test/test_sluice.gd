@@ -45,6 +45,127 @@ func _rusher(at: Vector2) -> SliceEnemy:
 	enemy.set_physics_process(false)
 	return enemy
 
+func _probe(body: PhysicsBody2D, at: Vector2, mask: int) -> void:
+	var shape := CollisionShape2D.new()
+	shape.shape = CircleShape2D.new()
+	body.add_child(shape)
+	body.position = at
+	body.collision_layer = Arrow.ENEMIES
+	body.collision_mask = mask
+	_lab.add_child(body)
+
+func test_a_mask_zero_boss_and_a_non_character_neither_move_nor_hold_the_lane_open() -> void:
+	var s := _wide
+	_drain(s)
+	var at := s.current.lane_rect().position + Vector2(30, 90)
+	var boss := CharacterBody2D.new()
+	_probe(boss, at, 0)
+	_probe(StaticBody2D.new(), at + Vector2(0, 60), Arrow.WALLS)
+	_player.global_position = s.current.lane_rect().get_center()
+	await _ticks(2)
+	s.reopen()
+	await _ticks(1)
+	assert_int(s.solid.collision_layer).is_equal(0)
+	await _ticks(20)
+	assert_vector(boss.global_position).is_equal(at)
+	assert_float(_player.global_position.x - 9.0).is_greater_equal(s.current.lane_rect().end.x)
+	assert_int(s.solid.collision_layer).is_equal(17)
+	s.step(s.stiff_time)
+	assert_bool(s.wheel.usable()).is_true()
+
+func test_each_wheel_has_a_low_foot_outside_the_lane_that_stops_a_walk() -> void:
+	for s: Sluice in [_wide, _narrow]:
+		var foot := s.wheel.global_position
+		_player.global_position = foot + Vector2.DOWN * 36.0
+		await _ticks(1)
+		var hit := _player.move_and_collide(Vector2.UP * 60.0)
+		assert_object(hit).is_not_null()
+		if hit == null:
+			continue
+		var body := hit.get_collider() as StaticBody2D
+		assert_int(body.collision_layer).is_equal(17)
+		var box := Impact.box_of(body)
+		assert_vector(box.position).is_equal(foot - Vector2(12, 12))
+		assert_vector(box.size).is_equal(Vector2(24, 12))
+		assert_bool(box.intersects(s.current.lane_rect())).is_false()
+		assert_str(Impact.ground_at(s.get_world_2d().direct_space_state, box.get_center())).is_equal("low")
+
+func test_a_flight_ending_over_the_flume_meets_water_only_while_running() -> void:
+	var s := _wide
+	var at := s.current.lane_rect().get_center()
+	var space := s.get_world_2d().direct_space_state
+	assert_str(Impact.ground_at(space, at)).is_equal("water")
+	_drain(s)
+	await _ticks(1)
+	assert_str(Impact.ground_at(space, at)).is_equal("ground")
+	s.reopen()
+	await _ticks(2)
+	assert_str(Impact.ground_at(space, at)).is_equal("water")
+
+func test_infinite_dry_time_cannot_poison_the_tell_clock() -> void:
+	var s := _wide
+	s.dry_time = 20.0
+	s.dry_time = INF
+	assert_float(s.dry_time).is_equal(20.0)
+	_drain(s)
+	s.step(18.0)
+	assert_bool(is_finite(s.current.clock)).is_true()
+	assert_float(s.current.tell_progress()).is_equal_approx(0.5, 0.001)
+
+func _watch_water(s: Sluice) -> Array[String]:
+	var events: Array[String] = []
+	s.dried.connect(func() -> void: events.append("dry"))
+	s.refilled.connect(func() -> void: events.append("full"))
+	return events
+
+func test_hold_shuts_for_good_from_running_or_during_the_tell() -> void:
+	for s: Sluice in [_wide, _narrow]:
+		var events := _watch_water(s)
+		if s == _narrow:
+			_drain(s)
+			s.step(10.0)
+			assert_bool(s.water_rect().has_area()).is_true()
+		s.hold()
+		s.hold()
+		s.reopen()
+		s.wheel.interact()
+		s.step(3600.0)
+		s.hide()
+		s.show()
+		await _ticks(3)
+		assert_bool(s.dry()).is_true()
+		assert_bool(s.passable()).is_true()
+		assert_bool(s.wheel.usable()).is_false()
+		assert_float(s.left).is_equal(0.0)
+		assert_float(s.current.clock).is_equal(0.0)
+		assert_bool(s.current.visible).is_false()
+		assert_bool(s.water_rect().has_area()).is_false()
+		assert_array(events).is_equal(["dry"])
+
+func test_signals_track_real_changes_of_water_only() -> void:
+	var s := _wide
+	var events := _watch_water(s)
+	s.wheel.interact()
+	s.step(0.6)
+	s.reopen()
+	s.step(0.1)
+	s.step(s.stiff_time)
+	assert_array(events).is_empty()
+	assert_bool(s.passable()).is_false()
+	_drain(s)
+	s.step(11.9)
+	assert_bool(s.passable()).is_true()
+	assert_bool(s.current.visible).is_true()
+	assert_array(events).is_equal(["dry"])
+	s.step(0.2)
+	s.step(s.stiff_time)
+	assert_bool(s.passable()).is_false()
+	assert_array(events).is_equal(["dry", "full"])
+	_drain(s)
+	s.reopen()
+	s.step(0.1)
+	assert_array(events).is_equal(["dry", "full", "dry", "full"])
+
 func test_wheel_takes_one_wind_then_a_full_dry_window_then_goes_stiff() -> void:
 	var s := _wide
 	assert_str(_lab.get_node("Tag").text).is_equal(TestBuild.TAG_UNFINISHED)
@@ -255,6 +376,7 @@ func test_inactive_flume_stops_and_checks_for_occupants_on_return() -> void:
 
 func test_a_blocked_bank_never_closes_the_solid_on_a_body() -> void:
 	var s := _wide
+	var events := _watch_water(s)
 	var lane := s.current.lane_rect()
 	var wall := StaticBody2D.new()
 	var shape := CollisionShape2D.new()
@@ -270,11 +392,19 @@ func test_a_blocked_bank_never_closes_the_solid_on_a_body() -> void:
 	s.reopen()
 	await _ticks(20)
 	assert_int(s.solid.collision_layer).is_equal(0)
+	assert_bool(s.dry()).is_false()
+	assert_bool(s.passable()).is_true()
+	assert_bool(s.water_rect().has_area()).is_false()
+	assert_bool(s.current.visible).is_false()
+	assert_array(events).is_equal(["dry"])
 	assert_float(_player.global_position.x).is_between(lane.position.x + 9.0, lane.position.x + 10.0)
 	assert_bool(s.wheel.usable()).is_false()
 	wall.queue_free()
 	await _ticks(10)
 	assert_int(s.solid.collision_layer).is_equal(17)
+	assert_bool(s.passable()).is_false()
+	assert_bool(s.current.visible).is_true()
+	assert_array(events).is_equal(["dry", "full"])
 	assert_float(_player.global_position.x + 9.0).is_less_equal(lane.position.x)
 	assert_int(_player.hp).is_equal(_player.max_hp)
 

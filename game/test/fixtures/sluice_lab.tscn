@@ -25,7 +25,7 @@ flow = Vector2(-1, 0)
 wheel_at = Vector2(180, -72)
 
 [node name="Player" parent="." instance=ExtResource("2")]
-position = Vector2(129, 270)
+position = Vector2(135, 294)
 
 [node name="Hud" type="Control" parent="." node_paths=PackedStringArray("player")]
 offset_right = 960.0
