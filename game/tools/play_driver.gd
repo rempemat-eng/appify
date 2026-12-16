@@ -846,18 +846,20 @@ func goto(target: Vector2, tol: float, until_zone := "", stop_when := Callable()
 				if g.clear_line(pos, plan[i]):
 					want = plan[i]
 					break
-			# The last grid point can still be short of the requested walk.
-			# Steer to the point itself whenever the remaining path is clear.
-			if want == plan[plan.size() - 1] and g.clear_line(pos, target):
-				want = target
-			elif until_zone == "" and want == plan[plan.size() - 1] and pos.distance_to(want) < 3.0:
+			# Route walks steer to the requested point. A fight returning to
+			# its anchor after a down still accepts the last grid centre first.
+			var last_point := want == plan[plan.size() - 1]
+			var clear := last_point and g.clear_line(pos, target)
+			if until_zone == "" and last_point and pos.distance_to(want) < 3.0 and (_fighting or not clear):
 				slack = WalkGrid.CELL   # as near as the walk grid gets: a cell's width of grace
 				break
+			if clear:
+				want = target
 		var to := want - pos
 		hold(to, to.length() < 9.0)
 		# Leaving a padded corner can take less than one cell. A full slow
 		# frame overshoots the next free cell and sends us straight back.
-		if padded_corner and not stop_when.is_valid():
+		if padded_corner and not _fighting and not stop_when.is_valid():
 			await _sleep(0.05, true)
 		elif await _walk_wait(0.05, stop_when):
 			interrupted = true
@@ -980,11 +982,16 @@ const STALL := 30.0
 const BESIDE := 60.0
 const COMING := 200.0               ## a pursuer this near takes priority over a marcher
 
+func _raid_lantern() -> RaidLantern:
+	if not Raids.running():
+		return null
+	return get_tree().get_first_node_in_group("raid_lantern") as RaidLantern
+
 func _defend_target(p: Player, es: Array, guard: Vector2) -> Node2D:
 	var target: Node2D = null
 	for e: Node2D in es:
 		if e is RaidCreature and e.blocker != null:
-			if e.blocker is RaidLantern:
+			if e.blocker is RaidLantern and e.blocker == _raid_lantern():
 				return e
 			continue
 		if str(e.get("state")) in ["approach", "windup", "attack"] and e.global_position.distance_to(p.global_position) < COMING \
@@ -1050,7 +1057,7 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 			await _sleep(0.2)
 			continue
 		var es := enemies()
-		var lantern := get_tree().get_first_node_in_group("raid_lantern") as Node2D
+		var lantern := _raid_lantern()
 		var guard := lantern.global_position if lantern != null else station
 		if es.is_empty():
 			_landed_t = now()                          # between waves nothing is there to hit
@@ -1070,7 +1077,7 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 			side = side.normalized() if side.length() > 2.0 else dir.orthogonal()
 			# At the last station, repeated dodges to the same side can lead
 			# all the way to the forge. Prefer the keys that bring us back.
-			if station == fallback and _key_direction(side).dot(station - p.global_position) < 0.0:
+			if lantern != null and station == fallback and _key_direction(side).dot(station - p.global_position) < 0.0:
 				side = -side
 			if not g.is_free(WalkGrid.cell_of(p.global_position + side * 60.0)):
 				side = -side
@@ -1230,7 +1237,7 @@ func _threat(p: Node2D) -> Node2D:
 	var worst: Node2D = null
 	var worst_d := 1e9
 	for e: Node2D in enemies():
-		if e is RaidCreature and e.blocker != null:  # _batter hits only the hurdle or lantern
+		if not _fighting and e is RaidCreature and e.blocker != null:  # _batter hits only the hurdle or lantern
 			continue
 		var st := str(e.get("state"))
 		if st != "windup" and st != "lunge" and st != "attack" and st != "act":
@@ -1296,15 +1303,18 @@ func _door_on_way(from: Vector2, dir: Vector2, reach: float, rects: Array[Rect2]
 
 ## `dir` when going that way for `reach` texels keeps clear of the doors; otherwise the nearest turn of it
 ## that does and is open ground; otherwise straight away from the nearest door.
-func _door_safe(from: Vector2, dir: Vector2, reach: float) -> Vector2:
+func _door_safe(from: Vector2, dir: Vector2, reach: float, keyboard := true) -> Vector2:
 	var rects := _door_rects()
-	# Test the keys hold() will send: a continuous tangent can round into a door-crossing diagonal.
-	if rects.is_empty() or not _door_on_way(from, _key_direction(dir), reach, rects):
+	# Defenders and dark fights check the keys they will send. Ordinary fights
+	# check the original ray and its turns before hold() chooses any keys.
+	if rects.is_empty() or not _door_on_way(from, _key_direction(dir) if keyboard else dir, reach, rects):
 		return dir
 	_door_turns += 1
 	var g := grid()
 	for turn: float in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0, 3.0 * PI / 4.0, -3.0 * PI / 4.0, PI]:
-		var d := _key_direction(dir.normalized().rotated(turn))
+		var d := dir.normalized().rotated(turn)
+		if keyboard:
+			d = _key_direction(d)
 		if not _door_on_way(from, d, reach, rects) and g.is_free(WalkGrid.cell_of(from + d * minf(reach, 60.0))):
 			return d
 	return _away_from_doors(from, rects)
@@ -1635,7 +1645,7 @@ func fight(limit: float) -> String:
 			continue
 		if near is ForemanEngine:
 			var engine := near as ForemanEngine
-			hold(_door_safe(p.global_position, _engine_step(p.global_position, engine), 40.0))
+			hold(_door_safe(p.global_position, _engine_step(p.global_position, engine), 40.0, false))
 			# Finish the shot before it shunts again, so the next locked lane can be dodged on foot.
 			if engine.is_stuck() and not p.is_rolling() and not p.is_shooting() \
 					and engine.elapsed + p.sprite.duration("primary") / p.draw_speed < ForemanEngine.STUCK:
@@ -1690,7 +1700,7 @@ func fight(limit: float) -> String:
 				side = _dark_dodge(p.global_position, side, g)
 			elif not g.is_free(WalkGrid.cell_of(p.global_position + side * 60.0)):
 				side = -side
-			side = _door_safe(p.global_position, side, DODGE_REACH)
+			side = _door_safe(p.global_position, side, DODGE_REACH, threat is DarkCreature)
 			hold(side)
 			# In a pool of light, sidestep early. A full roll at every tell carries us out of it.
 			var dark := threat as DarkCreature
@@ -1722,7 +1732,7 @@ func fight(limit: float) -> String:
 				if g.clear_line(p.global_position, plan[i]):
 					want = plan[i]
 					break
-			hold(_door_safe(p.global_position, want - p.global_position, 40.0))
+			hold(_door_safe(p.global_position, want - p.global_position, 40.0, false))
 			await _sleep(0.15)
 			continue
 		hold(Vector2.ZERO)
@@ -1771,7 +1781,7 @@ func _boss_turn(p: Node2D, b: Thornback) -> int:
 	var arena := Rect2(b.arena.position + b._zone_origin(), b.arena.size)   # texels in the zone, made global
 	var centre := arena.get_center() if arena.size != Vector2.ZERO else b.global_position
 	if want != Vector2.ZERO and _boss_attacks != _boss_rolled_for and p.roll_charges > 0 and not p.is_rolling():
-		want = _door_safe(p.global_position, want, DODGE_REACH)   # never towards a door; the arena still wins
+		want = _door_safe(p.global_position, want, DODGE_REACH, false)   # never towards a door; the arena still wins
 		if arena.size != Vector2.ZERO and not arena.grow(-20.0).has_point(p.global_position + want * 100.0):
 			want = -want if arena.grow(-20.0).has_point(p.global_position - want * 100.0) else (centre - p.global_position).normalized()
 		if b.attack != "volley":
@@ -1798,7 +1808,7 @@ func _boss_turn(p: Node2D, b: Thornback) -> int:
 	elif d > 320.0:
 		move = -to.normalized()
 	if move != Vector2.ZERO:
-		move = _door_safe(p.global_position, move, 40.0)
+		move = _door_safe(p.global_position, move, 40.0, false)
 	hold(move)
 	if move == Vector2.ZERO and not p.is_shooting() and not p.is_rolling():
 		await click()

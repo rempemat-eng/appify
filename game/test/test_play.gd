@@ -202,6 +202,28 @@ class StationInput extends RouteInput:
 			dodges.append(player().global_position)
 		super.key(code, down)
 
+## Feed fight() a distant creature, then one in range, then a locked windup.
+## Observe the actual key edges without needing a displayed mouse.
+class CampInput extends RouteInput:
+	var foe: SliceEnemy
+	var inputs: Array[String] = []
+
+	func enemies() -> Array:
+		return [] if foe == null else [foe]
+
+	func key(code: int, down: bool) -> void:
+		inputs.append(OS.get_keycode_string(code) + ("+" if down else "-"))
+		if code == KEY_A and down:
+			foe.position = player().global_position - Vector2(100, 0)
+		if code == KEY_SPACE and down:
+			foe = null
+
+	func click() -> void:
+		inputs.append("shoot")
+		foe.state = "windup"
+		foe.facing = Vector2(-0.425, 1).normalized()
+		foe.position = player().global_position - foe.facing * 60.0
+
 ## Stop after one real walker call, so the old immediate-cancel bug cannot spin in defend.
 class GuardInput extends StationInput:
 	var stopped_immediately := false
@@ -453,6 +475,30 @@ func test_explicit_aim_while_paused_moves_once_before_a_world_click() -> void:
 	assert_int(driver.motions.size()).is_equal(count)
 	assert_vector(driver._route_aim).is_equal(Vector2.INF)
 
+## Main checks the continuous dodge against the door margin before choosing
+## keys. Rounding first sends this camp fight south-east instead of south.
+func test_ordinary_camp_closes_shoots_and_dodges_as_on_main() -> void:
+	var f := _route_input_room()
+	var driver: CampInput = auto_free(CampInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.position = Vector2(500, 220)
+	driver.foe = auto_free(SliceEnemy.new())
+	driver.foe.position = Vector2(100, 220)
+	driver.foe.state = "approach"
+	var door := Door.new()
+	door.position = p.position + Vector2(155, 60)
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(18, 72)
+	shape.shape = rect
+	door.add_child(shape)
+	f.room.add_child(door)
+	assert_bool(Raids.running()).is_false()
+	assert_str(await driver.fight(3.0)).is_empty()
+	assert_array(driver.inputs).is_equal(["A+", "A-", "shoot", "S+", "Space+", "Space-", "S-"])
+	assert_int(driver._door_turns).is_equal(1)
+
 func test_defender_reacts_to_a_new_threat_during_a_station_return() -> void:
 	var f := _route_input_room()
 	var driver: StationInput = auto_free(StationInput.new())
@@ -631,6 +677,7 @@ func test_defender_covers_the_lantern_while_dodging_a_pursuer() -> void:
 	p.position = Vector2(520, 442)
 	var lamp: RaidLantern = auto_free(RaidLantern.new())
 	lamp.position = Vector2(420, 220)
+	f.room.add_child(lamp)
 	var rusher: RaidCreature = auto_free(RaidCreature.new())
 	rusher.position = Vector2(400, 238)
 	rusher.blocker = lamp
@@ -640,6 +687,9 @@ func test_defender_covers_the_lantern_while_dodging_a_pursuer() -> void:
 	elite.facing = Vector2.DOWN
 	elite.state = "windup"
 	driver.foes = [elite, rusher]
+	assert_object(driver._defend_target(p, driver.foes, lamp.position)).is_same(elite)
+	SaveGame.data.raid.id = "wolf_moon"
+	SaveGame.data.raid.state = "running"
 	for phase: String in ["windup", "attack", "recover"]:
 		rusher.state = phase
 		assert_object(driver._threat(p)).is_same(elite)
@@ -651,6 +701,7 @@ func test_defender_covers_the_lantern_while_dodging_a_pursuer() -> void:
 ## dodge, all the way to the forge. Both sides are open here.
 func test_defender_dodges_back_towards_the_lantern_station() -> void:
 	var f := _route_input_room()
+	f.room.add_child(RaidLantern.new())
 	var driver: StationInput = auto_free(StationInput.new())
 	add_child(driver)
 	var p: Player = f.player
@@ -670,6 +721,26 @@ func test_defender_dodges_back_towards_the_lantern_station() -> void:
 	assert_int(driver.dodges.size()).is_greater(0)
 	assert_float(p.position.distance_to(fallback)).is_less(200.0)
 	assert_bool(driver._held.get(KEY_A, false)).is_false()
+
+func test_no_dodge_back_at_a_fallback_without_a_lantern() -> void:
+	var f := _route_input_room()
+	var driver: StationInput = auto_free(StationInput.new())
+	add_child(driver)
+	var p: Player = f.player
+	p.position = Vector2(620, 320)
+	p.set_physics_process(true)
+	var foe: SliceEnemy = auto_free(SliceEnemy.new())
+	foe.position = Vector2(620, 255)
+	foe.facing = Vector2.DOWN
+	foe.state = "windup"
+	driver.foes = [foe]
+	SaveGame.data.raid.id = "wolf_moon"
+	SaveGame.data.raid.state = "running"
+	get_tree().create_timer(0.4).timeout.connect(func() -> void: SaveGame.data.raid.state = "lost")
+	var station := Vector2(420, 320)
+	assert_str(await driver.defend(2.0, station, station)).is_empty()
+	assert_int(driver.dodges.size()).is_greater(0)
+	assert_float(p.position.x).is_greater(620.0)
 
 ## Diggers, from the library to Hale. At 10 FPS a six-tick press moved
 ## 7.81 texels across a six-texel cell and straight back beside the barrel.
