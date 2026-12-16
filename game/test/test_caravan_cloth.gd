@@ -89,6 +89,9 @@ func test_buying_caravan_cloth_at_the_cart_adds_one_filled_heart_and_survives_lo
 	_done(POOL)
 	SaveGame.set_flag("met_mirra")
 	SaveGame.data.quests[BARREL] = {"state": "active", "step": 0}
+	# The seller offers the trip up the fan before she offers the cloth.
+	assert_bool(Quests.notify("accept:" + SELLER)).is_true()
+	assert_str(Quests.state("a3_steam_for_the_marshal")).is_equal("active")
 	SaveGame.data.settings.reduced_motion = true
 	var player: Player = auto_free(preload("res://actors/player.tscn").instantiate())
 	player.input_enabled = false

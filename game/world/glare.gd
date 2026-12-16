@@ -15,11 +15,11 @@ extends Node2D
 ## The count only runs while this node is in the tree and the game is not paused, and stands still while a talk
 ## is open or the player is down. Leaving the tree clears the player's flag, so no other zone is touched.
 ##
-## What is seen (stand-in drawing, the test build's "unfinished art"): a small sun over the player's head that
+## What is seen (stand-in drawing, the test build's "unfinished art"): a sun beside the player's head that
 ## fills as the count runs (`Dial`), and a ring of rays round it while the glare is on (`Hot`); both are gone
 ## when the count is nothing. The HUD draws the same dial beside the roll meter (ui/hud.gd) for as long as a
-## Glare is in the tree, empty while the count is nothing, with rays of its own while the glare is on, and tones
-## its roll icons while the charges are held back. All of it is steady: it shows a count and a state, and does
+## Glare is in the tree, empty while the count is nothing, with rays of its own while the glare is on, and lights
+## the roll icons' rims while the charges are held back. All of it is steady: it shows a count and a state, and does
 ## not blink or move on its own. Under reduced motion the dial fills in four steps, each shown once it is
 ## reached (a quarter from 2 s, a half from 4, three quarters from 6), so it is full only while the glare is on.
 
@@ -28,7 +28,7 @@ signal turned(on: bool)
 const GROUP := "glare"
 const LOW_LAYER := 16                 ## the low solids' layer (docs/physics.md): a low solid shades nobody
 const PLAYER_UP := 4.0                ## the player's body circle sits this far above the feet
-const HEAD := 99.0                    ## texels above the feet that the sun is drawn
+const DIAL_OFFSET := Vector2(72, -72)  ## beside the head, clear of a creature coming from the north
 const RIM := Color("#3a2a1a")
 const EMPTY := Color("#8a7a5a")
 const FULL := Color("#ffd24a")
@@ -47,7 +47,7 @@ var _was_hot := false
 var _dial: Mark
 var _hot: Mark
 
-## One of the two things drawn over the player's head; it asks the glare what to draw.
+## One of the two things drawn beside the player's head; it asks the glare what to draw.
 class Mark extends Node2D:
 	var rays := false
 
@@ -132,9 +132,9 @@ func _physics_process(delta: float) -> void:
 	if hot() != _was_hot:
 		_was_hot = hot()
 		turned.emit(_was_hot)
-	var head := to_local(p.global_position + Vector2(0, -HEAD)).round()
-	_dial.position = head
-	_hot.position = head
+	var centre := to_local(p.global_position + DIAL_OFFSET).round()
+	_dial.position = centre
+	_hot.position = centre
 	_dial.visible = count > 0.0
 	_hot.visible = hot()
 	_dial.queue_redraw()

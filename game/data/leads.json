@@ -190,6 +190,20 @@
       "if": {
         "flags": [
           "act2_done",
+          "zone_built:dust_gulch"
+        ]
+      },
+      "title": "The way west",
+      "subtitle": "Here act 2 ends",
+      "text": "Cogsworth is free and its great shard is home. The desert line west is the way on, after the Company's crates and the marshal who went with the last train. The journey there is not built yet past Dust Gulch. The stationmaster at Cogsworth can run the desert line's train as far as the Rift.",
+      "seconds": 14,
+      "why": "The fan track now reaches Dust Gulch. The card for the furthest built stretch comes first. All four share seen:act2_end, so travelling between builds never shows the card twice."
+    },
+    {
+      "id": "act2_end",
+      "if": {
+        "flags": [
+          "act2_done",
           "zone_built:drovers_road"
         ]
       },
@@ -556,6 +570,31 @@
       "title": "Crossroads",
       "text": "The tinkerer's journeyman has come down to Crossroads. He is waiting on the burnt lot on the halt road",
       "why": "Act 2's village quest (docs/vision/regions/desert-line.md; Claude A's reading, 8 Dec): once The Narrows signal and The diggers are both done, the journeyman stands on the burnt lot and the tracker sends the player to him, where The workshop starts. A side quest left over has its say first, as act 1's do, so it stands before Moss's lead and act 2's end; and before the leads of The Narrows signal and The diggers (\"The workshop is next, and it is not built yet\" among them), which it replaces now that the workshop is built. It asks for quest states, so a fixture that marks every quest done shows none of act 2's last leads"
+    },
+    {
+      "if": {
+        "flags": [
+          "zone_built:dust_gulch",
+          "tank_full"
+        ]
+      },
+      "title": "Dust Gulch",
+      "text": "Dust Gulch's tank is filling and the marshal is awake. The Company's gate on the Lode track is next. The way beyond is not built yet",
+      "why": "Pendle stays at the crane. The gate is as far as the player can go until the Lode is built."
+    },
+    {
+      "if": {
+        "flags": [
+          "zone_built:dust_gulch",
+          "met_mirra"
+        ],
+        "not_started": [
+          "a3_steam_for_the_marshal"
+        ]
+      },
+      "title": "Palm Spring",
+      "text": "Mirra saw the water run north under the Lode. The pool is still dry. Ask at the cart about the track up the fan to Dust Gulch",
+      "why": "The seller offers the next chapter at her cart. Declining leaves the fan hurdle shut."
     },
     {
       "if": {

@@ -470,7 +470,10 @@ func test_the_gate_opens_once_the_rift_is_crossed_and_the_doors_meet() -> void:
 	assert_str(back.target_zone).is_equal(RIFT)
 	assert_str(back.target_spawn).is_equal("far_pier")
 	assert_str(back.only_if).is_equal("")
-	assert_int(here.get_node("Doors").get_child_count()).is_equal(1)
+	assert_int(here.get_node("Doors").get_child_count()).is_equal(2)
+	var fan := here.get_node("Doors/ToDustGulch") as Door
+	assert_str(fan.target_zone).is_equal("dust_gulch")
+	assert_str(fan.target_spawn).is_equal(ZONE)
 	var mine := _plan()
 	var back_rect := _door_rect(back)
 	assert_bool(_room(mine, "road_gate").encloses(back_rect)).is_true()
@@ -810,7 +813,7 @@ func test_what_stands_is_sorted_by_its_foot_and_what_is_tall_stands_where_nobody
 	assert_float(figure.size.y).is_equal(26.0 * PX)
 
 # --- the sun and the shade ---------------------------------------------------------------------------
-## The zone is under the sun: one Glare with the outline's numbers, and no other zone of the build has one. Its shade
+## Only the road and Dust Gulch are under the sun. The road has one Glare with the outline's numbers. Its shade
 ## is the plan's list, each pool drawn by itself where it counts, on the ground south-east of what casts it. Along
 ## the road no stretch in the open is longer than a walker covers in the glare's 8 s. The wind pump's Look, the spot
 ## where a downed player gets up and the water-seller stand in shade; the arrival from the gate does not, with shade
@@ -827,11 +830,18 @@ func test_the_shade_is_drawn_where_it_counts_and_never_further_apart_than_the_gl
 	assert_float(glare.limit).is_equal(8.0)
 	assert_float(glare.clear).is_equal(1.0)
 	assert_float(glare.lee).is_equal(0.0)
+	var sunny: Array[String] = []
 	for zone_id: String in Zones.table:
 		var path := String(Zones.table[zone_id])
-		if zone_id != ZONE and path.ends_with(".tscn"):
+		if path.ends_with(".tscn"):
 			var text := FileAccess.get_file_as_string(path)
-			assert_bool(text.contains("glare.gd") or text.contains("shade_pool.gd")).override_failure_message("%s is under the sun" % zone_id).is_false()
+			if text.contains("glare.gd"):
+				sunny.append(zone_id)
+				assert_bool(text.contains("shade_pool.gd")).override_failure_message("%s has no shade" % zone_id).is_true()
+			else:
+				assert_bool(text.contains("shade_pool.gd")).override_failure_message("%s has shade without Glare" % zone_id).is_false()
+	sunny.sort()
+	assert_array(sunny).is_equal(["drovers_road", "dust_gulch"])
 	var pools := zone.get_node("Shades").get_children()
 	assert_int(pools.size()).is_equal((plan.shade as Array).size())
 	# The bank is visible beyond the closed gate. One shadow per palm, plus the arch.
@@ -1451,16 +1461,16 @@ func test_the_leads_hand_on_from_the_rift() -> void:
 		SaveGame.set_flag("shard_home:" + region)
 	assert_str(String(Quests.lead().text)).is_equal("Act 1 is done. The line to Cogsworth is open, and the journey there is not built yet")
 
-## Act 2's end card in a build with this road (the audit of #602, F5): a third card of the same id stands before the
-## Rift's and says the journey is not built past the edge of Palm Spring, which is where this build ends, and not
-## "past the Rift". Identity, title, subtitle and duration are the other two's, so one seen flag covers all three;
-## which is due follows the build, and none is shown twice.
+## One seen flag covers all four ends of the line. Each build names its furthest stop.
 func test_act_2s_end_card_says_how_far_this_build_goes() -> void:
 	var ends: Array = Quests.cards.filter(func(c: Dictionary) -> bool: return String(c.id) == "act2_end")
-	assert_int(ends.size()).is_equal(3)
-	var road: Dictionary = ends[0]
-	var rift: Dictionary = ends[1]
-	var bare: Dictionary = ends[2]
+	assert_int(ends.size()).is_equal(4)
+	var gulch: Dictionary = ends[0]
+	var road: Dictionary = ends[1]
+	var rift: Dictionary = ends[2]
+	var bare: Dictionary = ends[3]
+	assert_dict(gulch["if"]).is_equal({"flags": ["act2_done", "zone_built:dust_gulch"]})
+	assert_str(String(gulch.text)).is_equal(String(road.text).replace("the edge of Palm Spring", "Dust Gulch"))
 	assert_dict(road["if"]).is_equal({"flags": ["act2_done", "zone_built:drovers_road"]})
 	assert_dict(rift["if"]).is_equal({"flags": ["act2_done", "zone_built:rift_crossing"]})
 	assert_dict(bare["if"]).is_equal({"flags": ["act2_done"]})
@@ -1469,14 +1479,15 @@ func test_act_2s_end_card_says_how_far_this_build_goes() -> void:
 	assert_str(String(road.text)).not_contains("The story goes on when it is")
 	assert_str(String(rift.text)).contains("not built yet past the Rift")
 	for key: String in ["id", "title", "subtitle", "seconds"]:
+		assert_str(str(road[key])).override_failure_message(key).is_equal(str(gulch[key]))
 		assert_str(str(road[key])).override_failure_message(key).is_equal(str(rift[key]))
 		assert_str(str(road[key])).override_failure_message(key).is_equal(str(bare[key]))
-	# what it says is this build's end: the hurdle on Palm Spring's bank says the orchard is not built
+	# The fan opens north. The orchard to the west is still shut.
 	assert_str(_said("palm_grove_way")).contains("That part of Palm Spring is not built yet")
-	# act 2 just done and its card not seen: this build shows the road's, a build with the Rift alone the Rift's, a
-	# build with neither the fallback; seen once, none is due again in any build
 	_before_telling()
 	SaveGame.data.flags.erase("seen:act2_end")
+	assert_dict(Quests.due_card()).is_equal(gulch)
+	Zones.table.erase("dust_gulch")
 	assert_dict(Quests.due_card()).is_equal(road)
 	Zones.table.erase(ZONE)
 	assert_dict(Quests.due_card()).is_equal(rift)
@@ -1491,6 +1502,8 @@ func test_act_2s_end_card_says_how_far_this_build_goes() -> void:
 	Zones.table.erase(ZONE)
 	assert_dict(Quests.due_card()).is_empty()
 	Zones.table[ZONE] = String(TestBuild.zones()[ZONE])
+	Zones.table["dust_gulch"] = TestBuild.zones()["dust_gulch"]
+	assert_dict(Quests.due_card()).is_empty()
 	# before act 2 is done none is due
 	SaveGame.data.flags.erase("seen:act2_end")
 	SaveGame.data.flags.erase("act2_done")
@@ -1589,9 +1602,14 @@ func test_in_the_game_itself_the_tag_the_beat_the_sun_and_the_file() -> void:
 	assert_bool(bool(sun.hot)).is_true()
 	assert_float(float(sun.fill)).is_equal(1.0)
 	assert_bool(_player.roll_recharge_paused).is_true()
-	# on: the roll icons take the held tone, steadily, and the dial keeps its box (its rays are drawn inside it)
+	# on: the roll rims light up, steadily, and the dial keeps its box (its rays are drawn inside it)
 	assert_bool(game.hud.rolls_held_shown()).is_true()
-	assert_bool((rolls[0] as Control).get_parent_control().modulate.is_equal_approx(game.hud.ROLLS_HELD)).is_true()
+	for icon: TextureRect in rolls:
+		assert_bool(icon.get_parent_control().modulate == Color.WHITE).is_true()
+		assert_bool(icon.modulate == Color.WHITE and icon.self_modulate == Color.WHITE).is_true()
+		var rim := icon.get_node("HeldRim") as Node2D
+		assert_bool(rim.is_visible_in_tree()).is_true()
+		assert_bool(rim.modulate.is_equal_approx(Glare.HOT)).is_true()
 	assert_bool(dial.get_global_rect().is_equal_approx(dial_rect)).is_true()
 	assert_bool(bool(dial.hot)).is_true()
 	# the fights and the file

@@ -1,0 +1,41 @@
+{
+  "id": "a3_the_lost_mule",
+  "title": "The lost mule",
+  "kind": "side",
+  "region": "sunstone",
+  "summary": "A mule has slipped her halter in Dust Gulch. The driver saw her go up the wash below the Lode track, past the lizards.",
+  "start": {
+    "on": "talk:mule_driver",
+    "if": {
+      "flags": [
+        "zone_built:dust_gulch"
+      ]
+    },
+    "why_if": "The driver asks for help on the first talk in Dust Gulch. The wash has its own camp from then on."
+  },
+  "steps": [
+    {
+      "id": "mule_wash",
+      "text": "Free the wash below the Lode track",
+      "on": "camp:mule_wash",
+      "done_if": {
+        "flags": [
+          "camp_cleared:mule_wash"
+        ]
+      }
+    },
+    {
+      "id": "lost_mule",
+      "text": "Find the mule in the wash",
+      "on": "talk:lost_mule"
+    },
+    {
+      "id": "mule_driver",
+      "text": "Tell the mule driver where she is",
+      "on": "talk:mule_driver"
+    }
+  ],
+  "rewards": {
+    "glint": 20
+  }
+}

@@ -72,6 +72,48 @@
         "priority": 20,
         "if": {
           "done": [
+            "a3_the_dry_pool"
+          ],
+          "not_started": [
+            "a3_steam_for_the_marshal",
+            "a3_the_last_barrel"
+          ],
+          "flags": [
+            "zone_built:dust_gulch"
+          ]
+        },
+        "accept": true,
+        "lines": [
+          "The cart can go round again tomorrow. A cartful won't last a grove long.",
+          "North of here a track climbs the fan to Dust Gulch. Their tank drank from the same water as this pool.",
+          "One barrel's still missing by the arch, if you pass it.",
+          "Will you go up and ask the marshal there what he knows?"
+        ]
+      },
+      {
+        "priority": 20,
+        "if": {
+          "done": [
+            "a3_the_dry_pool"
+          ],
+          "not_started": [
+            "a3_steam_for_the_marshal"
+          ],
+          "flags": [
+            "zone_built:dust_gulch"
+          ]
+        },
+        "accept": true,
+        "lines": [
+          "The cart can go round again tomorrow. A cartful won't last a grove long.",
+          "North of here a track climbs the fan to Dust Gulch. Their tank drank from the same water as this pool.",
+          "Will you go up and ask the marshal there what he knows?"
+        ]
+      },
+      {
+        "priority": 20,
+        "if": {
+          "done": [
             "a3_the_dry_road",
             "a3_the_dry_pool"
           ],

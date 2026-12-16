@@ -514,6 +514,14 @@
         164
       ],
       "why": "Palm Spring's bank (tests and screenshots)"
+    },
+    {
+      "id": "dust_gulch",
+      "at": [
+        32,
+        112
+      ],
+      "why": "Back from the fan in the bend, clear of the door and the orchard's Look."
     }
   ],
   "doors": [
@@ -528,10 +536,29 @@
       "to": "rift_crossing",
       "spawn": "far_pier",
       "why": "the road's east end, back through the drovers' gate on to the Rift's far pier. Always open: a player who is here came through it"
+    },
+    {
+      "id": "ToDustGulch",
+      "rect": [
+        8,
+        72,
+        24,
+        8
+      ],
+      "to": "dust_gulch",
+      "spawn": "drovers_road",
+      "if": {
+        "started": [
+          "a3_steam_for_the_marshal"
+        ],
+        "flags": [
+          "zone_built:dust_gulch"
+        ]
+      }
     }
   ],
   "palm_spring": {
-    "why": "The dry pool and The last barrel, docs/story/act3.md build order 3. The hurdle opens once The dry pool starts. Follow the inside of the west wall south to the far bank of the dried pool. The rock arch is a side turn to the east past the silted outlet. No new spawn, door, water, fee or pickup.",
+    "why": "The dry pool and The last barrel, docs/story/act3.md build order 3. The hurdle opens once The dry pool starts. Follow the inside of the west wall south to the far bank of the dried pool. The rock arch is a side turn to the east past the silted outlet. From the bend a second hurdle opens north when the seller sends the player up the fan.",
     "rooms": [
       {
         "id": "bend",
@@ -602,6 +629,16 @@
           48
         ],
         "tone": "ground"
+      },
+      {
+        "id": "fan_track",
+        "rect": [
+          8,
+          72,
+          24,
+          32
+        ],
+        "tone": "road"
       }
     ],
     "palms": [
@@ -785,6 +822,15 @@
           226,
           358
         ]
+      },
+      {
+        "id": "fan_way",
+        "speaker": "fan_way",
+        "verb": "Look",
+        "at": [
+          20,
+          92
+        ]
       }
     ],
     "camps": [
@@ -840,6 +886,12 @@
           }
         ]
       }
+    ],
+    "fan_hurdle": [
+      8,
+      80,
+      24,
+      4
     ]
   }
 }

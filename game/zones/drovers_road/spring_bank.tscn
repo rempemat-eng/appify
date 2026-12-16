@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/shade_pool.gd" id="shade"]
+[ext_resource type="Script" path="res://world/gone_if.gd" id="gone"]
 
 [sub_resource type="RectangleShape2D" id="s0"]
 size = Vector2(72, 36)
@@ -44,6 +45,22 @@ polygon = PackedVector2Array(624, 864, 696, 864, 696, 960, 624, 960)
 [node name="Floor_rock_arch" type="Polygon2D" parent="Ground"]
 color = Color(0.722, 0.612, 0.416, 1.000)
 polygon = PackedVector2Array(624, 960, 912, 960, 912, 1104, 624, 1104)
+
+[node name="Floor_fan_track" type="Polygon2D" parent="Ground"]
+color = Color(0.839, 0.745, 0.557, 1.000)
+polygon = PackedVector2Array(24, 216, 96, 216, 96, 312, 24, 312)
+
+[node name="FanRoadNorth" type="Polygon2D" parent="Ground"]
+color = Color(0.839, 0.745, 0.557, 1.000)
+polygon = PackedVector2Array(24, -192, 96, -192, 96, 216, 24, 216)
+
+[node name="FanRut0" type="Polygon2D" parent="Ground"]
+color = Color(0.737, 0.643, 0.455, 1.000)
+polygon = PackedVector2Array(39, -192, 45, -192, 45, 312, 39, 312)
+
+[node name="FanRut1" type="Polygon2D" parent="Ground"]
+color = Color(0.737, 0.643, 0.455, 1.000)
+polygon = PackedVector2Array(75, -192, 81, -192, 81, 312, 75, 312)
 
 [node name="DryRunnel" type="Polygon2D" parent="Ground"]
 color = Color(0.478, 0.408, 0.314, 1.000)
@@ -944,3 +961,38 @@ polygon = PackedVector2Array(12, 372, 24, 372, 24, 375, 12, 375)
 [node name="OrchardBar5" type="Polygon2D" parent="Ground"]
 color = Color(0.431, 0.329, 0.204, 1.000)
 polygon = PackedVector2Array(12, 396, 24, 396, 24, 399, 12, 399)
+
+[node name="Pic_FanHurdle" type="Node2D" parent="."]
+position = Vector2(24, 252)
+
+[node name="Rail0" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.478, 0.416, 0.282, 1.000)
+polygon = PackedVector2Array(0, -36, 72, -36, 72, -30, 0, -30)
+
+[node name="Rail1" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.478, 0.416, 0.282, 1.000)
+polygon = PackedVector2Array(0, -18, 72, -18, 72, -12, 0, -12)
+
+[node name="Rail2" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.478, 0.416, 0.282, 1.000)
+polygon = PackedVector2Array(0, -6, 72, -6, 72, 0, 0, 0)
+
+[node name="Post0" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(-3, -48, 3, -48, 3, 0, -3, 0)
+
+[node name="Post1" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(21, -39, 27, -39, 27, 0, 21, 0)
+
+[node name="Post2" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(45, -39, 51, -39, 51, 0, 45, 0)
+
+[node name="Post3" type="Polygon2D" parent="Pic_FanHurdle"]
+color = Color(0.431, 0.329, 0.204, 1.000)
+polygon = PackedVector2Array(69, -48, 75, -48, 75, 0, 69, 0)
+
+[node name="Gone" type="Node" parent="Pic_FanHurdle"]
+script = ExtResource("gone")
+gone_if = "{\"started\":[\"a3_steam_for_the_marshal\"],\"flags\":[\"zone_built:dust_gulch\"]}"
