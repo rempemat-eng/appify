@@ -729,6 +729,54 @@ func test_the_bells_hint_is_heard_whatever_the_narrows_signals_state() -> void:
 		assert_str(Quests.state(QUEST)).is_equal("active" if state != "done" else "done")
 		SaveGame.reset()
 
+## The rocket sends the journeyman on his way. He stands on the halt road only after the diggers are held.
+func test_the_tinkerer_knows_when_his_journeyman_has_arrived() -> void:
+	_after_seam()
+	_finish([QUEST])
+	SaveGame.data.quests.erase("a2_the_workshop")
+	SaveGame.data.quests.erase("a2_the_desert_line")
+	for f: String in Quests.defs[QUEST].rewards.flags:
+		SaveGame.set_flag(f)
+	assert_str(_said("tinkerer")).contains("journeyman's packing")
+	SaveGame.set_flag("diggers_held")
+	assert_str(_said("tinkerer")).contains("halt road")
+	assert_str(_said("tinkerer")).not_contains("packing")
+	assert_str(_said("tinkerer")).not_contains("second door")
+	SaveGame.data.village.restored["workshop"] = 1
+	_finish(["a2_the_workshop"])
+	SaveGame.set_flag("workshop_open")
+	assert_str(_said("tinkerer")).contains("second door")
+	assert_str(_said("tinkerer")).not_contains("packing")
+	assert_str(_said("tinkerer")).not_contains("follow you down")
+	SaveGame.set_flag("mover:journeyman", false)
+	assert_str(_said("tinkerer")).contains("journeyman's packing")
+	SaveGame.set_flag("mover:journeyman")
+	Zones.table.erase("millrace_slip")
+	assert_str(_said("tinkerer")).contains("journeyman's packing")
+
+func test_the_journeymans_arrival_keeps_the_bell_hint_and_hand_in() -> void:
+	const BELL := "a2_the_buried_bell"
+	_after_seam()
+	_finish([QUEST])
+	for f: String in Quests.defs[QUEST].rewards.flags:
+		SaveGame.set_flag(f)
+	SaveGame.set_flag("diggers_held")
+	SaveGame.set_flag("workshop_open")
+	SaveGame.data.quests[BELL] = {"state": "active", "step": 0}
+	assert_str(_said("tinkerer")).contains("Ask the burner where it came down")
+	assert_str(_said("tinkerer")).contains("Crossroads")
+	assert_str(_said("tinkerer")).not_contains("packing")
+	SaveGame.data.quests[BELL].step = 1
+	assert_str(_said("tinkerer")).contains("it's back in the belfry")
+	assert_str(_said("tinkerer")).contains("Crossroads")
+	assert_str(_said("tinkerer")).not_contains("packing")
+	SaveGame.data.glint = 0
+	Quests.notify("talk:tinkerer")
+	assert_str(Quests.state(BELL)).is_equal("done")
+	assert_int(int(SaveGame.data.glint)).is_equal(15)
+	assert_str(_said("tinkerer")).contains("second door")
+	assert_str(_said("tinkerer")).not_contains("belfry")
+
 ## The foundry's Clack stands in his pattern shop only until The Narrows signal starts: from then on he waits on the
 ## Towpath, so he is in one place at a time and a talk in the shop can never answer this quest's step talk:clack.
 func test_the_foundrys_clack_leaves_his_shop_once_the_narrows_signal_starts() -> void:
@@ -814,11 +862,11 @@ func test_the_words_added_have_no_dash_and_claim_no_sound() -> void:
 		texts.append(String(step.text))
 	for p: Dictionary in _plan().people:
 		texts.append(String(p.name))
-	# the file's 5 names and 39 lines (the tinkerer's 21, Clack's 10, the post's 4, the bridge's 1, the gate's 3), the
+	# the file's 5 names and 47 lines (the tinkerer's 29, Clack's 10, the post's 4, the bridge's 1, the gate's 3), the
 	# beat's 2, the 2 leads' 4, the quest's title, summary and 3 steps, and Clack's two stand-in names; and the 10 of
 	# the diggers' 5 leads that name the Towpath or Clack in their conditions (docs/vision/regions/diggers.md), held to
 	# the same rules
-	assert_int(texts.size()).is_equal(67)
+	assert_int(texts.size()).is_equal(75)
 	var words := RegEx.create_from_string("[a-z]+")
 	for text: String in texts:
 		assert_str(text).is_not_empty()

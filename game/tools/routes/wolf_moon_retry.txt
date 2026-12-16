@@ -1,0 +1,148 @@
+#! args: --test-build
+#! save: wolf_moon.save.json
+# Lose the wolf moon at the lantern, quit and call the night again by the bell.
+# As in wolf_moon.txt, start with the unedited exit from circle_trial_cairn.txt.
+# Earlier routes in that chain used hand-set steps. The bell has already been paid for.
+# Both nights and both reloads here share one test profile.
+
+step take the glade path to Hale with the three shards home
+wait 1.0
+expect zone circle_trial
+expect quest a1_the_circle_wakes done
+expect quest a1_the_wolf_moon none
+expect glint 475
+goto 786 390 8
+door 950 384 woodland
+door 951 1356 crossroads
+wait 1.0
+expect zone crossroads
+expect restored bell_tower
+expect raid none
+expect noflag shard_lantern_dark
+goto 1530 936 10
+talk HaleForge
+expect said the moor's noticed
+expect quest a1_the_wolf_moon active ring
+
+step ring once and stay by the library while the first wave breaks through both hurdles
+goto 744 690 10
+expect prompt Ring
+talk BellRope
+expect said You ring the bell. Across the square
+expect quest a1_the_wolf_moon active siege
+expect raid running
+expect defences 2
+expect lantern unhurt
+expect dimmed no
+# At the rope the player is outside the raiders' notice. Wait for actual damage,
+# since the wave counter alone already reads one before the first creature arrives.
+waitfor 40 battering
+waitfor 90 lantern hurt
+expect defences 0
+expect raid running
+shot 01_lantern_under_attack
+waitfor 90 raid lost
+expect banner The wolf moon
+wait 0.8
+expect lantern gone
+expect dimmed yes
+expect repairs yes
+expect flag shard_lantern_dark
+expect noflag camp_cleared:wolf_moon
+expect noflag wolf_moon_held
+expect quest a1_the_wolf_moon active siege
+expect hp 5
+expect glint 475
+shot 02_lost
+waitfor 60 enemies 0
+
+step quit and load after the loss, with the lantern still dark and the bell still paid for
+restart
+wait 1.0
+expect zone crossroads
+expect raid lost
+expect raidscreen no
+expect enemies 0
+expect dimmed yes
+expect flag shard_lantern_dark
+expect repairs yes
+expect restored bell_tower
+expect quest a1_the_wolf_moon active siege
+expect hud Hold the lantern through the wolf moon
+expect noflag camp_cleared:wolf_moon
+expect noflag wolf_moon_held
+expect glint 475
+goto 1530 936 10
+talk HaleForge
+expect said ring the bell again
+expect raid lost
+expect glint 475
+shot 03_dark_after_load
+
+step only the bell calls the next night, with fresh hurdles but the lantern still dark
+goto 744 690 10
+expect prompt Ring
+talk BellRope
+expect said You ring the bell again
+expect raid running
+expect raidscreen no
+expect quest a1_the_wolf_moon active siege
+expect prompt none
+expect defences 2
+expect lantern unhurt
+expect dimmed yes
+expect flag shard_lantern_dark
+expect repairs yes
+expect glint 475
+goto 640 930 20
+waitfor 20 hud wave 1 of 5
+expect dimmed yes
+shot 04_called_again
+
+step hold the square from the two stations used in wolf_moon.txt
+defend 600 640 930 1056 1190
+expect raid won
+expect flag camp_cleared:wolf_moon
+expect noflag shard_lantern_dark
+expect noflag wolf_moon_held
+expect repairs no
+expect dimmed no
+expect lantern gone
+expect quest a1_the_wolf_moon active hale
+expect glint 475
+shot 05_relit
+
+step Hale pays once, even when asked twice
+goto 1530 936 10
+talk HaleForge
+expect said the lantern is still burning
+expect quest a1_the_wolf_moon done
+expect flag wolf_moon_held
+expect glint 535
+talk HaleForge
+expect said a lantern with three lights in it
+expect glint 535
+
+step load the win, check the square and try the bell and Hale again
+restart
+wait 1.0
+expect zone crossroads
+expect raid won
+expect raidscreen no
+expect enemies 0
+expect quest a1_the_wolf_moon done
+expect flag wolf_moon_held
+expect flag camp_cleared:wolf_moon
+expect noflag shard_lantern_dark
+expect dimmed no
+expect repairs no
+expect glint 535
+goto 744 690 10
+expect prompt none
+goto 1530 936 10
+talk HaleForge
+expect glint 535
+expect raid won
+expect hud The square held through the wolf moon. Moss at the stall is talking about the train
+shot 06_paid_once
+end

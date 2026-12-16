@@ -1,0 +1,226 @@
+#! args: --test-build
+#! save: desert_line.save.json
+# Buy all three coat and boots tiers through the actual sellers, without restoring the workshop.
+# Use desert_line.save.json unchanged: the retained post-Diggers Crossroads save has 978 Glint,
+# five full hearts and no purchased gear. Its inherited prerequisites include hand-entered barrow
+# chambers, Frostline strand, dark round and Wolf Moon; this route supplies no new ancestry claim.
+# Prices, sellers and effects are game/data/gear.json; all prerequisite quests are already done.
+# Purchases spend 50 + 80 + 40 + 70 + 100 + 110 = 450, leaving 528. No grants or quest rewards.
+# The original desert_line.txt and workshop_gear.txt remain separate and unchanged.
+# expect rolls checks the player's roll capacity; the shots retain the meter for lead inspection.
+# Recharge timing, movement, UI clicks and cold loads still require the lead's real play.
+
+step Crossroads after the diggers: the original purse, five hearts and no gear
+wait 1.0
+expect zone crossroads
+expect quest a2_the_diggers done
+expect quest a2_the_narrows_signal done
+expect quest a2_the_workshop none
+expect quest a2_the_desert_line none
+expect quest a1_the_ring_is_shut done
+expect quest a1_under_the_snout done
+expect quest a1_a_cup_by_the_stove done
+expect quest a2_the_last_stop done
+expect flag line_open:cogsworth
+expect notrestored workshop
+expect noflag workshop_open
+expect gear bow 0
+expect gear coat 0
+expect gear boots 0
+expect hudgear none
+expect glint 978
+expect cached 0
+expect hp 5
+expect maxhp 5
+expect rolls 2
+shot 01_before_purchases
+
+step Take the woodland stair and the open north door to the Col hut
+door 12 210 woodland
+expect zone woodland
+goto 384 930 10
+goto 384 770 10
+goto 312 110 10
+door 312 78 frostline
+expect zone frostline
+goto 600 948 10
+goto 190 948 10
+expect focus HutWarden
+
+step The warden's first wool tier costs 50 and adds one filled heart
+buy HutWarden
+expect said Warden's wool
+expect choices none
+expect gear coat 1
+expect gear boots 0
+expect gear bow 0
+expect hudgear Coat 1/3
+expect glint 928
+expect hp 6
+expect maxhp 6
+expect rolls 2
+shot 02_wardens_wool
+
+step The same warden oils the wool for 80 and a seventh filled heart
+expect focus HutWarden
+buy HutWarden
+expect said Oiled wool
+expect choices none
+expect gear coat 2
+expect hudgear Coat 2/3
+expect glint 848
+expect hp 7
+expect maxhp 7
+expect rolls 2
+shot 03_oiled_wool
+
+step The third coat tier belongs to the burner, so another warden talk spends nothing
+talk HutWarden
+expect choices none
+expect gear coat 2
+expect glint 848
+expect hp 7
+expect maxhp 7
+
+step Follow the spur to the ice-cutter by the tarn for the 40 Glint cleats
+goto 600 948 10
+goto 600 560 10
+goto 600 312 10
+goto 460 312 10
+expect focus IceCutter
+buy IceCutter
+expect said Ice cleats
+expect choices none
+expect gear boots 1
+expect gear coat 2
+expect hudgear Coat 2/3, Boots 1/3
+expect glint 808
+expect hp 7
+expect maxhp 7
+expect rolls 3
+shot 04_ice_cleats
+
+step The cutter's soles cost 70 and keep the third roll
+expect focus IceCutter
+buy IceCutter
+expect said Cutter's soles
+expect choices none
+expect gear boots 2
+expect hudgear Coat 2/3, Boots 2/3
+expect glint 738
+expect hp 7
+expect maxhp 7
+expect rolls 3
+shot 05_cutters_soles
+
+step The woodcutter sells the next boots tier; the ice-cutter cannot charge again
+talk IceCutter
+expect choices none
+expect gear boots 2
+expect glint 738
+
+step Quit and load: both paid second tiers and their hearts, rolls and purse persist
+restart
+expect zone frostline
+expect gear bow 0
+expect gear coat 2
+expect gear boots 2
+expect hudgear Coat 2/3, Boots 2/3
+expect glint 738
+expect cached 0
+expect hp 7
+expect maxhp 7
+expect rolls 3
+expect quest a1_the_ring_is_shut done
+expect quest a1_under_the_snout done
+expect quest a1_a_cup_by_the_stove done
+shot 06_frostline_reload
+
+step Down the Col Path and woodland stair, then out along the halt road
+goto 600 948 10
+goto 600 1032 10
+door 600 1090 woodland
+expect zone woodland
+goto 384 770 10
+goto 384 930 10
+goto 892 1352 12
+door 951 1356 crossroads
+expect zone crossroads
+goto 600 888 12
+goto 120 888 10
+door 54 900 millrace_slip
+expect zone millrace_slip
+goto 372 396 12
+goto 1680 540 12
+door 1812 516 foothill_road
+expect zone foothill_road
+expect at 768 912 24
+expect quest a2_the_last_stop done
+expect flag camp_cleared:coal_forest
+expect flag camp_cleared:runaway_shunter
+expect glint 738
+
+step The woodcutter at Fernhollow fits hobnails for 100
+goto 690 960 12
+goto 576 1080 8
+expect focus Woodcutter
+buy Woodcutter
+expect said Hobnails
+expect choices none
+expect gear boots 3
+expect gear coat 2
+expect hudgear Coat 2/3, Boots 3/3
+expect glint 638
+expect hp 7
+expect maxhp 7
+expect rolls 3
+shot 07_hobnails
+talk Woodcutter
+expect choices none
+expect gear boots 3
+expect glint 638
+
+step Up the cleared road to the burner's doorway: 110 for the eighth filled heart
+goto 636 600 12
+goto 636 300 12
+goto 252 252 8
+expect focus CharcoalBurner
+buy CharcoalBurner
+expect said Burner's leather
+expect choices none
+expect gear coat 3
+expect gear boots 3
+expect gear bow 0
+expect hudgear Coat 3/3, Boots 3/3
+expect glint 528
+expect hp 8
+expect maxhp 8
+expect rolls 3
+shot 08_burners_leather
+talk CharcoalBurner
+expect choices none
+expect gear coat 3
+expect glint 528
+
+step Quit and load at Fernhollow: all six purchases persist without opening the workshop
+restart
+expect zone foothill_road
+expect at 768 912 24
+expect gear bow 0
+expect gear coat 3
+expect gear boots 3
+expect hudgear Coat 3/3, Boots 3/3
+expect glint 528
+expect cached 0
+expect hp 8
+expect maxhp 8
+expect rolls 3
+expect quest a2_the_last_stop done
+expect quest a2_the_diggers done
+expect quest a2_the_workshop none
+expect quest a2_the_desert_line none
+expect notrestored workshop
+expect noflag workshop_open
+expect flag line_open:cogsworth
+shot 09_fernhollow_reload
+end

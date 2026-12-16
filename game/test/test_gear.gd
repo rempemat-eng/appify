@@ -156,6 +156,71 @@ func test_buying_pays_records_saves_and_survives_a_load() -> void:
 	# the next tier is the dearer one
 	assert_int(Gear.price("bow")).is_equal(90)
 
+func test_a_failed_coat_purchase_keeps_everything_and_one_retry_survives_a_cold_load() -> void:
+	_all_open()
+	SaveGame.data.glint = 100
+	SaveGame.data.player.hp = 2
+	var p := _player()
+	add_child(p)
+	await _frames(1)
+	p.hp = 3                                            # the live heart count, not the older saved count
+	assert_int(p.max_hp).is_equal(5)
+	assert_int(SaveGame.save()).is_equal(OK)
+	var before := SaveGame.data.duplicate(true)
+	var disk_before := FileAccess.get_file_as_bytes(PATH)
+	# A directory where the atomic write needs a file causes a real disk failure, not a mocked purchase.
+	var obstruction := ProjectSettings.globalize_path(PATH + ".tmp")
+	assert_int(DirAccess.make_dir_absolute(obstruction)).is_equal(OK)
+	var failed := Gear.buy("coat", get_tree())
+	assert_bool(failed.ok).is_false()
+	assert_bool(failed.applied).is_false()
+	assert_str(failed.code).is_equal("save_failed")
+	assert_bool(failed.has("receipt")).is_false()
+	assert_dict(SaveGame.data).is_equal(before)
+	assert_int(SaveGame.data.glint).is_equal(100)
+	assert_int(Gear.tier("coat")).is_equal(0)
+	assert_array(SaveGame.data.gear.receipts).is_empty()
+	assert_int(int(SaveGame.data.player.hp)).is_equal(2)
+	assert_int(int(SaveGame.data.player.max_hp)).is_equal(5)
+	assert_int(p.hp).is_equal(3)
+	assert_int(p.max_hp).is_equal(5)
+	assert_bool(FileAccess.get_file_as_bytes(PATH) == disk_before).is_true()
+	assert_bool(DirAccess.dir_exists_absolute(obstruction)).is_true()
+	assert_int(_errors.size()).is_equal(1)
+	for message: String in _errors.duplicate():
+		if message.begins_with("SaveGame: transaction save failed ("):
+			_errors.erase(message)                       # consume only the expected transaction failure
+	assert_array(_errors).is_empty()
+	# Removing the obstruction is the only repair: retry the same ordinary purchase.
+	assert_int(DirAccess.remove_absolute(obstruction)).is_equal(OK)
+	var bought := Gear.buy("coat", get_tree())
+	assert_bool(bought.ok and bought.applied).is_true()
+	assert_str(bought.code).is_equal("applied")
+	var receipt := {"id": "gear:coat:t1", "kind": "spend", "amount": 50, "source": "gear:coat",
+		"category": "shop", "item": "coat", "eligible": true, "tier": 1}
+	assert_dict(bought.receipt).is_equal(receipt)
+	assert_int(SaveGame.data.glint).is_equal(50)
+	assert_int(Gear.tier("coat")).is_equal(1)
+	assert_array(SaveGame.data.gear.receipts).is_equal([receipt])
+	assert_int(int(SaveGame.data.player.hp)).is_equal(4)
+	assert_int(int(SaveGame.data.player.max_hp)).is_equal(6)
+	assert_int(p.hp).is_equal(4)
+	assert_int(p.max_hp).is_equal(6)
+	p.queue_free()
+	await _frames(1)
+	# Discard the session, then read the purchase from disk without another save or buy.
+	SaveGame.data = SaveGame.fresh()
+	assert_int(Gear.tier("coat")).is_equal(0)
+	assert_int(SaveGame.load_save()).is_equal(OK)
+	assert_int(SaveGame.data.glint).is_equal(50)
+	assert_int(Gear.tier("coat")).is_equal(1)
+	assert_array(SaveGame.data.gear.receipts).is_equal([receipt])
+	assert_int(int(SaveGame.data.player.hp)).is_equal(4)
+	assert_int(int(SaveGame.data.player.max_hp)).is_equal(6)
+	assert_int(int(Gear.effects().max_hp)).is_equal(6)
+	assert_bool(FileAccess.file_exists(PATH + ".tmp")).is_false()
+	assert_bool(DirAccess.dir_exists_absolute(obstruction)).is_false()
+
 func test_nothing_is_bought_without_the_glint() -> void:
 	_all_open()
 	for id: String in ["bow", "coat", "boots"]:

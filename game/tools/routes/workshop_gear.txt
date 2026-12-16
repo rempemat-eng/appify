@@ -97,6 +97,7 @@ step Buy the geared draw from the tinkerer on Workshop Street
 goto 800 620 8
 expect focus Tinkerer
 buy Tinkerer
+expect said my workshop has a second door
 expect said Geared draw
 expect glint 668
 expect gear bow 3
