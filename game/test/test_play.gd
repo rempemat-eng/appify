@@ -788,6 +788,47 @@ func test_defender_dodges_back_towards_the_lantern_station() -> void:
 	assert_float(p.position.distance_to(fallback)).is_less(200.0)
 	assert_bool(driver._held.get(KEY_A, false)).is_false()
 
+## First Night, last wave. A rusher comes from the south-west while the
+## shield batters the lantern. The station is south, the lantern north.
+func _cover_dodge(at: Vector2, from: Vector2) -> Array[String]:
+	var town: Zone = auto_free(load("res://zones/crossroads/crossroads.tscn").instantiate())
+	add_child(town)
+	Zones.current = town
+	var p := load("res://actors/player.tscn").instantiate() as Player
+	town.actors.add_child(p)
+	p.position = at
+	p.set_physics_process(false)
+	var lamp := RaidLantern.new()
+	lamp.position = Vector2(1056, 960)
+	town.add_child(lamp)
+	var driver: RaidInput = auto_free(RaidInput.new())
+	add_child(driver)
+	driver.pursuer = auto_free(RaidCreature.new())
+	driver.pursuer.name = "pursuer"
+	driver.pursuer.position = from
+	driver.pursuer.facing = from.direction_to(at)
+	driver.pursuer.state = "windup"
+	driver.batter = auto_free(RaidCreature.new())
+	driver.batter.name = "batter"
+	driver.batter.position = Vector2(1008, 978)
+	driver.batter.state = "windup"
+	driver.batter.blocker = lamp
+	driver.foes = [driver.pursuer, driver.batter]
+	await _ticks(2)
+	SaveGame.data.raid.id = "first_night"
+	SaveGame.data.raid.state = "running"
+	var station := Vector2(1056, 1190)
+	assert_str(await driver.defend(3.0, station, station)).is_empty()
+	return driver.inputs
+
+func test_defender_dodges_toward_a_battered_lantern_instead_of_away_to_the_station() -> void:
+	var inputs := await _cover_dodge(Vector2(1110, 1110), Vector2(1063, 1155))
+	assert_array(inputs).is_equal(["A+", "W+", "Space+", "Space-", "A-", "W-", "shoot batter", "shoot pursuer"])
+
+func test_defender_dodges_north_past_the_bench_when_the_diagonal_is_blocked() -> void:
+	var inputs := await _cover_dodge(Vector2(1136, 1135), Vector2(1089, 1181))
+	assert_array(inputs).is_equal(["W+", "Space+", "Space-", "W-", "shoot batter", "shoot pursuer"])
+
 func test_no_dodge_back_at_a_fallback_without_a_lantern() -> void:
 	var f := _route_input_room()
 	var driver: StationInput = auto_free(StationInput.new())

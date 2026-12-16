@@ -1077,12 +1077,22 @@ func defend(limit: float, station := Vector2.INF, fallback := Vector2.INF) -> St
 			var rel := p.global_position - threat.global_position
 			var side := rel - dir * rel.dot(dir)
 			side = side.normalized() if side.length() > 2.0 else dir.orthogonal()
-			# At the last station, repeated dodges to the same side can lead
-			# all the way to the forge. Prefer the keys that bring us back.
-			if lantern != null and station == fallback and _key_direction(side).dot(station - p.global_position) < 0.0:
+			# Return towards the last station to avoid drifting to the forge.
+			# While the lantern takes blows, dodge towards it instead. From
+			# the far side of the station the bow can be too slow to save it.
+			var at_fallback := lantern != null and station == fallback
+			var covering := at_fallback and _raid_blocker(target) is RaidLantern
+			var back := (guard if covering else station) - p.global_position
+			if at_fallback and _key_direction(side).dot(back) < 0.0:
 				side = -side
 			if not g.is_free(WalkGrid.cell_of(p.global_position + side * 60.0)):
-				side = -side
+				# A bench can block the diagonal. Try the adjacent keys on
+				# this side of the strike before reversing away from the lamp.
+				var around := _key_direction(side).rotated(signf(side.cross(back)) * PI / 4.0)
+				if covering and g.is_free(WalkGrid.cell_of(p.global_position + around * 60.0)):
+					side = around
+				else:
+					side = -side
 			side = _door_safe(p.global_position, side, DODGE_REACH)   # never dodge towards a door (as fight)
 			hold(side)
 			if p.roll_charges > 0:
