@@ -569,6 +569,55 @@ func test_cleats_are_not_sold_before_the_ice_caves_are_done() -> void:
 	assert_str(Gear.buy("boots").code).is_equal("not_offered")
 	assert_dict(Gear.line("boots")["if"]).is_equal({"done": ["a1_under_the_snout"]})
 
+## The narrow flume fits inside one roll. Try the full set of charges at
+## each tier, then roll across the same strip after winding the wheel.
+func test_no_gear_tier_can_roll_across_running_water() -> void:
+	var lab: Node2D = auto_free(preload("res://test/fixtures/sluice_lab.tscn").instantiate())
+	add_child(lab)
+	var s := lab.get_node("Narrow") as Sluice
+	var lane := s.current.lane_rect()
+	var rollers: Array[Player] = []
+	var forced: Variant = TestBuild.forced
+	TestBuild.forced = true
+	var highest := 0
+	for line: Dictionary in Gear.lines():
+		highest = maxi(highest, Gear.max_tier(line.id))
+	for tier in range(highest + 1):
+		for line: Dictionary in Gear.lines():
+			SaveGame.data.gear.tiers[line.id] = mini(tier, Gear.max_tier(line.id))
+		var p := _player()
+		p.input_enabled = false
+		p.position = lane.position + Vector2(36 + 60 * tier, -24)
+		Gear.apply(p)
+		lab.add_child(p)
+		rollers.append(p)
+	TestBuild.forced = forced
+	await get_tree().physics_frame
+	assert_int(rollers.front().max_rolls).is_equal(2)
+	assert_int(rollers.back().max_rolls).is_equal(3)
+	var ticks := ceili(Player.ROLL_TIME * Engine.physics_ticks_per_second) + 1
+	for attempt in rollers.back().max_rolls:
+		for p in rollers:
+			if attempt < p.max_rolls:
+				assert_bool(p.start_roll(Vector2.DOWN)).is_true()
+		for i in ticks:
+			await get_tree().physics_frame
+		for p in rollers:
+			assert_float(p.position.y).is_greater(lane.position.y - 24.0)
+			assert_float(p.position.y).is_less(lane.position.y)
+	# Give every tier the same run-up and time for a charge to come back.
+	s.wheel.interact()
+	for i in ceili(s.wind_time * Engine.physics_ticks_per_second) + 2:
+		await get_tree().physics_frame
+	assert_bool(s.dry()).is_true()
+	for p in rollers:
+		p.position.y = lane.position.y - 24.0
+		assert_bool(p.start_roll(Vector2.DOWN)).is_true()
+	for i in ticks:
+		await get_tree().physics_frame
+	for p in rollers:
+		assert_float(p.position.y).is_greater(lane.end.y + 15.0)
+
 # --- the audit's fixes (3 Dec) -----------------------------------------------------------------------------
 
 func _press_advance() -> void:

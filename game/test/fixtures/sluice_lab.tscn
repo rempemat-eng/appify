@@ -1,0 +1,42 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://world/sluice.gd" id="1"]
+[ext_resource type="PackedScene" path="res://actors/player.tscn" id="2"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="3"]
+
+[node name="SluiceLab" type="Node2D"]
+
+[node name="Floor" type="Polygon2D" parent="."]
+z_index = -10
+color = Color(0.322, 0.239, 0.208, 1)
+polygon = PackedVector2Array(0, 0, 960, 0, 960, 540, 0, 540)
+
+[node name="Wide" type="Node2D" parent="."]
+position = Vector2(240, 60)
+script = ExtResource("1")
+lane = Vector2(180, 420)
+wheel_at = Vector2(-60, 210)
+
+[node name="Narrow" type="Node2D" parent="."]
+position = Vector2(540, 270)
+script = ExtResource("1")
+lane = Vector2(360, 42)
+flow = Vector2(-1, 0)
+wheel_at = Vector2(180, -72)
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(135, 294)
+
+[node name="Hud" type="Control" parent="." node_paths=PackedStringArray("player")]
+offset_right = 960.0
+offset_bottom = 540.0
+script = ExtResource("3")
+guidance = false
+player = NodePath("../Player")
+
+[node name="Tag" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 498.0
+offset_right = 280.0
+offset_bottom = 528.0
+text = "test build: unfinished art"
